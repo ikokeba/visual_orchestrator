@@ -14,7 +14,7 @@ visual-orchestrator の「実データの図」の決まり（SKILL.md 基本の
   fig_hbar        横棒（項目名が長い比較。大きさ順・値を棒の右に）
 
 作法（FIGURE_RULES.md。資料：荒瀬「科学論文での図表作成のルール」人間ドック 2024）
-  - 図の題は図の下に「図 N　体言止め」（ピリオドなし）。図の上に題を置かない（caption=・no=）。
+  - 図の題は本文の figcaption に「図 N　体言止め」で書く（画像には入れない。caption=・no= は書き方の確認用）。図の上に題を置かない。
   - 色は役目で固定（ka の決定 2026-12-02：いまの色のまま）：真値・主＝墨の実線（いちばん濃く太い）、推定＝橙、2 番目の系列・補助＝青、
     当てはめ＝緑、基準線＝灰の点線。文字は黒と灰だけ。白黒で刷っても濃さか線の種類で見分けられることを check() が確かめる。
   - 1 つの枠の折れ線は 4 本まで。折れ線は縦の範囲の約 2/3（fit23）。線の太さは 軸 ＜ 0 の線 ＜ データ。
@@ -48,11 +48,15 @@ import numpy as np
 # 役目の色と線（FIGURE_RULES C2〜C4）
 INK, MUTE, EST, BASE, AUX, FIT, BAND, HIST = "#18212d", "#5b6370", "#c8571b", "#8a94a3", "#1f4e8c", "#0f7b6c", "#e9edf3", "#1f4e8c"
 EST_LS, BASE_LS, AUX_LS = "-", (0, (1.2, 1.6)), (0, (3, 2))
-LW_DATA, LW_AXIS, LW_ZERO, LW_AUX = 1.6, .8, .9, 1.0
+LW_DATA, LW_MAIN, LW_AXIS, LW_ZERO, LW_AUX, LW_REF = 2.4, 2.8, 1.0, 1.2, 1.8, 1.8   # 本線は 2.2〜2.8 pt（style_pass が整える）
+GRID = "#e4e8ee"                      # 薄い格子
+TARGET_PX = 1400                      # 書き出す幅 [px]（資料の本文幅 860 px に載せると 0.6 倍前後）
+MIN_TEXT_PX = 24                      # 図の中の字の最小 [px]（0.6 倍して 14 px 相当）
+CAPTION_IN_IMAGE = False              # 図の題は本文の figcaption に任せ、画像の中に入れない（FIGURE_RULES T1）
 FONTS = ["Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", "Meiryo", "DejaVu Sans"]
 STYLE = {  # 系列の役目
     "main": dict(color=INK, ls="-", lw=LW_DATA), "main2": dict(color=AUX, ls="-", lw=LW_DATA),
-    "est": dict(color=EST, ls=EST_LS, lw=LW_DATA), "base": dict(color=BASE, ls=BASE_LS, lw=1.3), "aux": dict(color=AUX, ls=AUX_LS, lw=LW_AUX),
+    "est": dict(color=EST, ls=EST_LS, lw=LW_DATA), "base": dict(color=BASE, ls=BASE_LS, lw=LW_REF), "aux": dict(color=AUX, ls=AUX_LS, lw=LW_AUX),
 }
 CAP_H = .42  # 図の下の題の高さ（インチ）
 
@@ -68,7 +72,9 @@ def setup(font_files: list[str] | None = None):
     names = {f.name for f in fm.fontManager.ttflist}
     fam = [n for n in FONTS if n in names] + [n for n in names if n.startswith("Noto Sans JP")]
     plt.rcParams.update({
-        "font.family": fam or ["DejaVu Sans"], "font.size": 10, "axes.titlesize": 10, "axes.titleweight": "normal",
+        "font.family": fam or ["DejaVu Sans"], "font.size": 11, "axes.titlesize": 11, "axes.labelsize": 11, "xtick.labelsize": 10.5, "ytick.labelsize": 10.5,
+        "legend.fontsize": 10.5, "axes.grid": True, "grid.color": GRID, "grid.linewidth": .8, "axes.axisbelow": True, "lines.markersize": 6.5,
+        "lines.markeredgewidth": 1.5, "xtick.major.size": 4.5, "ytick.major.size": 4.5, "axes.titleweight": "normal",
         "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": INK, "axes.labelcolor": INK,
         "xtick.color": INK, "ytick.color": INK, "axes.linewidth": LW_AXIS, "xtick.major.width": LW_AXIS, "ytick.major.width": LW_AXIS,
         "lines.linewidth": LW_DATA, "legend.frameon": False, "svg.fonttype": "none", "figure.dpi": 100, "axes.unicode_minus": True,
@@ -91,19 +97,21 @@ def fmt(x, nd=1, sign=False):
 # ── 作法の部品 ──────────────────────────────────────────
 
 def ylabel_top(ax, text):
-    """縦軸のラベルを軸の上に横書きで置く（FIGURE_RULES A2）。"""
+    """縦軸のラベルを軸の上に横書きで置く（FIGURE_RULES A2）。軸の上端から 5 pt 上（軸の高さに依らない）。"""
     ax.set_ylabel("")
     ax._ytop = text
-    ax.text(0, 1.03, text, transform=ax.transAxes, ha="left", va="bottom", fontsize=9.5, color=INK)
+    t = ax.annotate(text, xy=(0, 1), xycoords="axes fraction", xytext=(0, 5), textcoords="offset points", ha="left", va="bottom", fontsize=10.5, color=INK)
+    t._top = True; ax._ytop_text = t
 
 
 def panel_label(ax, letter, text=""):
-    """複数の枠の名前 A・B・C（FIGURE_RULES A8）。縦軸のラベルがあればその上に置く。"""
-    y = 1.15 if getattr(ax, "_ytop", None) else 1.03
-    ax.text(0, y, letter, transform=ax.transAxes, ha="left", va="bottom", fontsize=11, fontweight="bold", color=INK)
+    """複数の枠の名前 A・B・C（FIGURE_RULES A8）。縦軸のラベルがあればその上に置く（高さは style_pass が字の大きさに合わせる）。"""
+    dy = 5 + (21 if getattr(ax, "_ytop", None) else 0)
+    a = ax.annotate(letter, xy=(0, 1), xycoords="axes fraction", xytext=(0, dy), textcoords="offset points", ha="left", va="bottom", fontsize=12, fontweight="bold", color=INK)
+    a._top = True; ax._panel_letter = a
     if text:
-        ax.annotate(text, xy=(0, y), xycoords="axes fraction", xytext=(16 if letter else 0, 0), textcoords="offset points",
-                    ha="left", va="bottom", fontsize=9.5, color=INK)
+        d = ax.annotate(text, xy=(0, 1), xycoords="axes fraction", xytext=(16 if letter else 0, dy), textcoords="offset points", ha="left", va="bottom", fontsize=10.5, color=INK)
+        d._top = True; ax._panel_desc = d
 
 
 def fit23(ax, ys, frac=2 / 3):
@@ -133,13 +141,17 @@ def bar_width(n_gap=1):
 def _stat(ax, text, loc="tr"):
     x, ha = (1, "right") if loc[1] == "r" else (0.01, "left")
     ax.text(x, .97, text, transform=ax.transAxes, ha=ha, va="top", fontsize=9, color=MUTE, zorder=5,
-            bbox=dict(boxstyle="square,pad=.15", fc="white", ec="none", alpha=.9))
+            bbox=dict(boxstyle="square,pad=.25", fc="white", ec="none", alpha=1))
 
 
 def finish(fig, caption="", no=None, synthetic=False):
     """図の下に「図 N　題」を置き、余白を整える（FIGURE_RULES T1・T2）。"""
     w, h = fig.get_size_inches()
-    if caption:
+    if caption and not CAPTION_IN_IMAGE:
+        fig.tight_layout()
+        head = f"図 {no}　" if no is not None else ""
+        fig._caption = head + caption       # check() が題の書き方だけ確かめる。画像には入れない
+    elif caption:
         fig.set_size_inches(w, h + CAP_H)
         fig.tight_layout(rect=(0, CAP_H / (h + CAP_H), 1, 1))
         head = f"図 {no}　" if no is not None else ""
@@ -229,13 +241,99 @@ def check(fig, name=""):
     return w
 
 
-def save(fig, stem: str | Path, dpi: int = 200, strict=True):
-    """check(fig) で注意を出してから、SVG（文字は文字のまま）と PNG を書く。戻り値は 2 つのパス。"""
+def _legend_up(ax):
+    """軸の中にある凡例を、グラフの上（右寄せ）に出す（FIGURE_RULES A6）。左上の縦軸ラベル・枠の名前とは重ねない。"""
+    lg = ax.get_legend()
+    if not lg or getattr(lg, "_up", False):
+        return
+    fig = ax.figure; fig.canvas.draw(); rend = fig.canvas.get_renderer()
+    bb, ab = lg.get_window_extent(rend), ax.get_window_extent(rend)
+    tops = [t.get_window_extent(rend) for t in ax.texts if t.get_text() and getattr(t, "_top", False)]
+    left_edge = max([t.x1 for t in tops], default=ab.x0) + 14
+    if bb.y0 >= ab.y1 - 2 and (bb.x0 >= left_edge or not any(t.y1 > bb.y0 and t.y0 < bb.y1 for t in tops)):
+        lg._up = True; return
+    h, l = list(lg.legend_handles), [t.get_text() for t in lg.get_texts()]
+    fs = lg.get_texts()[0].get_fontsize() if lg.get_texts() else 10.5
+    lg.remove()
+    from matplotlib.transforms import ScaledTranslation
+    def mk(n, dy):   # dy は軸の上端からの高さ [pt]（軸の高さが変わっても、字との間隔が保たれる）
+        tr = ax.transAxes + ScaledTranslation(0, dy / 72, fig.dpi_scale_trans)
+        return ax.legend(h, l, loc="lower right", bbox_to_anchor=(1, 1), bbox_transform=tr, ncol=n, fontsize=fs, borderaxespad=0,
+                         handlelength=2.2, columnspacing=1.1, frameon=False)
+    N = len(h); two = -(-N // 2)
+    for n in range(N, two - 1, -1):         # 縦軸ラベル・枠の名前の右に、2 行までで収まる並び
+        lg2 = mk(n, 1.5); fig.canvas.draw()
+        if lg2.get_window_extent(rend).x0 >= left_edge:
+            lg2._up = True; return
+    dy2 = (max([t.y1 for t in tops], default=ab.y1) - ab.y1) * 72 / fig.dpi + 4   # 収まらなければ、それらの上の行に横一列で置く
+    for n in range(N, 0, -1):
+        lg2 = mk(n, dy2); fig.canvas.draw()
+        if lg2.get_window_extent(rend).width <= ab.width * 1.02:
+            break
+    lg2._up = True
+
+
+def style_pass(fig, target_px=None, min_px=None):
+    """共通の見た目に整える（線の太さ・点・格子・字の最小サイズ・凡例を上へ）。save() が毎回呼ぶ。
+    本線 2.2〜2.8 pt、基準・補助は 1.4〜1.8 pt。字は書き出し幅 target_px で min_px 以上。"""
+    from matplotlib.text import Text
+    from matplotlib.image import AxesImage
+    target_px = target_px or TARGET_PX; min_px = min_px or MIN_TEXT_PX
+    w_in = fig.get_size_inches()[0]; dpi = target_px / w_in; min_pt = min_px * 72 / dpi
+    for ax in fig.axes:
+        on = ax.axison and ax.get_visible()
+        for sp in ax.spines.values():
+            sp.set_linewidth(LW_AXIS)
+        for l in ax.lines:
+            n = len(l.get_xdata()); ls = l.get_linestyle(); dashed = ls not in ("-", "solid")
+            if l.get_marker() not in (None, "None", "", " ") and n <= 60:   # 点が多い線では大きくしない（塊になる）
+                l.set_markersize(max(l.get_markersize(), 6.5)); l.set_markeredgewidth(max(l.get_markeredgewidth(), 1.5))
+            if ls in ("None", "", " "):
+                continue
+            if not on:
+                l.set_linewidth(max(l.get_linewidth(), 1.5)); continue
+            if l.get_gid() == "aux" or dashed or n <= 2:
+                l.set_linewidth(1.2 if l.get_linewidth() < 1.0 else min(max(l.get_linewidth(), 1.6), 2.0)) if l.get_gid() != "aux" else l.set_linewidth(1.5)
+            else:
+                base = 2.8 if _rgb(l.get_color()) == _rgb(INK) else 2.4
+                if n > 400: base = 2.2
+                l.set_linewidth(min(2.8, max(l.get_linewidth(), base)))
+                if n > 3000 and np.any(np.diff(np.asarray(l.get_xdata(), float)) < 0):   # 軌道（横方向が戻る）のように点が多く重なる線は、塊にならないよう細くする（例外）
+                    l.set_linewidth(1.1)
+        if on and not getattr(ax, "_hbar", False) and not getattr(ax, "_nogrid", False) and not any(isinstance(c, AxesImage) for c in ax.get_children()):
+            ax.grid(True, color=GRID, lw=.8); ax.set_axisbelow(True)
+        else:
+            ax.grid(False)
+        ax.tick_params(width=LW_AXIS)
+    for ax in fig.axes:
+        ax.tick_params(axis="both", labelsize=max(ax.xaxis.get_ticklabels()[0].get_fontsize() if ax.xaxis.get_ticklabels() else 0, min_pt))
+    for t in fig.findobj(Text):
+        if t.get_visible() and t.get_text().strip() and t.get_fontsize() < min_pt:
+            t.set_fontsize(min_pt)
+    for ax in fig.axes:   # 縦軸ラベルと枠の名前の高さを、いまの字の大きさに合わせる
+        yt = getattr(ax, "_ytop_text", None); pl = getattr(ax, "_panel_letter", None); pd = getattr(ax, "_panel_desc", None)
+        if pl is not None:
+            dy = 5 + (1.45 * yt.get_fontsize() if yt is not None else 0)
+            pl.xyann = (0, dy)
+            if pd is not None: pd.xyann = (pd.xyann[0], dy)
+    for ax in fig.axes:
+        _legend_up(ax)
+    try:
+        fig.tight_layout()
+    except Exception:
+        pass
+    return dpi
+
+
+def save(fig, stem: str | Path, dpi: int | None = None, strict=True):
+    """style_pass で共通の見た目に整え、check(fig) で注意を出してから、SVG（文字は文字のまま）と PNG（幅 TARGET_PX 前後）を書く。
+    dpi を渡すと書き出しの解像度を決める（既定は幅 TARGET_PX になる値）。戻り値は 2 つのパス。"""
     stem = Path(stem); stem.parent.mkdir(parents=True, exist_ok=True)
+    auto = style_pass(fig)
     if strict:
         check(fig, stem.name)
     fig.savefig(stem.with_suffix(".svg"), bbox_inches="tight", facecolor="white")
-    fig.savefig(stem.with_suffix(".png"), dpi=dpi, bbox_inches="tight", facecolor="white")
+    fig.savefig(stem.with_suffix(".png"), dpi=dpi or auto, bbox_inches="tight", facecolor="white", pil_kwargs={"optimize": True})
     _plt().close(fig)
     return stem.with_suffix(".svg"), stem.with_suffix(".png")
 

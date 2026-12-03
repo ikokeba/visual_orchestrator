@@ -41,3 +41,4 @@ band = dp.source_band("bp-simulator 0.6.0 で s01654 を作り直した値", "1 
 - シミュレーションの値は `source_band(…, sim=True)`。版・ID・乱数の種を `src` に書く。
 - ⑤ は `pick_cases` の選び方（誤差の何パーセンタイルか）を枠の名前と帯に書く（slide-patterns の型 `case` の lint が確かめる）。
 - 副題は付けない。
+- **共通の見た目は `setup()` と `style_pass()`（`save()` が毎回呼ぶ）の 1 か所**（FIGURE_RULES §7）：本線 2.2〜2.8 pt・薄い格子・字は書き出し幅 1400 px で 24 px 以上（印刷で 14 px 相当）・凡例は図の上・題は画像に入れない（`CAPTION_IN_IMAGE`）。書き出しの幅は `TARGET_PX`。個別の図のスクリプトでは `dpi=` を渡さない。
