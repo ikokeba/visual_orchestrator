@@ -41,6 +41,8 @@ motion-visual-handbook/
 │   └── profiles.json                型の定義
 ├── scripts/
 │   ├── build.mjs                    本文（front matter 付き）・図・外部の図から1枚に組み立てる
+│   ├── hbedit.js / hbedit.css       編集モード（PowerPoint 型。文章・図の部品・並べ替え。HTML／JSON で保存。公開ページへの保存は任意）
+│   ├── add_hbedit.py                build.mjs を通らない HTML（レポートなど）に編集モードを差し込む
 │   ├── make.mjs                     差し込み・組み立て・検査を 1 コマンドで（handbook.json を読む）
 │   ├── verify.js                    3 つの画面幅で全図を検査・撮影し、問題とエラーを集計
 │   ├── embed.mjs                    diagram-design・anatomy の図をページに差し込む形にする
@@ -57,6 +59,18 @@ motion-visual-handbook/
     ├── diffusion-roadmap.template.html  完成例のテンプレート
     └── diffusion-roadmap.source.md      完成例の本文
 ```
+
+## 編集モード（hbedit）
+
+出来上がったページには「編集」ボタン（E キーでも入る）が付き、その場で直せます。
+
+- 文章：見出し・段落・箇条書き・表のマス・図の題と説明をクリックして直す（Enter で段落を分ける）
+- 並べ替え：節・段落・図・表を ↑↓・複製・削除。段落・見出し・箇条書き・注記・画像・白紙の図を足す
+- 図の部品：図の箱・文字・線・矢印を選んで、動かす・大きさ・文字・色・重ね順・複製・削除。1 回目のクリックでまとまり、もう一度で中の部品
+- 元に戻す・やり直し（Ctrl+Z／Ctrl+Y）、操作の一覧（?）
+- 保存：「HTML で保存」（直した見た目のまま開ける）と「変更の記録（JSON）」。JSON を Claude に渡すと、source.md・figs.js に反映できる
+- 公開ページへの保存（任意）：公開の `capabilities` に `{"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}` を付けると、Editor 以上の人に「公開に保存」が出て、開いた人全員に直した見た目で出る
+- 外すとき：`build.mjs --no-edit`。build.mjs を通らない 1 本の HTML には `scripts/add_hbedit.py`（SKILL.md §9）
 
 ## ほかのスキルとの連携
 

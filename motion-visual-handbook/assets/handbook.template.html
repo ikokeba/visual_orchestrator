@@ -483,7 +483,7 @@ li.on>.step-btn{animation:stepPop .55s cubic-bezier(.2,1.6,.4,1)}
 
 <div class="progress" aria-hidden="true"><i id="bar"></i></div>
 
-<div lang="ja" class="ja lay-__LAYOUT__" id="page" data-figside="__FIGSIDE__">
+<div lang="ja" class="ja lay-__LAYOUT__" id="page" data-figside="__FIGSIDE__" data-docid="__DOCID__">
 <header class="hero" id="hero"></header>
 
 <div class="shell" data-toc="__TOC__">
@@ -504,6 +504,7 @@ li.on>.step-btn{animation:stepPop .55s cubic-bezier(.2,1.6,.4,1)}
 <button class="toc-btn" id="toc-btn" type="button" aria-controls="toc" aria-expanded="false"><span>目次</span> <b id="toc-btn-count"></b></button>
 
 <script type="text/plain" id="md">__MD__</script>
+<!--__HBEDIT_HEAD__-->
 
 <script>
 window.MathJax={tex:{inlineMath:[]},svg:{fontCache:"global"},
@@ -1067,7 +1068,9 @@ if(document.getElementById("page").classList.contains("lay-wide")){
       let at=c;while(at.nextElementSibling&&at.nextElementSibling.matches("figure.viz.promoted"))at=at.nextElementSibling;f.classList.add("promoted");f.dataset.full="1";at.after(f);moved=true;
       if(!wf.children.length){c.classList.add("nofig");}else wf.classList.toggle("one",wf.children.length===1);});
     if(moved){numberFigs();dispatchEvent(new Event("resize"));}};
-  requestAnimationFrame(()=>requestAnimationFrame(promote));
+  // 編集モード（hbedit.js）が文章・図に番号を振るまで待つ（番号は「描いた直後の並び」で振る。置き直しが先に走ると、画面の幅や時機で番号がずれる）
+  window.__hbPromote=()=>requestAnimationFrame(()=>requestAnimationFrame(promote));
+  if(!window.__hbWait)window.__hbPromote();else setTimeout(()=>{if(window.__hbWait){window.__hbWait=false;window.__hbPromote()}},4000);
   numberFigs();}
 /* ---- フィードバック：図の右上のボタンで、どの図かを特定できる文面をコピーする ---- */
 const fbText=fig=>{const no=fig.querySelector(".viz-no").textContent,tt=fig.querySelector(".viz-title").textContent;
@@ -1180,3 +1183,4 @@ setTimeout(()=>{if(!window.__mj)$$(".math:not(.pre)",content).forEach(m=>{if(!m.
 if(location.hash){const t=document.getElementById(location.hash.slice(1));t&&setTimeout(()=>t.scrollIntoView(),60);}
 })();
 </script>
+<!--__HBEDIT__-->

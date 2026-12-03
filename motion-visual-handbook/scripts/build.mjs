@@ -19,6 +19,7 @@
  *     figside: auto              # wide のときの図の置き方。auto（既定：図を左・横に長い図は全幅）／left（図を左）／right（図を右）
  *     ---
  * - figs.js：図の登録だけを書く（add("節id",[{t,cap,svg|html,ext}]) か F["節id"]=[…]）。部品（S・T・B・A・chain・lineChart など）はテンプレートにある。
+ * - 編集モード：scripts/hbedit.js・hbedit.css を埋め込む（ページに「編集」ボタン。E キーでも入る）。外すときは --no-edit。
  * - --ext：embed.mjs の出力。<body> の先頭に入れる。diagram-design の図があれば、その書体の読み込みも足す。
  * - 題に文書の種類が無い・reader が無い・教示用でない型に手計算や確認問題がある、などは「注意:」として表示する（止めない）。
  * - 文書ID（front matter の docId、無ければ作業フォルダ名＋本文の場所のハッシュ）を振り、出力の隣に feedback-manifest.json（図と元ファイルの対応）を書き、
@@ -107,6 +108,19 @@ put("__FIGSIDE__", figside);
 const tocSide = ["right", "left", "off"].includes(meta.toc) ? meta.toc : "right";
 if (meta.toc && tocSide !== meta.toc) warn.push(`toc は right・left・off のどれか（「${meta.toc}」は使えない）。今回は right にする`);
 put("__TOC__", tocSide);
+put("__DOCID__", docId);
+// 編集モード（hbedit.js・hbedit.css）：直したことの記録（#hb-edits）と、保存のための元の姿（#hb-snap）を本文の直後に、編集の本体を最後に入れる。--no-edit で外す
+{
+  const noEdit = argv.includes("--no-edit");
+  const css = readFileSync(join(SKILL, "scripts/hbedit.css"), "utf8"), js = readFileSync(join(SKILL, "scripts/hbedit.js"), "utf8");
+  if (/<\/script/i.test(js)) { console.error("hbedit.js に </script が含まれている"); process.exit(1); }
+  const snap = `<script id="hb-snap">(function(){var e=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")};var k=[].slice.call(document.body.childNodes);
+window.__hbSnap={html:[].slice.call(document.documentElement.attributes).filter(function(a){return !/^(data-theme|class|style)$/.test(a.name)}).map(function(a){return " "+a.name+'="'+a.value.replace(/"/g,"&quot;")+'"'}).join(""),
+head:[].slice.call(document.head.children).filter(function(n){return /^(META|TITLE|STYLE|LINK|TEMPLATE)$/.test(n.tagName)}).map(function(n){return n.outerHTML}).join(""),
+body:k.map(function(n){return n.nodeType===1?n.outerHTML:n.nodeType===3?e(n.textContent):n.nodeType===8?"<!--"+n.data+"-->":""}),logAt:k.indexOf(document.getElementById("hb-edits"))};})();</script>`;
+  put("<!--__HBEDIT_HEAD__-->", noEdit ? "" : `<!-- 編集モード（scripts/hbedit.js・hbedit.css）：直したことの記録と、保存のための元の姿（描く前の HTML）を控える。__hbWait は、図の置き直しを番号を振るまで待たせる -->\n<script>window.__hbWait=true;</script>\n<style id="hb-ed-css">\n${css}</style>\n<script type="application/json" id="hb-edits">[]</script>\n${snap}`);
+  put("<!--__HBEDIT__-->", noEdit ? "" : `<script id="hb-edit">\n${js}</script>`);
+}
 if (exts) {
   t = t.replace('<div class="progress"', exts + '<div class="progress"');
   if (exts.includes('data-ext-src="diagram-design"')) {
