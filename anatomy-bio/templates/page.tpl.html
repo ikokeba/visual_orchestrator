@@ -1,0 +1,422 @@
+<title>MS-PTT 人体モデル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* 1枚のカード：見出しと操作 → 場面（左右に名札の列）＋モニター → 読み値 → ツアーの帯 → 説明 */
+:root{
+  --bg:#eef0f2; --card:#fbfbfa; --stage:#e9edf0; --stage2:#f7f8f9; --ink:#1f2328; --sub:#626a73; --line:#d6dbe0; --accent:#b8322c; --lit:#d9472f;
+  --ecg:#2f9e5b; --ear:#1f86b8; --fin:#b9870f; --tag:#ffffff;
+  --font-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141618;--card:#1d2023;--stage:#23272b;--stage2:#2b3035;--ink:#e9ecef;--sub:#a1a9b1;--line:#363b40;--accent:#ee7a70;--lit:#ff7a5c;--ecg:#5ee08f;--ear:#5cc6f2;--fin:#f3c54e;--tag:#262a2e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141618;--card:#1d2023;--stage:#23272b;--stage2:#2b3035;--ink:#e9ecef;--sub:#a1a9b1;--line:#363b40;--accent:#ee7a70;--lit:#ff7a5c;--ecg:#5ee08f;--ear:#5cc6f2;--fin:#f3c54e;--tag:#262a2e;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.7;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.card{max-width:1600px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;display:grid;overflow:hidden}
+.card>*{min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between;padding:16px 18px 12px}
+.head h1{margin:0;font-size:19px;font-weight:700;text-wrap:balance}
+.hint{margin:2px 0 0;color:var(--sub);font-size:13px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer}
+button:focus-visible,#map:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-top:1px solid var(--line)}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);aspect-ratio:16/10;width:100%}   /* 高さは fit.js が画面に合わせて決める */
+.selw{font-size:13px;color:var(--sub);display:inline-flex;gap:6px;align-items:center}.selw select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:3px 8px}
+.zbar{position:absolute;z-index:4;display:flex;gap:4px}.zbar button{padding:2px 8px;font-size:12px;background:color-mix(in srgb,var(--card) 85%,transparent)}
+#zbar3{left:12px;bottom:12px}.mon,.flow{position:relative}.mon .zbar,.flow .zbar{right:14px;top:6px}
+.stage.cinema .zbar button{background:rgba(14,20,28,.8);color:#e8eef5;border-color:#2f3a46}
+.stage.plate{background:var(--stage2)}
+.camcheck{position:absolute;left:12px;top:10px;z-index:3;font-size:12px;line-height:1.5;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;pointer-events:none;max-width:calc(100% - 24px)}
+@media (max-width:640px){.camcheck{font-size:11px;line-height:1.35;padding:4px 7px}}
+.camcheck .pkg{color:var(--sub);margin-bottom:2px}.camcheck i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}.camcheck b{font-weight:600;margin-right:4px}
+.stage.cinema .camcheck{background:rgba(6,12,20,.78);color:#dfe6ee;border-color:#243041}
+.stage.cinema{background:#020812;--ink:#e8eef5;--sub:#8b98a8;--line:#2f3a46;--tag:rgba(14,20,28,.82);--lit:#ffb25c}
+.stage.cinema::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.6))}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#ov .tag{pointer-events:auto;cursor:pointer}
+.zoom{position:absolute;right:12px;bottom:12px;width:22%;aspect-ratio:1;border:2px solid var(--ink);border-radius:50%;pointer-events:auto;cursor:zoom-in;display:block;box-shadow:0 0 0 4px color-mix(in srgb,var(--card) 70%,transparent)}
+.zoom:hover,.zoom:focus-visible{border-color:var(--accent);outline:none}
+.zoomcap{position:absolute;right:12px;bottom:calc(12px + 22% + 4px);font-size:11.5px;color:var(--sub);background:color-mix(in srgb,var(--card) 85%,transparent);padding:0 6px;border-radius:4px}
+.side{border-left:1px solid var(--line);display:grid;align-content:start;gap:0}
+@media (max-width:900px){.side{border-left:0;border-top:1px solid var(--line)}}
+.mon{background:#08120f;margin:12px;border-radius:8px;padding:8px 8px 4px}
+.mon svg{display:block;width:100%;height:auto}
+.flow{padding:4px 12px 10px}.ft{font-size:12px;color:var(--sub);margin:0 4px 4px}
+#flow{display:block;width:100%;height:auto;background:var(--stage2);border:1px solid var(--line);border-radius:8px}
+.dial{display:grid;gap:4px;padding:4px 16px 12px}
+.dial label{font-size:12px;color:var(--sub)}
+#map{width:100%;accent-color:var(--accent)}
+.read{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.read div{padding:8px 14px;border-bottom:1px solid var(--line);display:grid}
+.read div:nth-child(odd){border-right:1px solid var(--line)}
+.read span{font-size:12px;color:var(--sub)}
+.read b{font-family:var(--font-mono);font-weight:500;font-size:21px;font-variant-numeric:tabular-nums}
+.read small{font-family:var(--font-body);font-size:12px;color:var(--sub);font-weight:400;margin-left:4px}
+.k-pat b{color:var(--fin)} .k-ptt b{color:var(--ear)}
+.tour[hidden]{display:none}
+.tour{border-top:1px solid var(--line);padding:10px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tour p{margin:0;flex:1 1 320px;font-size:14px}
+.tour .n{font-family:var(--font-mono);font-size:12px;color:var(--sub)}
+.list{display:none;border-top:1px solid var(--line);padding:8px 18px;font-size:13px}
+.list ol{margin:0;padding-left:1.2em;columns:2;column-gap:24px}
+@media (max-width:640px){.list.on{display:block}.list ol{columns:1}}
+.sheet{padding:14px 18px 16px;border-top:1px solid var(--line)}.sheet h2{font-size:14px;margin:0 0 2px}.sheet p{margin:0;font-size:12.5px;color:var(--sub)}.sheet button{font:inherit;font-size:12.5px;min-height:32px;margin-left:10px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.sheetsv{overflow-x:auto;margin-top:8px}.sheetsv svg{min-width:1240px;width:100%;height:auto;display:block}
+.cap{padding:12px 18px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);display:grid;gap:6px}
+.cap p{margin:0;max-width:90ch}
+.load{position:absolute;inset:auto 0 50% 0;text-align:center;color:var(--sub);font-size:13px}
+.card.layout .zoom,.card.layout .zoomcap,.card.layout [hidden]{display:none!important}
+.credits{margin:0;padding:8px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);line-height:1.6;overflow-wrap:anywhere}.credits a{color:inherit}
+.localonly{margin:0;padding:8px 18px;background:#fff3cd;color:#5c4400;font-size:13px;font-weight:600}
+</style>
+
+<article class="card" aria-labelledby="t">
+  <div class="head">
+    <div>
+      <h1 id="t">脈は心臓から耳と指へ、違う時刻に届く</h1>
+      <p class="hint">左右にドラッグで回る。右ドラッグで動かし、ホイールかピンチで拡大する。血圧のつまみで脈の速さが変わる。時間は 0.25 倍速。</p>
+    </div>
+    <div class="ctl">
+      <label class="selw">場所と姿勢 <select id="place" aria-label="場所と姿勢"></select></label>
+      <span class="seg" role="group" aria-label="見た目"><button type="button" data-look="screen" aria-pressed="true">画面用</button><button type="button" data-look="plate" aria-pressed="false">図版用</button><button type="button" data-look="cinema" aria-pressed="false">映像用</button></span>
+      <button type="button" id="notes" aria-pressed="true">注記</button>
+      <button type="button" id="play" aria-pressed="true">一時停止</button>
+      <button type="button" id="tourBtn">解説を見る</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="stage" id="stage"><div class="zbar" id="zbar3"><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">−</button><button type="button" id="zr" aria-label="元の見え方に戻す">戻す</button></div><div class="camcheck" id="camcheck" hidden aria-live="polite"></div>
+      <canvas id="gl" aria-label="人体の模型。心臓から全身の動脈へ脈が広がる"></canvas>
+      <svg id="ov" aria-hidden="false"></svg>
+      <a class="zoom" id="zoom" href="https://claude.ai/artifact/4RshnsBTWMSZZFuqAFbbRP#mode=finger&amp;hr=70&amp;sa=97" target="_blank" rel="noopener" aria-label="指先の組織の図（SpO2 の仕組み）を開く"></a><div class="zoomcap" id="zoomcap">拡大：指先クリップ（押すと組織の図へ）</div>
+      <div class="load" id="load">人体モデルを読み込み中…</div>
+    </div>
+    <aside class="side" aria-label="モニターと血圧">
+      <div class="mon"><svg id="mon" viewBox="0 0 280 190" role="img" aria-label="ECG・耳・指の波形と PAT・PTT"></svg></div>
+      <div class="dial"><label for="map">平均血圧 MAP（つまみ）</label><input id="map" type="range" min="70" max="130" step="1" value="93"></div>
+      <div class="flow"><div class="ft">血の流れ（肘の上の拡大、0.25 倍速）</div><svg id="flow" viewBox="0 0 280 150" role="img" aria-label="上腕動脈と上腕静脈を切り開いた拡大。赤血球の粒の動き"></svg></div>
+      <div class="read">
+        <div><span>平均血圧 MAP</span><b id="vMap">93<small>mmHg</small></b></div>
+        <div class="k-pat"><span>PAT（R 波→指）</span><b id="vPat">—<small>ms</small></b></div>
+        <div class="k-ptt"><span>PTT（耳→指）</span><b id="vPtt">—<small>ms</small></b></div>
+        <div><span>耳への到着</span><b id="vEar">—<small>ms</small></b></div>
+      </div>
+    </aside>
+  </div>
+  <div class="list" id="list"><ol id="listOl"></ol></div>
+  <div class="tour" id="tour" hidden><span class="n" id="tourN"></span><p id="tourP" aria-live="polite"></p><button type="button" id="prev">前へ</button><button type="button" id="next">次へ</button><button type="button" id="close">閉じる</button></div>
+  <div class="sheet" id="sheet" hidden><h2>カメラの配置：3 面図と一覧表</h2><p>3 つの図は同じ縮尺の正投影です。距離は立体での値（2 点を結んだ長さ）です。<button type="button" id="sheetdl">SVG を保存</button></p><div class="sheetsv" id="sheetsv"></div></div>
+  <p class="credits" id="credits"></p>
+  <div class="cap">
+    <p>胸の電極が心電図の R 波を、耳たぶと人差し指のクリップが脈の立ち上がりを捉える。PAT には心臓が血を押し出すまでの前駆出期（PEP 90 ms）が含まれ、2か所の差である PTT では消える。血圧が上がると血管の壁が硬くなり、脈波が速く伝わり、PTT が縮む。</p>
+    <p>模式図。動脈の形と経路は解剖モデルの実測で、各点への到着時刻は大動脈の根元からの最短経路と区間ごとの脈波の速さ（Moens–Korteweg の式、壁の硬さの血圧依存は Hughes ら 1979、ζ = 0.017 /mmHg）から計算した。外頸動脈とその枝はモデルに無いため、耳への経路は内頸動脈の最寄り点から耳たぶまでを直線の枝で近似した。値は健常成人の代表値で、個人差が大きい。血管の太さの変化は誇張している（細い動脈で約 20 倍）。赤血球の粒は大きさを誇張し、血流の速さは上腕動脈で平均 10 cm/s・最大 55 cm/s、上腕静脈で 5 cm/s の代表値とした。</p>
+    <p>検証：同じプロジェクトの血圧シミュレータの解析では、公開データ（PhysioNet Pulse Transit Time PPG、座位21人）の PAT の実測が約 212 ms で、この図の 221 ms との差は約 4 %。PTT の血圧への感度は、この図が 0.85 %/mmHg、ハンドグリップ・寒冷昇圧の実測（Graphene Bioimpedance ほか）が 0.8〜2.2 %/mmHg で、範囲の下の端に入る。</p>
+    <p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 見せ方は BodyVista（MIT）を参考にした。</p>
+  </div>
+</article>
+
+<script>%%FIT%%</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
+import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
+import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
+import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
+%%PROPS3D%%
+const META=%%META%%;
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// ---------- 生理モデル ----------
+const ZETA=0.017, PEP=90, HR=70, TB=60000/HR, SCALE=0.25;
+let mapT=93, map=93, playing=!reduce, tReal=TB*3, visible=true, notesOn=true, look="screen";
+const sOf=m=>Math.exp(-ZETA*(m-93)/2);          // 到着時刻の倍率（全区間で同じ）
+const h=x=>x>0?x*x*Math.exp(-x):0, fRaw=t=>h(t/38)+0.34*h((t-95)/52)+0.06*h((t-260)/40);
+let FMAX=0;for(let t=0;t<600;t++)FMAX=Math.max(FMAX,fRaw(t));
+const f=t=>fRaw(t)/FMAX;
+const pulse=(t,d)=>{let s=0;const k1=Math.floor((t-d)/TB);for(let k=Math.max(0,k1-1);k<=k1;k++)s+=f(t-k*TB-d);return Math.min(1.2,s)};
+const ecgRaw=x=>{const g=(m,a,w)=>a*Math.exp(-(((x-m)/w)**2));return g(-160,.12,22)+g(-22,-.09,7)+g(0,1,9)+g(24,-.22,8)+g(250,.3,45)};
+const ecg=t=>{const ph=((t%TB)+TB)%TB;return ecgRaw(ph>TB-300?ph-TB:ph)};
+const model=()=>{const s=sOf(map);return{tf:META.tauFinger*s,te:META.tauEar*s,PAT:PEP+META.tauFinger*s,PTT:(META.tauFinger-META.tauEar)*s,s}};
+// ---------- 3D ----------
+const cv=$("gl"), stage=$("stage");
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.autoClear=false;
+let COMP=null;
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(22,1.6,0.1,20), zcam=new THREE.PerspectiveCamera(20,1,0.01,5);
+const hemi=new THREE.HemisphereLight(0xffffff,0x8a8f96,1.1), key=new THREE.DirectionalLight(0xffffff,1.6), rim=new THREE.DirectionalLight(0xcfe0ff,0.7);
+key.position.set(-1.2,2.2,2.4);rim.position.set(1.5,1.2,-2);scene.add(hemi,key,rim);
+const grad=(()=>{const d=new Uint8Array([60,120,185,245]);const t=new THREE.DataTexture(d,4,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const U={uT:{value:0},uPEP:{value:PEP},uTB:{value:TB},uS:{value:1},uK:{value:1.0},uFMAX:{value:FMAX}};
+const glslPulse=`uniform float uT,uPEP,uTB,uS,uK,uFMAX; attribute float _tau; attribute float _rad; varying float vP; varying float vSince;
+float hh(float x){return x>0.0?x*x*exp(-x):0.0;}
+float ff(float t){return (hh(t/38.0)+0.34*hh((t-95.0)/52.0)+0.06*hh((t-260.0)/40.0))/uFMAX;}
+float pulseAt(float d){float k1=floor((uT-d)/uTB);float s=0.0;for(int i=0;i<2;i++){float k=k1-float(i);s+=ff(uT-k*uTB-d);}return min(1.2,s);}`;
+function arteryMat(kind){
+  const m=kind==="plate"?new THREE.MeshToonMaterial({color:0xc7363a,gradientMap:grad}):new THREE.MeshStandardMaterial({color:0xc23a3a,roughness:.42,metalness:0});
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+    sh.vertexShader=glslPulse+"\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+      float d=uPEP+_tau*uS; vP=pulseAt(d); vSince=mod(uT-d,uTB);
+      float amp=uK*min(_rad,3.5)*0.001*0.9; transformed+=objectNormal*amp*vP;`);
+    sh.fragmentShader="varying float vP; varying float vSince;\n"+sh.fragmentShader.replace("#include <dithering_fragment>",`#include <dithering_fragment>
+      ${kind==="cinema"?`float w=exp(-pow((vSince-22.0)/30.0,2.0));gl_FragColor.rgb=gl_FragColor.rgb*0.55+vec3(1.0,0.32,0.2)*(0.3+0.2*vP)+vec3(1.0,0.55,0.35)*w*0.8;`:`float lit=step(vSince,70.0)*0.65; gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.0,0.5,0.38),lit);`}`)};
+  m.customProgramCacheKey=()=>"art-"+kind; return m}
+function rimSkin(base,edge,a0,a1){base.transparent=true;base.depthWrite=false;base.side=THREE.FrontSide;
+  base.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <dithering_fragment>",`#include <dithering_fragment>
+    float rim=1.0-abs(dot(normalize(normal),normalize(vViewPosition)));float e=pow(rim,2.6);
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(${edge.map(x=>x.toFixed(3)).join(",")}),e*0.85);gl_FragColor.a=${a0.toFixed(2)}+${a1.toFixed(2)}*e;`)};
+  base.customProgramCacheKey=()=>"rim"+edge.join();return base}
+const MATS={
+  screen:{skin:rimSkin(new THREE.MeshStandardMaterial({color:0xeadbcd,roughness:.7}),[0.62,0.50,0.43],0.10,0.55),art:arteryMat("screen"),vein:new THREE.MeshStandardMaterial({color:0x3d68bd,roughness:.45}),heart:new THREE.MeshStandardMaterial({color:0xb34a42,roughness:.5}),dev:new THREE.MeshStandardMaterial({color:0xd7dde2,roughness:.35}),led:new THREE.MeshBasicMaterial({color:0x1d8c4c})},
+  cinema:{skin:rimSkin(new THREE.MeshStandardMaterial({color:0x1a2836,roughness:.4}),[0.45,0.78,1.0],0.03,0.62),art:arteryMat("cinema"),vein:new THREE.MeshStandardMaterial({color:0x0e1e4a,roughness:.35,emissive:0x1a3cff,emissiveIntensity:.35}),heart:new THREE.MeshStandardMaterial({color:0x5a0d10,roughness:.4,emissive:0xff2a1a,emissiveIntensity:.6}),dev:new THREE.MeshStandardMaterial({color:0x3a434e,roughness:.3,metalness:.6}),led:new THREE.MeshBasicMaterial({color:0x1d8c4c})},
+  plate:{skin:rimSkin(new THREE.MeshToonMaterial({color:0xf3e7da,gradientMap:grad}),[0.40,0.31,0.26],0.08,0.85),art:arteryMat("plate"),vein:new THREE.MeshToonMaterial({color:0x3b6cc0,gradientMap:grad}),heart:new THREE.MeshToonMaterial({color:0xb45f55,gradientMap:grad}),dev:new THREE.MeshToonMaterial({color:0xc9d0d6,gradientMap:grad}),led:new THREE.MeshBasicMaterial({color:0x1d8c4c})}
+};
+const LEDON=new THREE.MeshBasicMaterial({color:0x66ffaa});
+const CLIP=new THREE.MeshStandardMaterial({color:0x9fb3c4,roughness:.25,transparent:true,opacity:.45,depthWrite:false});
+let body, skel, bones={}, meshes={}, devices=[], leds={};
+const b64=t=>Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)).buffer;
+const gltf=await fetch("data/body.glb.txt").then(r=>r.text()).then(t=>new GLTFLoader().parseAsync(b64(t),"")).catch(e=>{$("load").textContent="読み込めませんでした（"+e.message+"）";throw e});
+body=gltf.scene; scene.add(body);
+body.traverse(o=>{if(o.isBone)bones[o.name]=o; if(o.isSkinnedMesh){o.geometry.computeVertexNormals();o.frustumCulled=false;meshes[o.name]=o;skel=o.skeleton}});
+const B=n=>bones[n]||bones[n.replace(".","")]||bones[n.replace(".","_")];
+const OUT={}; // 図版用の輪郭（裏面を少し太らせる）
+function outlineFor(mesh,color,w){const m=new THREE.MeshBasicMaterial({color,side:THREE.BackSide});m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>\ntransformed+=objectNormal*${w.toFixed(4)};`)};
+  const o=new THREE.SkinnedMesh(mesh.geometry,m);o.bind(mesh.skeleton,mesh.bindMatrix);o.frustumCulled=false;o.visible=false;mesh.parent.add(o);return o}
+OUT.heart=outlineFor(meshes.heart,0x4a1a18,0.0012);OUT.veins=outlineFor(meshes.veins,0x16305e,0.0007);
+meshes.skin.renderOrder=5;if(meshes.joints)meshes.joints.renderOrder=4;
+// センサー：骨の子として付ける
+scene.updateMatrixWorld(true);
+function attach(boneName,pos,obj){const b=B(boneName);obj.traverse(o=>{if(o.isMesh&&!o.userData.led)o.userData.dev=true});const v=new THREE.Vector3(...pos);b.worldToLocal(v);obj.position.copy(v);b.add(obj);devices.push(obj);return obj}
+const A=META.anchors, dm=()=>MATS[look].dev;
+for(const k of ["elRA","elLA","elLL"]){const g=new THREE.Group();const d=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.004,32),dm());d.rotation.x=Math.PI/2;g.add(d);const s=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,.008,16),new THREE.MeshStandardMaterial({color:0x5d6670}));s.rotation.x=Math.PI/2;s.position.z=.005;g.add(s);attach(A[k].bone,A[k].pos,g)}
+{const g=new THREE.Group();const c=new THREE.Mesh(new THREE.BoxGeometry(.01,.018,.016),CLIP);g.add(c);const l=new THREE.Mesh(new THREE.SphereGeometry(.003,12,8),MATS.screen.led);l.userData.led=true;l.position.set(-.007,0,0);g.add(l);leds.ear=l;attach("head",A.ear.pos,g);g.traverse(o=>{if(o.isMesh&&o.material===CLIP)o.userData.dev=false})}
+{const g=new THREE.Group();const c=new THREE.Mesh(new THREE.BoxGeometry(.024,.028,.022),CLIP);g.add(c);const l=new THREE.Mesh(new THREE.SphereGeometry(.0035,12,8),MATS.screen.led);l.userData.led=true;l.position.set(0,0,.012);g.add(l);leds.finger=l;attach("finger.R",A.finger.pos,g);g.traverse(o=>{if(o.isMesh&&o.material===CLIP)o.userData.dev=false})}
+const PINS=[["heart","1","心臓"],["aorta","2","大動脈"],["carotid","3","総頸動脈"],["brachial","4","上腕動脈"],["radial","5","橈骨動脈"],["elRA","6","胸の電極（ECG）"],["ear","7","耳クリップ（PPG）"],["finger","8","指先クリップ（PPG）"]];
+// 関節の位置（いまの姿勢）。3 面図で体の外形を描くのに使う
+const JB={head:"head",crown:"head",neck:"neck",thorax:"chest",lumbar:"spine",pelvis:"hips","shoulder.R":"upper_arm.R","shoulder.L":"upper_arm.L","elbow.R":"forearm.R","elbow.L":"forearm.L","wrist.R":"hand.R","wrist.L":"hand.L","hip.R":"thigh.R","hip.L":"thigh.L","knee.R":"shin.R","knee.L":"shin.L","ankle.R":"shin.R","ankle.L":"shin.L"},jointObj={};
+for(const k in JB){if(!META.joints[k]||!B(JB[k]))continue;const o=new THREE.Object3D();attach(JB[k],META.joints[k],o);jointObj[k]=o;devices.pop()}
+window.jointPos=()=>{body.updateMatrixWorld(true);const J={};for(const k in jointObj)J[k]=jointObj[k].getWorldPosition(new THREE.Vector3());return J};
+const pinObj={};for(const [k] of PINS){const o=new THREE.Object3D();attach(A[k].bone,A[k].pos,o);pinObj[k]=o;devices.pop()}
+const SOLID={};
+function applyLook(){const M=MATS[look];meshes.skin.material=M.skin;if(meshes.joints){meshes.joints.material=M.skin}meshes.arteries.material=M.art;meshes.veins.material=M.vein;meshes.heart.material=M.heart;
+  for(const d of devices)d.traverse(o=>{if(o.isMesh&&o.userData.dev&&o.geometry.parameters&&o.geometry.parameters.radiusTop!==.005)o.material=M.dev});
+  /* 血管を見せないとき（CFG.vessels=false。配置の説明の既定）：動脈・静脈・心臓を隠し、肌を不透明にする */
+  if(CFG.vessels===false){const S=SOLID[look]||(SOLID[look]=look==="plate"?new THREE.MeshToonMaterial({color:0xf3e7da,gradientMap:grad}):new THREE.MeshStandardMaterial({color:look==="cinema"?0x2a3a4c:0xe3d2c3,roughness:.7}));meshes.skin.material=S;if(meshes.joints)meshes.joints.material=S;for(const k of ["arteries","veins","heart"])meshes[k].visible=false;for(const d of devices)d.visible=false}
+  for(const k in OUT)OUT[k].visible=look==="plate"&&CFG.vessels!==false;stage.classList.toggle("plate",look==="plate");stage.classList.toggle("cinema",look==="cinema");hemi.intensity=look==="plate"?1.5:look==="cinema"?.45:1.1;key.intensity=look==="cinema"?.8:1.6;rim.intensity=look==="cinema"?2.2:.7;rim.color.set(look==="cinema"?0x6fa0ff:0xcfe0ff);
+  scene.background=look==="cinema"?new THREE.Color(0x020812):null;if(typeof PM!=="undefined"){PM.seat.color.set(look==="cinema"?0x2c3a4a:0x8c96a3);PM.floor.color.set(look==="cinema"?0x16202b:0xb9c0c8);PM.frame.color.set(look==="cinema"?0x3a4552:0x6c7682);PM.seatDark.color.set(look==="cinema"?0x223040:0x5f6873)}DUST.visible=look==="cinema";
+  if(look==="cinema"&&!COMP){COMP=new EffectComposer(R);COMP.addPass(new RenderPass(scene,cam));COMP.addPass(new UnrealBloomPass(new THREE.Vector2(512,320),.55,.45,.8));COMP.addPass(new OutputPass());fit()}
+  R.toneMapping=look==="cinema"?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;draw()}
+// 映像用の微粒子
+const DUST=(()=>{const N=700,pp=new Float32Array(N*3);for(let i=0;i<N;i++){pp[i*3]=(Math.random()-.5)*3;pp[i*3+1]=Math.random()*2;pp[i*3+2]=(Math.random()-.5)*2.4}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pp,3));const d=new THREE.Points(g,new THREE.PointsMaterial({color:0x6f9fe0,size:.006,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));d.visible=false;scene.add(d);return d})();
+// ---------- 姿勢 ----------
+const POSES=META.poses, VIEWS=META.views;
+const CHILD={hips:"spine",neck:"head","upper_arm.R":"forearm.R","forearm.R":"hand.R","hand.R":"finger.R","upper_arm.L":"forearm.L","forearm.L":"hand.L","hand.L":"finger.L","thigh.R":"shin.R","shin.R":"foot.R","thigh.L":"shin.L","shin.L":"foot.L"};
+const CHAIN=Object.keys(CHILD);  // 親から順
+const rest={};for(const n of CHAIN)rest[n]=B(n).quaternion.clone();
+function targetQuats(name){const save={};for(const n of CHAIN)save[n]=B(n).quaternion.clone();for(const n of CHAIN)B(n).quaternion.copy(rest[n]);body.updateMatrixWorld(true);const out={};
+  for(const n of CHAIN){const b=B(n),c=B(CHILD[n]);const tgt=POSES[name][n];if(!tgt){out[n]=b.quaternion.clone();continue}
+    const p0=b.getWorldPosition(new THREE.Vector3()),p1=c.getWorldPosition(new THREE.Vector3());const d=p1.sub(p0).normalize();const q=new THREE.Quaternion().setFromUnitVectors(d,new THREE.Vector3(...tgt).normalize());
+    const wq=b.getWorldQuaternion(new THREE.Quaternion());const pq=b.parent.getWorldQuaternion(new THREE.Quaternion());b.quaternion.copy(pq.invert().multiply(q.multiply(wq)));b.updateMatrixWorld(true);out[n]=b.quaternion.clone()}
+  for(const n of CHAIN)B(n).quaternion.copy(save[n]);body.updateMatrixWorld(true);return out}
+const PQ={};for(const k in POSES)PQ[k]=targetQuats(k);
+// ---------- 場所の小道具（模式）：場所ごとに1つの組 ----------
+const PLACES=META.places;const PG={};
+const PM={seat:new THREE.MeshStandardMaterial({color:0x8c96a3,roughness:.85,transparent:true,opacity:.55,depthWrite:false}),
+  frame:new THREE.MeshStandardMaterial({color:0x6c7682,roughness:.5}),
+  seatDark:new THREE.MeshStandardMaterial({color:0x5f6873,roughness:.8,transparent:true,opacity:.6,depthWrite:false}),   /* 取り込んだモデルの暗い部分（体が透けて見えるように） */
+  wheel:new THREE.MeshStandardMaterial({color:0x3a414a,roughness:.45,transparent:true,opacity:.85}),
+  floor:new THREE.MeshStandardMaterial({color:0xb9c0c8,roughness:.9,transparent:true,opacity:.35,depthWrite:false}),
+  desk:new THREE.MeshStandardMaterial({color:0xc9b79c,roughness:.7,transparent:true,opacity:.6,depthWrite:false}),
+  screen:new THREE.MeshStandardMaterial({color:0x20262e,roughness:.3,metalness:.3,emissive:0x2a4a7a,emissiveIntensity:.35})};
+function buildProps(list,g){for(const p of list){let m;
+  if(p.type==="box"){m=new THREE.Mesh(new RoundedBox(p.size),PM[p.kind]);const [ex,ey,ez]=p.basis.map(v=>new THREE.Vector3(...v));m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex,ey,ez));m.position.set(...p.pos)}
+  else if(p.type==="wheel"){m=new THREE.Group();const t=new THREE.Mesh(new THREE.TorusGeometry(p.r,p.tube,16,72),PM.wheel);m.add(t);
+    for(const a of [0,Math.PI,-Math.PI/2]){const s=new THREE.Mesh(new THREE.BoxGeometry(p.r,p.tube*1.1,p.tube*.7),PM.wheel);s.position.set(Math.cos(a)*p.r/2,Math.sin(a)*p.r/2,0);s.rotation.z=a;m.add(s)}
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(p.r*.28,p.r*.28,p.tube*2.2,32),PM.wheel);hub.rotation.x=Math.PI/2;m.add(hub);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(...p.normal));m.position.set(...p.pos)}
+  else if(p.type==="cyl"){const a=new THREE.Vector3(...p.a),b=new THREE.Vector3(...p.b);m=new THREE.Mesh(new THREE.CylinderGeometry(p.r,p.r,a.distanceTo(b),20),PM[p.kind]);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize())}
+  m.userData.builtin=p.kind;g.add(m)}}
+for(const k in PLACES){const g=new THREE.Group();g.visible=false;scene.add(g);buildProps(PLACES[k].props,g);PG[k]=g}
+const props={get visible(){return PG[pose]?PG[pose].visible:false},set visible(v){for(const k in PG)PG[k].visible=k===pose&&v}};
+function RoundedBox([x,y,z]){const g=new THREE.BoxGeometry(x,y,z,1,1,1);return g}
+// ---------- カメラ：本体・光軸・視野・寸法（共通の部品 props3d。定義は mm で渡す） ----------
+const CFG=%%CFG%%;
+/* 配置の数値（距離・角度）は、頼まれたときだけ出す。CFG.measure: "none"（既定）／"dims"（図に寸法、左上に値）／"full"（さらに 3 面図と一覧表） */
+const MEAS=["dims","full"].includes(CFG.measure)?CFG.measure:"none";
+const P3=createProps3D(THREE,{unit:"mm"}),MM=a=>a.map(v=>v*1000);
+const floorOf=pk=>{const f=(PLACES[pk].props||[]).filter(p=>p.kind==="floor"&&p.type==="box");return f.length?Math.max(...f.map(p=>p.pos[1]+p.size[1]/2)):0};
+const eyeOf=pk=>{const E=PLACES[pk].eyes||[];return E.length?E.reduce((a,e)=>a.map((v,i)=>v+e[i]/E.length),[0,0,0]):null};
+const CAMV={};
+// 取り込んだ 3D モデル（kit/simready）。色は抜き、座席・枠と同じ材質で描く
+const AOBJ={};for(const k in (CFG.assets||{})){const g=await new GLTFLoader().parseAsync(b64(CFG.assets[k].b64),"");AOBJ[k]={object:g.scene,meta:CFG.assets[k].meta}}
+for(const pk in PLACES){CAMV[pk]=[];const eyeC=eyeOf(pk),fl=floorOf(pk);for(const c of PLACES[pk].cams||[]){const P=new THREE.Vector3(...c.pos);
+  const spec={kind:"camera",id:c.name,pos:MM(c.pos),look_at:MM(c.aim),dist_to:eyeC?MM(eyeC):null,fov:{h:c.hfov,v:c.vfov},range:c.range*1000,res:c.res,color:c.color||"#37c871",label_ja:c.label,short_ja:c.short||c.name.toUpperCase(),dims:MEAS==="none"?[]:(c.dims||["distance","elev"]),dist_label:"目まで"};
+  const g=P3.build(spec,{floor:fl*1000,facing:[0,0,1]});PG[pk].add(g);if(g.userData.extras)PG[pk].add(g.userData.extras);
+  // 目が視野に入るか（両目とも、水平・垂直の半画角と届く距離で判定）
+  const inv=g.quaternion.clone().invert();const res=(PLACES[pk].eyes||[]).map(e=>{const q=new THREE.Vector3(...e).sub(P).applyQuaternion(inv);return {ok:q.z>0&&Math.abs(Math.atan2(q.x,q.z))<c.hfov*Math.PI/360&&Math.abs(Math.atan2(q.y,q.z))<c.vfov*Math.PI/360&&q.length()<c.range,d:q.length()}});
+  const info=eyeC?P3.cameraInfo({pos:MM(c.pos),aim:MM(c.aim),fov:{h:c.hfov,v:c.vfov},range:c.range*1000,res:c.res},{pos:MM(eyeC),facing:[0,0,1]}):null;
+  CAMV[pk].push({c,ok:res.length&&res.every(r=>r.ok),d:res.length?res.reduce((a,r)=>a+r.d,0)/res.length:0,up:info?info.elev:0,spec,group:g,info,target_ja:"目"})}
+  // 依頼で足した小道具（build_page.py --scene。props3d の書き方、mm）。hide：組み込みの小道具を種類で隠す（"seat"・"wheel"・"frame"・"floor"）。cams:false で組み込みのカメラを全部隠す。cams:["dms"] のように名前を並べると、そのカメラだけ残す
+  const X=(CFG.extra||{})[pk];if(X){for(const m of [...PG[pk].children])if(m.userData&&m.userData.builtin&&(X.hide||[]).includes(m.userData.builtin))m.visible=false;
+    if(X.cams===false||Array.isArray(X.cams)){const keep=Array.isArray(X.cams)?X.cams:[];CAMV[pk]=CAMV[pk].filter(v=>{const on=keep.includes(v.c.name);if(!on){v.group.visible=false;if(v.group.userData.extras)v.group.userData.extras.visible=false}return on})}const byId={},rs=n=>Array.isArray(n)?P3.V(n):n==="eye"&&eyeC?P3.V(MM(eyeC)):byId[n]?byId[n].getWorldPosition(new THREE.Vector3()):null;
+    for(const d0 of X.props||[]){const d=d0.kind==="camera"?{...d0,dims:MEAS==="none"?[]:(d0.dims||["distance","elev"])}:d0;const g=P3.build(d,{resolve:rs,floor:fl*1000,facing:[0,0,1],asset:n=>AOBJ[n],assetMaterial:t=>t==="dark"?PM.seatDark:PM.seat});PG[pk].add(g);g.updateWorldMatrix(true,true);if(d.id)byId[d.id]=g;if(g.userData.extras)PG[pk].add(g.userData.extras);
+      if(d.kind==="camera"){const t=g.userData.target,info=t?P3.cameraInfo({...d,aim:null},{pos:[t.x*1000,t.y*1000,t.z*1000],facing:[0,0,1]}):null;CAMV[pk].push({c:{label:d.label_ja||d.id,color:"#"+P3.col(d.color||"ok").toString(16).padStart(6,"0"),hfov:(d.fov||{}).h,vfov:(d.fov||{}).v},ok:info?info.inView&&info.inRange:false,d:info?info.distance/1000:0,up:info?info.elev:0,spec:d,group:g,info,target_ja:"目"})}}}}
+// ---------- 3 面図と一覧表（カメラのある場所だけ）。体は関節を結んだ外形で描く ----------
+const SEG=[["pelvis","thorax",.14],["thorax","neck",.12],["shoulder.R","elbow.R",.05],["elbow.R","wrist.R",.04],["shoulder.L","elbow.L",.05],["elbow.L","wrist.L",.04],["hip.R","knee.R",.075],["knee.R","ankle.R",.055],["hip.L","knee.L",.075],["knee.L","ankle.L",.055],["pelvis","hip.R",.11],["pelvis","hip.L",.11],["thorax","shoulder.R",.08],["thorax","shoulder.L",.08]];
+function sheetSVG(){const L=CAMV[pose]||[];if(MEAS!=="full"||!L.length||!window.jointPos)return "";const J=window.jointPos(),hulls=[],ball=(c,r)=>{const o=[];for(let i=0;i<12;i++){const t=i*Math.PI/6;o.push([Math.cos(t),Math.sin(t),0],[Math.cos(t),0,Math.sin(t)],[0,Math.cos(t),Math.sin(t)])}return o.map(d=>c.clone().add(new THREE.Vector3(...d).multiplyScalar(r)))};
+  SEG.forEach(([a,b,r])=>{if(J[a]&&J[b])hulls.push({pts:[...ball(J[a],r),...ball(J[b],r)],color:"muted"})});
+  if(J.head)hulls.push({pts:ball(J.head,.02),color:"muted",head:{c:J.head.clone().lerp(J.crown||J.head,.45),r:.1},label_ja:""});
+  const objs=[];PG[pose].children.forEach(m=>{if(!m.visible)return;if(m.isMesh&&m.geometry&&!m.userData.spec){m.userData.spec={color:"muted"};objs.push(m)}else if(m.isMesh)objs.push(m);else if(m.userData&&m.userData.spec&&m.userData.kind!=="camera")objs.push(m)});
+  const e=eyeOf(pose);return P3.threeView({objects:objs,hulls,cams:L,targets:e?[{id:"eye",label_ja:"目",pos:new THREE.Vector3(...e)}]:[],floor:floorOf(pose)*1000,axes_names:{x:"左",y:"上",z:"前"},origin_ja:"座標は、立った姿勢の足もとの中央が原点です。x は本人から見て左、y は上、z は前です。距離は目（両目の中央）までの長さです。"})}
+function sheetDraw(){const box=$("sheet");if(!box)return;const svg=sheetSVG();box.hidden=!svg;if(svg)$("sheetsv").innerHTML=svg}
+window.__threeViewSVG=sheetSVG;addEventListener("DOMContentLoaded",()=>{});
+function camCheck(){const el=$("camcheck");if(!el)return;const L=CAMV[pose]||[];if(!L.length||MEAS==="none"){el.hidden=true;return}el.hidden=false;const pk=PLACES[pose].pkg;
+  el.innerHTML=(pk?`<div class="pkg">座席（SAE J1100 の定義）：座面の高さ H30 ${pk.H30} mm（乗用車 ${pk.range.H30[0]}〜${pk.range.H30[1]}）・背の角度 A40 ${pk.A40}°（${pk.range.A40[0]}〜${pk.range.A40[1]}）・座面の角度 ${pk.cushion}°（${pk.range.cushion[0]}〜${pk.range.cushion[1]}）</div>`:"")+L.map(v=>`<div><i style="background:${v.c.color||"#37c871"}"></i><b>${v.c.label}</b> 画角 ${v.c.hfov}°×${v.c.vfov}°・目まで ${Math.round(v.d*1000)} mm・${Math.abs(v.up)<.5?"水平":(v.up>0?"見上げ ":"見下ろし ")+Math.abs(v.up).toFixed(0)+"°"}　${v.ok?"両目が視野の中":"目が視野の外"}</div>`).join("")}
+let pose=CFG.start,from=null,to=PQ[PLACES[pose].pose],pt=1;for(const n of CHAIN)B(n).quaternion.copy(to[n]);
+function setPose(n){PX=0;PY=0;ZK=1;setTimeout(camCheck,0);setTimeout(sheetDraw,reduce?60:1100);pose=n;if($("place"))$("place").value=n;from={};for(const k of CHAIN)from[k]=B(k).quaternion.clone();to=PQ[PLACES[n].pose];pt=reduce?1:0;az=VIEWS[n].az;for(const k in PG)PG[k].visible=false;if(reduce)stepPose(0);frame();fit()}
+function stepPose(dt){if(pt>=1&&from===null)return;pt=Math.min(1,pt+dt/900);const e=pt<.5?2*pt*pt:1-((-2*pt+2)**2)/2;for(const k of CHAIN)B(k).quaternion.copy(from?from[k]:to[k]).slerp(to[k],from?e:1);if(PG[pose]&&pt>=.7)props.visible=true;if(pt>=1)from=null}
+// ---------- カメラ ----------
+let az=0,targetY=1.05,dist=6,cx=0,cz=0,ZK=1,PX=0,PY=0;
+function fit(){const w=stage.clientWidth,hgt=stage.clientHeight;if(!w)return;R.setSize(w,hgt,false);if(COMP)COMP.setSize(w,hgt);cam.aspect=w/hgt;
+  let span=VIEWS[pose];{const lo=floorOf(pose)-0.03,top=span.y+span.h/2;const cy=(CAMV[pose]||[]).map(v=>v.group.position.y),hi=Math.max(top,...cy.map(y=>y+0.2));if(PLACES[pose].props&&PLACES[pose].props.length&&(span.y-span.h/2>lo||hi>top))span={...span,h:hi-Math.min(lo,span.y-span.h/2),y:(hi+Math.min(lo,span.y-span.h/2))/2};}cx=span.cx||0;cz=span.cz||0;const side=(notesOn&&w>=640)?2*(Math.min(170,w*0.2)+44):24;const usable=Math.max(0.4,(w-side)/w);
+  const fov=THREE.MathUtils.degToRad(cam.fov);dist=Math.max(span.h/2/Math.tan(fov/2),span.w/2/Math.tan(fov/2)/(cam.aspect*usable))*1.06;targetY=span.y;cam.updateProjectionMatrix();draw()}
+function placeCam(){const d=dist*ZK,ox=Math.cos(az)*PX,oz=-Math.sin(az)*PX;cam.position.set(cx+ox+Math.sin(az)*d,targetY+PY+0.08+((PLACES[pose].props||[]).length?d*.18:0),cz+oz+Math.cos(az)*d);cam.lookAt(cx+ox,targetY+PY,cz+oz)}
+// 回す（左ドラッグ）・動かす（右ドラッグか Shift）・拡大縮小（ホイール・ピンチ・ボタン）
+const PTR=new Map();let drag=null,pinch=null;cv.addEventListener("contextmenu",e=>e.preventDefault());
+cv.addEventListener("pointerdown",e=>{PTR.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";
+  if(PTR.size===2){const [a,b]=[...PTR.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:ZK};drag=null}else drag={x:e.clientX,y:e.clientY,a:az,px:PX,py:PY,pan:e.button===2||e.shiftKey}});
+cv.addEventListener("pointermove",e=>{if(!PTR.has(e.pointerId))return;PTR.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&PTR.size===2){const [a,b]=[...PTR.values()];setZoom(pinch.k*pinch.d/Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])));return}
+  if(!drag)return;if(drag.pan){const s=dist*ZK*Math.tan(THREE.MathUtils.degToRad(cam.fov)/2)*2/stage.clientHeight;PX=drag.px-(e.clientX-drag.x)*s;PY=drag.py+(e.clientY-drag.y)*s;draw()}else{az=drag.a+(e.clientX-drag.x)*0.008;draw()}});
+cv.addEventListener("wheel",e=>{e.preventDefault();setZoom(ZK*Math.exp(e.deltaY*.0012))},{passive:false});
+function setZoom(k){ZK=Math.min(1.6,Math.max(.18,k));draw()}
+function resetView(){ZK=1;PX=0;PY=0;draw()}
+const endD=e=>{if(e&&e.pointerId!==undefined)PTR.delete(e.pointerId);if(PTR.size<2)pinch=null;drag=null;cv.style.cursor="grab"};cv.addEventListener("pointerup",endD);cv.addEventListener("pointercancel",endD);
+// ---------- 注記 ----------
+const ov=$("ov");const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||ov).appendChild(e);return e};
+const tags={};for(const [k,n,name] of PINS){const g=el("g",{class:"tag",tabindex:0,role:"button","aria-label":name});
+  const line=el("path",{fill:"none","stroke-width":1},g),dot=el("circle",{r:3.5},g),ring=el("circle",{r:9,fill:"none","stroke-width":1.5,opacity:0},g);
+  const box=el("rect",{rx:5,height:36,width:150},g),t1=el("text",{"font-size":12,"font-weight":600},g),t2=el("text",{"font-size":11.5,"font-family":"JetBrains Mono, monospace"},g);
+  t1.textContent=`${n}  ${name}`;tags[k]={g,line,dot,ring,box,t1,t2,val:"",hot:false};
+  g.addEventListener("pointerenter",()=>{tags[k].hot=true;draw()});g.addEventListener("pointerleave",()=>{tags[k].hot=false;draw()});
+  g.addEventListener("focus",()=>{tags[k].hot=true;draw()});g.addEventListener("blur",()=>{tags[k].hot=false;draw()})}
+const listOl=$("listOl");for(const [k,n,name] of PINS){const li=document.createElement("li");li.id="li-"+k;li.textContent=name;listOl.appendChild(li)}
+let focusKey=null;
+function layoutTags(){const W=stage.clientWidth,H=stage.clientHeight;const small=W<640;$("list").classList.toggle("on",small&&notesOn);
+  const css=getComputedStyle(document.documentElement);const ink=css.getPropertyValue("--ink").trim(),sub=css.getPropertyValue("--sub").trim(),tagbg=css.getPropertyValue("--tag").trim(),lit=css.getPropertyValue("--lit").trim(),line=css.getPropertyValue("--line").trim();
+  const pts=PINS.map(([k])=>{const v=pinObj[k].getWorldPosition(new THREE.Vector3()).project(cam);return{k,x:(v.x+1)/2*W,y:(1-v.y)/2*H}});
+  const L=pts.filter(p=>p.x<W*0.5).sort((a,b)=>a.y-b.y),Rr=pts.filter(p=>p.x>=W*0.5).sort((a,b)=>a.y-b.y);
+  const colW=Math.min(170,W*0.2);
+  const place=(arr,side)=>{let y=Math.max(14,Math.min(arr.length?arr[0].y-18:0,H));const ys=[];for(const p of arr){y=Math.max(y,p.y-18);ys.push(y);y+=42}
+    const over=ys.length?ys[ys.length-1]+36-(H-8):0;if(over>0)for(let i=0;i<ys.length;i++)ys[i]-=over;
+    arr.forEach((p,i)=>{const T=tags[p.k];const x0=side<0?10:W-10-colW,ty=ys[i];const hot=T.hot||focusKey===p.k;
+      T.g.style.display=(notesOn&&!small)?"":"none";
+      const ex=side<0?x0+colW:x0, mx=side<0?x0+colW+10+i*5:x0-10-i*5;
+      T.line.setAttribute("d",`M${p.x.toFixed(1)} ${p.y.toFixed(1)}H${mx}V${ty+18}H${ex}`);T.line.setAttribute("stroke",hot?lit:sub);T.line.setAttribute("stroke-opacity",hot?1:.7);
+      T.dot.setAttribute("cx",p.x);T.dot.setAttribute("cy",p.y);T.dot.setAttribute("fill",hot?lit:ink);T.ring.setAttribute("cx",p.x);T.ring.setAttribute("cy",p.y);T.ring.setAttribute("stroke",lit);T.ring.setAttribute("opacity",hot?1:0);
+      T.box.setAttribute("x",x0);T.box.setAttribute("y",ty);T.box.setAttribute("width",colW);T.box.setAttribute("fill",tagbg);T.box.setAttribute("stroke",hot?lit:line);
+      T.t1.setAttribute("x",x0+8);T.t1.setAttribute("y",ty+15);T.t1.setAttribute("fill",ink);T.t2.setAttribute("x",x0+8);T.t2.setAttribute("y",ty+30);T.t2.setAttribute("fill",sub);T.t2.textContent=T.val})};
+  place(L,-1);place(Rr,1);
+  for(const [k,,name] of PINS){const li=$("li-"+k);li.textContent=name+(tags[k].val?"　"+tags[k].val:"")}}
+// ---------- モニター ----------
+const mon=$("mon"),MW=280,MH=190,T0=-120,TW=TB,PADL=6,PADR=6,rowH=(MH-34)/3;
+const tx=t=>PADL+(t-T0)/TW*(MW-PADL-PADR);const C={ecg:"#62f29a",ear:"#6fd6ff",fin:"#ffd35e"};
+const mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);mon.appendChild(e);return e};
+[["ECG",C.ecg],["耳",C.ear],["指",C.fin]].forEach(([n,c],i)=>{mk("text",{x:PADL,y:8+i*rowH+8,fill:c,"font-size":12,"font-family":"JetBrains Mono, monospace"}).textContent=n});
+const trc=[C.ecg,C.ear,C.fin].map(c=>mk("polyline",{fill:"none",stroke:c,"stroke-width":1.3,"stroke-linejoin":"round"}));
+const mkR=mk("line",{stroke:C.ecg,"stroke-width":.7,"stroke-dasharray":"2 2"}),mkE=mk("line",{stroke:C.ear,"stroke-width":.7,"stroke-dasharray":"2 2"}),mkF=mk("line",{stroke:C.fin,"stroke-width":.7,"stroke-dasharray":"2 2"});
+const brA=mk("path",{fill:"none",stroke:C.fin,"stroke-width":1}),brB=mk("path",{fill:"none",stroke:C.ear,"stroke-width":1});
+const lbA=mk("text",{fill:C.fin,"font-size":12,"font-family":"JetBrains Mono, monospace"}),lbB=mk("text",{fill:C.ear,"font-size":12,"font-family":"JetBrains Mono, monospace","text-anchor":"end"});
+const cur=mk("line",{stroke:"#fff","stroke-opacity":.5,"stroke-width":.8,y1:2,y2:MH-2});
+let solved=null;
+function solve(){const m=model();const N=200;for(let r=0;r<3;r++){const pts=[];for(let i=0;i<=N;i++){const t=T0+TW*i/N;const y=r===0?ecg(t+10*TB):pulse(t+10*TB,PEP+(r===1?m.te:m.tf));const base=8+r*rowH+rowH*.85,amp=r===0?rowH*.62:rowH*.72;pts.push(`${tx(t).toFixed(1)},${(base-y*amp).toFixed(1)}`)}trc[r].setAttribute("points",pts.join(" "))}
+  const xR=tx(0),xE=tx(PEP+m.te),xF=tx(PEP+m.tf);for(const [l,x] of [[mkR,xR],[mkE,xE],[mkF,xF]]){l.setAttribute("x1",x);l.setAttribute("x2",x);l.setAttribute("y1",4);l.setAttribute("y2",MH-26)}
+  const yA=MH-20,yB=MH-8;brA.setAttribute("d",`M${xR} ${yA-3}V${yA}H${xF}V${yA-3}`);brB.setAttribute("d",`M${xE} ${yB-3}V${yB}H${xF}V${yB-3}`);
+  lbA.setAttribute("x",xR+3);lbA.setAttribute("y",yA-5);lbA.textContent=`PAT ${Math.round(m.PAT)} ms`;lbB.setAttribute("x",xE-3);lbB.setAttribute("y",yB-1);lbB.textContent=`PTT ${Math.round(m.PTT)} ms`;
+  $("vMap").firstChild.nodeValue=Math.round(map);$("vPat").firstChild.nodeValue=Math.round(m.PAT);$("vPtt").firstChild.nodeValue=Math.round(m.PTT);$("vEar").firstChild.nodeValue=Math.round(PEP+m.te);solved=map}
+// ---------- 時刻と値の注記 ----------
+function events(t){const m=model(),ph=((t%TB)+TB)%TB;const v=(cond,s)=>cond?s:"";
+  tags.elRA.val=v(ph>=0,"R 波 0 ms");tags.heart.val=v(ph>=PEP,`駆出 +${PEP} ms`);tags.aorta.val=v(ph>=PEP+12*m.s,`通過 +${Math.round(PEP+12*m.s)} ms`);
+  tags.ear.val=v(ph>=PEP+m.te,`到着 ${Math.round(PEP+m.te)} ms`);tags.finger.val=v(ph>=PEP+m.tf,`到着 ${Math.round(PEP+m.tf)} ms`);tags.carotid.val="";tags.brachial.val="流れは右の拡大へ";tags.radial.val=""}
+
+// ---------- 血の流れの拡大（上腕動脈と上腕静脈） ----------
+const FL=$("flow"), FW=280, PXCM=40, WIN=6;            // 窓は 6 cm を 240 px に
+const fe=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);FL.appendChild(e);return e};
+const qRaw=t=>h(t/30)-0.10*h((t-150)/35);let QM=0,QX=0;{let s=0;for(let t=0;t<TB;t++){const q=qRaw(t);s+=q;QX=Math.max(QX,q)}QM=s/TB/QX}
+const VB=0.10, VPK=0.55, VBv=0.05;                  // m/s：動脈の平均・最大、静脈（一定）
+const vArt=x=>{const b=(VPK-VB)/(1-QM);return VB+b*(qRaw(x)/QX-QM)};   // 1拍の平均が VB になる
+const DT=[0];for(let t=1;t<=Math.ceil(TB);t++)DT.push(DT[t-1]+vArt(t)*1e-3);const DBEAT=DT[DT.length-1];  // m
+const dispA=t=>{const tt=t-PEP-META.tauBrachial*sOf(map);const k=Math.floor(tt/TB),ph=tt-k*TB;return k*DBEAT+DT[Math.min(DT.length-1,Math.max(0,Math.round(ph)))]};
+const ya=46,yv=112,ra=13,rv=15;
+const wallA=fe("path",{fill:"#f7d9d6",stroke:"#a32d2d","stroke-width":1.2}),wallV=fe("path",{fill:"#d9e4f6",stroke:"#1c376b","stroke-width":1.2});
+const gA=fe("g",{}),gV=fe("g",{});
+const rbc=(g,c)=>{const e=document.createElementNS(NS,"g");e.innerHTML=`<ellipse rx="4.6" ry="3" fill="${c}"/><ellipse rx="2" ry="1.2" fill="#ffffff" fill-opacity=".35"/>`;g.appendChild(e);return e};
+const rnd=(i,s)=>{const x=Math.sin(i*12.9898+s*78.233)*43758.5453;return x-Math.floor(x)};
+const NA=18,NV=14;const pa=[],pv=[];for(let i=0;i<NA;i++)pa.push({x:i/NA*WIN+rnd(i,1)*0.2,y:(rnd(i,2)-.5)*1.3,e:rbc(gA,"#c7363a")});for(let i=0;i<NV;i++)pv.push({x:i/NV*WIN+rnd(i,3)*0.25,y:(rnd(i,4)-.5)*1.3,e:rbc(gV,"#8c2a2e")});
+const tl=(x,y,t,a)=>{const e=fe("text",Object.assign({x,y,"font-size":12,fill:"var(--sub)"},a||{}));e.textContent=t;return e};
+tl(20,18,"上腕動脈 →（指先へ）");tl(260,140,"←（心臓へ）上腕静脈",{"text-anchor":"end"});const fv=tl(140,83,"",{"text-anchor":"middle","font-family":"JetBrains Mono, monospace","fill":"var(--ink)"});
+function tube(y,r,sw){const x0=20,x1=260;return `M${x0} ${y-r-sw}H${x1}V${y+r+sw}H${x0}Z`}
+function drawFlow(t){const m=model();const pA=pulse(t,PEP+META.tauBrachial*m.s);const sw=Math.min(4,ra*0.3*pA);
+  wallA.setAttribute("d",tube(ya,ra,sw));wallV.setAttribute("d",tube(yv,rv,0));
+  const dA=dispA(t)*100, dV=(t*VBv*1e-3)*100;     // cm
+  for(const p of pa){const x=((p.x+dA)%WIN+WIN)%WIN;p.e.setAttribute("transform",`translate(${20+x*PXCM},${ya+p.y*(ra+sw-4)})`)}
+  for(const p of pv){const x=((p.x-dV)%WIN+WIN)%WIN;p.e.setAttribute("transform",`translate(${20+x*PXCM},${yv+p.y*(rv-4)})`)}
+  fv.textContent=`1拍で 動脈 ${(DBEAT*100).toFixed(1)} cm／静脈 ${(VBv*TB/10).toFixed(1)} cm`}
+// ---------- 描画 ----------
+const zoomEl=$("zoom");
+function frame(){U.uT.value=tReal;U.uS.value=sOf(map);const ph=((tReal%TB)+TB)%TB,m=model();
+  for(const [k,tau] of [["ear",m.te],["finger",m.tf]]){const s=((tReal-PEP-tau)%TB+TB)%TB;const g=s<220?Math.exp(-(((s-40)/70)**2)):0;leds[k].material=g>.25?LEDON:MATS.screen.led;leds[k].scale.setScalar(1+g*.8)}
+  const sys=ph>PEP&&ph<PEP+300?Math.sin(Math.PI*(ph-PEP)/300):0;meshes.heart.scale.setScalar(1);MATS.cinema.heart.emissiveIntensity=.35+1.6*sys;events(tReal);
+  const cx=tx(((ph+120)%TB)-120);cur.setAttribute("x1",cx);cur.setAttribute("x2",cx);
+  if(solved===null||Math.abs(solved-map)>.05)solve();drawFlow(tReal);draw()}
+function draw(){if(!skel)return;placeCam();body.updateMatrixWorld(true);P3.fitLabels(scene,cam,stage.clientHeight);P3.declutter(scene,cam,stage.clientWidth,stage.clientHeight);R.setScissorTest(false);R.clear();const W=stage.clientWidth,H=stage.clientHeight;R.setViewport(0,0,W,H);if(look==="cinema"&&COMP){DUST.rotation.y=tReal/50000;COMP.render()}else R.render(scene,cam);
+  // 拡大の窓（配置の説明用では出さない）
+  if(CFG.mode==="layout"){layoutTags();return}
+  const zs=Math.round(W*0.22),zx=W-12-zs,zy=12;const tip=pinObj.finger.getWorldPosition(new THREE.Vector3());const dir=cam.position.clone().sub(new THREE.Vector3(cx,targetY,cz)).normalize();
+  zcam.position.copy(tip).addScaledVector(dir,0.16);zcam.lookAt(tip);zcam.aspect=1;zcam.updateProjectionMatrix();
+  R.setScissorTest(true);R.setScissor(zx,zy,zs,zs);R.setViewport(zx,zy,zs,zs);R.setClearColor(new THREE.Color(getComputedStyle(stage).backgroundColor),1);R.clear();const pv=props.visible;props.visible=false;R.render(scene,zcam);props.visible=pv;R.setScissorTest(false);R.setClearColor(0x000000,0);
+  layoutTags()}
+// ---------- 操作 ----------
+let last=null;function loop(ts){if(last===null)last=ts;const dt=Math.min(64,ts-last);last=ts;stepPose(dt);
+  if(Math.abs(mapT-map)>.05)map+=(mapT-map)*Math.min(1,dt/200);else map=mapT;
+  if(visible&&(playing||from||Math.abs(mapT-map)>.05)){if(playing)tReal+=dt*SCALE;frame()}requestAnimationFrame(loop)}
+new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(stage);new ResizeObserver(fit).observe(stage);
+{const sel=$("place");for(const k in PLACES){const o=document.createElement("option");o.value=k;o.textContent=PLACES[k].label;sel.appendChild(o)}sel.value=CFG.start;if(Object.keys(PLACES).length<2)sel.closest("label").style.display="none";sel.addEventListener("change",()=>setPose(sel.value))}
+document.querySelectorAll("[data-look]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-look]").forEach(x=>x.setAttribute("aria-pressed",x===b));look=b.dataset.look;applyLook()}));
+$("notes").addEventListener("click",e=>{notesOn=!notesOn;e.currentTarget.setAttribute("aria-pressed",notesOn);try{localStorage.setItem("msptt-notes",notesOn?"1":"0")}catch(_){}draw()});
+try{if(localStorage.getItem("msptt-notes")==="0"){notesOn=false;$("notes").setAttribute("aria-pressed","false")}}catch(_){}
+$("play").addEventListener("click",e=>{playing=!playing;e.currentTarget.textContent=playing?"一時停止":"再生";e.currentTarget.setAttribute("aria-pressed",playing)});
+$("map").addEventListener("input",e=>{mapT=+e.target.value;if(!playing)frame()});
+// ---------- 解説ツアー ----------
+const TOUR=[["elRA",0,"心室が電気的に興奮した時刻（心電図の R 波）を、胸の電極が捉える。ここを時刻 0 とする。"],["heart",PEP,"R 波から、心臓が実際に血を押し出し始めるまでに約 90 ms かかる（前駆出期、PEP）。"],["aorta",PEP+15,"押し出された血による圧の変化が、脈波として血管の壁を伝わり、大動脈から全身へ広がる。"],["ear","ear","心臓に近い耳たぶに先に届く。ここまでの時間には PEP が含まれる。"],["finger","finger","遠い指先には遅れて届く。R 波からここまでが PAT。"],["finger","finger","耳と指の到着の差が PTT。PEP は両方に含まれるので、差では消える。"],["radial","map","血圧が上がると血管の壁が硬くなり、脈波が速く伝わって PTT が縮む。つまみが 70 から 130 mmHg まで動く。"],["brachial","play","右の「血の流れ」の拡大を見る。脈波は約 35 ms で上腕動脈を通り過ぎるが、血液そのものは1拍で 9 cm ほどしか進まない。静脈の血はほぼ一定の速さで心臓へ戻る。"]];
+let ti=-1;function showTour(i){ti=i;const [k,when,txt]=TOUR[i];$("tour").hidden=false;$("tourN").textContent=`${i+1} / ${TOUR.length}`;$("tourP").textContent=txt;focusKey=k;notesOn=true;$("notes").setAttribute("aria-pressed","true");
+  const m=model();if(typeof when==="number"){playing=false;tReal=TB*4+when+1}else if(when==="ear"){playing=false;tReal=TB*4+PEP+m.te+2}else if(when==="finger"){playing=false;tReal=TB*4+PEP+m.tf+2}else if(when==="map"){playing=true;mapT=70;$("map").value=70;setTimeout(()=>{if(ti===i){mapT=130;$("map").value=130}},1600)}else{playing=true}
+  $("play").textContent=playing?"一時停止":"再生";$("play").setAttribute("aria-pressed",playing);$("next").textContent=i===TOUR.length-1?"もう一度":"次へ";frame()}
+$("tourBtn").addEventListener("click",()=>showTour(0));$("next").addEventListener("click",()=>showTour(ti===TOUR.length-1?0:ti+1));$("prev").addEventListener("click",()=>showTour(Math.max(0,ti-1)));
+$("close").addEventListener("click",()=>{$("tour").hidden=true;focusKey=null;draw()});
+%%SVGZOOM%%
+$("zin").onclick=()=>setZoom(ZK/1.3);$("zout").onclick=()=>setZoom(ZK*1.3);$("zr").onclick=resetView;
+svgZoom($("mon"),{host:$("mon").parentNode,max:5});svgZoom($("flow"),{host:$("flow").parentNode,max:4});
+if(!/^(file:|https?:\/\/(localhost|127\.))/.test(location.href))$("sheetdl").hidden=true;/* Artifact の中では保存が働かないので出さない */
+$("sheetdl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([sheetSVG()],{type:"image/svg+xml"}));a.download="camera-layout-"+pose+"-3view.svg";a.click()};
+vkStage({root:document.querySelector("article.card"),cap:document.querySelector(".cap")});
+{const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/(https?:\/\/[^\s,）]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  $("credits").innerHTML="出典："+["人体：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",...(CFG.asset_credits||[])].map(esc).join("<br>");
+  if(CFG.local_only){const w=document.createElement("p");w.className="localonly";w.textContent="このページには、再配布できない素材が入っています。手元で見るだけにし、公開・共有しないでください。";document.querySelector("article.card .head").after(w)}}
+if(CFG.mode==="layout"){const card=document.querySelector("article.card");card.classList.add("layout");notesOn=false;for(const id of ["notes","tourBtn","play","zoom","zoomcap"]){const e=$(id);if(e)e.hidden=true}
+  const sd=document.querySelector(".side");if(sd)sd.hidden=true;document.querySelector(".main").style.gridTemplateColumns="minmax(0,1fr)";const h=document.querySelector(".head .hint");if(h)h.textContent=CFG.lead||"左右にドラッグで回る。右ドラッグで動かし、ホイールかピンチで拡大する。";
+  const cp=document.querySelector(".vk-cap");if(cp)cp.hidden=true;}
+else if(CFG.lead){const h=document.querySelector(".head .hint");if(h)h.textContent=CFG.lead;}
+setPose(CFG.start);pt=1;stepPose(0);/* 初めは動かさず、小道具もすぐ出す */$("load").remove();applyLook();fitStage(stage,{ratio:10/16,min:340,side:document.querySelector(".side")});fit();
+if(reduce){tReal=TB*3+PEP+model().tf+30}else{tReal=TB*3+PEP+model().tf+30}
+frame();requestAnimationFrame(loop);
+window.__msptt={seek(ms){tReal=TB*4+ms;frame()},pause(){playing=false},pose:setPose,look:n=>{look=n;applyLook()},model,tour:showTour,az:a=>{az=a;draw()}};
+</script>

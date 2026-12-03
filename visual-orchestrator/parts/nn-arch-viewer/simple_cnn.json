@@ -1,0 +1,9 @@
+{"name": "SimpleCNN", "title": "Simple CNN", "layers": [
+ {"id": "input", "type": "Input", "shape": [224, 224, 3], "label": "Input", "label_ja": "入力画像", "data": {"kind": "image", "gen": "face", "caption_ja": "顔の画像（表示は 40×40 に縮小）", "caption": "Face image (shown at 40×40)"}}, 
+ {"id": "conv1", "type": "Conv", "shape": [112, 112, 64], "kernel": [3, 3], "label": "Conv1", "label_ja": "畳み込み 1"}, 
+ {"id": "pool1", "type": "Pool", "shape": [56, 56, 64], "label": "MaxPool", "label_ja": "最大プーリング"}, 
+ {"id": "conv2", "type": "Conv", "shape": [56, 56, 128], "kernel": [3, 3], "label": "Conv2", "label_ja": "畳み込み 2"}, 
+ {"id": "pool2", "type": "Pool", "shape": [28, 28, 128], "label": "MaxPool", "label_ja": "最大プーリング"}, 
+ {"id": "fc", "type": "Linear", "shape": [256], "in": 100352, "label": "FC", "label_ja": "全結合 1"}, 
+ {"id": "fc2", "type": "Linear", "shape": [4], "label": "FC 2", "label_ja": "全結合 2"}, 
+ {"id": "softmax", "type": "Softmax", "shape": [4], "label": "Softmax", "label_ja": "出力（確率）", "data": {"kind": "classes", "labels_ja": ["前を見ている", "よそ見", "目を閉じている", "あくび"], "labels": ["Attentive", "Looking away", "Eyes closed", "Yawning"], "values": [0.81, 0.11, 0.05, 0.03], "caption_ja": "状態の確率（例の値）", "caption": "Class probabilities (example)"}}]}

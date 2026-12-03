@@ -1,0 +1,266 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f6f4ef;--surface:#fff;--sunk:#efece5;--ink:#1d2530;--muted:#5e6875;--rule:#d9d4c9;--navy:#22406b;--navy-soft:#e6ecf4;--wine:#8c2f39;--accent:#c4512b;--stage:#f1eee7;--stage2:#e7e2d7;
+ --font:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151b;--surface:#1a2029;--sunk:#141920;--ink:#e8ecf1;--muted:#9aa6b4;--rule:#2d3541;--navy:#9db8e0;--navy-soft:#1e2a3c;--wine:#e0848d;--accent:#f08b5f;--stage:#151a21;--stage2:#0f1318;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11151b;--surface:#1a2029;--sunk:#141920;--ink:#e8ecf1;--muted:#9aa6b4;--rule:#2d3541;--navy:#9db8e0;--navy-soft:#1e2a3c;--wine:#e0848d;--accent:#f08b5f;--stage:#151a21;--stage2:#0f1318;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);margin:0}
+.bb{max-width:1600px;margin:0 auto;padding-block:20px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bb header{margin-bottom:14px}.bb .pre{margin:0;color:var(--muted);font-size:13px;letter-spacing:.06em}
+.bb h1{margin:.15em 0 .2em;font-size:clamp(22px,2.4vw,30px);line-height:1.3;text-wrap:balance}.bb .lead{margin:0;color:var(--muted);font-size:15px;line-height:1.7;max-width:70ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.main .stagewrap{aspect-ratio:4/5;min-height:0}.tl .ticks{font-size:10px}.legend{display:none}}
+.main>*{min-width:0}
+.stagewrap{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,var(--stage),var(--stage2));border:1px solid var(--rule);aspect-ratio:16/10;min-height:320px}
+.stagewrap.dark{background:radial-gradient(110% 90% at 50% 35%,#0f3566,#06162d 60%,#030b18)}
+#stage,#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}#labels svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lb{position:absolute;transform:translateY(-50%);background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-left:3px solid var(--c,var(--accent));border-radius:6px;padding:3px 8px;font-size:13px;line-height:1.35;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.lb small{display:block;color:var(--muted);font-size:11px}
+.stagewrap.dark .lb{background:rgba(10,16,26,.82);color:#e8eef8;border-color:#2b3b55}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:3px 8px;border-radius:5px;white-space:nowrap;transform:translate(-50%,-140%)}
+.loadmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.corner{position:absolute;left:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:500 12px/1 var(--font);background:var(--surface);color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:6px 10px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--surface)}
+.tl{position:absolute;left:12px;right:12px;bottom:10px;background:color-mix(in srgb,var(--surface) 90%,transparent);border:1px solid var(--rule);border-radius:10px;padding:8px 12px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center}
+.tl button{width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:var(--surface);color:var(--ink);cursor:pointer;font-size:14px}
+.tl input{width:100%;accent-color:var(--accent)}.tl .ticks{grid-column:2;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);gap:4px}.tl .ticks span{flex:1;text-align:center;cursor:pointer}.tl .ticks span.on{color:var(--accent);font-weight:700}
+.legend{position:absolute;right:12px;top:10px;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:6px 10px;font-size:11px;color:var(--muted)}
+.legend i{display:block;width:140px;height:8px;border-radius:4px;margin:4px 0 2px;background:linear-gradient(90deg,#f3ead2,#f6c453,#ea7a2f,#b3261e)}
+.legend div{display:flex;justify-content:space-between}
+.side{background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;border-bottom:1px solid var(--rule)}.tabs button{flex:1;border:0;background:none;padding:11px 6px;font:500 14px var(--font);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.pane{padding:14px 16px 16px;overflow:auto;max-height:70vh}.pane[hidden]{display:none}
+.lvl{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;margin-bottom:10px}.lvl button{border:0;background:none;padding:5px 12px;min-height:32px;font:500 12px var(--font);color:var(--muted);cursor:pointer}.lvl button[aria-pressed="true"]{background:var(--navy);color:var(--surface)}
+.step-no{font-size:12px;color:var(--muted)}.pane h2{font-size:18px;margin:.2em 0 .5em;line-height:1.4;text-wrap:balance}
+.pane p{font-size:14.5px;line-height:1.8;margin:.4em 0}.pane .sym{margin:.6em 0 0;padding:0;list-style:none}.pane .sym li{font-size:13.5px;line-height:1.6;padding:4px 0 4px 18px;position:relative}.pane .sym li::before{content:"";position:absolute;left:4px;top:.75em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.foc{display:flex;flex-wrap:wrap;gap:6px;margin:.8em 0}.foc span{font-size:12px;border:1px solid var(--rule);border-radius:999px;padding:3px 9px;cursor:pointer;background:var(--sunk)}
+.foc span i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.nav{display:flex;gap:8px;margin-top:12px}.btn{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 14px;font:500 13px var(--font);cursor:pointer}.btn.pri{background:var(--navy);border-color:var(--navy);color:var(--surface)}.btn:disabled{opacity:.4;cursor:default}
+.src{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:12px;border-top:1px solid var(--rule);padding-top:8px}
+.grp{margin:8px 0}.grp>b{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px 0}.grp>b i{width:10px;height:10px;border-radius:3px}
+.grp ul{list-style:none;margin:0 0 0 18px;padding:0;display:none}.grp.open ul{display:block}.grp li{font-size:13px;padding:3px 6px;border-radius:5px;cursor:pointer}.grp li:hover,.grp li.on{background:var(--navy-soft)}
+.srch{width:100%;box-sizing:border-box;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font:14px var(--font);background:var(--sunk);color:var(--ink)}
+.sel{background:var(--sunk);border-radius:10px;padding:10px 12px;margin:10px 0}.sel h3{margin:0;font-size:16px}.sel .en{font-size:12px;color:var(--muted)}
+.fld{margin:12px 0}.fld>label,.fld>.lab{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px;font:13px var(--font);cursor:pointer}.seg button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--surface)}
+.gt{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.gt label{font-size:13px;display:flex;align-items:center;gap:6px}.gt i{width:9px;height:9px;border-radius:2px}
+input[type=range]{width:100%;accent-color:var(--navy)}
+.credit{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:12px;overflow-wrap:anywhere}.src{overflow-wrap:anywhere}
+body.illust .bb>header,body.illust .side,body.illust .credit,body.illust .corner,body.illust .tl,body.illust .legend,body.illust #labels,body.illust .tip{display:none!important}
+body.illust .stagewrap{background:none!important;border:0}
+[hidden]{display:none!important}
+</style>
+<div class="bb" id="app">
+ <header><p class="pre">__PRE__</p><h1>__TITLE__</h1><p class="lead">__LEAD__</p></header>
+ <div class="main">
+  <section class="stagewrap" id="sw" aria-label="脳の立体模型（ドラッグで回す、ホイールで寄る）">
+   <div id="stage"></div><div id="labels"></div><div class="tip" id="tip" hidden></div>
+   <div class="corner" id="corner"></div><div class="legend" id="legend" hidden><b>レビー小体の量（模式）</b><i></i><div><span>なし</span><span>多い</span></div></div>
+   <div class="tl" id="tl" hidden><button type="button" id="play" aria-label="再生">▶</button><input type="range" id="tslider" min="0" max="1" step="0.01" value="0" aria-label="病期"><div class="ticks" id="ticks"></div></div>
+   <div class="loadmsg" id="load">脳を読み込んでいます…</div>
+  </section>
+  <aside class="side">
+   <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-p="tour">解説</button><button role="tab" aria-selected="false" data-p="reg">部位</button><button role="tab" aria-selected="false" data-p="view">表示</button></div>
+   <div class="pane" id="p-tour"></div>
+   <div class="pane" id="p-reg" hidden><input class="srch" id="srch" placeholder="部位の名前で探す（例：海馬）" aria-label="部位を探す"><div id="selbox"></div><div id="glist"></div></div>
+   <div class="pane" id="p-view" hidden></div>
+  </aside>
+ </div>
+ <p class="credit" id="credit"></p>
+</div>
+<script type="application/json" id="cfg">__CFG__</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+import {mergeVertices} from "three/addons/utils/BufferGeometryUtils.js";
+const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CFG=JSON.parse($("#cfg").textContent),META=CFG.meta,REG={},GRP=META.groups;META.regions.forEach(r=>REG[r.id]=r);
+window.__ready=false;window.__credits=[META.credit];$("#credit").textContent=META.credit+(CFG.credit?" "+CFG.credit:"");
+/* 言葉の深さ：やさしく（easy）／要点と根拠（std） */
+let LV=(()=>{try{return localStorage.getItem("bb-lv")||CFG.level||"std"}catch(e){return CFG.level||"std"}})();
+const T=o=>o==null?"":typeof o==="string"?o:(o[LV]||o.std||o.easy||"");
+/* ---- 描画の土台 ---- */
+const host=$("#stage"),sw=$("#sw");
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.localClippingEnabled=true;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.95;host.append(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,1,5000);cam.position.set(420,160,260);
+const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=140;ctl.maxDistance=1400;ctl.target.set(0,0,0);
+const pm=new THREE.PMREMGenerator(R);const ENV=pm.fromScene(new RoomEnvironment(),.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7f72,.55));const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(-300,500,400);scene.add(key);const rim=new THREE.DirectionalLight(0xbfd4ff,.7);rim.position.set(400,200,-500);scene.add(rim);
+function size(){const r=host.getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix()}new ResizeObserver(size).observe(host);size();
+/* 断面：矢状（左右）・冠状（前後）・水平（上下） */
+const CUT={axis:"none",pos:0,side:1};const plane=new THREE.Plane(new THREE.Vector3(1,0,0),0);
+function setCut(axis,pos,side){CUT.axis=axis;if(pos!=null)CUT.pos=pos;if(side!=null)CUT.side=side;const n={x:[1,0,0],y:[0,1,0],z:[0,0,1]}[axis]||[1,0,0];plane.normal.set(...n).multiplyScalar(-CUT.side);plane.constant=CUT.pos*CUT.side;restyle()}
+/* ---- 見た目 ---- */
+const STY={real:"リアル",atlas:"色分け",glass:"透かす",wire:"ポリゴン",line:"線画"};
+const TISSUE={frontal:"#e7b3a3",parietal:"#e7b3a3",temporal:"#e7b3a3",occipital:"#e7b3a3",insula:"#e2a998",limbic:"#dea08f",olfactory:"#e0a690",basal:"#d39f8c",forebrain:"#d6987f",dien:"#d9a693",midbrain:"#cf9b86",pons:"#e3bba8",medulla:"#e3bba8",cerebellum:"#d99c89",white:"#f2ebe0",ventricle:"#a8d2e6"};
+let style=CFG.style||"glass";const state={focus:new Set(),sel:null,heat:null,hidden:new Set(CFG.hide||["white","ventricle"]),hemi:CFG.hemi||"both",labels:true};
+const meshes=[];const mcache=new Map();
+function M(key,make){let m=mcache.get(key);if(!m){m=make();mcache.set(key,m)}m.clippingPlanes=CUT.axis==="none"?null:[plane];m.clipShadows=true;return m}
+const heatCol=v=>{const s=[[0,"#f3ead2"],[.35,"#f6c453"],[.7,"#ea7a2f"],[1,"#b3261e"]];for(let i=1;i<s.length;i++)if(v<=s[i][0]){const t=(v-s[i-1][0])/(s[i][0]-s[i-1][0]);return new THREE.Color(s[i-1][1]).lerp(new THREE.Color(s[i][1]),t)}return new THREE.Color(s[3][1])};
+function look(r){/* 部位ごとに、今の見た目を決める */
+ const id=r.id,g=r.group,foc=state.focus.size>0,inF=state.focus.has(id)||state.sel===id;
+ const heat=state.heat?state.heat[id]:null;let col,op=1,emi=0;
+ const deep=!r.cortex;
+ if(style==="atlas"||style==="glass"||style==="wire"||style==="line")col=new THREE.Color(GRP[g].color);else col=new THREE.Color(TISSUE[g]||"#ddb");
+ if(state.heat){if(heat>0.001){col=heatCol(heat);emi=.18*heat}else col=new THREE.Color(style==="wire"?"#5a6b85":"#e9e2d6")}
+ if(style==="line"&&!inF&&!(heat>0.001))col=new THREE.Color("#ffffff");
+ if(inF){emi=Math.max(emi,.22);if(!state.heat)col=new THREE.Color(GRP[g].color)}
+ /* 何かに注目しているときと、透かす見た目では、外側（皮質）を薄くして奥を見せる */
+ const anyDeepFocus=[...state.focus].some(f=>REG[f]&&!REG[f].cortex)||(state.sel&&REG[state.sel]&&!REG[state.sel].cortex);
+ const anyDeepHeat=state.heat&&Object.entries(state.heat).some(([k,v])=>v>0.001&&REG[k]&&!REG[k].cortex);
+ if(!inF&&!(heat>0.001)&&(foc||state.sel)&&!anyDeepFocus&&r.cortex&&!state.heat){col=col.clone().lerp(new THREE.Color(style==="wire"?"#3a4658":"#d9d3c9"),.75)}/* 皮質だけに注目：ほかの皮質は不透明のまま色を抜く */
+ if(!inF&&!(heat>0.001)){if(foc||state.sel)op=r.cortex?(anyDeepFocus?.07:1):.35;if(style==="glass"&&r.cortex)op=Math.min(op,.12);if(state.heat&&anyDeepHeat)op=Math.min(op,r.cortex?.16:.28);/* 病変のない部位は薄くして、奥の病変を見せる */if(g==="white")op=Math.min(op,.25)}
+ else if(style==="glass"&&r.cortex&&!inF&&anyDeepHeat)op=.5;
+ if(style==="wire"&&!inF&&!(heat>0.001))op=0;/* ポリゴン調では、ほかの部位は出さない */
+ return {col,op,emi}}
+function matFor(r,L){const c=L.col.getHexString(),k=[style,c,L.op.toFixed(2),L.emi.toFixed(2)].join("|");
+ return M(k,()=>{if(style==="wire"){/* ポリゴン調：部位は注目・病変のある所だけ、光る面で出す（外形は低ポリゴンの殻が描く） */return new THREE.MeshBasicMaterial({color:L.col,transparent:true,opacity:Math.min(.55,.18+L.emi*1.2),depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide})}
+  if(style==="line"){const m=new THREE.MeshToonMaterial({color:L.col,transparent:L.op<1,opacity:L.op,depthWrite:L.op>=1,side:THREE.DoubleSide});return m}
+  const m=new THREE.MeshPhysicalMaterial({color:L.col,roughness:style==="real"?.55:.7,metalness:0,clearcoat:style==="real"?.25:0,clearcoatRoughness:.6,sheen:style==="real"?.4:0,sheenColor:new THREE.Color("#ffd9cc"),
+   emissive:L.col,emissiveIntensity:L.emi,transparent:L.op<1,opacity:L.op,depthWrite:L.op>=1,side:THREE.DoubleSide,envMapIntensity:style==="real"?.45:.3});return m})}
+const OUT=new THREE.MeshBasicMaterial({color:0x1d2530,side:THREE.BackSide});OUT.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace("#include <begin_vertex>","vec3 transformed=position+normal*0.55;")};
+function restyle(){
+ scene.environment=style==="real"||style==="atlas"||style==="glass"?ENV:null;sw.classList.toggle("dark",style==="wire");
+ LP.visible=style==="wire";LP.children.forEach(o=>{const k=o.userData.side;o.visible=!k||k==="H"&&!state.hidden.has("cerebellum")||state.hemi==="both"||k===state.hemi;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.clippingPlanes=CUT.axis==="none"?null:[plane])});
+ OUT.clippingPlanes=CUT.axis==="none"?null:[plane];
+ meshes.forEach(o=>{const r=REG[o.userData.id];const hemiOK=state.hemi==="both"||o.userData.side==="M"||o.userData.side===state.hemi;const vis=hemiOK&&(!state.hidden.has(r.group)||state.focus.has(r.id)||state.sel===r.id);
+  const L=look(r);o.visible=vis&&L.op>0.01;o.material=matFor(r,L);o.renderOrder=L.op<1?2:0;
+  if(o.userData.out){o.userData.out.visible=o.visible&&style==="line"&&L.op>=1}});
+ mcache.size>600&&mcache.clear();drawLabels()}
+/* ---- 読み込み ---- */
+const b64=t=>{const s=atob(t.trim());const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+const src=CFG.inline?Promise.resolve(CFG.inline):fetch(CFG.data||"data/brain.glb.txt").then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const gltf=await src.then(t=>loader.parseAsync(b64(t),"")).catch(e=>{$("#load").textContent="脳を読み込めませんでした（"+e.message+"）";throw e});
+const _ms=[];gltf.scene.traverse(o=>{if(o.isMesh)_ms.push(o)});/* 先に集める（名札の輪郭を足しながら歩くと終わらない） */_ms.forEach(o=>{/* gltfpack は名前を親の節に残す（メッシュは mesh_0 などになる）：部位の表にある名前まで親をたどる */
+ const base=n=>(n||"").replace(/_(L|R)$/,"");let q=o;while(q&&!REG[base(q.name)])q=q.parent;const nm=q?q.name:"";const m=nm.match(/^(.*?)(?:_(L|R))?$/);const id=m[1],side=m[2]||"M";if(!REG[id])return;
+ o.userData={id,side};let g=o.geometry;g.deleteAttribute("normal");g=mergeVertices(g,1e-4);g.computeVertexNormals();o.geometry=g;meshes.push(o);
+ const ol=new THREE.Mesh(o.geometry,OUT);ol.visible=false;ol.raycast=()=>{};o.add(ol);o.userData.out=ol});
+scene.add(gltf.scene);$("#load").remove();
+/* ---- ポリゴン調の殻：外形を約 2,000 面に間引いた左右の半球と小脳・脳幹。線・点・薄い面と、まわりの粒 ---- */
+const LP=new THREE.Group();LP.visible=false;scene.add(LP);
+{const cv=document.createElement("canvas");cv.width=cv.height=64;const g=cv.getContext("2d"),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.25,"rgba(190,235,255,.9)");gr.addColorStop(1,"rgba(120,200,255,0)");g.fillStyle=gr;g.fillRect(0,0,64,64);
+ const dot=new THREE.CanvasTexture(cv);const add=THREE.AdditiveBlending;
+ Object.entries(CFG.lowpoly||{}).forEach(([k,d])=>{const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(d.v,3));geo.setIndex(d.f);geo.computeVertexNormals();
+  const face=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x2b7fd6,transparent:true,opacity:.07,depthWrite:false,blending:add,side:THREE.DoubleSide}));
+  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(geo,1),new THREE.LineBasicMaterial({color:0x8fdcff,transparent:true,opacity:.34,depthWrite:false,blending:add}));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:3.4,map:dot,color:0xd6f3ff,transparent:true,opacity:.95,depthWrite:false,blending:add,sizeAttenuation:true}));
+  [face,edge,pts].forEach(o=>{o.userData.side=k;o.raycast=()=>{};LP.add(o)})});
+ /* 脳のまわりに漂う粒（下と後ろに少し） */
+ const n=220,p=new Float32Array(n*3);let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ for(let i=0;i<n;i++){const t=rnd()*Math.PI*2,r=60+rnd()*50;p[i*3]=(rnd()-.5)*160;p[i*3+1]=-55-rnd()*45+Math.sin(t)*10;p[i*3+2]=-r*Math.cos(t)*.9}
+ const dg=new THREE.BufferGeometry();dg.setAttribute("position",new THREE.BufferAttribute(p,3));const dust=new THREE.Points(dg,new THREE.PointsMaterial({size:1.8,map:dot,color:0x9fdcff,transparent:true,opacity:.6,depthWrite:false,blending:add}));dust.raycast=()=>{};LP.add(dust)}
+const RC={};meshes.forEach(o=>{(RC[o.userData.id]=RC[o.userData.id]||[]).push(o)});
+/* 部位の点（名札・結ぶ線の端）：左右がある部位は、カメラに近い側 */
+function pointOf(id,side){const r=REG[id];if(!r)return null;const s=side&&r.center[side]?side:null;const cs=s?[r.center[s]]:Object.values(r.center);
+ const vis=cs.map(c=>new THREE.Vector3(...c));if(vis.length===1)return vis[0];if(state.hemi!=="both"){const k=state.hemi;return new THREE.Vector3(...(r.center[k]||cs[0]))}
+ return vis.sort((a,b)=>a.distanceTo(cam.position)-b.distanceTo(cam.position))[0]}
+/* ---- 視点 ---- */
+/* 向き：+x は本人の左、+z は前。左から見る＝カメラが +x 側 */
+const VIEWS={left:{az:90,el:8},right:{az:-90,el:8},front:{az:0,el:5},back:{az:180,el:5},top:{az:90,el:85},bottom:{az:90,el:-80},medial:{az:-90,el:6},oblique:{az:58,el:22}};
+let anim=null;
+function setView(v,dur=900){v=typeof v==="string"?VIEWS[v]:v;if(!v)return;const az=(v.az??-55)*Math.PI/180,el=(v.el??20)*Math.PI/180,d=v.dist||(Math.max(...[1].map(()=>500)))/(v.zoom||1);
+ const tgt=new THREE.Vector3(...(v.target||[0,0,0]));const to=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(d).add(tgt);
+ const p0=cam.position.clone(),t0=ctl.target.clone(),t1=performance.now();anim=tm=>{const k=Math.min(1,(tm-t1)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cam.position.lerpVectors(p0,to,e);ctl.target.lerpVectors(t0,tgt,e);if(k>=1)anim=null};if(!dur){anim(t1+1)}}
+/* ---- 名札（注目した部位だけ。左右の端に並べ、線で結ぶ） ---- */
+const lbHost=$("#labels");
+function drawLabels(){lbHost.replaceChildren();if(!state.labels)return;/* 名札は、場面で決めた部位（labels）があればそれ、なければ注目した部位 */
+ const ids=[...new Set([...(state.labelIds||[...state.focus]),...(state.sel?[state.sel]:[])])].filter(id=>REG[id]&&(!state.hidden.has(REG[id].group)||state.focus.has(id))&&(!state.heat||(state.heat[id]||0)>.05||id===state.sel)).slice(0,10);
+ if(!ids.length)return;const r=host.getBoundingClientRect();const pts=ids.map(id=>{const v=pointOf(id).clone().project(cam);return {id,x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height}}).filter(p=>p.x>-50&&p.x<r.width+50);
+ const L=pts.filter(p=>p.x<r.width/2).sort((a,b)=>a.y-b.y),Rr=pts.filter(p=>p.x>=r.width/2).sort((a,b)=>a.y-b.y);
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");lbHost.append(svg);
+ const lay=(arr,left)=>{let y=40;const gap=Math.max(34,Math.min(60,(r.height-80)/Math.max(1,arr.length)));arr.forEach(p=>{y=Math.max(y,p.y-(arr.length>3?0:0));const ly=Math.max(y,Math.min(r.height-40,p.y));y=ly+gap;
+  const d=document.createElement("div");d.className="lb";const reg=REG[p.id];d.style.setProperty("--c",GRP[reg.group].color);d.innerHTML=esc(reg.ja)+(CFG.labelGroup?`<small>${esc(GRP[reg.group].ja)}</small>`:"");lbHost.append(d);
+  const w=d.offsetWidth;const lx=left?14:r.width-14-w;d.style.left=lx+"px";d.style.top=ly+"px";const ex=left?lx+w:lx;
+  const ln=document.createElementNS("http://www.w3.org/2000/svg","path");ln.setAttribute("d",`M${ex} ${ly} L${(ex+p.x)/2} ${ly} L${p.x} ${p.y}`);ln.setAttribute("fill","none");ln.setAttribute("stroke",style==="wire"?"#9db8e0":"#5e6875");ln.setAttribute("stroke-width","1.2");svg.append(ln);
+  const dot=document.createElementNS("http://www.w3.org/2000/svg","circle");dot.setAttribute("cx",p.x);dot.setAttribute("cy",p.y);dot.setAttribute("r","3.5");dot.setAttribute("fill",GRP[reg.group].color);dot.setAttribute("stroke","#fff");svg.append(dot)})};
+ lay(L,true);lay(Rr,false)}
+/* ---- 選ぶ ---- */
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null,hoverT=0;
+function pick(ev){const r=R.domElement.getBoundingClientRect();mv.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+ const vis=meshes.filter(o=>o.visible&&o.material.opacity>.3);const hit=ray.intersectObjects(vis,false).find(h=>CUT.axis==="none"||plane.distanceToPoint(h.point)>=0);return hit?hit.object.userData.id:null}
+R.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+R.domElement.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;const id=pick(e);select(id)});
+R.domElement.addEventListener("pointermove",e=>{const now=performance.now();if(now-hoverT<90||e.buttons)return;hoverT=now;const id=pick(e),tp=$("#tip");if(!id){tp.hidden=true;return}const r=sw.getBoundingClientRect();tp.hidden=false;tp.textContent=REG[id].ja;tp.style.left=(e.clientX-r.left)+"px";tp.style.top=(e.clientY-r.top)+"px"});
+R.domElement.addEventListener("pointerleave",()=>$("#tip").hidden=true);
+function select(id){state.sel=id;restyle();renderSel();if(id){tab("reg")}}
+/* ---- 右の欄 ---- */
+function tab(k){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===k));["tour","reg","view"].forEach(p=>$("#p-"+p).hidden=p!==k)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.p));
+const DESC=CFG.desc||{};
+function renderSel(){const id=state.sel,box=$("#selbox");if(!id){box.innerHTML="";document.querySelectorAll(".grp li").forEach(l=>l.classList.remove("on"));return}const r=REG[id];
+ box.innerHTML=`<div class="sel"><h3>${esc(r.ja)}</h3><div class="en">${esc(r.en)} ・ ${esc(GRP[r.group].ja)}</div>${DESC[id]?`<p>${esc(T(DESC[id]))}</p>`:""}<div class="nav"><button class="btn" id="selclr">選ぶのをやめる</button></div></div>`;
+ $("#selclr").onclick=()=>select(null);document.querySelectorAll(".grp li").forEach(l=>l.classList.toggle("on",l.dataset.id===id))}
+function renderList(q=""){const box=$("#glist");box.replaceChildren();Object.entries(GRP).forEach(([g,G])=>{const rs=META.regions.filter(r=>r.group===g&&(!q||r.ja.includes(q)||r.en.includes(q.toLowerCase())));if(!rs.length)return;
+ const d=document.createElement("div");d.className="grp"+(q?" open":"");d.innerHTML=`<b><i style="background:${G.color}"></i>${esc(G.ja)}<span style="color:var(--muted);font-weight:400">（${rs.length}）</span></b><ul>${rs.map(r=>`<li data-id="${r.id}">${esc(r.ja)}</li>`).join("")}</ul>`;
+ d.querySelector("b").onclick=()=>d.classList.toggle("open");d.querySelectorAll("li").forEach(li=>li.onclick=()=>{const id=li.dataset.id;if(state.hidden.has(REG[id].group)){state.hidden.delete(REG[id].group);renderView()}select(id)});box.append(d)})}
+$("#srch").oninput=e=>renderList(e.target.value.trim());
+function segBtns(lab,opts,cur,on){const f=document.createElement("div");f.className="fld";f.innerHTML=`<span class="lab">${esc(lab)}</span>`;const s=document.createElement("div");s.className="seg";
+ Object.entries(opts).forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.textContent=v;b.setAttribute("aria-pressed",k===cur);b.onclick=()=>{on(k);s.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};s.append(b)});f.append(s);return f}
+function renderView(){const p=$("#p-view");p.replaceChildren();
+ p.append(segBtns("見た目",STY,style,k=>{style=k;restyle();corner()}));
+ p.append(segBtns("向き",{oblique:"斜め",left:"左",right:"右",front:"前",top:"上",medial:"内側"},"",k=>{if(k==="medial"){state.hemi="L";restyle()}setView(k)}));
+ p.append(segBtns("半球",{both:"両方",L:"左だけ",R:"右だけ"},state.hemi,k=>{state.hemi=k;restyle()}));
+ const cf=segBtns("断面",{none:"なし",x:"左右で切る",z:"前後で切る",y:"上下で切る"},CUT.axis,k=>{setCut(k,0);rng.hidden=k==="none"});p.append(cf);
+ const rng=document.createElement("input");rng.type="range";rng.min=-80;rng.max=80;rng.value=CUT.pos;rng.hidden=CUT.axis==="none";rng.setAttribute("aria-label","断面の位置");rng.oninput=()=>setCut(CUT.axis,+rng.value);cf.append(rng);
+ const gt=document.createElement("div");gt.className="fld";gt.innerHTML=`<span class="lab">出す部分</span>`;const gg=document.createElement("div");gg.className="gt";
+ Object.entries(GRP).forEach(([g,G])=>{const l=document.createElement("label");const c=document.createElement("input");c.type="checkbox";c.checked=!state.hidden.has(g);c.onchange=()=>{c.checked?state.hidden.delete(g):state.hidden.add(g);restyle()};l.append(c);l.insertAdjacentHTML("beforeend",`<i style="background:${G.color}"></i>${esc(G.ja)}`);gg.append(l)});gt.append(gg);p.append(gt);
+ const lb=document.createElement("label");lb.className="fld";lb.style.display="flex";lb.style.gap="8px";const lc=document.createElement("input");lc.type="checkbox";lc.checked=state.labels;lc.onchange=()=>{state.labels=lc.checked;drawLabels()};lb.append(lc,document.createTextNode("名札を出す"));p.append(lb);
+ const nav=document.createElement("div");nav.className="nav";const b1=document.createElement("button");b1.className="btn";b1.textContent="画像（PNG）を保存";b1.onclick=savePNG;const b2=document.createElement("button");b2.className="btn";b2.textContent="最初の向き";b2.onclick=()=>setView(CFG.view||"oblique");nav.append(b1,b2);p.append(nav)}
+function corner(){const c=$("#corner");c.replaceChildren();Object.entries(STY).forEach(([k,v])=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=v;b.setAttribute("aria-pressed",k===style);b.onclick=()=>{style=k;restyle();corner();renderView()};c.append(b)})}
+async function savePNG(){R.render(scene,cam);const url=R.domElement.toDataURL("image/png");const name=(document.title||"brain")+".png";
+ try{const d=window.claude&&window.claude.use?await window.claude.use("downloads"):null;if(d){const bin=atob(url.split(",")[1]);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);await d.save({filename:name,data:new Blob([u],{type:"image/png"})});return}}catch(e){}
+ const a=document.createElement("a");a.href=url;a.download=name;a.click()}
+/* ---- 解説ツアーと病期 ---- */
+let si=0;const TOUR=CFG.tour||[],ST=CFG.stages||null;
+function lvlBox(){const d=document.createElement("div");d.className="lvl";[["easy","やさしく"],["std","要点と根拠"]].forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.textContent=v;b.setAttribute("aria-pressed",k===LV);b.onclick=()=>{LV=k;try{localStorage.setItem("bb-lv",k)}catch(e){}renderTour();renderSel()};d.append(b)});return d}
+function focusChips(ids){const d=document.createElement("div");d.className="foc";ids.filter(id=>REG[id]).forEach(id=>{const s=document.createElement("span");s.innerHTML=`<i style="background:${GRP[REG[id].group].color}"></i>${esc(REG[id].ja)}`;s.onclick=()=>select(id);d.append(s)});return d}
+const expand=list=>(list||[]).flatMap(x=>x.startsWith("group:")?META.regions.filter(r=>r.group===x.slice(6)).map(r=>r.id):[x]);
+function applyStep(s){state.focus=new Set(expand(s.focus));state.labelIds=s.labels||null;state.sel=null;if(s.style){style=s.style;corner()}if(s.show)s.show.forEach(g=>state.hidden.delete(g));if(s.hideGroups)s.hideGroups.forEach(g=>state.hidden.add(g));
+ if(s.hemi){state.hemi=s.hemi}setCut(s.cut?s.cut.axis:"none",s.cut?s.cut.pos:0,s.cut&&s.cut.side);if(s.view)setView(s.view);renderView();restyle()}
+function renderTour(){const p=$("#p-tour");p.replaceChildren(lvlBox());
+ if(ST){const k=Math.round(+$("#tslider").value);const s=ST[k];p.insertAdjacentHTML("beforeend",`<div class="step-no">${esc(s.label||"")}　${k+1} / ${ST.length}</div><h2>${esc(T(s.title))}</h2>${[].concat(T(s.text)).map(t=>`<p>${esc(t)}</p>`).join("")}`);
+  if(s.symptoms&&s.symptoms.length)p.insertAdjacentHTML("beforeend",`<b style="font-size:13px">この頃に出やすいこと</b><ul class="sym">${s.symptoms.map(x=>`<li>${esc(T(x))}</li>`).join("")}</ul>`);
+  p.append(focusChips(Object.entries(heatAt(k)).filter(([,v])=>v>.3).map(([id])=>id).filter(id=>(s.chips||[]).length?s.chips.includes(id):true).slice(0,8)));
+  const nav=document.createElement("div");nav.className="nav";const pv=document.createElement("button");pv.className="btn";pv.textContent="← 前の時期";pv.disabled=k===0;pv.onclick=()=>goStage(k-1);const nx=document.createElement("button");nx.className="btn pri";nx.textContent="次の時期 →";nx.disabled=k===ST.length-1;nx.onclick=()=>goStage(k+1);nav.append(pv,nx);p.append(nav)}
+ else if(TOUR.length){const s=TOUR[si];p.insertAdjacentHTML("beforeend",`<div class="step-no">${si+1} / ${TOUR.length}</div><h2>${esc(T(s.title))}</h2>${[].concat(T(s.text)).map(t=>`<p>${esc(t)}</p>`).join("")}`);p.append(focusChips(expand(s.focus).filter(id=>!(s.chips)||s.chips.includes(id)).slice(0,10)));
+  const nav=document.createElement("div");nav.className="nav";const pv=document.createElement("button");pv.className="btn";pv.textContent="← 前へ";pv.disabled=si===0;pv.onclick=()=>{si--;applyStep(TOUR[si]);renderTour()};const nx=document.createElement("button");nx.className="btn pri";nx.textContent="次へ →";nx.disabled=si===TOUR.length-1;nx.onclick=()=>{si++;applyStep(TOUR[si]);renderTour()};nav.append(pv,nx);p.append(nav)}
+ if(CFG.note)p.insertAdjacentHTML("beforeend",`<p style="font-size:13px;color:var(--muted)">${esc(T(CFG.note))}</p>`);
+ if(CFG.sources&&CFG.sources.length)p.insertAdjacentHTML("beforeend",`<div class="src">出典：${CFG.sources.map(s=>esc(s)).join("／")}</div>`)}
+/* 病期：時期ごとの「量」（0〜1）を部位に配り、時期の間はなめらかにつなぐ */
+const loadOf=s=>{const o={};Object.entries(s.load||{}).forEach(([k,v])=>expand([k]).forEach(id=>o[id]=Math.max(o[id]||0,v)));return o};
+const LOADS=ST?ST.map(loadOf):null;
+function heatAt(t){const i=Math.floor(t),j=Math.min(LOADS.length-1,i+1),f=t-i,a=LOADS[i],b=LOADS[j],o={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>o[k]=(a[k]||0)*(1-f)+(b[k]||0)*f);return o}
+let playing=null;
+function goStage(k,anim=true){k=Math.max(0,Math.min(ST.length-1,k));const sl=$("#tslider");const from=+sl.value;const t0=performance.now();cancelAnimationFrame(playing);
+ const stepf=tm=>{const e=Math.min(1,(tm-t0)/(anim?1100:1));sl.value=from+(k-from)*e;onT();if(e<1)playing=requestAnimationFrame(stepf)};playing=requestAnimationFrame(stepf);const s=ST[k];if(s.view)setView(s.view,1200);state.hemi=s.hemi||"both";const ns=s.style||CFG.style||style;if(ns!==style){style=ns;corner()}renderView();renderTicks(k)}
+function onT(){const t=+$("#tslider").value;state.heat=heatAt(t);const k=Math.round(t);state.labelIds=ST[k].labels||[];restyle();if(k!==onT.k){onT.k=k;renderTour();renderTicks(k)}}
+function renderTicks(k){$("#ticks").innerHTML=ST.map((s,i)=>`<span class="${i===k?"on":""}" data-i="${i}">${esc(s.short||s.label||i+1)}</span>`).join("");$("#ticks").querySelectorAll("span").forEach(x=>x.onclick=()=>goStage(+x.dataset.i))}
+if(ST){$("#tl").hidden=false;$("#legend").hidden=false;const sl=$("#tslider");sl.max=ST.length-1;sl.oninput=()=>{cancelAnimationFrame(playing);onT()};
+ let playT=null;$("#play").onclick=()=>{if(playT){clearTimeout(playT);playT=null;$("#play").textContent="▶";return}let k=Math.round(+sl.value);if(k>=ST.length-1)k=-1;$("#play").textContent="❚❚";
+  const go=()=>{k++;if(k>=ST.length){playT=null;$("#play").textContent="▶";return}goStage(k);playT=setTimeout(go,2800)};go()};
+ if(CFG.style)style=CFG.style;state.heat=heatAt(0);setView(ST[0].view||CFG.view||"oblique",0);renderTicks(0)}
+else if(TOUR.length)applyStep(TOUR[0]);else setView(CFG.view||"oblique",0);
+corner();renderView();renderList();restyle();renderTour();
+/* ---- 挿絵の口（kit/illust.mjs）：背景なし・名札なし ---- */
+window.__illust=async(o={})=>{if(o.style)style=o.style;if(o.focus){state.focus=new Set(expand(o.focus))}if(o.stage!=null&&ST){$("#tslider").value=o.stage;state.heat=heatAt(+o.stage)}
+ if(o.hide)o.hide.forEach(g=>state.hidden.add(g));if(o.show)o.show.forEach(g=>state.hidden.delete(g));if(o.hemi)state.hemi=o.hemi;if(o.cut)setCut(o.cut.axis,o.cut.pos||0,o.cut.side);
+ state.labels=false;document.body.classList.add("illust");size();setView(o.view||{az:o.az??-55,el:o.el??20,zoom:o.zoom||1},0);restyle();R.setClearColor(0x000000,0);
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {shoot:"#stage canvas"}};
+window.__anchors=names=>{const r=R.domElement.getBoundingClientRect();return names.map(n=>{const [id,side]=n.split(".");const p=pointOf(id,side);if(!p)return {name:n,x:0,y:0};const v=p.clone().project(cam);return {name:n,x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height}})};
+window.__brain={setView,select,setStyle:k=>{style=k;restyle()},state,meshes,scene};
+/* ---- 回す ---- */
+let lastLab=0;R.setAnimationLoop(tm=>{if(anim)anim(tm);ctl.update();R.render(scene,cam);if(tm-lastLab>60&&state.labels&&(state.focus.size||state.sel||(state.labelIds&&state.labelIds.length))){lastLab=tm;drawLabels()}});
+requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__ready=true}));
+</script>

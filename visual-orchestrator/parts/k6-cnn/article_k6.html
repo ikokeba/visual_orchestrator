@@ -1,0 +1,84 @@
+<!-- 元：/mnt/project-files/famous-papers/report/ai/section.html（2026-12-03 に写した切り出し。元が正。） -->
+<article class="paper" id="k6">
+<header>
+<h2>勾配に基づく学習の文書認識への応用</h2>
+<p class="meta">LeCun Y, Bottou L, Bengio Y, Haffner P（1998）／ 機械学習・AI</p>
+</header>
+
+<figure>
+<div class="fimg"><img src="img/k6_s1.png" alt="手書きの 6 の画像（橙の枠は畳み込みの小さな窓）が、畳み込みと平均プーリングの層を直方体で並べた LeNet-5 風のネットを通り、出力の数字の 6 になる" width="1600" height="824"></div>
+<figcaption>LeNet-5 風の構成を nn-arch（3D）で作った図。入力は sklearn の load_digits の手書きの 6 を 32×32 に拡大したもの。橙の枠は畳み込みの 5×5 ほどの窓の例。特徴マップは縦線の窓での計算例で、学習した重みではありません。</figcaption>
+</figure>
+<p>手紙の郵便番号や銀行の小切手の金額は、人がペンで書いた数字です。書き方は人ごとに大きく違うのに、機械が正しく読めるようになりました。この論文で示された「畳み込みニューラルネットワーク」は、いまの画像認識の AI の元になった仕組みです。</p>
+
+<h3>何が困っていて、どう考えたか</h3>
+<figure>
+<div class="fimg"><img src="img/k6_fa.png" alt="A は 64 画素それぞれに別の重みをつなぐ全結合、B は 3×3 の窓を画像全体でずらして使う畳み込み" width="1600" height="636"></div>
+<figcaption>図 16　全結合と畳み込みの画像の見方の違い（自作の概念図。数字の画像は sklearn の load_digits の 1 枚）</figcaption>
+</figure>
+<p>当時の手書き文字の認識は、線の向きや端点といった特徴を人が設計し、あとから分類器を学習させるのがふつうでした。画素をそのまま全結合のネットに入れると、重みの数が画像の大きさに比例して増え、数字が 1 画素ずれただけで入力がまったく別物になります。LeCun らは、小さな窓（局所の受容野）・重みの共有・間引き（サブサンプリング）の 3 つを組み込んだ畳み込みネットなら、ずれや変形に強い特徴を画素から直接学べると考えました。</p>
+
+<h3>方法の要点</h3>
+<p>畳み込みの 1 層は、3×3 の重み \(w\) を画像の左上から右下まで 1 画素ずつずらし、窓の中の画素との積の和に定数を足して、\(\tanh\) で −1〜1 に押し込みます。</p>
+\[ h = \tanh\!\left( \sum w \cdot x + b \right) \]
+<dl class="sym">
+<dt>\(w\)</dt><dd>3×3 の重み（フィルタ）。同じ値を画像のどこでも使い回す</dd>
+<dt>\(x\)</dt><dd>窓の中の 9 画素の値（0〜1）</dd>
+<dt>\(b\)</dt><dd>定数（バイアス）</dd>
+<dt>\(h\)</dt><dd>特徴マップの 1 画素の値（−1〜1）</dd>
+</dl>
+<p>論文の LeNet-5 は 32×32 画素の入力に、5×5 のフィルタ 6 枚の層（C1）、間引き、16 枚の層（C3）、120 個（C5）、84 個（F6）と重ねた 7 層で、重みの共有によって学習するパラメータは約 6 万個です。ここでの再現は 8×8 の画像に合わせて縮め、3×3 の畳み込み 6 枚 → 間引き → 12 枚 → 間引き → 全結合（パラメータ 1,210 個）としました。</p>
+<figure>
+<div class="fimg"><img src="img/k6_fb.png" alt="左が入力の数字「0」、中が学習した 3×3 のフィルタ 6 枚、右がそれぞれのフィルタでなぞった特徴マップ" width="1600" height="747"></div>
+<figcaption>図 17　学習後の第 1 層のフィルタと数字「0」の特徴マップ（自作の再現。jax 0.12.1、種 0、訓練 1,200 枚・600 歩）</figcaption>
+</figure>
+
+<h3>自分で動かす</h3>
+<div class="sim" id="k6-sim">
+<p class="cap">学習済みの重み（図 17 と同じネット、種 0）を使い、ブラウザの中で計算します。数字を選び、横にずらしてみてください。</p>
+<div class="row" role="group" aria-label="数字の画像を選ぶ" id="k6-digits"></div>
+<div>
+<label for="k6-shift">横にずらす量 [画素]（現在値 <output id="k6-shift-v">0</output>）</label>
+<input type="range" id="k6-shift" min="-1" max="1" step="1" value="0" aria-label="数字を横にずらす量（画素）">
+</div>
+<svg id="k6-svg" viewBox="0 0 340 250" role="img" aria-label="入力の数字、学習した 3×3 のフィルタ 6 枚、特徴マップ 6 枚"></svg>
+<div class="out" aria-live="polite">
+<div>畳み込みネットの答え<br><b id="k6-pc">–</b> <span id="k6-pcp"></span></div>
+<div>全結合ネットの答え<br><b id="k6-pm">–</b> <span id="k6-pmp"></span></div>
+<div>正解<br><b id="k6-ans" style="color:var(--fg)">–</b></div>
+</div>
+<p class="hint" id="k6-note"></p>
+<p class="hint">何を見るか：ずらしても、特徴マップの形はほぼそのまま横へ動くだけです。全結合ネットは、ずらすと答えを変えやすくなります（597 枚全体の誤り率は下の結果の図 18 と表）。</p>
+</div>
+
+<h3>再現の結果</h3>
+<figure>
+<div class="fimg"><img src="img/k6_fc.png" alt="A は訓練の枚数ごとのテスト誤り率、B は 1,200 枚で学習したネットにそのままの画像と左右に 1 画素ずらした画像を見せた誤り率" width="1600" height="695"></div>
+<figcaption>図 18　8×8 の手書き数字のテスト誤り率と訓練の枚数・位置のずれ（自作の再現。sklearn の load_digits で代用、テスト 597 枚、5 回（種 0〜4）の平均 ± SD、パラメータ各 1,210 個）</figcaption>
+</figure>
+<div class="tablewrap"><table class="res">
+<caption class="sr">テスト誤り率 [%]（5 回の平均 ± SD）</caption>
+<thead><tr><th>訓練の枚数</th><th>50</th><th>100</th><th>200</th><th>400</th><th>800</th><th>1,200</th></tr></thead>
+<tbody>
+<tr><td>畳み込みネット</td><td>23.95±3.95</td><td>13.80±1.89</td><td>7.30±1.25</td><td>4.86±1.23</td><td>2.85±0.26</td><td>2.01±0.49</td></tr>
+<tr><td>全結合ネット</td><td>20.27±4.37</td><td>10.52±1.17</td><td>7.14±1.03</td><td>5.13±0.74</td><td>3.38±0.36</td><td>2.61±0.19</td></tr>
+</tbody></table></div>
+<p>1 画素ずらしたテスト画像（左右、端は 0 で埋める、597×2 枚、訓練 1,200 枚のネット）の誤り率は、畳み込みネット 31.98±5.47 %、全結合ネット 52.86±1.87 % でした。</p>
+<ul class="read">
+<li>そのままの画像では 2.0 % と 2.6 % で差は小さく、訓練 50 枚では全結合のほうが低い（20.3 % と 24.0 %）。</li>
+<li>1 画素ずらすと全結合は半分以上を間違え（52.9 %）、畳み込みは 3 割ほど（32.0 %）にとどまる。</li>
+<li>8×8 と小さな画像で、間引きのあと位置を平らに並べる構成のため、畳み込みもずれに完全には強くない。</li>
+</ul>
+<p>論文の MNIST（訓練 60,000 枚・テスト 10,000 枚）では、LeNet-5 のテスト誤り率は 0.95 %（変形で増やした訓練では 0.8 %）、隠れ層 300 個の全結合ネットは 4.7 % でした（本文 gwern.net 掲載の PDF で確認）。ここでの再現は小さな代用データで、論文の数値とは直接比べられません。</p>
+
+<h3>何が変わったか・限界</h3>
+<ul class="limits">
+<li><b class="done">済</b><span>畳み込み・重みの共有・間引きが画像認識の基本形になった</span></li>
+<li><b class="done">済</b><span>特徴を人が作らず、画素から学ぶ道が開けた</span></li>
+<li><b class="todo">未</b><span>大きな画像には、速い計算機と大量のデータが要った（GPU と ImageNet のような大規模データがそろう 2012 年の AlexNet まで）</span></li>
+<li><b class="todo">未</b><span>この再現は 8×8 の小さな画像で、論文の MNIST・小切手の読み取りそのものではない</span></li>
+</ul>
+
+<h3>文献</h3>
+<p class="bib">LeCun Y, Bottou L, Bengio Y, Haffner P. Gradient-based learning applied to document recognition. <i>Proceedings of the IEEE</i>. 1998;86(11):2278–2324. doi:10.1109/5.726791</p>
+</article>

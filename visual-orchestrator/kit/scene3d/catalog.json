@@ -1,0 +1,1058 @@
+[
+ {
+  "group": 0,
+  "kind": "box",
+  "ja": "直方体",
+  "note": "size:[幅,高さ,奥行]",
+  "def": {
+   "kind": "box",
+   "size": [
+    160,
+    110,
+    120
+   ],
+   "color": "navy"
+  }
+ },
+ {
+  "group": 0,
+  "kind": "rbox",
+  "ja": "角丸の箱",
+  "note": "size, r（角の丸み）",
+  "def": {
+   "kind": "rbox",
+   "size": [
+    160,
+    110,
+    120
+   ],
+   "r": 22,
+   "color": "navy"
+  }
+ },
+ {
+  "group": 0,
+  "kind": "cyl",
+  "ja": "円柱",
+  "note": "r, h",
+  "def": {
+   "kind": "cyl",
+   "r": 60,
+   "h": 140,
+   "color": "ok"
+  }
+ },
+ {
+  "group": 0,
+  "kind": "sphere",
+  "ja": "球",
+  "note": "r",
+  "def": {
+   "kind": "sphere",
+   "r": 70,
+   "color": "wine"
+  }
+ },
+ {
+  "group": 0,
+  "kind": "ellipsoid",
+  "ja": "楕円体",
+  "note": "size:[rx,ry,rz]",
+  "def": {
+   "kind": "ellipsoid",
+   "size": [
+    100,
+    60,
+    60
+   ],
+   "color": "wine"
+  }
+ },
+ {
+  "group": 0,
+  "kind": "cone",
+  "ja": "円錐",
+  "note": "r, h",
+  "def": {
+   "kind": "cone",
+   "r": 70,
+   "h": 150,
+   "color": "gold"
+  }
+ },
+ {
+  "group": 0,
+  "kind": "torus",
+  "ja": "輪",
+  "note": "r, tube（太さ）",
+  "def": {
+   "kind": "torus",
+   "r": 70,
+   "tube": 14,
+   "color": "gold"
+  },
+  "el": 38
+ },
+ {
+  "group": 0,
+  "kind": "plate",
+  "ja": "板",
+  "note": "size:[幅,奥行], t（厚さ）",
+  "def": {
+   "kind": "plate",
+   "size": [
+    200,
+    150
+   ],
+   "t": 8,
+   "color": "muted"
+  },
+  "el": 32
+ },
+ {
+  "group": 0,
+  "kind": "cable",
+  "ja": "管・ケーブル",
+  "note": "path:[[x,y,z]…], r",
+  "def": {
+   "kind": "cable",
+   "path": [
+    [
+     -90,
+     10,
+     60
+    ],
+    [
+     -30,
+     80,
+     0
+    ],
+    [
+     40,
+     20,
+     -40
+    ],
+    [
+     90,
+     90,
+     20
+    ]
+   ],
+   "r": 8,
+   "color": "dark"
+  }
+ },
+ {
+  "group": 0,
+  "kind": "arrow",
+  "ja": "矢印",
+  "note": "from, to（id か座標）",
+  "def": {
+   "kind": "arrow",
+   "from": [
+    -80,
+    20,
+    0
+   ],
+   "to": [
+    90,
+    90,
+    0
+   ],
+   "color": "navy",
+   "r": 7
+  }
+ },
+ {
+  "group": 0,
+  "kind": "label",
+  "ja": "名札",
+  "note": "text。どの部品にも label_ja で付く",
+  "props": [
+   {
+    "kind": "box",
+    "size": [
+     120,
+     70,
+     90
+    ],
+    "color": "muted",
+    "label_ja": "名札の例"
+   }
+  ]
+ },
+ {
+  "group": 1,
+  "kind": "camera",
+  "ja": "カメラ",
+  "note": "既定で 1.8 倍に描く",
+  "def": {
+   "kind": "camera",
+   "axis": false,
+   "dims": [],
+   "color": "dark"
+  },
+  "az": 28
+ },
+ {
+  "group": 1,
+  "kind": "lens",
+  "ja": "レンズ",
+  "def": {
+   "kind": "lens"
+  }
+ },
+ {
+  "group": 1,
+  "kind": "led",
+  "ja": "LED",
+  "note": "color で色",
+  "def": {
+   "kind": "led",
+   "color": "wine"
+  },
+  "el": 30
+ },
+ {
+  "group": 1,
+  "kind": "photodiode",
+  "ja": "受光素子",
+  "def": {
+   "kind": "photodiode"
+  },
+  "el": 34
+ },
+ {
+  "group": 1,
+  "kind": "pc",
+  "ja": "PC",
+  "def": {
+   "kind": "pc"
+  },
+  "az": 28
+ },
+ {
+  "group": 1,
+  "kind": "laptop",
+  "ja": "ノート PC",
+  "def": {
+   "kind": "laptop"
+  },
+  "az": 28
+ },
+ {
+  "group": 1,
+  "kind": "monitor",
+  "ja": "モニター",
+  "def": {
+   "kind": "monitor"
+  },
+  "az": 24
+ },
+ {
+  "group": 1,
+  "kind": "phone",
+  "ja": "スマホ",
+  "def": {
+   "kind": "phone"
+  },
+  "el": 40
+ },
+ {
+  "group": 1,
+  "kind": "watch",
+  "ja": "腕時計型の端末",
+  "def": {
+   "kind": "watch"
+  },
+  "el": 34
+ },
+ {
+  "group": 1,
+  "kind": "cuff",
+  "ja": "カフ",
+  "def": {
+   "kind": "cuff"
+  },
+  "az": 24
+ },
+ {
+  "group": 1,
+  "kind": "electrode",
+  "ja": "電極",
+  "def": {
+   "kind": "electrode"
+  },
+  "el": 36
+ },
+ {
+  "group": 1,
+  "kind": "server",
+  "ja": "サーバー",
+  "def": {
+   "kind": "server"
+  },
+  "az": 28
+ },
+ {
+  "group": 1,
+  "kind": "gpu",
+  "ja": "GPU",
+  "def": {
+   "kind": "gpu"
+  },
+  "el": 34
+ },
+ {
+  "group": 1,
+  "kind": "chip",
+  "ja": "チップ",
+  "def": {
+   "kind": "chip"
+  },
+  "el": 40
+ },
+ {
+  "group": 1,
+  "kind": "cloud",
+  "ja": "クラウド",
+  "def": {
+   "kind": "cloud"
+  }
+ },
+ {
+  "group": 1,
+  "kind": "database",
+  "ja": "データベース",
+  "def": {
+   "kind": "database"
+  }
+ },
+ {
+  "group": 1,
+  "kind": "router",
+  "ja": "ルーター",
+  "def": {
+   "kind": "router"
+  },
+  "az": 24
+ },
+ {
+  "group": 1,
+  "kind": "desk",
+  "ja": "机",
+  "def": {
+   "kind": "desk"
+  }
+ },
+ {
+  "group": 1,
+  "kind": "chair",
+  "ja": "椅子",
+  "def": {
+   "kind": "chair"
+  },
+  "az": 30
+ },
+ {
+  "group": 1,
+  "kind": "person",
+  "ja": "人（座る・肌だけ）",
+  "note": "anatomy-bio の人体。pose:\"seat\"・\"passenger\"・\"desk\"・\"sofa\"。座った姿勢は股関節の中点を pos に置く",
+  "def": {
+   "kind": "person",
+   "pose": "seat"
+  },
+  "az": 40,
+  "el": 8,
+  "zoom": 1.6
+ },
+ {
+  "group": 1,
+  "kind": "person",
+  "ja": "人（立つ・血管つき）",
+  "note": "vessels:true で動脈・静脈・心臓を見せる。pose:\"stand\"・\"rest\"・\"T\"。立った姿勢は足もとの中央を pos に置く",
+  "def": {
+   "kind": "person",
+   "pose": "rest",
+   "vessels": true
+  },
+  "az": 24,
+  "el": 6,
+  "zoom": 1.1
+ },
+ {
+  "group": 3,
+  "kind": "road",
+  "ja": "道路",
+  "note": "size:[長さ,幅]。破線・路肩・縁石つき。長さは x",
+  "def": {
+   "size": [
+    5000,
+    1900
+   ],
+   "kind": "road",
+   "gray": false
+  },
+  "el": 28
+ },
+ {
+  "group": 3,
+  "kind": "car",
+  "ja": "車",
+  "note": "paint で車体の色。前は +z。屋根にアンテナ",
+  "def": {
+   "paint": "#aeb6c2",
+   "kind": "car",
+   "gray": false
+  },
+  "az": -40
+ },
+ {
+  "group": 3,
+  "kind": "satellite",
+  "ja": "衛星",
+  "note": "k で倍率（図では大きく描く）。前（地球向き）は -y",
+  "def": {
+   "k": 1,
+   "kind": "satellite",
+   "gray": false
+  },
+  "el": 20
+ },
+ {
+  "group": 3,
+  "kind": "beam",
+  "ja": "視線・電波の円錐",
+  "note": "from・to（mm の絶対位置）、r（広がり）、color、op",
+  "def": {
+   "from": [
+    0,
+    300,
+    0
+   ],
+   "to": [
+    500,
+    0,
+    0
+   ],
+   "r": 120,
+   "color": "#1f4e8c",
+   "kind": "beam",
+   "gray": false
+  }
+ },
+ {
+  "group": 3,
+  "kind": "gps_dots",
+  "ja": "GPS の点列",
+  "note": "n・sigma（ばらつき mm）・seed。毎回ずれる位置",
+  "def": {
+   "n": 14,
+   "sigma": 500,
+   "dot": 70,
+   "kind": "gps_dots",
+   "gray": false
+  },
+  "el": 55
+ },
+ {
+  "group": 3,
+  "kind": "pin",
+  "ja": "位置のピン",
+  "note": "k で倍率。先端が原点。color",
+  "def": {
+   "k": 1,
+   "kind": "pin",
+   "gray": false
+  }
+ },
+ {
+  "group": 3,
+  "kind": "room",
+  "ja": "部屋",
+  "note": "size:[幅,奥行]、walls:[\"back\",\"right\",\"left\"]、wall_h",
+  "def": {
+   "size": [
+    4600,
+    3600
+   ],
+   "wall_h": 1700,
+   "kind": "room",
+   "gray": false
+  },
+  "el": 38
+ },
+ {
+  "group": 3,
+  "kind": "sofa",
+  "ja": "ソファ",
+  "note": "color で色",
+  "def": {
+   "kind": "sofa",
+   "gray": false
+  },
+  "az": -30
+ },
+ {
+  "group": 3,
+  "kind": "bookshelf",
+  "ja": "本棚",
+  "note": "本の並びは固定。color で棚の色",
+  "def": {
+   "kind": "bookshelf",
+   "gray": false
+  },
+  "az": -30
+ },
+ {
+  "group": 3,
+  "kind": "round_table",
+  "ja": "丸いテーブル",
+  "def": {
+   "kind": "round_table",
+   "gray": false
+  }
+ },
+ {
+  "group": 3,
+  "kind": "desk_office",
+  "ja": "事務机",
+  "note": "引き出し・背板つき",
+  "def": {
+   "kind": "desk_office",
+   "gray": false
+  },
+  "az": -30
+ },
+ {
+  "group": 3,
+  "kind": "chair_office",
+  "ja": "事務椅子",
+  "note": "5 本脚",
+  "def": {
+   "kind": "chair_office",
+   "gray": false
+  },
+  "az": 30
+ },
+ {
+  "group": 3,
+  "kind": "lab_bench",
+  "ja": "実験台",
+  "note": "size:[幅,奥行]、h（高さ）",
+  "def": {
+   "size": [
+    1150,
+    620
+   ],
+   "h": 740,
+   "kind": "lab_bench",
+   "gray": false
+  },
+  "el": 28
+ },
+ {
+  "group": 3,
+  "kind": "robot_vac",
+  "ja": "掃除ロボット",
+  "note": "k で倍率、color で本体の色（強調に）",
+  "def": {
+   "k": 1.6,
+   "kind": "robot_vac",
+   "gray": false
+  },
+  "el": 38
+ },
+ {
+  "group": 3,
+  "kind": "marker",
+  "ja": "目印の旗",
+  "note": "k で倍率、color",
+  "def": {
+   "k": 2,
+   "kind": "marker",
+   "gray": false
+  }
+ },
+ {
+  "group": 3,
+  "kind": "sight",
+  "ja": "視線（ロボット→目印）",
+  "note": "from・to・r。beam の細い版",
+  "def": {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    400,
+    200,
+    0
+   ],
+   "r": 40,
+   "color": "#1f4e8c",
+   "kind": "sight",
+   "gray": false
+  }
+ },
+ {
+  "group": 3,
+  "kind": "microscope",
+  "ja": "顕微鏡",
+  "note": "k で倍率、paint。使う人の側が +z",
+  "def": {
+   "paint": "#b4bbc6",
+   "kind": "microscope",
+   "gray": false
+  },
+  "az": -35
+ },
+ {
+  "group": 3,
+  "kind": "glass_slide",
+  "ja": "スライドグラスと水の滴",
+  "note": "k で倍率。底面が載物台の上面",
+  "def": {
+   "k": 4,
+   "kind": "glass_slide",
+   "gray": false
+  },
+  "el": 35
+ },
+ {
+  "group": 3,
+  "kind": "brownian_track",
+  "ja": "粒の軌跡",
+  "note": "n（歩数）・step・span・r・seed・color（mm）。平面（xz）の動き",
+  "def": {
+   "n": 16,
+   "step": 30,
+   "span": 90,
+   "r": 3,
+   "kind": "brownian_track",
+   "gray": false
+  },
+  "el": 55
+ },
+ {
+  "group": 3,
+  "kind": "loupe",
+  "ja": "拡大の円",
+  "note": "r（半径 mm）。円盤の法線は +z。中に brownian_track を置く",
+  "def": {
+   "r": 110,
+   "kind": "loupe",
+   "gray": false
+  },
+  "az": -28
+ },
+ {
+  "group": 3,
+  "kind": "wristwatch",
+  "ja": "腕時計型の機器",
+  "note": "手首の中心が原点。axis（前腕の向き）・up（手の甲の側）・emph／color でケースの色",
+  "def": {
+   "emph": "navy",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "scale": 4,
+   "kind": "wristwatch",
+   "gray": false
+  },
+  "az": -30,
+  "el": 20
+ },
+ {
+  "group": 3,
+  "kind": "test_tube_rack",
+  "ja": "試験管立て",
+  "note": "6 本。colors:[6 色] で溶液の色。cm 単位の部品は k で倍率",
+  "def": {
+   "kind": "test_tube_rack",
+   "gray": false
+  },
+  "az": -25
+ },
+ {
+  "group": 3,
+  "kind": "flask",
+  "ja": "三角フラスコ",
+  "note": "liquid で液の色",
+  "def": {
+   "kind": "flask",
+   "gray": false
+  }
+ },
+ {
+  "group": 3,
+  "kind": "dropper",
+  "ja": "スポイト",
+  "note": "color でゴムの球の色",
+  "def": {
+   "kind": "dropper",
+   "gray": false
+  },
+  "el": 10
+ },
+ {
+  "group": 3,
+  "kind": "sugar_pile",
+  "ja": "砂糖の山",
+  "note": "粒と角砂糖。seed",
+  "def": {
+   "kind": "sugar_pile",
+   "gray": false
+  },
+  "el": 30
+ },
+ {
+  "group": 3,
+  "kind": "stopwatch",
+  "ja": "ストップウォッチ",
+  "note": "文字盤は目盛りだけ。color でボタン",
+  "def": {
+   "kind": "stopwatch",
+   "gray": false
+  },
+  "el": 40
+ },
+ {
+  "group": 3,
+  "kind": "polarimeter",
+  "ja": "偏光計",
+  "note": "長い向きは x。liquid で試料の色",
+  "def": {
+   "kind": "polarimeter",
+   "gray": false
+  },
+  "az": -20
+ },
+ {
+  "group": 3,
+  "kind": "aquarium",
+  "ja": "水槽",
+  "note": "water で水の色。34×15×8 cm",
+  "def": {
+   "kind": "aquarium",
+   "gray": false
+  },
+  "az": -25
+ },
+ {
+  "group": 3,
+  "kind": "electrode_stand",
+  "ja": "電極の保持台",
+  "note": "先の細い針は下向き",
+  "def": {
+   "kind": "electrode_stand",
+   "gray": false
+  },
+  "az": -30
+ },
+ {
+  "group": 3,
+  "kind": "amplifier",
+  "ja": "増幅器",
+  "note": "前は +z。つまみ 3 つ",
+  "def": {
+   "kind": "amplifier",
+   "gray": false
+  },
+  "az": -28
+ },
+ {
+  "group": 3,
+  "kind": "oscilloscope",
+  "ja": "オシロスコープ",
+  "note": "画面は波形（文字なし）。前は +z",
+  "def": {
+   "kind": "oscilloscope",
+   "gray": false
+  },
+  "az": -28
+ },
+ {
+  "group": 3,
+  "kind": "mic_stand",
+  "ja": "卓上マイク",
+  "note": "頭は +x へ向く",
+  "def": {
+   "kind": "mic_stand",
+   "gray": false
+  },
+  "az": -20
+ },
+ {
+  "group": 3,
+  "kind": "recorder",
+  "ja": "録音機",
+  "note": "color でボタン",
+  "def": {
+   "kind": "recorder",
+   "gray": false
+  },
+  "el": 30
+ },
+ {
+  "group": 3,
+  "kind": "drum_recorder",
+  "ja": "記録ドラム",
+  "note": "紙を巻いた円筒（軸は z）とモーター",
+  "def": {
+   "kind": "drum_recorder",
+   "gray": false
+  },
+  "az": -28
+ },
+ {
+  "group": 3,
+  "kind": "seismograph",
+  "ja": "地震計",
+  "note": "台・ドラム・おもりの振り子。color でおもり",
+  "def": {
+   "kind": "seismograph",
+   "gray": false
+  },
+  "az": -28
+ },
+ {
+  "group": 3,
+  "kind": "spectrum_monitor",
+  "ja": "周波数の画面",
+  "note": "上に波形、下にスペクトル（文字なし）。前は +z",
+  "def": {
+   "kind": "spectrum_monitor",
+   "gray": false
+  },
+  "az": -24
+ },
+ {
+  "group": 3,
+  "kind": "sound_waves",
+  "ja": "音のふるえ",
+  "note": "円弧 4 本。+x へ広がる。color",
+  "def": {
+   "kind": "sound_waves",
+   "gray": false
+  },
+  "az": -30
+ },
+ {
+  "group": 3,
+  "kind": "terrain",
+  "ja": "地形のブロック",
+  "note": "80×54 cm を k で倍率。高さで色分け",
+  "def": {
+   "kind": "terrain",
+   "gray": false
+  },
+  "el": 30
+ },
+ {
+  "group": 3,
+  "kind": "sky_cloud",
+  "ja": "雲（天気）",
+  "note": "color（既定は白）。ネットワークの cloud とは別",
+  "def": {
+   "gray": false,
+   "kind": "sky_cloud"
+  }
+ },
+ {
+  "group": 3,
+  "kind": "storm",
+  "ja": "嵐",
+  "note": "厚い雲・渦・雨・いなずま。color で渦の色",
+  "def": {
+   "kind": "storm",
+   "gray": false
+  },
+  "az": -24,
+  "el": 10
+ },
+ {
+  "group": 3,
+  "kind": "weather_map",
+  "ja": "天気図の板",
+  "note": "等圧線と前線（文字なし）。前は +z",
+  "def": {
+   "kind": "weather_map",
+   "gray": false
+  },
+  "az": -24
+ },
+ {
+  "group": 3,
+  "kind": "butterfly",
+  "ja": "蝶",
+  "note": "color で翅の色。k で大きさ",
+  "def": {
+   "k": 1.5,
+   "kind": "butterfly",
+   "gray": false
+  },
+  "el": 50
+ },
+ {
+  "group": 2,
+  "kind": "camera",
+  "ja": "カメラ＋視野＋光軸",
+  "note": "fov:{h,v}, range, look_at",
+  "props": [
+   {
+    "kind": "sphere",
+    "id": "t",
+    "pos": [
+     0,
+     250,
+     0
+    ],
+    "r": 50,
+    "color": "skin"
+   },
+   {
+    "kind": "camera",
+    "pos": [
+     0,
+     120,
+     520
+    ],
+    "look_at": [
+     0,
+     300,
+     0
+    ],
+    "fov": {
+     "h": 40,
+     "v": 30
+    },
+    "range": 600,
+    "color": "ok",
+    "dims": []
+   }
+  ],
+  "az": 70,
+  "el": 14
+ },
+ {
+  "group": 2,
+  "kind": "camera",
+  "ja": "距離と上下の角度",
+  "note": "dims:[\"distance\",\"elev\"]",
+  "props": [
+   {
+    "kind": "sphere",
+    "pos": [
+     0,
+     250,
+     0
+    ],
+    "r": 50,
+    "color": "skin"
+   },
+   {
+    "kind": "camera",
+    "pos": [
+     0,
+     120,
+     520
+    ],
+    "look_at": [
+     0,
+     300,
+     0
+    ],
+    "color": "ok",
+    "dims": [
+     "distance",
+     "elev"
+    ]
+   }
+  ],
+  "az": 80,
+  "el": 6
+ },
+ {
+  "group": 2,
+  "kind": "camera",
+  "ja": "床からの高さ",
+  "note": "dims:[\"height\"]",
+  "props": [
+   {
+    "kind": "plate",
+    "size": [
+     500,
+     500
+    ],
+    "color": "muted"
+   },
+   {
+    "kind": "camera",
+    "pos": [
+     0,
+     320,
+     0
+    ],
+    "look_at": [
+     0,
+     320,
+     400
+    ],
+    "color": "navy",
+    "dims": [
+     "height"
+    ],
+    "axis": false
+   }
+  ],
+  "az": 50,
+  "el": 14
+ },
+ {
+  "group": 2,
+  "kind": "camera",
+  "ja": "正面からの角度",
+  "note": "dims:[\"azim\"]",
+  "props": [
+   {
+    "kind": "sphere",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "r": 60,
+    "color": "skin"
+   },
+   {
+    "kind": "camera",
+    "pos": [
+     -320,
+     60,
+     420
+    ],
+    "look_at": [
+     0,
+     60,
+     0
+    ],
+    "color": "navy",
+    "dims": [
+     "azim"
+    ]
+   }
+  ],
+  "az": 0,
+  "el": 62
+ }
+]

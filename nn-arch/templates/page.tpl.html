@@ -1,0 +1,315 @@
+<title>%%TITLE%%</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* 1枚のカード：見出しと操作 → 図（3D か SVG）と右の欄（選んだ層・種類の凡例・パラメータ数） → 定義の入力 → 説明 */
+:root{--bg:#eef0f2;--card:#fbfbfa;--stage:#f3f5f7;--ink:#1f2328;--sub:#626a73;--line:#d6dbe0;--accent:#b8322c;--tag:#ffffff;
+  --font-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141618;--card:#1d2023;--stage:#23272b;--ink:#e9ecef;--sub:#a1a9b1;--line:#363b40;--accent:#ee7a70;--tag:#262a2e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141618;--card:#1d2023;--stage:#23272b;--ink:#e9ecef;--sub:#a1a9b1;--line:#363b40;--accent:#ee7a70;--tag:#262a2e;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.7;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.card{color:var(--ink);max-width:1600px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card>*{min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between;padding:16px 18px 12px}
+.head h1{margin:0;font-size:19px;font-weight:700}.hint{margin:2px 0 0;color:var(--sub);font-size:13px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}.seg button{border:0;border-radius:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer}
+select{background:var(--card)}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 270px;border-top:1px solid var(--line)}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);aspect-ratio:16/9;overflow:hidden;touch-action:none}   /* 高さは fit.js が画面に合わせて決める */
+@media (max-width:640px){.stage{aspect-ratio:4/3}}
+#gl,#svgv{position:absolute;inset:0}#gl canvas{display:block;width:100%;height:100%}
+#svgv{display:none;overflow:hidden;background:#fff}#svgv svg{width:100%;height:100%}
+.stage.plate #svgv{display:block}.stage.plate #gl,.stage.plate #labels{display:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,0);text-align:center;font-size:12px;line-height:1.25;white-space:nowrap;color:var(--ink)}
+.lb b{font-weight:600;display:block}.lb span{font-size:11px;color:var(--sub);font-family:var(--font-mono)}
+.lb.hot b{color:var(--accent)}.lb.io b{font-weight:500;font-size:12px;color:var(--sub)}
+.zbar{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:4px}.zbar button{padding:2px 8px;font-size:12px;background:var(--card)}
+.drag{position:absolute;left:12px;right:130px;bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--sub);pointer-events:none}
+.side{border-left:1px solid var(--line);padding:12px 16px;display:grid;gap:12px;align-content:start;box-sizing:border-box}
+.hint:empty{display:none}
+@media (max-width:900px){.side{border-left:0;border-top:1px solid var(--line)}}
+.side h2{font-size:13px;margin:0 0 4px;color:var(--sub);font-weight:500}
+.info b{font-size:16px}.info dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:4px 0 0;font-size:13px}.info dt{color:var(--sub)}.info dd{margin:0;font-family:var(--font-mono)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;list-style:none;margin:0;padding:0}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.total{font-family:var(--font-mono);font-size:20px}
+.grps{display:grid;gap:4px}.grps button{display:flex;justify-content:space-between;gap:8px;text-align:left;font-size:12.5px;padding:4px 8px}.grps button[aria-pressed="true"]{background:var(--ink);color:var(--card)}.grps small{opacity:.75;font-family:var(--font-mono)}
+.grpall{display:flex;gap:6px;margin-top:6px}.grpall button{font-size:12px;padding:2px 8px}
+.lb.edge b{font-weight:500;font-size:11px;color:#6250d6}.card.cinema .lb.edge b{color:#a99bff}.lb.edge.loop b{color:var(--sub)}
+.def{border-top:1px solid var(--line);padding:10px 18px}.def[hidden]{display:none}
+.def textarea{width:100%;min-height:160px;font-family:var(--font-mono);font-size:12px;color:var(--ink);background:var(--stage);border:1px solid var(--line);border-radius:8px;padding:8px;box-sizing:border-box}
+.def .row{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}.err{color:var(--accent);font-size:13px}
+.capt{padding:12px 18px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);display:grid;gap:6px}.capt p{margin:0;max-width:92ch}
+.card.cinema{--card:#0b1118;--stage:#020812;--ink:#e8eef5;--sub:#8b98a8;--line:#22303e;--accent:#ffb25c;--tag:rgba(14,20,28,.8);color-scheme:dark}
+.card.cinema .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.6))}
+.ill .zbar,.ill .drag{display:none!important}
+.tour[hidden]{display:none}
+.tour{border-top:1px solid var(--line);padding:10px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tour p{margin:0;flex:1 1 320px;font-size:14px}.tour p b{margin-right:.6em}
+.tour .n{font-family:var(--font-mono);font-size:12px;color:var(--sub)}
+</style>
+<script>%%FIT%%</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+
+<article class="card" id="card" aria-labelledby="t">
+  <div class="head">
+    <div><h1 id="t">%%TITLE%%</h1><p class="hint" id="hint">%%HINT%%</p></div>
+    <div class="ctl">
+      <select id="preset" aria-label="モデル"></select>
+      <span class="seg" role="group" aria-label="見た目"><button type="button" data-look="screen" aria-pressed="true">画面用</button><button type="button" data-look="plate" aria-pressed="false">図版用</button><button type="button" data-look="cinema" aria-pressed="false">映像用</button></span>
+      <span class="seg" role="group" aria-label="名札"><button type="button" data-lm="all" aria-pressed="false">名札：全部</button><button type="button" data-lm="main" aria-pressed="true">主な層</button><button type="button" data-lm="none" aria-pressed="false">なし</button></span>
+      <button type="button" id="play" aria-pressed="true">一時停止</button>
+      <button type="button" id="tourBtn">解説を見る</button>
+      <button type="button" id="defBtn" aria-expanded="false">定義を貼る</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="stage" id="stage"><div id="gl"></div><div id="labels"></div><div id="svgv"></div>
+      <span class="drag" id="drag">ドラッグで回る・右ドラッグで移動・ホイールかピンチで拡大</span>
+      <div class="zbar"><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">−</button><button type="button" id="zr" aria-label="元の見え方に戻す">戻す</button></div></div>
+    <aside class="side">
+      <div class="info" id="info" aria-live="polite"></div>
+      <div><h2>パラメータの数（分かる層だけ）</h2><div class="total" id="total"></div></div>
+      <div id="grpBox"><h2>まとまり（畳むと 1 つの箱になる）</h2><div class="grps" id="grps"></div><div class="grpall"><button type="button" id="gAll">全部畳む</button><button type="button" id="gNone">全部開く</button></div></div>
+      <div><h2>層の種類</h2><ul class="legend" id="legend"></ul></div>
+    </aside>
+  </div>
+  <div class="def" id="def" hidden>
+    <textarea id="defText" spellcheck="false" aria-label="モデルの定義（JSON）"></textarea>
+    <div class="row"><button type="button" id="defLoad">この定義で描く</button><span class="err" id="defErr" role="alert"></span></div>
+  </div>
+  <div class="tour" id="tour" hidden><span class="n" id="tourN"></span><p id="tourP" aria-live="polite"></p><button type="button" id="tprev">前へ</button><button type="button" id="tnext">次へ</button><button type="button" id="tclose">閉じる</button></div>
+  <div class="capt"><p>%%CAP1%%</p><p>%%CAP3%%</p><p>%%CAP2%%</p></div>
+</article>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
+import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
+import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
+import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
+%%PROPS3D%%
+%%NNDATA%%
+%%NNARCH%%
+%%SVGZOOM%%
+const CFG=%%CFG%%,PRESETS=%%PRESETS%%,TXT=%%TXT%%;
+const $=id=>document.getElementById(id),card=$("card"),stage=$("stage");
+const ILL=!!(CFG.illust||/[?&]illust\b/.test(location.search));   // 挿絵モード：背景透明・文字なし・高解像度（__nn.snapshot で撮る）
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let look="screen",A=null,labelsOn=!ILL,lmode=ILL?"none":"main",playing=!reduce,tNow=0,sel=null,BASE=null,COL=[];const MINOR=new Set(["Add","Concat","Norm","Act"]);
+
+// ---------- three.js ----------
+const R=new THREE.WebGLRenderer(ILL?{antialias:true,alpha:true,preserveDrawingBuffer:true}:{antialias:true});R.setPixelRatio(Math.min(ILL?3:2,devicePixelRatio));if(ILL){R.setClearColor(0,0);document.documentElement.classList.add("ill")}R.outputColorSpace=THREE.SRGBColorSpace;$("gl").appendChild(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,16/9,.1,2000);
+const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.screenSpacePanning=true;
+const hemi=new THREE.HemisphereLight(0xffffff,0x8090a0,1.2);scene.add(hemi);const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(-8,12,22);scene.add(key);
+const rim=new THREE.DirectionalLight(0x6fa0ff,0);rim.position.set(8,4,-10);scene.add(rim);
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(512,288),.8,.5,.55);comp.addPass(bloom);comp.addPass(new OutputPass());
+let G=new THREE.Group();scene.add(G);let BOX={},EDGES=[],PULSES=[],PANELS=[],XL=[],home=null;
+const P3=createProps3D(THREE,{unit:"m"});   // 小道具（定義の props）。大きさは層に合わせて拡大縮小する
+// 中身の絵（SVG）を画像にして面に貼る。読み込みは非同期なので、届いたら貼り替える
+// 映像用：画像は光のにじみ（bloom）のしきい値を超えないよう暗めに貼る。光らせるのは層と線だけ
+function dimTex(m,cin){if(cin)m.color.setScalar(.38);return m}
+function texOf(d,W,H,dark,bg){const cv=document.createElement("canvas");cv.width=W;cv.height=H;const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  const img=new Image();img.onload=()=>{const c=cv.getContext("2d");c.clearRect(0,0,W,H);c.drawImage(img,0,0,W,H);tex.needsUpdate=true};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(dataDoc(d,W,H,{dark,bg,pad:bg==="none"?0:W*.05,lw:W/320}));return tex}
+const DUST=(()=>{const N=600,pp=new Float32Array(N*3);for(let i=0;i<N;i++){pp[i*3]=(Math.random()-.5)*160;pp[i*3+1]=(Math.random()-.5)*70;pp[i*3+2]=(Math.random()-.5)*90}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pp,3));const d=new THREE.Points(g,new THREE.PointsMaterial({color:0x6f9fe0,size:.12,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));d.visible=false;scene.add(d);return d})();
+// ---------- 挿絵・図の部品（定義の style・arcs・stack・tokens のブロック・marks） ----------
+// 柔らかい影（層の下）
+function softShadow(cx,cz,w,d,y,k){const cv=document.createElement("canvas");cv.width=cv.height=128;const c=cv.getContext("2d"),g=c.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,`rgba(40,50,70,${(.22*k).toFixed(3)})`);g.addColorStop(1,"rgba(30,40,60,0)");c.fillStyle=g;c.fillRect(0,0,128,128);
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.set(cx,y,cz);m.renderOrder=-1;G.add(m);return m}
+// 滑らかな管（矢じり付き）
+function smoothTube(curve,r,color,arrow){const mat=new THREE.MeshStandardMaterial({color,roughness:.45,metalness:0,emissive:color,emissiveIntensity:.18});G.add(new THREE.Mesh(new THREE.TubeGeometry(curve,64,r,12,false),mat));
+  if(arrow){const e=curve.getPoint(1),d=e.clone().sub(curve.getPoint(.97)).normalize(),cone=new THREE.Mesh(new THREE.ConeGeometry(r*3,r*7,16),mat);cone.position.copy(e).addScaledVector(d,-r*2.2);cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);G.add(cone)}return mat}
+const WORD_PAL=[0x2a78d6,0x0f9d8a,0x7b4fc7,0xc43a7a,0x1ba3c6,0xd9822b,0x5a6b7d,0x8fae2f];
+// 語 → 色：同じ語は同じ色（定義の中で最初に出た順にパレットから振る。word の color・data.colors で上書きできる）
+function wordColors(){const m={};let k=0;for(const l of A.layers){const d=l.data;if(!d||d.kind!=="tokens"||d.style!=="blocks")continue;const pal=d.palette||WORD_PAL;
+    for(const w of d.words||[]){const id=typeof w==="string"?w:w.w;if(m[id]===undefined){const c=(d.colors&&d.colors[id])||(w&&w.color);m[id]=c!==undefined?c:pal[k++%pal.length]}}}return m}
+// tokens の illust 版：色つきの直方体の列。data:{kind:"tokens",style:"blocks",words:[{w:"語",n:長さ},…],unit,h,d,gap,link}。同じ語は同じ色
+function blockRow(q,WC,cin){const l=q.l,d=q.d,u=d.unit??.58,hh=d.h??3.4,dd=d.d??1.9,gp=d.gap??.5,link=d.link??4.5,ws=(d.words||[]).map(w=>typeof w==="string"?{w,n:1}:{n:1,...w});
+  const W=ws.reduce((a,w)=>a+w.n*u,0)+gp*Math.max(0,ws.length-1),edge=q.side<0?l.pos.x-l.box.x/2:l.pos.x+l.box.x/2,x0=q.side<0?edge-link-W:edge+link;let x=x0;
+  for(const w of ws){const wk=w.n*u,c=new THREE.Color(WC[w.w]),mt=cin?new THREE.MeshStandardMaterial({color:c.clone().multiplyScalar(.35),emissive:c,emissiveIntensity:.25,roughness:.4}):new THREE.MeshStandardMaterial({color:c,roughness:ST_().material?.roughness??.5,metalness:ST_().material?.metalness??.04});
+    const b=new THREE.Mesh(new THREE.BoxGeometry(wk,hh,dd),mt);b.position.set(x+wk/2,l.pos.y,0);b.userData.l=l;G.add(b);b.add(new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry),new THREE.LineBasicMaterial({color:cin?c:c.clone().multiplyScalar(.6),transparent:true,opacity:.85})));x+=wk+gp}
+  const a=q.side<0?x0+W+.3:edge+.3,b2=q.side<0?edge-.3:x0-.3;smoothTube(new THREE.LineCurve3(new THREE.Vector3(a,l.pos.y,0),new THREE.Vector3(b2,l.pos.y,0)),d.link_r??.09,new THREE.Color(cin?0x9fc4ff:0x4a525c),true);
+  PANELS.push({mat:{opacity:1},q,rect:{x0,x1:x0+W}});if(d.caption_ja)XL.push({p:new THREE.Vector3(x0+W/2,l.pos.y-hh/2-.6,0),html:`<b>${d.caption_ja}</b>`,cls:"io",pri:1})}
+const ST_=()=>(A&&A.style)||{};
+// arcs：2 つの層（または層の群）の間に弧を張る。{from,to,h,r,color,arrow,dot,anchor,label_ja}。from・to は層の id、"id#i"（stack の i 枚目の板）、群の id
+function arcEnd(ref,anchor,dz){const [id,ix]=String(ref).split("#");let L=A.layers.find(x=>x.id===id),top=anchor!=="bottom";
+  if(L){const B=BOX[L.id];let x=L.pos.x;if(ix!==undefined&&B&&B.slabs&&B.slabs[+ix])x=B.slabs[+ix].x;return new THREE.Vector3(x,top?L.pos.y+L.box.y/2+.02:L.pos.y-L.box.y/2-.02,L.pos.z+(dz||0))}
+  const g=(BASE.groups||[]).find((x,i)=>(x.id||"g"+i)===id);if(g){const ms=A.layers.filter(x=>g.members.includes(x.id));if(ms.length){const x0=Math.min(...ms.map(x=>x.pos.x-x.box.x/2)),x1=Math.max(...ms.map(x=>x.pos.x+x.box.x/2));
+    return new THREE.Vector3((x0+x1)/2,top?Math.max(...ms.map(x=>x.pos.y+x.box.y/2))+.02:Math.min(...ms.map(x=>x.pos.y-x.box.y/2))-.02,(dz||0))}}return null}
+function drawArcs(cin){const done=new Set();for(const a of A.arcs||[]){const sg=a.anchor==="bottom"?-1:1,p0=arcEnd(a.from,a.anchor,a.dz),p1=arcEnd(a.to,a.anchor,a.dz2??a.dz);if(!p0||!p1){console.warn("arcs: 端が見つからない",a.from,a.to);continue}
+    const col=new THREE.Color(a.color||"#e8710a"),r=a.r??.2,mid=p0.clone().add(p1).multiplyScalar(.5);mid.y+=sg*(a.h??3)*2;   // 2 次ベジェの頂点は制御点の半分の高さ：h は弧の膨らみ（頂点の高さ）
+    smoothTube(new THREE.QuadraticBezierCurve3(p0,mid,p1),r,col,!!a.arrow);
+    if(a.dot)for(const p of [p0,p1]){const k=[p.x,p.y,p.z].map(v=>v.toFixed(3)).join(),ky=k+col.getHexString();if(done.has(ky))continue;done.add(ky);const sp=new THREE.Mesh(new THREE.SphereGeometry(a.dot===true?.32:a.dot,20,14),new THREE.MeshStandardMaterial({color:col,roughness:.4}));sp.position.copy(p);G.add(sp)}
+    if(a.label_ja)XL.push({p:new THREE.Vector3(mid.x,mid.y/2+(p0.y+p1.y)/4+.5*sg,0),html:`<b>${a.label_ja}</b>`,cls:"edge",pri:3})}}
+function build(){scene.remove(G);G=new THREE.Group();scene.add(G);BOX={};EDGES=[];PULSES=[];PANELS=[];XL=[];
+  const cin=look==="cinema",ST=A.style||{};if(!cin&&ST.light){if(ST.light.hemi!==undefined)hemi.intensity=ST.light.hemi;if(ST.light.key!==undefined)key.intensity=ST.light.key}
+  const WC=wordColors(),COLORS=c=>new THREE.Color(c);const Az0=(A.view?.az??-28)*Math.PI/180,El0=(A.view?.el??20)*Math.PI/180,dir0=new THREE.Vector3(-Math.sin(Az0)*Math.cos(El0),Math.sin(El0),Math.cos(Az0)*Math.cos(El0));
+  const mkMat=col=>{const mt=cin?new THREE.MeshStandardMaterial({color:col.clone().multiplyScalar(.35),emissive:col,emissiveIntensity:.18,transparent:true,opacity:.78,roughness:.4,depthWrite:false})
+                 :new THREE.MeshStandardMaterial({color:col,roughness:ST.material?.roughness??.65,metalness:ST.material?.metalness??0});return mt};
+  for(const l of A.layers){const st=TYPE_STYLE[l.type],col=new THREE.Color(l.color||st.c);let m;const mat=mkMat(col);
+    if(l.box.sphere)m=new THREE.Mesh(new THREE.SphereGeometry(l.box.x/2,32,20),mat);
+    else{m=new THREE.Mesh(new THREE.BoxGeometry(l.box.x,l.box.y,l.box.z),mat);
+      const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:cin?col:col.clone().multiplyScalar(.6),transparent:true,opacity:cin?.95:.7}));m.add(e)}
+    m.position.set(l.pos.x,l.pos.y,l.pos.z);m.userData.l=l;G.add(m);BOX[l.id]={m,mat,base:mat.emissiveIntensity??0,col,mats:[mat],slabs:null};
+    // stack：「×N」を、板を隙間をあけて N 枚重ねる表現（箱は見えなくして、板に置き換える）。{n, gap, thickness, fade}
+    if(l.stack&&!l.box.sphere&&!l.box.stack){const n=Math.max(1,l.stack.n??4),gp=l.stack.gap??.55,t=(l.box.x-gp*(n-1))/n,fd=l.stack.fade??.06;m.visible=false;BOX[l.id].mats=[];BOX[l.id].slabs=[];
+      for(let i=0;i<n;i++){const x=l.pos.x-l.box.x/2+t/2+i*(t+gp),c=col.clone().lerp(new THREE.Color(0xffffff),fd*(n-1-i)),sm=mkMat(c),sl=new THREE.Mesh(new THREE.BoxGeometry(t,l.box.y,l.box.z),sm);sl.position.set(x,l.pos.y,l.pos.z);sl.userData.l=l;G.add(sl);
+        sl.add(new THREE.LineSegments(new THREE.EdgesGeometry(sl.geometry),new THREE.LineBasicMaterial({color:cin?c:c.clone().multiplyScalar(.6),transparent:true,opacity:cin?.95:.7})));BOX[l.id].mats.push(sm);BOX[l.id].slabs.push({x,m:sl})}}
+    // 畳んだまとまり：後ろに 2 枚ずらして重ねる（クリックで開く）
+    if(l.box.stack)for(const k of [1,2]){const gm=new THREE.Mesh(m.geometry,new THREE.MeshStandardMaterial({color:col.clone().lerp(new THREE.Color(cin?0x000000:0xffffff),.35+.15*k),roughness:.7,transparent:cin,opacity:cin?.5:1,depthWrite:!cin}));gm.position.set(l.pos.x+.45*k,l.pos.y+.45*k,l.pos.z-.45*k);gm.userData.l=l;G.add(gm);gm.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.5})))}
+    // 層の中身を、流れの向きに直交する面（+x の面）に貼る
+    if(onFace(l.data)&&!l.box.sphere){const k=.94,fw=l.box.z*k,fh=l.box.y*k,W=512,H=Math.max(16,Math.min(1024,Math.round(W*fh/fw)));
+      const f=new THREE.Mesh(new THREE.PlaneGeometry(fw,fh),dimTex(new THREE.MeshBasicMaterial({map:texOf(l.data,W,H,cin,"none"),transparent:true,opacity:cin?.92:1,toneMapped:false}),cin));f.rotation.y=Math.PI/2;f.position.set(l.pos.x+l.box.x/2+.02,l.pos.y,l.pos.z);G.add(f)}}
+  // 入力と出力のパネル：既定の視線に向けて立て、層と点線でつなぐ
+  const xs=A.layers.flatMap(l=>[l.pos.x-l.box.x/2,l.pos.x+l.box.x/2]),span=Math.max(...xs)-Math.min(...xs);
+  for(const q of ioPanels(A)){if(q.d.kind==="tokens"&&q.d.style==="blocks"){blockRow(q,WC,cin);continue}
+    const l=q.l,pw=Math.max(5,.2*span)*(q.d.kind==="tokens"?1.6:q.d.kind==="classes"?1.15:1),ph=pw*aspect(q.d),g=Math.max(2.5,.05*span)+.42*l.box.z;
+    const cx=q.side<0?Math.min(...xs)-g-pw/2:l.pos.x+l.box.x/2+g+pw/2,W=1024,H=Math.round(W*ph/pw);
+    const mat=dimTex(new THREE.MeshBasicMaterial({map:texOf(q.d,W,H,cin,cin?"#07101c":"#ffffff"),transparent:true,opacity:1,toneMapped:false}),cin);const pm=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),mat);
+    pm.position.set(cx,l.pos.y,0);pm.lookAt(pm.position.clone().add(dir0));G.add(pm);
+    const fr=new THREE.LineSegments(new THREE.EdgesGeometry(pm.geometry),new THREE.LineBasicMaterial({color:cin?0x2d5b8f:0xc9ced4}));pm.add(fr);
+    const a=new THREE.Vector3(cx-q.side*pw/2*Math.cos(Az0),l.pos.y,0),b=new THREE.Vector3(l.pos.x+q.side*l.box.x/2,l.pos.y,0);const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineDashedMaterial({color:cin?0x8b98a8:0x626a73,dashSize:.35,gapSize:.25}));ln.computeLineDistances();G.add(ln);
+    // marks：窓の枠（rect）・点（dot）の印。位置と大きさは画像に対する割合（x・y は中心、w・h は幅と高さ。画像の左上が 0,0）。色は color
+    for(const mk of q.d.marks||[]){const ix=.9*pw,iy=.9*ph,mc=new THREE.Color(mk.color||"#e8710a"),mm=new THREE.MeshBasicMaterial({color:mc,toneMapped:false}),mx=(mk.x-.5)*ix,my=(.5-mk.y)*iy;
+      if(mk.kind==="dot"){const d=new THREE.Mesh(new THREE.CircleGeometry((mk.r??.03)*ix,32),mm);d.position.set(mx,my,.04);pm.add(d);continue}
+      const w=(mk.w??.2)*ix,h=(mk.h??mk.w??.2)*iy,bar=pw*(mk.line??.02),add=(x,y,bw,bh)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,.05),mm);b.position.set(mx+x,my+y,.04);pm.add(b)};
+      add(0,h/2,w+bar,bar);add(0,-h/2,w+bar,bar);add(-w/2,0,bar,h+bar);add(w/2,0,bar,h+bar);
+      if(mk.fill>0){const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:mc,transparent:true,opacity:mk.fill,toneMapped:false}));f.position.set(mx,my,.03);pm.add(f)}}
+    // scale：パネルの倍率（層に近い辺は動かさない）
+    let rx0=cx-pw/2*Math.abs(Math.cos(Az0)),rx1=cx+pw/2*Math.abs(Math.cos(Az0));
+    if(q.d.scale&&q.d.scale!==1){const sc=q.d.scale;pm.scale.set(sc,sc,1);pm.position.x+=q.side*pw*(sc-1)/2*Math.abs(Math.cos(Az0));rx0=pm.position.x-pw*sc/2*Math.abs(Math.cos(Az0));rx1=pm.position.x+pw*sc/2*Math.abs(Math.cos(Az0))}
+    PANELS.push({mat,q,pm,rect:{x0:rx0,x1:rx1}});XL.push({p:new THREE.Vector3(cx,l.pos.y-ph/2*Math.cos(El0)-.5,0),html:`<b>${q.d.caption_ja||(q.side<0?"入力":"出力")}</b>`,cls:"io",pri:1})}
+  const tube=(pts,col,r,op)=>{const cp=new THREE.CurvePath();const V=pts.map(p=>new THREE.Vector3(p.x,p.y,p.z));for(let i=1;i<V.length;i++)cp.add(new THREE.LineCurve3(V[i-1],V[i]));
+    const mesh=new THREE.Mesh(new THREE.TubeGeometry(cp,Math.max(8,V.length*12),r,8,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op}));G.add(mesh);
+    const end=V[V.length-1],dir=end.clone().sub(V[V.length-2]).normalize();const cone=new THREE.Mesh(new THREE.ConeGeometry(r*3.2,r*8,12),mesh.material);cone.position.copy(end.clone().addScaledVector(dir,-r*4));cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);G.add(cone);return cp};
+  for(const e of A.edges){const cp=tube(e.pts,cin?0x9fc4ff:0x4a525c,.06,cin?.55:.9);EDGES.push({cp,e,skip:false})}
+  for(const e of A.skipEdges){const c=e.kind==="cond"?(cin?0xa99bff:0x6250d6):e.kind==="loop"?(cin?0x8b98a8:0x8b929a):(cin?0xffb25c:0xc98500);const cp=tube(e.pts,c,e.kind==="loop"?.035:.05,cin?.6:.85);EDGES.push({cp,e,skip:e.kind!=="loop"})}
+  // 線の名札（条件づけ・くり返しなど）。同じ文は 1 つだけ
+  const seenT=new Set();for(const e of [...A.edges,...A.skipEdges]){const t=e.label_ja;if(!t||seenT.has(t))continue;seenT.add(t);let bi=1,bl=-1;for(let i=1;i<e.pts.length;i++){const L=Math.hypot(e.pts[i].x-e.pts[i-1].x,e.pts[i].y-e.pts[i-1].y);if(L>bl){bl=L;bi=i}}
+    const a=e.pts[bi-1],b=e.pts[bi];XL.push({p:new THREE.Vector3(a.x+(b.x-a.x)*.62,a.y+(b.y-a.y)*.62+.35,0),html:`<b>${t}</b>`,cls:"edge"+(e.kind==="loop"?" loop":""),pri:3})}
+  // 過程の帯（拡散のサンプリングなど）：図の下に置く
+  if(A.process){const pd=resolve(A.process),ys=A.layers.map(l=>l.pos.y-l.box.y/2),pw=.62*span,ph=pw*aspect(pd),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=Math.min(...ys)-15-ph/2,W=1400,H=Math.round(W*ph/pw);
+    const pm=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),dimTex(new THREE.MeshBasicMaterial({map:texOf(pd,W,H,cin,"none"),transparent:true,toneMapped:false}),cin));pm.position.set(cx,cy,0);pm.lookAt(pm.position.clone().add(dir0));G.add(pm);
+    XL.push({p:new THREE.Vector3(cx,cy+ph/2*Math.cos(El0)+.6,0),html:`<b>${pd.caption_ja||"過程"}</b>`,cls:"io",pri:1})}
+  // 小道具（定義の props）：層の左・右・上・下に置き、点線でつなぐ。{kind, at:層のid, side:"left|right|above|below", size, gap, label_ja, color, face:"model|viewer"}
+  for(const p of A.props||[]){const l=A.layers.find(x=>x.id===p.at)||A.layers[p.side==="right"?A.layers.length-1:0];if(!l)continue;
+    const size=p.size??Math.max(3.2,Math.min(9,l.box.y*.8)),side=p.side||"left",sgn=side==="right"?1:-1;let g;
+    try{g=P3.build({...p,pos:null,at:null,look_at:null,label_ja:null,id:null},{})}catch(e){console.warn(e.message);continue}
+    const b0=P3.bounds([g]),s0=b0.getSize(new THREE.Vector3()),k=size/Math.max(s0.x,s0.y,s0.z,1e-6);g.scale.setScalar(k);
+    if(cin)g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.emissive=o.material.color.clone();o.material.emissiveIntensity=.25}});
+    g.rotation.y=(p.face||(side==="right"?"viewer":"model"))==="viewer"?Math.atan2(dir0.x,dir0.z):(side==="right"?-Math.PI/2:Math.PI/2);G.add(g);g.updateWorldMatrix(true,true);
+    const b=P3.bounds([g]),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),pan=PANELS.filter(q=>q.q.l===l&&q.q.side===sgn).map(q=>q.rect)[0];
+    const gap=p.gap??Math.max(5,.15*span);let tx=l.pos.x,ty=l.pos.y,tz=0,ax,bx;
+    if(side==="left"||side==="right"){const edge=pan?(sgn<0?pan.x0:pan.x1):l.pos.x+sgn*l.box.x/2;tx=edge+sgn*(gap+sz.x/2);ax=new THREE.Vector3(tx-sgn*sz.x/2,ty,0);bx=new THREE.Vector3(edge,ty,0)}
+    else{const up=side==="above"?1:-1;ty=l.pos.y+up*(l.box.y/2+gap+sz.y/2);ax=new THREE.Vector3(tx,ty-up*sz.y/2,0);bx=new THREE.Vector3(tx,l.pos.y+up*l.box.y/2,0)}
+    g.position.add(new THREE.Vector3(tx,ty,tz).sub(c));
+    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([ax,bx]),new THREE.LineDashedMaterial({color:cin?0x8b98a8:0x626a73,dashSize:.35,gapSize:.25}));ln.computeLineDistances();G.add(ln);
+    if(p.label_ja)XL.push({p:new THREE.Vector3(tx,ty+sz.y/2+2.2,0),html:`<b>${p.label_ja}</b>`,cls:"io",pri:0})}
+  // 影・弧
+  if(ST.shadow&&!cin){const sh=ST.shadow===true?{}:ST.shadow,base=Math.min(...A.layers.map(l=>l.pos.y-l.box.y/2))-(sh.drop??.3);for(const l of A.layers){if(l.shadow===false||l.box.sphere)continue;softShadow(l.pos.x,l.pos.z,l.box.x*(sh.kx??1.8)+(sh.add??1.2),l.box.z*(sh.kz??1.3),base,sh.strength??1)}}
+  drawArcs(cin);
+  // 順伝播の光の粒（映像用でよく光る）
+  for(const E of EDGES){const s=new THREE.Mesh(new THREE.SphereGeometry(cin?.22:.16,16,10),new THREE.MeshBasicMaterial({color:E.skip?0xffc070:(cin?0xbfe0ff:0x2a78d6),transparent:true,opacity:0}));G.add(s);PULSES.push({s,E})}
+  // 範囲と既定の見え方（SVG の投影と同じ向き）
+  const bb=new THREE.Box3().setFromObject(G),c=bb.getCenter(new THREE.Vector3()),size=bb.getSize(new THREE.Vector3());
+  const Az=(A.view?.az??-28)*Math.PI/180,El=(A.view?.el??20)*Math.PI/180,dir=new THREE.Vector3(-Math.sin(Az)*Math.cos(El),Math.sin(El),Math.cos(Az)*Math.cos(El));
+  const dist=Math.max(size.x/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect),size.y/(2*Math.tan(cam.fov*Math.PI/360)))*1.12+size.z;
+  // 図の縦横比を、モデルの形に合わせる（横に長いモデルで上下に余白が空かないように。0.36〜0.5625）
+  stage.dataset.ratio=Math.max(.36,Math.min(.5625,size.y/Math.max(1e-6,size.x)*1.7+.14)).toFixed(3);if(window.__nnRefit)window.__nnRefit();
+  home={c,p:c.clone().addScaledVector(dir,dist)};cam.position.copy(home.p);ctl.target.copy(c);ctl.minDistance=dist*.15;ctl.maxDistance=dist*3;ctl.update();cam.far=dist*6;cam.updateProjectionMatrix();
+  makeLabels()}
+// ---------- 名札（HTML、毎コマ投影） ----------
+function makeLabels(){const box=$("labels");box.innerHTML="";for(const l of A.layers){const d=document.createElement("div");d.className="lb";d.innerHTML=`<b>${l.label_ja||l.label}</b>${l.shape&&!l.box.sphere?`<span>${fmtShape(l.shape)}</span>`:""}`;box.appendChild(d);l._lb=d}
+  for(const x of XL){const d=document.createElement("div");d.className="lb "+(x.cls||"io");d.innerHTML=x.html;box.appendChild(d);x.d=d}}
+const V3=new THREE.Vector3();
+function placeLabels(){const w=stage.clientWidth,h=stage.clientHeight;for(const l of A.layers){const d=l._lb;if(!d)continue;const on=labelsOn&&(lmode==="all"||!MINOR.has(l.type)||sel===l);d.style.display=on?"":"none";if(!on)continue;
+  V3.set(l.pos.x,l.pos.y-l.box.y/2-.35,l.pos.z+l.box.z/2).project(cam);d.style.left=((V3.x+1)/2*w).toFixed(1)+"px";d.style.top=((1-V3.y)/2*h).toFixed(1)+"px";d.classList.toggle("hot",sel===l)}
+  for(const x of XL){x.d.style.display=labelsOn?"":"none";V3.copy(x.p).project(cam);x.d.style.left=((V3.x+1)/2*w).toFixed(1)+"px";x.d.style.top=((1-V3.y)/2*h).toFixed(1)+"px"}
+  // 重なる名札は隠す（拡大すると現れる）。選んだ層は必ず出す
+  // 重なる名札は隠す（拡大すると現れる）。優先：選んだ層 → 入出力の説明 → 主な層 → 細かい層 → 線の名札
+  if(!labelsOn)return;const items=[...A.layers.filter(l=>l._lb&&l._lb.style.display!=="none").map(l=>({d:l._lb,pri:l===sel?0:MINOR.has(l.type)?4:2})),...XL.map(x=>({d:x.d,pri:x.pri??1}))].sort((p,q)=>p.pri-q.pri);
+  const placed=[];for(const it of items){const d=it.d;d.style.visibility="visible";const r=d.getBoundingClientRect();if(placed.some(o=>r.left<o.right-2&&r.right>o.left+2&&r.top<o.bottom-1&&r.bottom>o.top+1))d.style.visibility="hidden";else placed.push(r)}}
+// ---------- 順伝播のアニメーション：段ごとに 0.6 秒、光の粒が線を進み、着いた層が光る ----------
+const STEP=.6;
+function animate(t){if(!A)return;const per=(A.ranks+2)*STEP,u=(t/1000)%per,cin=look==="cinema";
+  for(const l of A.layers){const B=BOX[l.id];if(!B)continue;const k=Math.max(0,1-Math.abs(u-l.rank*STEP-.15)/(STEP*.9));
+    for(const mt of B.mats||[B.mat]){if(cin){mt.emissiveIntensity=.18+1.1*k}else{mt.emissive?.copy(mt.color).multiplyScalar(.35*k)}}}
+  // 出力のパネルは、光が最後の段に着いたときに現れる
+  for(const P of PANELS)if(P.q.side>0){const k=Math.min(1,Math.max(0,(u-A.ranks*STEP)/.35));P.mat.opacity=.15+.85*k}
+  for(const P of PULSES){const a=P.E.e.a,b=P.E.e.b;const t0=a.rank*STEP+.15,t1=b.rank*STEP+.15;const f=(u-t0)/Math.max(.2,t1-t0);
+    if(f>0&&f<1){P.s.material.opacity=1;P.s.position.copy(P.E.cp.getPointAt(f))}else P.s.material.opacity=0}}
+// ---------- 選んだ層の情報 ----------
+function info(l){const st=TYPE_STYLE[l.type];$("info").innerHTML=`<h2>選んだ層</h2><b>${l.label_ja||l.label}</b><dl><dt>種類</dt><dd style="font-family:var(--font-body)">${st.ja}（${l.type}）</dd>${l.shape?`<dt>形</dt><dd>${fmtShape(l.shape)}</dd>`:""}${l.kernel?`<dt>カーネル</dt><dd>${l.kernel.join("×")}</dd>`:""}${l.type==="Group"?`<dt>中の層</dt><dd>${l.n}</dd>`:""}<dt>パラメータ</dt><dd>${l.params?fmtParams(l.params):"—"}</dd>${l.data?`<dt>中身</dt><dd style="font-family:var(--font-body)">${l.data.caption_ja||l.data.kind}</dd>`:""}</dl>${l.type==="Group"?`<p class="hint">${TXT.open}</p>`:""}`}
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+R.domElement.addEventListener("pointermove",e=>{const r=R.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,cam);
+  const hit=ray.intersectObjects(G.children.filter(o=>o.userData.l),false)[0];const l=hit?hit.object.userData.l:null;if(l&&l!==sel){sel=l;info(l)}R.domElement.style.cursor=l?"pointer":"grab"});
+let pd0=null;R.domElement.addEventListener("pointerdown",e=>{pd0=[e.clientX,e.clientY]});
+R.domElement.addEventListener("pointerup",e=>{if(!pd0||Math.hypot(e.clientX-pd0[0],e.clientY-pd0[1])>4)return;if(sel&&sel.type==="Group")toggleGroup(sel.id)});
+// ---------- 見た目 ----------
+function setLook(n){look=n;document.querySelectorAll("[data-look]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.look===n));
+  card.classList.toggle("cinema",n==="cinema");stage.classList.toggle("plate",n==="plate");$("drag").textContent=n==="plate"?TXT.dragPlate:TXT.drag;
+  const cin=n==="cinema";scene.background=ILL?null:cin?new THREE.Color(0x020812):new THREE.Color(getComputedStyle(card).getPropertyValue("--stage").trim()||"#f3f5f7");
+  hemi.intensity=cin?.35:1.2;key.intensity=cin?.6:1.6;rim.intensity=cin?2:0;R.toneMapping=cin?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;DUST.visible=cin;
+  if(n==="plate")drawSVG();else build()}
+let ZS=null;function drawSVG(){const r=renderSVG(A,{theme:"plate",title:"",labels:lmode});$("svgv").innerHTML=r.svg;const s=$("svgv").querySelector("svg");s.removeAttribute("width");s.removeAttribute("height");s.setAttribute("preserveAspectRatio","xMidYMid meet");
+  ZS=svgZoom(s,{max:6});s.querySelectorAll(".nnl").forEach(g=>{const l=A.layers.find(x=>x.id===g.dataset.l);if(l&&l.type==="Group"){g.style.cursor="pointer";g.addEventListener("click",()=>toggleGroup(l.id))}})}
+// ---------- 解説ツアー ----------
+// 定義に tour（[{at:"層の id", t:"題", d:"説明"}]）があればそれを使う。無ければ、入力から出力まで、いま見えている層を順にたどる段を自動で作る
+const KIND_D={Input:"ここからデータが入る。",Conv:"近くの値をまとめて、特徴を取り出す。",Pool:"大きさを縮めて、広い範囲を見られるようにする。",Norm:"値の大きさをそろえる。",Act:"値に曲がりを付ける（非線形にする）。",Up:"大きさを広げて、元の解像度に戻していく。",Linear:"全部の値を混ぜて、次の形に変える。",Attention:"離れた位置どうしの関係を見る。",Embed:"記号や数値を、ベクトルに変える。",Softmax:"確率に直して出す。",Output:"ここから結果が出る。",Add:"2 つの流れを足し合わせる。",Concat:"2 つの流れを並べてつなぐ。",Custom:"",Group:"いくつかの層のまとまり。箱を押すと開く。"};
+let TOURS=[],ti=-1;
+function tourSteps(){if(Array.isArray(BASE.tour)&&BASE.tour.length)return BASE.tour.map(x=>({l:A.layers.find(l=>l.id===x.at)||null,t:x.t,d:x.d||""}));
+  const ls=A.layers.slice().sort((a,b)=>a.pos.x-b.pos.x||b.pos.y-a.pos.y),st=[{l:null,t:BASE.title_ja||BASE.title||"全体",d:(BASE.desc_ja||"")+" 左から右へ、データが流れる。"}];
+  for(const l of ls){const bits=[KIND_D[l.type]||""];if(l.shape)bits.push("形は "+fmtShape(l.shape)+"。");if(l.params)bits.push("パラメータは "+fmtParams(l.params)+"。");if(l.data&&l.data.caption_ja)bits.push(l.data.caption_ja+"。");st.push({l,t:l.label_ja||l.label,d:bits.join(" ")})}return st}
+function tourShow(i){ti=(i+TOURS.length)%TOURS.length;const s=TOURS[ti];$("tour").hidden=false;$("tourN").textContent=`${ti+1} / ${TOURS.length}`;$("tourP").innerHTML=`<b>${s.t}</b>${s.d}`;
+  if(look==="plate")return;if(s.l){sel=s.l;info(s.l);const c=new THREE.Vector3(s.l.pos.x,s.l.pos.y,s.l.pos.z),off=cam.position.clone().sub(ctl.target);ctl.target.copy(c);cam.position.copy(c).add(off.multiplyScalar(Math.max(.45,Math.min(1,(home?home.p.distanceTo(home.c)*.55:off.length())/off.length()))))}
+  else if(home){cam.position.copy(home.p);ctl.target.copy(home.c)}ctl.update()}
+$("tourBtn").onclick=()=>{TOURS=tourSteps();tourShow(0)};$("tnext").onclick=()=>tourShow(ti+1);$("tprev").onclick=()=>tourShow(ti-1);$("tclose").onclick=()=>{$("tour").hidden=true;ti=-1;if(home){cam.position.copy(home.p);ctl.target.copy(home.c);ctl.update()}};
+// ---------- 定義を読む ----------
+function load(def){BASE=def;COL=defaultCollapsed(def);$("defText").value=JSON.stringify(def,null,1);render()}
+function toggleGroup(id){COL=COL.includes(id)?COL.filter(x=>x!==id):[...COL,id];render()}
+function groupsUI(){const gs=groupsOf(BASE);$("grpBox").hidden=!gs.length;$("grps").innerHTML=gs.map(g=>`<button type="button" data-g="${g.id}" aria-pressed="${COL.includes(g.id)}"><span>${g.ja||g.label}</span><small>${COL.includes(g.id)?"畳んだ":"開いた"}・${g.members.length} 層</small></button>`).join("");
+  $("grps").querySelectorAll("button").forEach(b=>b.onclick=()=>toggleGroup(b.dataset.g))}
+function render(){A=layout(normalize(collapse(BASE,COL)));const tot=params(A);$("total").textContent=fmtParams(tot);groupsUI();
+  const types=[...new Set(A.layers.map(l=>l.type))];$("legend").innerHTML=types.map(t=>`<li><i style="background:${TYPE_STYLE[t].c}"></i>${TYPE_STYLE[t].ja}</li>`).join("");
+  sel=null;$("info").innerHTML=`<h2>選んだ層</h2><span class="hint">${TXT.pick}</span>`;setLook(look)}
+$("gAll").onclick=()=>{COL=groupsOf(BASE).map(g=>g.id);render()};$("gNone").onclick=()=>{COL=[];render()};
+$("preset").onchange=e=>{if(e.target.value==="custom"){$("def").hidden=false;$("defBtn").setAttribute("aria-expanded","true");return}load(PRESETS[e.target.value])};
+$("defBtn").onclick=e=>{const h=!$("def").hidden;$("def").hidden=h;e.currentTarget.setAttribute("aria-expanded",String(!h))};
+$("defLoad").onclick=()=>{try{const d=JSON.parse($("defText").value);if(!Array.isArray(d.layers))throw new Error(TXT.errLayers);$("defErr").textContent="";$("preset").value="custom";load(d)}catch(err){$("defErr").textContent=TXT.errParse+err.message}};
+document.querySelectorAll("[data-look]").forEach(b=>b.onclick=()=>setLook(b.dataset.look));
+document.querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>{lmode=b.dataset.lm;labelsOn=lmode!=="none";document.querySelectorAll("[data-lm]").forEach(x=>x.setAttribute("aria-pressed",x===b));if(look==="plate")drawSVG()});
+$("play").onclick=e=>{playing=!playing;e.currentTarget.textContent=playing?"一時停止":"再生";e.currentTarget.setAttribute("aria-pressed",playing)};
+if(!playing){$("play").textContent="再生";$("play").setAttribute("aria-pressed","false")}
+const zoom=f=>{if(look==="plate"){ZS&&(f<1?ZS.zin():ZS.zout());return}cam.position.sub(ctl.target).multiplyScalar(f).add(ctl.target);ctl.update()};
+$("zin").onclick=()=>look==="plate"?ZS?.zoom(1.4):zoom(1/1.3);$("zout").onclick=()=>look==="plate"?ZS?.zoom(1/1.4):zoom(1.3);$("zr").onclick=()=>{if(look==="plate"){ZS?.reset();return}cam.position.copy(home.p);ctl.target.copy(home.c);ctl.update()};
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(()=>{size();if(A&&look!=="plate")build()}).observe(stage);
+let last=null,visible=true;new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(stage);
+function frame(){if(look==="plate"||!A)return;animate(tNow);ctl.update();DUST.rotation.y=tNow/60000;bloom.enabled=look==="cinema";if(look==="cinema")comp.render();else R.render(scene,cam);placeLabels()}
+function loop(ts){if(last===null)last=ts;const dt=Math.min(64,ts-last);last=ts;if(visible){if(playing)tNow+=dt;frame()}requestAnimationFrame(loop)}
+// モデルの選択：入れた定義だけを並べる（成果物は依頼のモデルだけ。1 つなら選択を出さない）
+{const sel=$("preset");for(const k of CFG.order){const o=document.createElement("option");o.value=k;o.textContent=PRESETS[k].title_ja||PRESETS[k].title||k;sel.appendChild(o)}
+  if(CFG.edit){const o=document.createElement("option");o.value="custom";o.textContent="貼り付けた定義";sel.appendChild(o)}
+  sel.hidden=CFG.order.length<2&&!CFG.edit;$("defBtn").hidden=!CFG.edit}
+vkStage({root:$("card"),cap:document.querySelector("#card .capt")});
+const FITO={ratio:+(stage.dataset.ratio||9/16),min:300,side:document.querySelector(".side")};fitStage(stage,FITO);
+window.__nnRefit=()=>{const r=+(stage.dataset.ratio||9/16);if(Math.abs(r-FITO.ratio)>.01){FITO.ratio=r;dispatchEvent(new Event("resize"))}};
+size();load(PRESETS[CFG.order[0]]);requestAnimationFrame(loop);
+// 挿絵：いまの図を、背景透明のまま余白を詰めて幅 W px の PNG（data URL）にする。ILL（?illust・--illust）のページで使う。at は時刻（ms）で、既定は光が出力まで届いて、どの層も光っていない場面
+async function snapshot(W=2400,pad=.02,at){if(!ILL)throw new Error("挿絵モード（?illust）のページで呼ぶ");playing=false;tNow=at??((A.ranks*.6+.8)*1000);frame();R.render(scene,cam);
+  const src=R.domElement,w=src.width,h=src.height,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(src,0,0);const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]>8){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+  if(x1<0)throw new Error("何も描かれていない");const p=Math.round(pad*(x1-x0));x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w-1,x1+p);y1=Math.min(h-1,y1+p);
+  const cw=x1-x0+1,ch=y1-y0+1,oh=Math.round(ch*W/cw),o=document.createElement("canvas");o.width=W;o.height=oh;const ox=o.getContext("2d");ox.imageSmoothingQuality="high";ox.drawImage(c,x0,y0,cw,ch,0,0,W,oh);
+  return {url:o.toDataURL("image/png"),w:W,h:oh,srcW:cw}}
+window.__nn={ranks:()=>A.ranks,snapshot,illust:ILL,preset:k=>{$("preset").value=k;load(PRESETS[k])},groups:ids=>{COL=ids;render()},labels:m=>document.querySelector(`[data-lm="${m}"]`).click(),look:setLook,pause(){playing=false},t:x=>{tNow=x;frame()},total:()=>$("total").textContent};
+</script>

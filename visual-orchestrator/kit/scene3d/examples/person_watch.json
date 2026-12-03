@@ -1,0 +1,90 @@
+{
+ "name": "k2-watch",
+ "title_ja": "腕時計型の機器で測る場面",
+ "lead_ja": "左の手首の腕時計型の機器に、右手の人差し指で触れる場面の見本。位置は見本の値。姿勢の上書き（pose_overrides）の書き方の例。",
+ "unit": "mm",
+ "measure": "none",
+ "origin_ja": "原点は人の足もとの中央の床。x は本人から見て左、y は上、z は前。位置は見本の値。",
+ "axes_names": {
+  "x": "左",
+  "y": "上",
+  "z": "前"
+ },
+ "props": [
+  {
+   "id": "p",
+   "kind": "person",
+   "pose": "stand",
+   "anchor": "feet",
+   "vessels": false,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "label_ja": "被験者"
+  },
+  {
+   "id": "w",
+   "kind": "wristwatch",
+   "pos": [
+    168.316,
+    1086.455,
+    363.966
+   ],
+   "axis": [
+    -0.1,
+    0.201,
+    0.974
+   ],
+   "up": [
+    0.75,
+    0.65,
+    0
+   ],
+   "scale": 1.35,
+   "label_ja": "腕時計型の機器",
+   "gray": false
+  }
+ ],
+ "targets": [],
+ "view": {
+  "az": -30,
+  "el": 8
+ },
+ "pose_overrides": {
+  "stand": {
+   "upper_arm.L": [
+    0.1,
+    -0.93,
+    0.3
+   ],
+   "upper_arm.R": [
+    -0.1,
+    -0.93,
+    0.3
+   ],
+   "forearm.L": [
+    -0.1,
+    0.201,
+    0.974
+   ],
+   "hand.L": [
+    -0.05,
+    0.0,
+    0.999
+   ],
+   "forearm.R": [
+    0.888,
+    0.177,
+    0.424
+   ],
+   "hand.R": [
+    0.84,
+    0.231,
+    0.491
+   ]
+  }
+ },
+ "quality": "hq"
+}

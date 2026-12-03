@@ -1,0 +1,81 @@
+<!-- 元：/mnt/project-files/famous-papers/report/brain/section.html（2026-12-03 に写した切り出し。元が正。） -->
+<article class="paper" id="k14">
+<header>
+<h3>ネコの視覚野の受容野・両眼の相互作用・機能的な構造（Hubel–Wiesel の方位選択性）</h3>
+<p class="meta">D. H. Hubel・T. N. Wiesel、1962 年、J Physiol 160(1):106–154 ／ 分野：脳・認知科学</p>
+</header>
+
+<h4>入口</h4>
+<figure class="scene"><img src="img/k14_s1.png" width="1600" height="882" alt="脳（半透明）を上から見た図。左の枠に傾いた 1 本の線があり、矢印で両目につながる。目から出る視索・外側膝状体・視放線と、脳の後ろの一次視覚野が橙と黄色で光る。視覚野の上にも同じ傾きの線が重なる。"></figure>
+<p class="note">挿絵は 3D の脳（brain-bio）で作った想像図です。脳の形：HuBMAP CCF 3D Reference Object Library「3D Reference Organ for Brain, Male v1.3」（Browne &amp; Schlehlein, 2023, <a href="https://doi.org/10.48539/HBM929.XKCL.339">https://doi.org/10.48539/HBM929.XKCL.339</a>）、元は Allen Human Reference Atlas。CC（Creative Commons：表示）Attribution 4.0 International。原論文の実験の相手はネコで、この図は人の脳の想像図です。目・視神経・視放線の後ろ半分・刺激の枠は、この絵のために作った簡単な模式です。</p>
+<p>目から入った光の情報は、視索を通って脳の奥の外側膝状体で中継され、頭の後ろの方にある視覚野という場所に届きます。1962 年、ヒューベルとウィーゼルは、麻酔をかけたネコに光の線を見せ、視覚野の神経細胞を 1 個ずつ、細い電極で記録しました。すると、細胞ごとに「この向きの線のときだけ強く反応する」という好みがありました。縦の線が好きな細胞、斜めの線が好きな細胞というように、向きごとに担当が分かれていたのです。</p>
+
+<h4>何が困っていて、どう考えたか</h4>
+<figure><img src="img/k14_fa.png" width="1600" height="897" alt="図 40。丸い受容野の外側膝状体の細胞 3 つが縦に並び、矢印で視覚野の 1 つの細胞につながる。その細胞の受容野は、中央が橙の縦の帯、左右が青の帯の細長い形。"></figure>
+<p>網膜や外側膝状体の細胞は丸い光の点に応答すると分かっていましたが、視覚野の細胞は丸い点にはうまく応答せず、何を見ているのか分かりませんでした。二人は、スリット（細い光の帯）・縁・暗い棒を向きを変えて当て、細胞ごとに応答する向きがあることを見つけました。受容野（光が当たると応答が変わる網膜上の範囲）に興奮の領域と抑制の領域が並ぶ細胞を単純型、そうでない細胞を複雑型と呼びました。図 40 の筋道は、論文の考察にある仮説です。外側膝状体の丸い受容野の細胞が、縦の一列にならんで 1 つの視覚野の細胞に集まれば、細長い受容野になります。論文は、これを確定ではないと書いています。</p>
+
+<h4>方法の要点</h4>
+<p>論文は実験の報告で、数式のモデルはありません。ここでは、単純型の受容野を「Gabor 関数」の重みと考え、棒を重ねた面積に重みをかけて足し、負の値を 0 にするモデル（線形＋半波整流）で、同じ考えを自前で計算しました。</p>
+\[ R(\theta) = \sum_{x,y} g(x,y)\, I_\theta(x,y)\,\Delta x\,\Delta y, \qquad r(\theta) = K\,\max\!\bigl(0,\ R(\theta)\bigr) \]
+\[ g(x,y) = \exp\!\left(-\frac{x^2}{2\sigma_x^2} - \frac{y^2}{2\sigma_y^2}\right)\left\{\cos\!\left(\frac{2\pi x}{\lambda}\right) - \exp\!\left(-\frac{2\pi^2\sigma_x^2}{\lambda^2}\right)\right\} \]
+<dl class="sym">
+<dt>\(\theta\)</dt><dd>棒の角度。縦から反時計回り \([{}^{\circ}]\)</dd>
+<dt>\(I_\theta(x,y)\)</dt><dd>棒の刺激。棒の中が 1、外が 0（画素を 3×3 に分けて面積の割合を数える）</dd>
+<dt>\(g(x,y)\)</dt><dd>受容野の重み。中央が興奮（正）、左右が抑制（負）。後ろの項は、興奮と抑制の合計を 0 にする</dd>
+<dt>\(\sigma_x,\ \sigma_y,\ \lambda\)</dt><dd>幅の広がり \(0.4^{\circ}\)、縦の長さの広がり \(1.0^{\circ}\)、縞の周期 \(1.2^{\circ}\)（視野の角度）</dd>
+<dt>\(K\)</dt><dd>応答を発火率に直す定数 \(60\,\mathrm{spikes/s}\)。\(\max(0,\cdot)\) が半波整流</dd>
+</dl>
+\[ \mathrm{OSI} = \frac{\bigl|\sum_\theta r(\theta)\,e^{i2\theta}\bigr|}{\sum_\theta r(\theta)} \]
+<p>方位選択性指数 \(\mathrm{OSI}\) は、0 なら向きに無関係、1 なら 1 つの向きだけに応答します。半値半幅 HWHH は、応答が最大の半分まで下がる角度の、最適方位からの幅です。棒は太さ \(0.5^{\circ}\)・長さ \(4.0^{\circ}\)、格子は \(96 \times 96\)（視野 \(\pm 3^{\circ}\)）です。</p>
+<figure><img src="img/k14_fb.png" width="1600" height="603" alt="図 41。A は縦長の Gabor 受容野（中央が橙、左右が青）。B から D は 0 度・45 度・90 度の棒を重ねた図で、発火率は 43.3、1.4、0.0 spikes/s。"></figure>
+<p>図 41 では、0° の棒は橙の帯に重なって 43.3 spikes/s、45° の棒は興奮と抑制の両方にかかって 1.4 spikes/s、90° の棒は打ち消しあって 0.0 spikes/s になります。</p>
+
+<h4>自分で動かす</h4>
+<div class="sim" id="k14-sim">
+<div class="ctl">
+<div class="row"><label for="k14-th">棒の角度 θ（縦から反時計回り）<output id="k14-thv" for="k14-th">0°</output></label><input type="range" id="k14-th" min="-90" max="90" step="1" value="0" aria-label="棒の角度（度、縦から反時計回り）"></div>
+<div class="row"><label for="k14-sy">受容野の縦の広がり σy [度]<output id="k14-syv" for="k14-sy">1.00°（σy/σx 2.5）</output></label><input type="range" id="k14-sy" min="0.4" max="1.6" step="0.05" value="1" aria-label="受容野の縦の広がり σy（度）"></div>
+<div class="row"><label for="k14-w">棒の太さ [度]<output id="k14-wv" for="k14-w">0.50°</output></label><input type="range" id="k14-w" min="0.2" max="1.2" step="0.05" value="0.5" aria-label="棒の太さ（度）"></div>
+</div>
+<div class="btns"><button type="button" id="k14-reset">初期値に戻す（0°、σy 1.00°、太さ 0.50°）</button><button type="button" id="k14-again">ポアソン乱数をもう一度（種を変える）</button></div>
+<div class="plots">
+<div class="pl"><b>A　受容野（橙＝興奮、青＝抑制）と棒</b><canvas id="k14-cA" class="sq" role="img" aria-label="Gabor 受容野に重ねた棒"></canvas></div>
+<div class="pl"><b>B　方位のチューニング曲線 [spikes/s]</b><canvas id="k14-cB" role="img" aria-label="棒の角度ごとの発火率のチューニング曲線"></canvas></div>
+</div>
+<dl class="read" aria-live="polite">
+<div><dt>この角度の線形の応答 R</dt><dd id="k14-r-lin">—</dd></div>
+<div><dt>この角度の発火率 r</dt><dd id="k14-r-rate">—</dd></div>
+<div><dt>最適方位の発火率</dt><dd id="k14-r-peak">—</dd></div>
+<div><dt>方位選択性指数 OSI</dt><dd id="k14-r-osi">—</dd></div>
+<div><dt>半値半幅 HWHH</dt><dd id="k14-r-hw">—</dd></div>
+<div><dt>直交（最適 ± 90°）／最適</dt><dd id="k14-r-ortho">—</dd></div>
+</dl>
+<p class="look">何を見るか：角度のつまみを 0° から少しずつ回すと、棒が橙の帯からずれて、発火率が 15° 前後で半分に落ちます。σy を 0.4° まで縮めると、曲線が広がって OSI が下がります（受容野が細長いほど向きを選びます）。棒を太くすると、青の帯にもかかって応答が弱まります。</p>
+<p class="note">シミュレーション。Python（numpy）と同じ式を JavaScript で書いたもので、初期値にすると Python の値と一致します（線形の重みづけ和＋半波整流、σx 0.4°、λ 1.2°、棒の長さ 4.0°）。破線は σy ＝ σx ＝ 0.4° の短い受容野。青い点は、現在の曲線を平均とするポアソン乱数（1 s の提示 10 回の平均、自前の乱数 mulberry32）。論文の測定値ではありません。</p>
+</div>
+
+<h4>再現の結果</h4>
+<figure><img src="img/k14_fc.png" width="1600" height="606" alt="図 42。A は棒の角度ごとの発火率で、細長い受容野は 0 度で 43.3 の山、短い受容野は 18.1 の低い山。ポアソン乱数の点は細長い受容野の曲線のまわりにある。B は受容野の細長さ 1.0 から 4.0 倍で OSI が 0.62 から 0.91 に上がる。"></figure>
+<ul class="res">
+<li>シミュレーション（Python の numpy、乱数の種 19621962）。受容野 \(\sigma_x = 0.4^{\circ}\)、\(\sigma_y = 1.0^{\circ}\)（細長さ 2.5）で、最適の 0° の発火率は 43.3 spikes/s、45° で 1.4、90° で 0.0。</li>
+<li>方位選択性指数 OSI は 0.85、半値半幅 HWHH は 14.8°。</li>
+<li>短い受容野（\(\sigma_y = 0.4^{\circ}\)、細長さ 1.0）は、最大が 18.1 spikes/s、OSI は 0.62、HWHH は 32.5°。縞の向きがあるので、短くても多少は向きを選ぶ。</li>
+<li>細長さ 1.0〜4.0 倍で OSI は 0.623、0.736、0.804、0.847、0.876、0.895、0.908 と上がる。</li>
+<li>ポアソン乱数（10 回の平均）の点は、曲線から RMSE 0.75 spikes/s の範囲に収まる。</li>
+<li>上のシミュレーションを初期値にすると、JS の計算も同じ数値になる。</li>
+</ul>
+
+<h4>何が変わったか・限界</h4>
+<ul class="lim">
+<li><b class="done">済</b>視覚野の細胞が向きを選んで反応することと、同じ向きの細胞が柱状にまとまること（柱の幅は表面で 0.5 mm 程度）を示した。論文は 303 個の細胞を記録した。</li>
+<li><b class="done">済</b>1981 年に、視覚系の情報処理の研究で、ヒューベルとウィーゼルはノーベル生理学・医学賞を受けた（Sperry と分け合った）。</li>
+<li><b class="todo">未</b>細長い受容野が、外側膝状体からの入力だけで生まれるのか、視覚野の中のつながりも要るのかは、その後の総説（Ferster と Miller, 2000）でも論じられた問いである。</li>
+<li><b class="todo">未</b>この計算は単純型だけで、位置が少しずれても応答する複雑型には、位置のずれに強くする別の段が要る。論文の実験はネコで、人の視覚野にそのまま当てはめたものではない。</li>
+</ul>
+
+<h4>文献</h4>
+<ol class="refs">
+<li>Hubel DH, Wiesel TN. Receptive fields, binocular interaction and functional architecture in the cat's visual cortex. J Physiol. 1962;160(1):106–154. doi:10.1113/jphysiol.1962.sp006837</li>
+<li>Ferster D, Miller KD. Neural mechanisms of orientation selectivity in the visual cortex. Annu Rev Neurosci. 2000;23:441–471.</li>
+</ol>
+</article>

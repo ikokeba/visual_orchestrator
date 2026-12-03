@@ -1,0 +1,194 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f6f4ef;--surface:#fff;--ink:#1d2530;--muted:#5e6875;--rule:#d9d4c9;--navy:#22406b;--accent:#e2574c;--font:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1118;--surface:#161c26;--ink:#e8ecf1;--muted:#9aa6b4;--rule:#2a3340;--navy:#9db8e0;--accent:#ff7a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1118;--surface:#161c26;--ink:#e8ecf1;--muted:#9aa6b4;--rule:#2a3340;--navy:#9db8e0;--accent:#ff7a6b;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);margin:0}
+.wrap{max-width:1500px;margin:0 auto;padding-block:18px 26px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.pre{margin:0;color:var(--muted);font-size:13px;letter-spacing:.05em}h1{margin:.15em 0 .25em;font-size:clamp(20px,2.3vw,28px);line-height:1.35;text-wrap:balance}.lead{margin:0 0 12px;color:var(--muted);font-size:14.5px;line-height:1.7;max-width:80ch}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;min-height:360px}
+.pane{position:absolute;inset:0;min-width:0}.pane canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* 脳の拡大：右上の別枠 */
+.pane.inset{inset:auto;right:12px;top:12px;width:31%;aspect-ratio:4/3.2;border:1px solid rgba(150,195,245,.45);border-radius:10px;overflow:hidden;background:#000;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+@media (max-width:760px){.stage{aspect-ratio:auto;display:flex;flex-direction:column}.stage>.pane{position:relative;inset:auto}.stage>#pb{aspect-ratio:4/3.4}.pane.inset{width:auto;margin:8px;right:auto;top:auto}}
+.ptitle{position:absolute;left:14px;top:10px;color:#bcd4f2;font-size:13px;letter-spacing:.08em;pointer-events:none}
+.ov{position:absolute;inset:0;pointer-events:none}.ov svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lb{position:absolute;transform:translateY(-50%);background:rgba(8,18,34,.78);color:#e6efff;border:1px solid rgba(140,180,230,.35);border-left:3px solid var(--c,#7fd3ff);border-radius:6px;padding:3px 8px;font-size:12.5px;line-height:1.35;white-space:nowrap}
+.lb small{display:block;color:#9fb6d6;font-size:11px}
+.card{position:absolute;right:14px;bottom:14px;max-width:min(430px,31%);background:rgba(6,14,28,.84);border:1px solid rgba(140,180,230,.3);border-radius:10px;padding:10px 14px;color:#e8eef8;pointer-events:none}
+.card .no{font-size:11.5px;color:#8fb0d8;letter-spacing:.06em}.card h2{margin:.15em 0 .3em;font-size:16px;line-height:1.45}.card p{margin:0;font-size:13px;line-height:1.7;color:#cfdbec}
+@media (max-width:760px){.card{position:static;max-width:none;margin:0;border-radius:0}}
+.vital{position:absolute;left:14px;top:32px;display:flex;gap:14px;color:#cfe3ff;font-size:12px;pointer-events:none}.vital b{display:block;font-size:20px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.tl{margin-top:10px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:10px 14px 12px}
+.tlrow{display:flex;align-items:center;gap:12px}.tl button{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--rule);background:var(--surface);color:var(--ink);cursor:pointer;font-size:14px}
+.tl input[type=range]{flex:1;accent-color:var(--accent);min-width:0}.tl .tm{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);width:58px;text-align:right}
+#chart{width:100%;height:150px;display:block;margin-top:6px}
+.ph{display:flex;margin-top:2px}.ph span{flex:none;font-size:11.5px;color:var(--muted);text-align:center;border-top:3px solid var(--rule);padding-top:4px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ph span.on{color:var(--ink);border-top-color:var(--accent);font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px}.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.note{font-size:12px;color:var(--muted);line-height:1.65;margin-top:10px;overflow-wrap:anywhere}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#9fb6d6;font-size:13px}
+[hidden]{display:none!important}
+</style>
+<div class="wrap">
+ <p class="pre">__PRE__</p><h1>__TITLE__</h1><p class="lead">__LEAD__</p>
+ <div class="stage" id="stage">
+  <div class="pane" id="pb"><div class="ptitle">脳と血管の入った人形（運転席）</div><div class="ov" id="ovb"></div><div class="load" id="lb">体を読み込んでいます…</div><div class="vital" id="vital"></div></div>
+  <div class="pane inset" id="pr"><div class="ptitle">脳の拡大</div><div class="ov" id="ovr"></div><div class="load" id="lr">脳を読み込んでいます…</div></div>
+  <div class="card" id="card" aria-live="polite"></div>
+ </div>
+ <div class="tl">
+  <div class="tlrow"><button type="button" id="play" aria-label="再生">▶</button><input type="range" id="t" min="0" step="0.05" value="0" aria-label="時間"><span class="tm" id="tm">0 秒</span></div>
+  <svg id="chart" role="img" aria-label="血圧・心拍・脳の血流の時間変化（模式）"></svg>
+  <div class="ph" id="ph"></div>
+  <div class="legend" id="legend"></div>
+  <p class="note" id="note"></p>
+ </div>
+</div>
+<script type="application/json" id="cfg">__CFG__</script>
+<script>/*__BIOBODY__*/</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+import {mergeVertices} from "three/addons/utils/BufferGeometryUtils.js";
+import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
+import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
+import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
+import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
+const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CFG=JSON.parse($("#cfg").textContent),D=CFG.duration;window.__ready=false;
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const track=k=>{const a=CFG.tracks[k];return t=>{if(t<=a[0][0])return a[0][1];for(let i=1;i<a.length;i++)if(t<=a[i][0]){const f=(t-a[i-1][0])/(a[i][0]-a[i-1][0]);return a[i-1][1]+(a[i][1]-a[i-1][1])*ease(f)}return a[a.length-1][1]}};
+const TR={};Object.keys(CFG.tracks).forEach(k=>TR[k]=track(k));
+const b64=t=>{const s=atob(t.trim());const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+const get=(inl,url)=>inl?Promise.resolve(inl):fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
+function view(host,bloom){const R=new THREE.WebGLRenderer({antialias:true,alpha:!bloom,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(bloom?1.5:2,devicePixelRatio));R.outputColorSpace=THREE.SRGBColorSpace;host.prepend(R.domElement);
+ const cam=new THREE.PerspectiveCamera(30,1,.01,5000),scene=new THREE.Scene();let comp=null,bp=null;
+ if(bloom){scene.background=new THREE.Color(0x000000);comp=new EffectComposer(R);comp.addPass(new RenderPass(scene,cam));bp=new UnrealBloomPass(new THREE.Vector2(256,256),CFG.bloom??.7,.45,.25);comp.addPass(bp);comp.addPass(new OutputPass())}
+ const fit=()=>{const r=host.getBoundingClientRect();R.setSize(r.width,r.height,false);if(comp){comp.setSize(r.width,r.height)}cam.aspect=r.width/Math.max(1,r.height);const sh=bloom&&r.width>760?(CFG.bodyShift??.13):0;if(sh)cam.setViewOffset(r.width,r.height,r.width*sh,0,r.width,r.height);else cam.clearViewOffset();cam.updateProjectionMatrix()};new ResizeObserver(fit).observe(host);fit();
+ return {R,cam,scene,host,draw:()=>comp?comp.render():R.render(scene,cam)}}
+function labels(ov,V,items){ov.replaceChildren();const r=V.host.getBoundingClientRect();const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");ov.append(svg);
+ const pts=items.filter(it=>it.p&&it.show!==false).map(it=>{const v=it.p.clone().project(V.cam);return Object.assign({x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height},it)});
+ const L=pts.filter(p=>p.side==="L"||(!p.side&&p.x<r.width/2)).sort((a,b)=>a.y-b.y),Rr=pts.filter(p=>!L.includes(p)).sort((a,b)=>a.y-b.y);
+ const lay=(arr,left)=>{let y=(left?V.topL:V.topR)||V.top||44;const xr=V.right||r.width;arr.forEach(p=>{const ly=Math.max(y,Math.min(r.height-30,p.y));y=ly+(V.gap||38);const d=document.createElement("div");d.className="lb";d.style.setProperty("--c",p.c||"#7fd3ff");d.innerHTML=esc(p.t)+(p.s?`<small>${esc(p.s)}</small>`:"");ov.append(d);
+  const w=d.offsetWidth,lx=left?(V.left||12):xr-12-w;d.style.left=lx+"px";d.style.top=ly+"px";const ex=left?lx+w:lx;
+  const ln=document.createElementNS(svg.namespaceURI,"path");ln.setAttribute("d",`M${ex} ${ly} L${(ex+p.x)/2} ${ly} L${p.x} ${p.y}`);ln.setAttribute("fill","none");ln.setAttribute("stroke","rgba(170,205,245,.75)");ln.setAttribute("stroke-width","1.1");svg.append(ln);
+  const c=document.createElementNS(svg.namespaceURI,"circle");c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);c.setAttribute("r","3.5");c.setAttribute("fill",p.c||"#7fd3ff");svg.append(c)})};lay(L,true);lay(Rr,false)}
+const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+const clock=new THREE.Clock();
+
+/* ===== 人形：運転席の体（肌は X 線のように透かす）＋光る血管＋頭の中の脳 ===== */
+const VB=view($("#pb"),true);{const s=VB.scene;s.add(new THREE.HemisphereLight(0xcfe3ff,0x101a2a,.9));const k=new THREE.DirectionalLight(0xffffff,1.1);k.position.set(2,3,2);s.add(k)}
+VB.cam.position.set(...(CFG.bodyCam||[1.75,.62,1.25]));const cb=new OrbitControls(VB.cam,VB.R.domElement);cb.target.set(...(CFG.bodyTarget||[-.02,.26,.16]));cb.enableDamping=true;cb.minDistance=.5;cb.maxDistance=5;
+const bodyGltf=await get(CFG.bodyInline,"data/body.glb.txt").then(t=>ld.parseAsync(b64(t),""));
+const BIO=createBioBody(THREE,{gltf:bodyGltf,meta:CFG.bodyMeta,SkeletonUtils});const P=BIO.person({pose:"seat",vessels:true,anchor:"hip"});VB.scene.add(P);$("#lb").remove();
+P.updateMatrixWorld(true);
+const bones={};P.traverse(o=>{if(o.isBone){bones[o.name]=o;const m=o.name.match(/^(.*[a-z_])([LR])$/);if(m)bones[m[1]+"."+m[2]]=o}});
+const W=k=>P.userData[k]?P.localToWorld(P.userData[k].clone()):null;
+/* 血管の光（NHK の解説番組のように）：心臓からの道のりで、動脈は脈ごとの光が外へ、静脈は心臓へ戻る光が流れる。
+   脚の静脈は、たまった血液（pool）で青く明るく、流れが遅くなる。首から上の動脈は、脳へ届く血流（flow）で暗くなる */
+const U={time:{value:0},pool:{value:0},flow:{value:1},hr:{value:72},sv:{value:1},heart:{value:W("heart")||new THREE.Vector3(0,.35,.05)},yNeck:{value:((W("carotid")||new THREE.Vector3(0,.55,0)).y)-.02},yHip:{value:0}};
+const vessel=kind=>{const m=new THREE.MeshStandardMaterial({color:kind==="art"?0x5a0d10:kind==="vein"?0x0d1d4a:0x5a1012,roughness:.5,emissive:0x000000});
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vW;").replace("#include <project_vertex>","#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.0)).xyz;");
+  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vW;uniform float time,pool,flow,hr,sv,yNeck,yHip;uniform vec3 heart;")
+  .replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n"+(kind==="art"?
+   `float d=distance(vW,heart);float beat=time*hr/60.0;float ph=fract(d*2.2-beat);float pulse=smoothstep(0.55,0.88,ph)*smoothstep(1.0,0.9,ph);
+    float head=smoothstep(yNeck-0.03,yNeck+0.05,vW.y);float amp=mix(1.0,flow,head)*sv;
+    totalEmissiveRadiance=vec3(1.0,0.22,0.12)*(0.2*amp+0.9*pulse*amp)+vec3(0.06,0.07,0.12)*head*(1.0-flow);`:kind==="vein"?
+   `float d=distance(vW,heart);float legs=smoothstep(0.42,0.78,d)*smoothstep(yHip+0.25,yHip-0.05,vW.y);float spd=mix(1.0,0.12,pool*legs);
+    float ph=fract(d*3.0+time*0.55*spd);float dash=smoothstep(0.6,0.9,ph)*smoothstep(1.0,0.9,ph);
+    totalEmissiveRadiance=vec3(0.18,0.38,1.0)*(0.12+0.55*dash*(1.0-0.6*pool*legs))+vec3(0.22,0.45,1.1)*legs*pool*(0.7+0.15*sin(time*1.3+d*8.0));`:
+   `float b=pow(0.5+0.5*sin(time*hr/60.0*6.2832),3.0);totalEmissiveRadiance=vec3(1.0,0.25,0.15)*(0.1+0.4*b*sv);`))};m.customProgramCacheKey=()=>"bb2-"+kind;return m};
+/* 肌：X 線のように縁だけ青く光る薄い膜 */
+const skin=new THREE.MeshBasicMaterial({color:0x7fb2ff,transparent:true,depthWrite:false,side:THREE.FrontSide});
+skin.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vN;varying vec3 vV;").replace("#include <project_vertex>","#include <project_vertex>\nvN=normalize(normalMatrix*objectNormal);vV=normalize(-mvPosition.xyz);");
+ sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vN;varying vec3 vV;").replace("#include <dithering_fragment>","#include <dithering_fragment>\nfloat r=1.0-abs(dot(normalize(vN),normalize(vV)));gl_FragColor=vec4(vec3(0.45,0.68,1.0)*(0.25+0.9*pow(r,2.0)),0.04+0.32*pow(r,2.4));")};skin.customProgramCacheKey=()=>"bb2-skin";
+P.traverse(m=>{if(!m.isSkinnedMesh)return;if(m.name==="arteries")m.material=vessel("art");else if(m.name==="veins")m.material=vessel("vein");else if(m.name==="heart")m.material=vessel("heart");else{m.material=skin;m.renderOrder=m.name==="skin"?9:8}});
+/* 座席とハンドル（簡単な形、暗く） */
+{const g=new THREE.Group(),mt=new THREE.MeshStandardMaterial({color:0x223049,roughness:.8,transparent:true,opacity:.5,depthWrite:false});const box=(w,h,d,x,y,z,rx)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);o.position.set(x,y,z);o.rotation.x=rx||0;g.add(o)};
+ box(.5,.08,.5,0,-.08,.12,0);box(.5,.66,.08,0,.3,-.2,-.18);box(.32,.18,.08,0,.72,-.27,-.12);
+ const tp=["tipR","tipL"].map(k=>P.userData[k]).filter(Boolean);const c=tp.length?tp[0].clone().add(tp[1]||tp[0]).multiplyScalar(.5):new THREE.Vector3(0,.3,.45);
+ const w=new THREE.Mesh(new THREE.TorusGeometry(.19,.014,10,48),new THREE.MeshStandardMaterial({color:0x5a6b85,roughness:.5,transparent:true,opacity:.6}));w.position.copy(c).add(new THREE.Vector3(0,0,.04));w.rotation.x=-.45;g.add(w);VB.scene.add(g)}
+/* 倒れ込み */
+const ORDER=["spine","chest","neck","head","upper_arm.R","forearm.R","hand.R","upper_arm.L","forearm.L","hand.L"].filter(n=>bones[n]);
+const base={};ORDER.forEach(n=>base[n]=bones[n].getWorldQuaternion(new THREE.Quaternion()));
+const qa=(ax,deg)=>new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...ax),deg*Math.PI/180);
+const SL=CFG.slump||{spine:[[1,0,0,16],[0,0,1,10]],chest:[[1,0,0,14]],neck:[[1,0,0,32]],head:[[1,0,0,26],[0,0,1,12]],"upper_arm.R":[[1,0,0,-14],[0,0,1,-4]],"upper_arm.L":[[1,0,0,-14],[0,0,1,4]],"forearm.R":[[1,0,0,62]],"forearm.L":[[1,0,0,62]],"hand.R":[[1,0,0,25]],"hand.L":[[1,0,0,25]]};
+const PARENT={chest:"spine",neck:"chest",head:"neck","upper_arm.R":"chest","upper_arm.L":"chest","forearm.R":"upper_arm.R","forearm.L":"upper_arm.L","hand.R":"forearm.R","hand.L":"forearm.L"};
+function slump(s){const cum={};ORDER.forEach(n=>{let q=new THREE.Quaternion();(SL[n]||[]).forEach(([x,y,z,d])=>q.premultiply(qa([x,y,z],d*s)));const pc=PARENT[n]&&cum[PARENT[n]]?cum[PARENT[n]]:new THREE.Quaternion();cum[n]=q.clone().multiply(pc);
+  const want=cum[n].clone().multiply(base[n]);const b=bones[n];const pw=b.parent.getWorldQuaternion(new THREE.Quaternion());b.quaternion.copy(pw.invert().multiply(want));b.updateMatrixWorld(true)})}
+/* 名札の点（骨に付けて、倒れ込みについてくる） */
+const BA={};const pin=(k,bone,w)=>{const b=bones[bone];if(!b||!w)return;const o=new THREE.Object3D();b.worldToLocal(w);o.position.copy(w);b.add(o);BA[k]=o};
+pin("heart","chest",W("heart"));pin("carotid","neck",W("carotid"));pin("aorta","chest",W("aorta"));
+{const sh=bones["shin.L"];if(sh){const o=new THREE.Object3D();sh.add(o);o.position.set(0,CFG.legPin??.12,0);BA.leg=o}}
+
+/* ===== 脳：頭の中に入れる（人形）と、別枠の拡大。どちらも透かし（皮質は薄い膜、役の部位は血流で光る） ===== */
+const META=CFG.meta,REG={};META.regions.forEach(r=>REG[r.id]=r);
+const brainGltf=await get(CFG.brainInline,"data/brain.glb.txt").then(t=>ld.parseAsync(b64(t),""));$("#lr").remove();
+const ROLE={};Object.entries(CFG.brainRoles).forEach(([role,o])=>o.regions.forEach(id=>ROLE[id]=role));
+const geos=[];brainGltf.scene.traverse(o=>{if(!o.isMesh)return;const bn=n=>(n||"").replace(/_(L|R)$/,"");let q=o;while(q&&!REG[bn(q.name)])q=q.parent;if(!q)return;const id=bn(q.name);const r=REG[id];
+ const role=ROLE[id]||(r.cortex?"cortex":null);if(!role&&!["cerebellum","pons","medulla","midbrain"].includes(r.group))return;
+ const src=o.geometry.attributes.position,fa=new Float32Array(src.count*3);for(let i=0;i<src.count;i++){fa[i*3]=src.getX(i);fa[i*3+1]=src.getY(i);fa[i*3+2]=src.getZ(i)}let g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(fa,3));if(o.geometry.index)g.setIndex(Array.from(o.geometry.index.array));g=mergeVertices(g,1e-4);g.computeVertexNormals();o.updateWorldMatrix(true,false);g=g.clone().applyMatrix4(o.matrixWorld);geos.push({g,role,id,group:r.group,cortex:r.cortex})});
+const cHi=new THREE.Color("#ff7a5c"),cLo=new THREE.Color("#2c3a55");const brainMats=[];
+function brain(scale,dim){const grp=new THREE.Group();geos.forEach(x=>{let m;
+  if(x.role&&x.role!=="cortex"){m=new THREE.MeshLambertMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide});m.userData.role=x.role;brainMats.push(m)}
+  else{m=new THREE.MeshLambertMaterial({color:x.cortex?0xbfdcff:0x9fb8d8,transparent:true,opacity:(x.cortex?.1:.14)*(dim||1),depthWrite:false,side:THREE.DoubleSide,emissive:0x1a3a6a});m.userData.role=x.cortex?"cortexShell":null;m.userData.dim=dim||1;if(x.cortex)brainMats.push(m)}
+  const me=new THREE.Mesh(x.g,m);me.renderOrder=(x.role&&x.role!=="cortex"?3000:2000)+grp.children.length;grp.add(me)});grp.scale.setScalar(scale);return grp}
+/* 頭の中：目の位置から後ろ上へ置き、頭の骨に付ける（倒れ込むと一緒に動く） */
+const BR=brain(.001*(CFG.brainFit||.93),.6);{const eye=W("eye")||new THREE.Vector3(0,.62,.12);const o=CFG.brainOffset||[0,.032,-.072];const pos=eye.clone().add(new THREE.Vector3(...o));
+ const hb=bones.head;VB.scene.add(BR);BR.position.copy(pos);BR.updateMatrixWorld(true);if(hb){hb.attach(BR)}}
+const center=ids=>{const v=new THREE.Vector3();let n=0;ids.forEach(id=>{const r=REG[id];if(!r)return;Object.values(r.center).forEach(c=>{v.add(new THREE.Vector3(...c));n++})});return n?v.multiplyScalar(1/n):new THREE.Vector3()};
+const rolePt=o=>o.anchor?(()=>{const r=REG[o.anchor];return new THREE.Vector3(...(r.center.L||Object.values(r.center)[0]))})():center(o.regions);
+Object.entries(CFG.brainRoles).forEach(([role,o])=>{const q=new THREE.Object3D();q.position.copy(rolePt(o));BR.add(q);BA["brain:"+role]=q});
+/* 別枠：脳の拡大 */
+const VR=view($("#pr"),false);VR.scene.add(new THREE.HemisphereLight(0xffffff,0x334466,1.1));{const k=new THREE.DirectionalLight(0xffffff,.8);k.position.set(300,300,200);VR.scene.add(k)}
+VR.cam.position.set(...(CFG.brainCam||[330,70,150]));const cr=new OrbitControls(VR.cam,VR.R.domElement);cr.enableDamping=true;cr.target.set(0,-10,0);
+/* 人形のカメラと拡大の枠のカメラを連動させる：見る向きをそろえ、距離（拡大の度合い）はそれぞれのまま。どちらを回しても、もう一方がついてくる */
+let lead=CFG.linkViews===false?null:cb;cb.addEventListener("start",()=>{if(lead)lead=cb});cr.addEventListener("start",()=>{if(lead)lead=cr});
+const _d=new THREE.Vector3();function linkViews(){if(!lead)return;const [A,B]=lead===cb?[cb,cr]:[cr,cb];_d.subVectors(A.object.position,A.target).normalize();
+ const r=B.object.position.distanceTo(B.target);B.object.position.copy(B.target).addScaledVector(_d,r);B.object.lookAt(B.target)}
+const BZ=brain(1);VR.scene.add(BZ);VR.top=28;VR.gap=38;
+const headQ0=bones.head?bones.head.getWorldQuaternion(new THREE.Quaternion()).invert():null;
+const BRL=Object.entries(CFG.brainRoles).map(([role,o])=>({role,t:o.label,s:o.sub,p:rolePt(o),c:o.color,side:o.zside||o.side}));
+
+/* ===== 時間とグラフ ===== */
+const sl=$("#t");sl.max=D;const PH=CFG.phases;
+$("#ph").innerHTML=PH.map((p,i)=>`<span data-i="${i}" style="width:${(p.t1-p.t0)/D*100}%" title="${esc(p.title)}">${esc(p.short)}</span>`).join("");$("#ph").querySelectorAll("span").forEach(s=>s.onclick=()=>{stop();set(PH[+s.dataset.i].t0+.01)});
+$("#legend").innerHTML=CFG.chart.map(c=>`<span><i style="background:${c.color}"></i>${esc(c.label)}</span>`).join("")+(CFG.vesselKey||[]).map(c=>`<span><i style="background:${c.color};height:8px;width:8px;border-radius:50%;box-shadow:0 0 6px ${c.color}"></i>${esc(c.label)}</span>`).join("")+`<span style="margin-left:auto">${esc(CFG.chartNote||"")}</span>`;
+$("#note").textContent=CFG.note||"";
+const chart=$("#chart");function drawChart(t){const W=chart.clientWidth,H=chart.clientHeight,pl=8,pr=8,pt=10,pb=20;let h=`<rect x="0" y="0" width="${W}" height="${H}" fill="none"/>`;const X=s=>pl+(W-pl-pr)*s/D;
+ PH.forEach((p,i)=>{if(i)h+=`<line x1="${X(p.t0)}" x2="${X(p.t0)}" y1="${pt}" y2="${H-pb}" stroke="var(--rule)" stroke-dasharray="3 3"/>`});
+ for(let s=0;s<=D;s+=5)h+=`<text x="${X(s)}" y="${H-5}" font-size="10.5" fill="var(--muted)" text-anchor="middle">${s} 秒</text>`;
+ CFG.chart.forEach(c=>{const f=TR[c.key];let d="";for(let i=0;i<=200;i++){const s=D*i/200,v=f(s);const y=pt+(H-pt-pb)*(1-(v-c.min)/(c.max-c.min));d+=(i?"L":"M")+X(s).toFixed(1)+" "+y.toFixed(1)}h+=`<path d="${d}" fill="none" stroke="${c.color}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  const v=f(t),y=pt+(H-pt-pb)*(1-(v-c.min)/(c.max-c.min));h+=`<circle cx="${X(t)}" cy="${y}" r="4" fill="${c.color}" stroke="var(--surface)" stroke-width="1.5"/>`});
+ (CFG.marks||[]).forEach(m=>{h+=`<line x1="${X(m.t)}" x2="${X(m.t)}" y1="${pt}" y2="${H-pb}" stroke="var(--accent)" stroke-width="1.2"/><text x="${X(m.t)+4}" y="${pt+10}" font-size="11" fill="var(--accent)">${esc(m.label)}</text>`});
+ h+=`<line x1="${X(t)}" x2="${X(t)}" y1="${pt-4}" y2="${H-pb}" stroke="var(--ink)" stroke-width="1.4"/>`;chart.innerHTML=h}
+let cur=0,lastPh=-1;
+function set(t){cur=Math.max(0,Math.min(D,t));sl.value=cur;$("#tm").textContent=cur.toFixed(1)+" 秒";
+ const pool=TR.pool(cur),flow=TR.cbf(cur)/100;U.pool.value=pool;U.flow.value=Math.max(0,Math.min(1,(flow-.3)/.7));slump(TR.slump(cur));
+ if(headQ0&&CFG.brainFollow){bones.head.updateWorldMatrix(true,false);BZ.quaternion.identity().slerp(bones.head.getWorldQuaternion(new THREE.Quaternion()).multiply(headQ0),typeof CFG.brainFollow==="number"?CFG.brainFollow:1)}
+ U.hr.value=TR.hr(cur);U.sv.value=Math.max(.25,Math.min(1.1,TR.sbp(cur)/120));
+ brainMats.forEach(m=>{const r=m.userData.role;if(r==="cortexShell"){const v=Math.max(0,Math.min(1,TR.cortex(cur)));m.opacity=(.05+.09*v)*m.userData.dim;m.emissive.setHSL(.6,.6,(.04+.12*v)*m.userData.dim);return}
+  const v=Math.max(0,Math.min(1,TR[r](cur)));m.color.copy(cLo).lerp(cHi,v);m.emissive.copy(m.color).multiplyScalar(.25+.6*v);m.opacity=.35+.55*v});
+ $("#vital").innerHTML=CFG.chart.map(c=>`<span>${esc(c.short||c.label)}<b>${Math.round(TR[c.key](cur))}</b>${esc(c.unit||"")}</span>`).join("");
+ const i=PH.findIndex(p=>cur>=p.t0&&cur<p.t1+(p===PH[PH.length-1]?1:0));if(i!==lastPh&&i>=0){lastPh=i;const p=PH[i];$("#card").innerHTML=`<div class="no">${i+1} / ${PH.length}　${esc(p.short)}</div><h2>${esc(p.title)}</h2><p>${esc(p.text)}</p>`;$("#ph").querySelectorAll("span").forEach((s,k)=>s.classList.toggle("on",k===i))}
+ drawChart(cur)}
+sl.oninput=()=>{stop();set(+sl.value)};
+let playing=false,t0=0;const pb=$("#play");function stop(){playing=false;pb.textContent="▶";pb.setAttribute("aria-label","再生")}
+pb.onclick=()=>{if(playing){stop();return}if(cur>=D-.01)set(0);playing=true;pb.textContent="❚❚";pb.setAttribute("aria-label","止める");t0=performance.now()-cur*1000/(CFG.speed||1)};
+new ResizeObserver(()=>drawChart(cur)).observe(chart);
+if(bones.hips)U.yHip.value=bones.hips.getWorldPosition(new THREE.Vector3()).y;
+const MAINL=()=>CFG.bodyLabels.concat(Object.entries(CFG.brainRoles).map(([role,o])=>({at:"brain:"+role,t:o.label,s:o.sub,c:o.color,side:o.mainSide||"L"})));
+set(CFG.start||0);
+let lt=0;VB.R.setAnimationLoop(tm=>{if(playing){const t=(tm-t0)*(CFG.speed||1)/1000;if(t>=D){set(D);stop()}else set(t)}
+ U.time.value=clock.getElapsedTime();lead===cr?(cr.update(),linkViews(),cb.update()):(cb.update(),linkViews(),cr.update());VB.draw();VR.draw();
+ if(tm-lt>80){lt=tm;P.updateMatrixWorld(true);const wp=o=>o?o.getWorldPosition(new THREE.Vector3()):null;
+  {const ir=$("#pr").getBoundingClientRect(),br=$("#pb").getBoundingClientRect();VB.topL=135;VB.topR=innerWidth>760?ir.bottom-br.top+30:44;}labels($("#ovb"),VB,MAINL().map(l=>Object.assign({},l,{p:wp(BA[l.at])})));labels($("#ovr"),VR,BRL.map(b=>Object.assign({},b,{p:b.p.clone().applyQuaternion(BZ.quaternion)})))}});
+window.__credits=[BIO.credit,META.credit];window.__set=set;requestAnimationFrame(()=>requestAnimationFrame(()=>window.__ready=true));
+</script>

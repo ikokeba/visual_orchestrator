@@ -1,0 +1,85 @@
+<!-- 元：/mnt/project-files/famous-papers/report/life/section.html（2026-12-03 に写した切り出し。元が正。） -->
+<article class="paper" id="k4">
+<header>
+<h3>神経の膜電流の定量的な記述と、その伝導・興奮への応用（Hodgkin–Huxley 方程式）</h3>
+<p class="meta">A. L. Hodgkin・A. F. Huxley、1952 年、J Physiol 117(4):500–544 ／ 分野：生命科学・神経</p>
+</header>
+
+<h4>入口</h4>
+<figure class="scene"><img src="img/k4_s1.png" width="1600" height="1067" alt="実験台の上の水槽に、イカの太い神経（橙の管）を置き、細い電極 2 本を差しこんだ場面。増幅器とオシロスコープ、皿の上のイカが並ぶ。3D の模型で描いた想像図。"></figure>
+<p class="note">挿絵は 3D の模型（three.js、anatomy 流の等角の見た目）で作った想像図です。道具の形と位置は見本です。</p>
+<p>体の中では、神経が「電気の波」を走らせて命令を運んでいます。1952 年、ホジキンとハクスリーは、イカのとても太い神経に細い電線を差しこんで、電気の流れを測りました。そして、波がどう立ち上がり、どう戻るのかを、4 本の式で計算できるようにしました。</p>
+
+<h4>何が困っていて、どう考えたか</h4>
+<figure><img src="img/k4_fa.png" width="1600" height="878" alt="図 10。細胞の外と中の間に、膜の静電容量、Na⁺ の通り道、K⁺ の通り道、漏れの 4 本を並べた電気回路。Na⁺ と K⁺ の通り道には、電位と時間で変わることを表す斜めの矢印がある。"></figure>
+<p>活動電位の間に、神経の膜の電気の通しやすさが大きく変わることは知られていました。けれども、どのイオンがいつ流れるのかは、数で表せていませんでした。二人は、膜の電位を決めた値に保って電流を測る電位固定法で、電流を Na⁺（ナトリウムイオン）と K⁺（カリウムイオン）の電流に分けました。そして図 10 のように、膜をコンデンサと、電池つきの 3 本の通り道が並んだ回路とみなしました。電位と時間で変わるのは、Na⁺ と K⁺ の通り道の通しやすさ \(g\) だけです。電位固定の装置は Marmont の考案で、二人は電線を 2 本にする改良を加えました。</p>
+
+<h4>方法の要点</h4>
+\[ I = C_M \frac{dV}{dt} + \bar g_{\mathrm{Na}}\, m^3 h\,(V - E_{\mathrm{Na}}) + \bar g_{\mathrm{K}}\, n^4\,(V - E_{\mathrm{K}}) + g_L\,(V - E_L) \]
+\[ \frac{dx}{dt} = \alpha_x(V)\,(1 - x) - \beta_x(V)\,x \qquad (x = m,\ h,\ n) \]
+<dl class="sym">
+<dt>\(V\)</dt><dd>膜電位（静止電位からのずれ \([\mathrm{mV}]\)）。原論文では脱分極が負の向き</dd>
+<dt>\(C_M\)</dt><dd>膜の静電容量。\(1\,\mu\mathrm{F/cm^2}\)</dd>
+<dt>\(\bar g_{\mathrm{Na}},\ \bar g_{\mathrm{K}},\ g_L\)</dt><dd>最大のコンダクタンス。\(120,\ 36,\ 0.3\,\mathrm{mS/cm^2}\)</dd>
+<dt>\(E_{\mathrm{Na}},\ E_{\mathrm{K}},\ E_L\)</dt><dd>各イオンの平衡電位。\(-115,\ +12,\ -10.613\,\mathrm{mV}\)（原論文の符号）</dd>
+<dt>\(m,\ h,\ n\)</dt><dd>ゲート変数（0〜1）。\(m\) は Na の通り道を開け、\(h\) は閉じ、\(n\) は K の通り道を開ける</dd>
+<dt>\(\alpha,\ \beta\)</dt><dd>ゲートが開く速さと閉じる速さ。電位だけで決まる（式は下の折りたたみ）</dd>
+</dl>
+<details><summary>\(\alpha\)・\(\beta\) の式と温度の補正</summary>
+\[ \begin{aligned}
+\alpha_m &= \frac{0.1\,(V+25)}{\exp\!\left(\frac{V+25}{10}\right) - 1}, & \beta_m &= 4\exp\!\left(\frac{V}{18}\right) \\[0.6em]
+\alpha_h &= 0.07\exp\!\left(\frac{V}{20}\right), & \beta_h &= \frac{1}{\exp\!\left(\frac{V+30}{10}\right) + 1} \\[0.6em]
+\alpha_n &= \frac{0.01\,(V+10)}{\exp\!\left(\frac{V+10}{10}\right) - 1}, & \beta_n &= 0.125\exp\!\left(\frac{V}{80}\right)
+\end{aligned} \]
+<p>これらの速さ定数は \(6.3\,{}^{\circ}\mathrm{C}\) の値です。ほかの温度には、\(10\,{}^{\circ}\mathrm{C}\) で 3 倍（\(Q_{10} = 3\)）の係数 \(\varphi = 3^{(T - 6.3)/10}\) を \(\alpha\)・\(\beta\) に掛けて補正します。</p></details>
+<figure><img src="img/k4_fb.png" width="1600" height="624" alt="図 11。A はゲート変数 m・h・n の時間変化、B は Na と K のコンダクタンスの時間変化。m が先に開き、遅れて h が閉じ n が開く。"></figure>
+<p>図 11 では、速い \(m\) が \(g_{\mathrm{Na}}\) を先に立ち上げ、遅い \(h\) と \(n\) が Na を止めて K を流し、電位を戻します。</p>
+
+<h4>自分で動かす</h4>
+<div class="sim" id="k4-sim">
+<div class="ctl">
+<div class="row"><label for="k4-u0">最初の脱分極 u0 [mV]<output id="k4-u0v" for="k4-u0">15.0 mV</output></label><input type="range" id="k4-u0" min="0" max="40" step="0.1" value="15" aria-label="最初の脱分極 u0（ミリボルト）"></div>
+<div class="row"><label for="k4-T">温度 [°C]<output id="k4-Tv" for="k4-T">6.3 °C</output></label><input type="range" id="k4-T" min="0" max="30" step="0.1" value="6.3" aria-label="温度（セルシウス度）"></div>
+</div>
+<div class="btns"><button type="button" id="k4-reset">初期値に戻す（15 mV、6.3 °C）</button></div>
+<div class="plots">
+<div class="pl"><b>A　膜電位のずれ u [mV]（脱分極が上）</b><canvas id="k4-cA" role="img" aria-label="膜電位のずれの時間変化"></canvas></div>
+<div class="pl"><b>B　ゲート変数 m・h・n</b><canvas id="k4-cB" role="img" aria-label="ゲート変数 m、h、n の時間変化"></canvas></div>
+<div class="pl"><b>C　コンダクタンス g_Na・g_K [mS/cm²]</b><canvas id="k4-cC" role="img" aria-label="ナトリウムとカリウムのコンダクタンスの時間変化"></canvas></div>
+<div class="pl"><b>D　最初の脱分極と、最大の脱分極（しきい値）</b><canvas id="k4-cD" role="img" aria-label="最初の脱分極と最大の脱分極の関係。しきい値で山の高さが飛ぶ"></canvas></div>
+</div>
+<dl class="read" aria-live="polite">
+<div><dt>活動電位</dt><dd id="k4-r-state">—</dd></div>
+<div><dt>最大の脱分極</dt><dd id="k4-r-peak">—</dd></div>
+<div><dt>しきい値</dt><dd id="k4-r-thr">—</dd></div>
+<div><dt>g_Na の最大（時刻）</dt><dd id="k4-r-gna">—</dd></div>
+<div><dt>g_K の最大（時刻）</dt><dd id="k4-r-gk">—</dd></div>
+<div><dt>m の最大 ／ h の最小 ／ n の最大</dt><dd id="k4-r-gate">—</dd></div>
+</dl>
+<p class="look">何を見るか：u0 を 6 mV から 7 mV の間でゆっくり動かすと、山が立たない状態から約 100 mV の山が立つ状態へ、一気に変わります（全か無か）。山の高さは、しきい値を超えると u0 を大きくしてもほとんど変わりません。温度を上げると、山は低く、しきい値は高くなります。</p>
+<p class="note">空間一様の「膜の活動電位」のシミュレーション（時刻 0 に膜を u0 だけ脱分極させて放す）。静止電位を 0 mV とする原論文の基準で、現代の基準（静止 −65 mV）にするには縦軸の値から 65 を引く。RK4（刻み 0.01 ms、高温では細かく）で自作の JS が計算。しきい値は二分法で、温度を動かした後に少し遅れて確定する。</p>
+</div>
+
+<h4>再現の結果</h4>
+<figure><img src="img/k4_fc.png" width="1600" height="573" alt="図 12。A は最初の脱分極を 6・7・15・90 mV にした膜電位の時間変化、B は最初の脱分極と最大の脱分極の関係。6.50 mV のしきい値で山の高さが 10 mV 未満から約 100 mV に飛ぶ。"></figure>
+<ul class="res">
+<li>シミュレーション（Python の scipy solve_ivp、6.3 °C、乱数なし）で、しきい値は 6.50 mV。すぐ下（6.50 mV 未満）の最大の脱分極は 9.5 mV、すぐ上は 99.4 mV。</li>
+<li>山の高さは、最初の脱分極 7 mV で 102.1 mV、15 mV で 105.4 mV、90 mV で 108.5 mV。6 mV では山が立たず、静止の 0 mV に戻る。</li>
+<li>15 mV の場合、g_Na の最大は 33.3 mS/cm²（1.27 ms）、g_K の最大は 12.7 mS/cm²（2.75 ms）。m の最大は 0.994、h の最小は 0.077、n の最大は 0.770。</li>
+<li>上のシミュレーションを初期値（15 mV、6.3 °C）にすると、JS の計算も同じ数値になる。</li>
+<li>伝わる活動電位（ケーブル方程式）は計算していない。伝わる速さは論文の値で、計算 18.8 m/s に対し同じ線維の実測は 21.2 m/s。</li>
+</ul>
+
+<h4>何が変わったか・限界</h4>
+<ul class="lim">
+<li><b class="done">済</b>式だけで、活動電位の形・しきい値・伝わる速さを再現した。</li>
+<li><b class="done">済</b>今も神経のシミュレーションの基本の形で、1963 年のノーベル生理学・医学賞（Eccles・Hodgkin・Huxley）の対象になった。</li>
+<li><b class="todo">未</b>m³h や n⁴ の形は測定に合うように選んだもので、通り道の正体がタンパク質のイオンチャネルであることは、後の単一チャネル記録などで確かめられた。</li>
+<li><b class="todo">未</b>速度定数は 6.3 °C の値で、ほかの温度は Q10 = 3 の近似で補正する。ほかの神経には別の定数が要る。</li>
+</ul>
+
+<h4>文献</h4>
+<ol class="refs">
+<li>Hodgkin AL, Huxley AF. A quantitative description of membrane current and its application to conduction and excitation in nerve. J Physiol. 1952;117(4):500–544. doi:10.1113/jphysiol.1952.sp004764</li>
+</ol>
+</article>

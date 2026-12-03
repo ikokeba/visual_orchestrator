@@ -1,0 +1,8 @@
+{"name": "PpgToBp", "title": "PPG to blood-pressure waveform (1-D CNN)", "title_ja": "PPG から血圧の波形を推定する 1 次元 CNN", "layers": [
+ {"id": "in", "type": "Input", "shape": [256, 1], "label": "PPG", "label_ja": "PPG（こめかみ）", "data": {"kind": "wave", "gen": "ppg", "caption_ja": "こめかみの PPG（例の波形）", "caption": "Temple PPG (example)"}}, 
+ {"id": "c1", "type": "Conv", "shape": [256, 32], "kernel": [7, 1], "label": "Conv1D 1", "label_ja": "畳み込み 1"}, 
+ {"id": "p1", "type": "Pool", "shape": [128, 32], "label": "Pool", "label_ja": "縮小"}, 
+ {"id": "c2", "type": "Conv", "shape": [128, 64], "kernel": [7, 1], "label": "Conv1D 2", "label_ja": "畳み込み 2"}, 
+ {"id": "u1", "type": "Up", "shape": [256, 32], "label": "Up", "label_ja": "拡大"}, 
+ {"id": "c3", "type": "Conv", "shape": [256, 32], "kernel": [7, 1], "label": "Conv1D 3", "label_ja": "畳み込み 3", "in": 32}, 
+ {"id": "out", "type": "Output", "shape": [256, 1], "label": "ABP", "label_ja": "血圧の波形", "data": {"kind": "wave", "gen": "abp", "unit": "mmHg", "caption_ja": "推定した血圧の波形（例の波形）", "caption": "Estimated ABP (example)"}}], "skips": [{"from": "c1", "to": "c3"}]}

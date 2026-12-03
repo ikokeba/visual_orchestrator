@@ -1,0 +1,20 @@
+# スキルの修正の記録（zip に入れるもの）
+
+元：orig/ ／ 直したもの：work/
+
+| 件 | ファイル | 中身 |
+|---|---|---|
+| 高・コード埋め込み | orchestrator kit/slides/patterns.py・figs_patterns.js（新規）、slide-patterns SKILL.md §4・§6 | SKILL.md からコードを消し、kit/slides の本物のファイルを $K/ で呼ぶ |
+| 高・検査 | kit/slides/patterns.py | 読み取りの数・40 字・@ の有無・出典の n・造語を「注意」で出す（枚の番号つき、止めない）。注意の件数を最後に出す |
+| 高・textlint | kit/textlint.mjs（handbook scripts/ の写しも同じに） | 出典の帯を本文の字数に数えない。「最高」は後ろに名詞が続く複合語（最高血圧・最高値…）を除く。造語の検査。リンク経由の道でも直接実行で動く |
+| 中・SD | kit/textlint.mjs | SD を KNOWN から外した |
+| 用語の決まり（ka 了承、terms/rule-draft.md） | orchestrator SKILL.md 文章と構成、references/writing.md §0・§1・§2b、handbook SKILL.md 読み手の表・§1、slide-patterns §1-10・原稿の例 | 平易にするのは文だけ。指標は正式名＋初出で補う。独自の指標は式で定義するページ |
+| 用語の一覧 | kit/terms.json（新規、handbook scripts/ にも） | 造語→論文の呼び方。textlint と patterns.py が読む |
+| 高・textlint（ka の案） | kit/textlint.mjs | 「最高」は語の終わり（文末・句読点・助詞の前）に来るときだけ弾く。最高血圧は SBP の注意へ |
+| 高・fig#名前 | kit/slides/md2deck.py・deck.js・patterns.py、slide-patterns §2 | fig の置き場所の名前を name ではなく label に入れる。結ぶ線は label でも引ける。patterns.py の戻す処理は消した |
+| 高・道を 1 本 | kit/slides/make.py（新規）、kit/slides/README.md、slide-patterns §4、orchestrator SKILL.md、handbook SKILL.md | md2deck → patterns → build → トーン → check を 1 行で。--html の道は手順から消した（md2deck の機能は残す） |
+| 低・トーンの写し | kit/tones/（新規：editorial・blueprint・sketch・moves.css、inject.py）、visual-tones §3・§4・§6・§7.1 | SKILL.md の CSS とコードを消し、本物のファイルを指す |
+| 高・yomiyasu | yomiyasu（upstream/ に 29d67cc を同梱、SKILL.md §1・§2・§2b）、orchestrator §6 | 取ってこない。回せないときは textlint＋5 観点＋報告 |
+| 入口だけの 5 つを同梱版に（2026-11-30、ka の依頼） | anatomy（1482e84、作例の PDF と明るい版の HTML は除く）・diagram-design（0b9b10c）・design-to-motion（5e57840）・landing-page-design（ded7efc）・motionsites-web-builder（faa30d5） | 本体を upstream/ に入れ、取ってこない。SKILL.md を日本語の入口に書き直し、§2b「スクリプトを回せないとき」を足した。利用者の決まり（日本語・選択肢・Artifact・MotionSites の宣伝を外す）はそのまま |
+| nn-arch：注意の重みの弧（2026-12-03、ka の了承「正式に足して」） | nn-arch（VERSION 2026.12.03-1）：scripts/attnarcs.mjs（新規）・export.mjs・SKILL.md・CHANGES.md・examples/attention_arcs*.json・*.png。12/2 の 3D の拡張（弧・板の重ね・語のブロック・illust3d.js）も重ねた | 定義の最上位 `"kind":"attention_arcs"`（tokens・query・weights）で、語の列の上に注意の重みの弧を描く。plate・paper・patent・illust（文字・背景なし）の SVG と PNG。見本は k7 の入口の絵の上半分と画素で一致 |
+| visual-orchestrator：部品庫に k7・k8 の入口の絵（2026-12-03 05:00 ka「どちらもいい感じです」） | parts/k7-attention-entry・k8-kalman-entry（新規）、parts/INDEX.md・AVOID.md・k7-attention・k8-kalman の README、SKILL.md §3.8、CHANGELOG.md | 部品 38 件。k8 の README に「3D と数式のつながりの 1 枚」の汎用の型 |

@@ -1,0 +1,18 @@
+{"name": "cabin-simready",
+ "title_ja": "運転席の DMS カメラの配置（座席は SimReady のモデル）",
+ "lead_ja": "座席は NVIDIA SimReady の公開モデルを、色を抜いて透ける灰色で置いています。人は anatomy-bio の人体です。数値は見本です。",
+ "unit": "mm", "measure": "dims",
+ "origin_ja": "原点は、運転者の股関節の中点の真下の床です。x は運転者から見て左、y は上、z は前です。数値は見本です。",
+ "axes_names": {"x": "左", "y": "上", "z": "前"},
+ "props": [
+  {"id": "seat", "kind": "asset", "src": "interiorPart_bucket_seat_c01", "pos": [0, -17, -62], "rot": [0, -90, 0], "label_ja": "座席（SimReady）", "label_dy": -520},
+  {"id": "driver", "kind": "person", "pose": "seat", "pos": [0, 275, 0], "label_ja": "運転者"},
+  {"id": "wheel", "kind": "torus", "pos": [3, 638, 273], "r": 180, "tube": 16, "rot": [88, 0, 0], "color": "#3a414a", "opacity": 0.85, "label_ja": "ハンドル"},
+  {"id": "column", "kind": "cyl", "pos": [3, 638, 273], "r": 22, "h": 320, "rot": [88, 0, 0], "color": "#6c7682"},
+  {"id": "dms", "kind": "camera", "pos": [3, 568, 363], "look_at": "eye", "fov": {"h": 50, "v": 38}, "range": 1000, "res": [1280, 800], "color": "ok",
+   "label_ja": "DMS カメラ（運転者の顔）", "short_ja": "DMS", "dims": ["distance", "elev"]}
+ ],
+ "targets": [{"id": "eye", "label_ja": "目", "at": "driver.eye", "face_w": 150}],
+ "view": {"az": 58, "el": 12},
+ "grid": {"size": 2000, "step": 500}
+}

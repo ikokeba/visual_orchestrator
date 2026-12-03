@@ -1,0 +1,180 @@
+{
+ "name": "bench-rppg",
+ "title_ja": "顔の rPPG を撮る試験台の機器の配置",
+ "lead_ja": "被験者が座る前の、試験台の機器の位置です。カメラと照明から、座ったときの顔の位置までの距離と角度を確かめます。灰色は周りの物、色の付いた物が確かめたい機器です。数値は見本です。",
+ "unit": "mm",
+ "measure": "dims",
+ "origin_ja": "原点は、被験者の椅子の座面の中央の真下の床です。x は被験者から見て左、y は上、z は前（机の側）です。数値は見本です。",
+ "axes_names": {
+  "x": "左",
+  "y": "上",
+  "z": "前"
+ },
+ "props": [
+  {
+   "id": "desk",
+   "kind": "desk",
+   "pos": [
+    0,
+    0,
+    650
+   ],
+   "size": [
+    1200,
+    720,
+    700
+   ],
+   "label_ja": "机"
+  },
+  {
+   "id": "chair",
+   "kind": "chair",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "label_ja": "椅子"
+  },
+  {
+   "id": "mon",
+   "kind": "monitor",
+   "pos": [
+    0,
+    720,
+    880
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "label_ja": "刺激を出す画面"
+  },
+  {
+   "id": "pc",
+   "kind": "pc",
+   "pos": [
+    480,
+    0,
+    800
+   ],
+   "label_ja": "記録用の PC"
+  },
+  {
+   "id": "stand",
+   "kind": "cyl",
+   "pos": [
+    0,
+    720,
+    620
+   ],
+   "r": 12,
+   "h": 190,
+   "color": "#aab2bb"
+  },
+  {
+   "kind": "cyl",
+   "pos": [
+    -380,
+    720,
+    640
+   ],
+   "r": 10,
+   "h": 180,
+   "color": "#aab2bb"
+  },
+  {
+   "id": "light_r",
+   "kind": "rbox",
+   "pos": [
+    -380,
+    900,
+    640
+   ],
+   "size": [
+    220,
+    160,
+    30
+   ],
+   "r": 8,
+   "look_at": "face",
+   "emph": "gold",
+   "label_ja": "照明（右）"
+  },
+  {
+   "kind": "cyl",
+   "pos": [
+    380,
+    720,
+    640
+   ],
+   "r": 10,
+   "h": 180,
+   "color": "#aab2bb"
+  },
+  {
+   "id": "light_l",
+   "kind": "rbox",
+   "pos": [
+    380,
+    900,
+    640
+   ],
+   "size": [
+    220,
+    160,
+    30
+   ],
+   "r": 8,
+   "look_at": "face",
+   "emph": "gold",
+   "label_ja": "照明（左）"
+  },
+  {
+   "id": "cam",
+   "kind": "camera",
+   "pos": [
+    0,
+    930,
+    620
+   ],
+   "look_at": "face",
+   "fov": {
+    "h": 40,
+    "v": 30
+   },
+   "range": 900,
+   "res": [
+    1920,
+    1080
+   ],
+   "color": "ok",
+   "label_ja": "rPPG カメラ（顔）",
+   "short_ja": "カメラ",
+   "dims": [
+    "distance",
+    "elev"
+   ]
+  }
+ ],
+ "targets": [
+  {
+   "id": "face",
+   "label_ja": "顔の位置",
+   "pos": [
+    0,
+    1180,
+    60
+   ],
+   "face_w": 150
+  }
+ ],
+ "view": {
+  "az": -150,
+  "el": 20
+ },
+ "grid": {
+  "step": 500
+ }
+}

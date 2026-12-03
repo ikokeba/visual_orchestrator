@@ -1,0 +1,82 @@
+<!-- 元：/mnt/project-files/famous-papers/report/bio/section.html（2026-12-03 に写した切り出し。元が正。） -->
+<article class="paper" id="k2">
+<header>
+<span class="tag">生体信号・医療計測</span>
+<h3>脈波伝播時間によるどこでもできる血圧測定に向けて：理論と実際（Toward ubiquitous blood pressure monitoring via pulse transit time: theory and practice）</h3>
+<p class="by">Mukkamala R, Hahn JO, Inan OT, Mestha LK, Kim CS, Töreyin H, Kyal S　2015</p>
+</header>
+
+<div class="intro">
+<figure><img src="img/k2_s1.png" alt="立った人の左手首に腕時計型の機器。右手の指先が、機器の側面の電極に触れる" width="1600" height="2289"><figcaption>anatomy-bio の人体と scene3d で作成した 3D の絵。人体は BodyParts3D © The Database Center for Life Science（CC BY 4.0）。</figcaption></figure>
+<p>心臓から押し出された血の波（脈）は、血管を伝わって手首や指先に届きます。血圧が高いと血管の壁が張って硬くなり、脈は速く伝わるので、届くまでの時間が短くなります。</p>
+<p>腕時計のような機器で、指で電極に触れて心電図をとり、手首の光のセンサーで脈をとれば、その時間の差を測れます。腕を締めつけずに、拍ごとの血圧の変化を追えるかもしれません。この論文は、その考え方の理論と実際をまとめた総説です。</p>
+</div>
+
+<h4>何が困っていて、どう考えたか</h4>
+<figure><img src="img/k2_fa.png" alt="心電図の R 波、大動脈弁が開く時刻、手首の脈波の立ち上がり。その間の PEP・PTT・PAT" width="1600" height="839"><figcaption>図 4　心電図と脈波で測る時間の区切りの概念図（PEP 80 ms・PTT 150 ms は説明のための値）</figcaption></figure>
+<p>カフの血圧計は腕を締めつけるので、拍ごとや一日中の測定に向きません。総説は、脈が動脈を伝わる時間 PTT を使えば、カフなしで血圧を追えると考えます。ただし心電図の R 波から脈の立ち上がりまでを測ると、電気の合図から実際に血を押し出すまでの時間 PEP（前駆出期）が混じります。PEP は PTT の 10〜35 % ほどに変わりえます。指先の PAT は安静で約 180〜260 ms とされます。</p>
+
+<h4>方法の要点</h4>
+<div class="eq">
+\[ \mathrm{PAT} = \mathrm{PEP} + \mathrm{PTT} \]
+<p>Moens–Korteweg の式：</p>
+\[ \mathrm{PWV} = \sqrt{\frac{E\,h}{2r\,\rho}} \]
+<p>壁は血圧 \(P\) で硬くなる：</p>
+\[ E(P) = E_0\,\exp(\alpha P) \]
+\[ \mathrm{PTT} = \frac{L}{\mathrm{PWV}} \propto \exp\!\left(-\frac{\alpha P}{2}\right) \]
+<p>血圧：</p>
+\[ P = K_1 \ln(\mathrm{PTT}) + K_2, \qquad K_1 = -\frac{2}{\alpha} \]</div>
+<dl class="sym">
+<dt>\(\mathrm{PWV}\)</dt><dd>脈波伝播速度 \([\mathrm{m/s}]\)。\(E\) は壁の弾性率、\(h\) は壁の厚さ、\(r\) は血管の半径、\(\rho\) は血の密度</dd>
+<dt>\(\alpha\)</dt><dd>壁の硬くなりやすさ \([1/\mathrm{mmHg}]\)。\(E_0\) と同じく人ごとに違う</dd>
+<dt>\(L\)</dt><dd>心臓から測る場所までの道のり \([\mathrm{m}]\)</dd>
+<dt>\(K_1,\ K_2\)</dt><dd>人ごとの定数。\(K_2\) は 1 回の較正（カフでの測定）で決める</dd>
+</dl>
+<p>ここから、PTT は血圧の対数で縮むと分かります。理論上は、脈の立ち上がりで測る PTT が拡張期血圧（DBP）に最もよく合います。</p>
+<figure><img src="img/k2_fb.png" alt="A は血圧と壁の弾性率、B は血圧と PTT。実線と破線は α の違う 2 人" width="1600" height="777"><figcaption>図 5　Moens–Korteweg の式と \(E = E_0\exp(\alpha P)\) から計算した PTT（値は仮定、シミュレーション）</figcaption></figure>
+
+<h4>自分で動かす</h4>
+<div class="sim" id="k2-sim">
+<p class="note" style="margin-top:0">シミュレーション：図 6 と同じ 600 秒・661 拍（較正後）の模擬です。最初の 30 秒の平均で 1 回だけ較正し、\(K_1 = -2/\alpha\) には「仮定の \(\alpha\)」を使います。この人の本当の \(\alpha\) と PEP の動きは下のつまみで変えられます。</p>
+<div class="ctl two">
+<div><label for="k2-aa">仮定の α（推定に使う）[/mmHg]　<span class="val" id="k2-aav"></span></label>
+<input type="range" id="k2-aa" min="0.010" max="0.030" step="0.001" value="0.017" aria-label="推定に使う仮定の α、単位 /mmHg"></div>
+<div><label for="k2-at">この人の本当の α [/mmHg]　<span class="val" id="k2-atv"></span></label>
+<input type="range" id="k2-at" min="0.010" max="0.030" step="0.001" value="0.021" aria-label="この人の本当の α、単位 /mmHg"></div>
+<div><label for="k2-sh">暗算のときの PEP の縮み [ms]　<span class="val" id="k2-shv"></span></label>
+<input type="range" id="k2-sh" min="0" max="40" step="1" value="25" aria-label="暗算のときに PEP が縮む量、単位 ms"></div>
+<div><label for="k2-pa">PAT から引く PEP の仮定 [ms]　<span class="val" id="k2-pav"></span></label>
+<input type="range" id="k2-pa" min="0" max="120" step="1" value="0" aria-label="PAT から引く PEP の仮定、単位 ms。0 は引かない"></div>
+</div>
+<div class="row"><button type="button" id="k2-reset" aria-label="つまみを図 6 の初期値に戻す">図 6 の条件に戻す</button></div>
+<canvas id="k2-cv" height="300" role="img" aria-label="600 秒の拍ごとの拡張期血圧。真の値と PTT からの推定、PAT からの推定、較正の値"></canvas>
+<p class="lg"><b>太い線</b> 真の DBP　<b style="color:var(--acc)">橙の実線</b> PTT から推定　<b style="color:var(--acc2)">青の破線</b> PAT から推定　<b style="color:var(--mute)">点線</b> 較正の値のまま　横軸は時間 [s]、縦軸は DBP [mmHg]。灰の帯は暗算（120〜240 s）と寒冷昇圧（360〜480 s）</p>
+<div class="tw"><table aria-live="polite"><thead><tr><th>評価（較正後 <span id="k2-n"></span> 拍）</th><th>MAE [mmHg]</th><th>ME [mmHg]</th><th>相関係数 r</th></tr></thead><tbody id="k2-tb"></tbody></table></div>
+<p class="look">何を見るか：仮定の α をこの人の値 0.021 に合わせると、PTT の MAE は 1.13 mmHg まで下がります。暗算のときの PEP の縮みを 0 にすると、PAT の相関係数 r は 0.84 から 0.99 近くに戻ります。PAT の誤差の主な原因は、PEP の変化です。</p>
+</div>
+
+<h4>再現の結果</h4>
+<figure><img src="img/k2_fc.png" alt="600 秒の拍ごとの DBP。黒が真の値、橙が PTT からの推定、青の破線が PAT からの推定、灰の点線が較正の値" width="1600" height="813"><figcaption>図 6　較正 1 回の PTT と PAT による拍ごとの DBP の推定（模擬・600 秒、シミュレーション）</figcaption></figure>
+<p>シミュレーションです。DBP は 72 mmHg から、暗算で約 +15、寒冷昇圧で約 +28 mmHg 上がります。PEP は 85 ms から、暗算で 25 ms、寒冷昇圧で 6 ms 縮むと仮定し、時間の測定の誤差は標準偏差 2 ms、5 拍の移動平均をかけました。集団の仮の α = 0.017 /mmHg に対し、この人の α は 0.021 /mmHg です。</p>
+<div class="tw"><table>
+<thead><tr><th>推定（661 拍）</th><th>MAE [mmHg]</th><th>ME [mmHg]</th><th>相関係数 r</th></tr></thead>
+<tbody>
+<tr><td>PTT から</td><td>2.87</td><td>+2.61</td><td>0.989</td></tr>
+<tr><td>PAT から</td><td>4.02</td><td>+1.46</td><td>0.836</td></tr>
+<tr><td>較正の値のまま</td><td>11.77</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<p>PTT の推定は傾きが少し大きく出るので、上昇の大きい寒冷昇圧で高めになります。PAT は暗算の間に縮んだ PEP を血圧の上昇と取り違えます。数値はこの模擬の条件での値で、実際の機器の精度ではありません。</p>
+
+<h4>何が変わったか・限界</h4>
+<ul class="dm">
+<li class="done"><b>済</b>\(P = K_1 \ln(\mathrm{PTT}) + K_2\) の理論と、PAT と PTT の違いを整理した</li>
+<li class="todo"><b>未</b>人ごとの較正と、動脈硬化の進みに合わせた定期的なし直しが要る</li>
+<li class="todo"><b>未</b>指先の PAT は PEP と末梢の血管にも左右され、収縮期血圧とよく相関した報告もある</li>
+<li class="todo"><b>未</b>AAMI の基準（偏り 5 mmHg・精度 8 mmHg 以内）を、カフなしで安定して満たすこと</li>
+</ul>
+
+<h4>文献</h4>
+<ol class="ref">
+<li>Mukkamala R, Hahn JO, Inan OT, Mestha LK, Kim CS, Töreyin H, Kyal S. Toward ubiquitous blood pressure monitoring via pulse transit time: theory and practice. <i>IEEE Trans Biomed Eng.</i> 2015;62(8):1879-1901. doi:10.1109/TBME.2015.2441951</li>
+</ol>
+</article>

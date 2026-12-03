@@ -1,0 +1,36 @@
+<style>
+.pc{--bg:#f4f5f7;--surface:#fbfbfa;--ink:#1d2530;--muted:#5d6672;--rule:#d5d9df;font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);padding:16px;line-height:1.7}
+.pc *{box-sizing:border-box}.pc .card{max-width:1600px;margin:0 auto;background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:18px 20px 22px}
+.pc h1{font-size:1.15rem;margin:0 0 2px}.pc .lead{margin:0 0 6px;font-size:.84rem;color:var(--muted)}
+.pc h2{font-size:.92rem;margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.pc .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.pc figure{margin:0;border:1px solid var(--rule);border-radius:12px;background:#fff;overflow:hidden}
+.pc figure img{display:block;width:100%;aspect-ratio:4/3;background:#eef1f5}
+.pc figcaption{padding:8px 12px 10px;border-top:1px solid var(--rule)}
+.pc figcaption b{display:block;font-size:.9rem}.pc figcaption code{font-size:.78rem;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+.pc figcaption span{display:block;font-size:.74rem;color:var(--muted);line-height:1.5;margin-top:2px}
+</style>
+<div class="pc"><div class="card"><h1>%%TITLE%%</h1><p class="lead">3D の図に置ける部品の一覧です。定義（JSON）の <code>kind</code> に、灰色の英字の名前を書きます。具体の部品は実寸で作ってあり、<code>scale</code> で大きさを変えられます。場面の部品は原点が底面の中心で、色が要る物は <code>gray:false</code> を付けます（付けないと灰色の濃淡になります）。</p>
+<h2>抽象の部品（形）</h2><div class="grid" id="g0"></div><h2>具体の部品（機器・家具・人）</h2><div class="grid" id="g1"></div><h2>場面の部品（道路・車・部屋・顕微鏡・実験器具・計測器・天気など。入口の絵で足した物）</h2><div class="grid" id="g3"></div><h2>カメラと寸法</h2><div class="grid" id="g2"></div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+%%PROPS3D%%
+%%BIO%%
+const ITEMS=%%ITEMS%%;
+const P3=createProps3D(THREE,{unit:"mm"}),W=400,H=300,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(W,H,false);R.setClearColor(0xeef1f5,1);
+const cam=new THREE.PerspectiveCamera(24,W/H,0.001,100);
+/* 人は anatomy-bio の人体（data/body.glb.txt）で描く */
+let person=null;if(BIOMETA){try{const t=await fetch("data/body.glb.txt").then(r=>r.text());const gl=await new GLTFLoader().parseAsync(Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)).buffer,"");const BIO=createBioBody(THREE,{gltf:gl,meta:BIOMETA,SkeletonUtils});person=p=>BIO.person(p);}catch(e){console.warn(e)}}
+for(const it of ITEMS){if(it.img){const f=document.createElement("figure");f.innerHTML=`<img alt="${it.ja}" src="${it.img}"><figcaption><b>${it.ja}</b><code>${it.kind}</code>${it.note?`<span>${it.note}</span>`:""}</figcaption>`;document.getElementById("g"+it.group).appendChild(f);continue;}
+  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f96,1.3));const k=new THREE.DirectionalLight(0xffffff,1.5);k.position.set(1.5,3,2);scene.add(k);
+  if(it.kind==="person"&&!person)continue;const objs=[];(it.props||[it.def]).forEach(d=>{const g=P3.build(d,{person,resolve:n=>Array.isArray(n)?P3.V(n):new THREE.Vector3()});scene.add(g);objs.push(g);if(g.userData.extras)scene.add(g.userData.extras);});
+  scene.updateMatrixWorld(true);const b=P3.bounds(objs);objs.forEach(o=>{if(o.userData.target)b.expandByPoint(o.userData.target);if(o.userData.kind==="camera"&&(o.userData.spec.dims||[]).includes("height"))b.expandByPoint(new THREE.Vector3(o.position.x,0,o.position.z));});b.expandByScalar(b.getSize(new THREE.Vector3()).length()*0.06);const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2||.1,az=(it.az??-32)*Math.PI/180,el=(it.el??20)*Math.PI/180,d=r/Math.sin(cam.fov*Math.PI/360)*1.08/(it.zoom||1);
+  cam.position.set(c.x+Math.sin(az)*Math.cos(el)*d,c.y+Math.sin(el)*d,c.z+Math.cos(az)*Math.cos(el)*d);cam.lookAt(c);P3.fitLabels(scene,cam,H/1.9);R.render(scene,cam);
+  const f=document.createElement("figure");f.innerHTML=`<img alt="${it.ja}" src="${cv.toDataURL("image/png")}"><figcaption><b>${it.ja}</b><code>${it.kind}</code>${it.note?`<span>${it.note}</span>`:""}</figcaption>`;document.getElementById("g"+it.group).appendChild(f);}
+{const c=document.createElement("p");c.className="lead";c.style.marginTop="16px";c.textContent="人（person）は anatomy-bio の人体だけを使います（箱や円柱の人形は作りません）。肌だけが既定で、vessels:true で動脈・静脈・心臓を透かして見せます。出典：人体 BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International";document.querySelector(".pc .card").appendChild(c);}
+window.__ready=true;
+</script>

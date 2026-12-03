@@ -1,0 +1,98 @@
+/* verify.js — 公開前の検査（motion-visual-handbook）
+ * 使い方：
+ *   npm i -s playwright@1.47.2 marked@12.0.2      （入っていなければ）
+ *   node verify.js page.html [出力フォルダ=shots] [--widths 1920x1080,1366x768,390x844] [--no-shot]
+ *   python3 contact_sheet.py shots   # 図を数枚ずつ 1 枚の画像にまとめる
+ * 3 つの画面幅で開き、図ごとに次を調べて、問題の一覧（shots/verify.json と画面）を出す。問題が 1 件でもあれば終了コード 1。
+ *   文字    SVG の文字が 10px 未満（縮んだあとの実寸）
+ *   重なり  SVG の文字どうしが重なる（面積の 25% 以上）
+ *   はみ出し 図が横スクロールになる／ページが横スクロールになる／表が枠からはみ出す
+ *   凡例    色の違う系列が 2 つ以上あるのに、色の名前を説明する文字（凡例・線の端の名札）が足りない
+ *   色だけ  点の系列が 2 色以上あるのに、形が 1 種類だけ
+ *   番号    図の番号が読む順に並んでいない
+ *   説明    説明文が道具の名前（diagram-design・anatomy・figkit・nn-arch など）から始まる
+ *   数式    数式が組めず、元の文字のまま出ている
+ *   エラー  ページのエラー
+ * 確かめたうえで残す指摘は、figs.js の図に verifyOk:"凡例,色だけ" のように書くと外れる。
+ * 外部の図（iframe）の中身は調べない（それぞれのスキルの検査で調べる）。
+ * CDN に届かない環境では、marked だけ手元のファイルに差し替える（http で開く）。
+ */
+const { chromium } = require("playwright"); const fs = require("fs"); const path = require("path"); const http = require("http");
+const args = process.argv.slice(2); const flag = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
+const pos = args.filter((a, i) => !a.startsWith("--") && !(i && args[i - 1] === "--widths"));
+const page = pos[0], out = pos[1] || "shots", noShot = args.includes("--no-shot");
+if (!page) { console.error("usage: node verify.js page.html [outdir] [--widths 1920x1080,1366x768,390x844] [--no-shot]"); process.exit(2); }
+const VP = (flag("--widths") || "1920x1080,1366x768,390x844").split(",").map(s => s.split("x").map(Number));
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".css": "text/css; charset=utf-8" };
+const root = path.dirname(path.resolve(page));
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); r.end(d); }); });
+const inFig = i => {
+  const f = document.querySelectorAll("figure.viz")[i], fr = f.getBoundingClientRect(), body = f.querySelector(".viz-body"), o = { issues: [] };
+  o.no = (f.querySelector(".viz-no") || {}).textContent || ""; o.title = (f.querySelector(".viz-title") || {}).textContent || ""; o.key = f.dataset.key || ""; o.w = Math.round(fr.width);
+  o.kind = f.querySelector("iframe") ? "iframe" : f.querySelector(".viz-body canvas") ? "canvas" : "svg";
+  /* 狭い画面の構造図（外部の図）は、横スクロールを認める（スクロールできることを図の見出しに出している） */
+  if (body && body.scrollWidth > body.clientWidth + 2 && !(innerWidth < 700 && f.classList.contains("ext-fig"))) o.issues.push(["はみ出し", `図が横スクロールになる（中身 ${body.scrollWidth}px、枠 ${body.clientWidth}px）`]);
+  const cap = (f.querySelector("figcaption") || {}).textContent || "";
+  const tool = cap.trim().match(/^(diagram-design|anatomy-bio|anatomy|figkit|nn-arch|bio-micro|dataviz)\b/); if (tool) o.issues.push(["説明", `説明文が道具の名前（${tool[1]}）から始まる。何を見る図かから書く`]);
+  if (o.kind === "iframe") return o;
+  const labs = [], small = [], cut = []; let texts = "";
+  const scrolls = body && body.scrollWidth > body.clientWidth + 2;
+  f.querySelectorAll(".viz-body svg text").forEach(e => { const s = e.textContent.trim(); if (!s) return; const m = e.getScreenCTM(), px = parseFloat(getComputedStyle(e).fontSize) * (m ? Math.hypot(m.a, m.b) : 1), r = e.getBoundingClientRect(); if (!r.width) return;
+    texts += " " + s; if (px < 9.95) small.push(px); { const sv = e.ownerSVGElement.getBoundingClientRect(); if (r.right > sv.right + 3 || r.left < sv.left - 3) cut.push(s.slice(0, 12)); } labs.push({ s: s.slice(0, 12), l: r.left, t: r.top, r: r.right, b: r.bottom }); });
+  if (small.length) o.issues.push(["文字", `10px 未満の文字が ${small.length}/${labs.length} 個（最小 ${Math.min(...small).toFixed(1)}px）`]);
+  if (cut.length) o.issues.push(["はみ出し", `文字が図の外に切れる ${cut.length} 個：${cut.slice(0, 3).map(x => "「" + x + "」").join("、")}`]);
+  const ov = []; for (let a = 0; a < labs.length; a++) for (let c = a + 1; c < labs.length; c++) { const A = labs[a], B = labs[c], w = Math.min(A.r, B.r) - Math.max(A.l, B.l), h = Math.min(A.b, B.b) - Math.max(A.t, B.t);
+    if (w > 2 && h > 2 && w * h > .25 * Math.min((A.r - A.l) * (A.b - A.t), (B.r - B.l) * (B.b - B.t))) ov.push(`「${A.s}」と「${B.s}」`); }
+  if (ov.length) o.issues.push(["重なり", `文字が重なる ${ov.length} 組：${ov.slice(0, 3).join("、")}`]);
+  // 系列の色（線・折れ線・点）。格子・軸・破線だけの補助線は数えない
+  const colOf = e => { const c = (e.getAttribute("class") || "").match(/\b(navy|wine|ok|gold|warn)\b/), st = (e.getAttribute("style") || "").match(/(?:fill|stroke):\s*var\(--(navy|wine|ok|gold|warn)\)/); return c ? c[1] : st ? st[1] : null; };
+  const lineCols = new Set(), dotCols = new Set(), shapes = new Set();
+  f.querySelectorAll(".viz-body svg polyline").forEach(e => { const c = colOf(e); if (c) lineCols.add(c); });
+  f.querySelectorAll(".viz-body svg circle:not(.pkt):not(.tracer), .viz-body svg rect, .viz-body svg path").forEach(e => { const c = colOf(e); if (!c) return; const r = e.getBoundingClientRect(); if (r.width > 16 || r.height > 16 || r.width < 3) return; dotCols.add(c); shapes.add(e.tagName === "circle" ? "dot" : e.tagName === "rect" ? "sq" : "path"); });
+  o.lineCols = lineCols.size; o.dotCols = dotCols.size;
+  // 凡例：文字つきの短い線（h22）か、印＋文字の並び。線の端の名札（色つきの文字 vn・vw・vg）も数える
+  const legendLines = f.querySelectorAll('.viz-body svg path[d*=" h22"]').length + f.querySelectorAll(".viz-body .trio-head b").length, tagged = f.querySelectorAll(".viz-body svg text.vn, .viz-body svg text.vw, .viz-body svg text.vg").length;
+  const markLegend = [...f.querySelectorAll(".viz-body svg text.vs")].filter(t => { const p = t.previousElementSibling; return p && /^(circle|rect|path)$/.test(p.tagName) && colOf(p); }).length;
+  if (lineCols.size >= 2 && legendLines + tagged < lineCols.size) o.issues.push(["凡例", `線の系列が ${lineCols.size} 色あるのに、凡例（または線の端の名札）が ${legendLines + tagged} 個しかない`]);
+  if (dotCols.size >= 2 && markLegend < dotCols.size) o.issues.push(["凡例", `点の系列が ${dotCols.size} 色あるのに、凡例が ${markLegend} 個しかない`]);
+  if (dotCols.size >= 2 && shapes.size < 2) o.issues.push(["色だけ", `点の系列を色だけで分けている（${dotCols.size} 色・形は 1 種類）。形も変える`]);
+  /* 図の登録に verifyOk:"凡例,色だけ" と書いた検査は、確かめ済みとして外す（行の見出しで系列が分かる図など） */
+  const okk = (f.dataset.vok || "").split(/[,、\s]+/).filter(Boolean); o.issues = o.issues.filter(([k]) => !okk.includes(k));
+  return o;
+};
+(async () => {
+  await new Promise(r => srv.listen(0, r)); const port = srv.address().port, url = `http://localhost:${port}/${path.basename(page)}`;
+  let marked = null; try { marked = require.resolve("marked/marked.min.js"); } catch (_) { try { const d = path.dirname(require.resolve("marked/package.json")); if (fs.existsSync(path.join(d, "marked.min.js"))) marked = path.join(d, "marked.min.js"); } catch (_) {} }
+  const exe = fs.existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined;
+  const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ["--headless=new", "--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  fs.mkdirSync(out, { recursive: true }); const rep = { page: path.resolve(page), widths: [], issues: [] }; let titles = [];
+  for (const [w, h] of VP) { const p = await b.newPage({ viewport: { width: w, height: h } }); const errs = [];
+    p.on("pageerror", e => errs.push(e.message.slice(0, 160)));
+    await p.route("**/*", r => { const u = r.request().url(); if (u.startsWith(`http://localhost:${port}/`)) return r.continue(); if (marked && u.includes("marked.min.js")) return r.fulfill({ path: marked, contentType: "text/javascript" });
+      /* 手元に marked が無ければ、CDN（cdnjs）だけは通す。ほかの外部読み込みは止める */
+      if (!marked && u.startsWith("https://cdnjs.cloudflare.com/")) return r.continue(); return r.abort(); });
+    await p.goto(url); await p.waitForTimeout(2200);
+    if (await p.locator("#content .boot").count()) { console.error("本文が描けていない（marked を読み込めなかった）。npm i marked@12.0.2 を入れるか、ネットワークを確かめる"); process.exit(2); }
+    const n = await p.locator("figure.viz").count(), W = { w, h, figures: n, issues: [] }; const add = (fig, kind, msg) => { W.issues.push({ fig, kind, msg }); rep.issues.push({ w, fig, kind, msg }); };
+    for (let i = 0; i < n; i++) { const l = p.locator("figure.viz").nth(i); await l.scrollIntoViewIfNeeded(); await p.waitForTimeout(noShot ? 500 : 1400);
+      const r = await p.evaluate(inFig, i); r.issues.forEach(([k, m]) => add(`${r.no}「${r.title.slice(0, 22)}」`, k, m));
+      if (!noShot) await l.screenshot({ path: `${out}/${w}-${String(i + 1).padStart(2, "0")}.png` }).catch(() => {}); }
+    const g = await p.evaluate(() => ({ hscroll: document.documentElement.scrollWidth > innerWidth + 1,
+      tables: [...document.querySelectorAll(".table-wrap")].filter(wr => wr.scrollWidth > wr.clientWidth + 2).length,
+      nos: [...document.querySelectorAll("figure.viz")].map(f => [f.dataset.lab || "図", +((f.querySelector(".viz-no") || {}).textContent || "").replace(/\D+/g, "")]),
+      rawMath: document.querySelectorAll(".math.raw").length, titles: [...document.querySelectorAll("figure.viz .viz-title")].map(e => e.textContent),
+      motion: { packets: document.querySelectorAll(".pkt").length, tracers: document.querySelectorAll(".tracer").length, litDiagrams: document.querySelectorAll("svg.lit-seq").length } }));
+    if (g.hscroll) add("ページ", "はみ出し", "ページ全体が横スクロールになる");
+    if (g.tables && w >= 700) add("ページ", "はみ出し", `表 ${g.tables} 個が枠からはみ出す`);
+    if (g.rawMath) add("ページ", "数式", `数式 ${g.rawMath} 個が組めず、元の文字のまま出ている`);
+    { const last = {}; let bad = false; g.nos.forEach(([lab, k]) => { if (last[lab] && k !== last[lab] + 1) bad = true; last[lab] = k; }); if (bad) add("ページ", "番号", "図の番号が読む順に並んでいない：" + g.nos.map(x => x[1]).join(" ")); }
+    errs.forEach(e => add("ページ", "エラー", e)); W.motion = g.motion; titles = g.titles; rep.widths.push(W);
+    if (!noShot && w === VP[0][0]) { const hero = p.locator("header").first(); if (await hero.count()) await hero.screenshot({ path: `${out}/00_hero.png` }).catch(() => {}); }
+    await p.close(); }
+  fs.writeFileSync(`${out}/titles.txt`, titles.map((t, i) => `${i + 1} ${t}`).join("\n")); fs.writeFileSync(`${out}/verify.json`, JSON.stringify(rep, null, 1));
+  await b.close(); srv.close();
+  const by = {}; rep.issues.forEach(i => { const k = i.kind + "｜" + i.fig + "｜" + i.msg.replace(/[\d.]+px/g, "#px").replace(/\d+\/\d+/g, "#"); (by[k] = by[k] || { ...i, ws: [] }).ws.push(i.w); });
+  const rows = Object.values(by); console.log(`図 ${rep.widths[0].figures} 枚 ・ 幅 ${VP.map(v => v[0]).join("/")} ・ 問題 ${rows.length} 件`);
+  rows.forEach(r => console.log(`  [${r.kind}] ${r.fig}（幅 ${r.ws.join("・")}）${r.msg}`));
+  if (!rows.length) console.log("  問題なし"); process.exit(rows.length ? 1 : 0);
+})();

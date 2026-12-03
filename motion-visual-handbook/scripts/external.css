@@ -1,0 +1,17 @@
+/* external.css — diagram-design・anatomy の図の容器（motion-visual-handbook）。ページの <style> に貼る */
+.viz.ext-fig .viz-body{padding:12px 14px 8px}
+/* diagram-design：自前の見た目のまま。ダーク版があればテーマで出し分け、無ければ紙の色の台に載せる */
+.ext-dd svg{display:block;width:100%;height:auto;min-width:0!important}
+/* diagram-design は文字を縮めないよう最小幅を持つが、本文の段は狭いので、ここでは段の幅まで縮める。狭幅（スマホ）だけ横スクロールにする */
+@media (max-width:720px){.ext-dd svg{min-width:640px!important}}
+.ext-dd .ext-dark{display:none}
+.ext-dd.ext-paper{background:#f5f5f5;border-radius:10px;padding:8px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ext-dd .ext-light:has(+ .ext-dark){display:none}:root:not([data-theme="light"]) .ext-dd .ext-dark{display:block}}
+:root[data-theme="dark"] .ext-dd .ext-light:has(+ .ext-dark){display:none}
+:root[data-theme="dark"] .ext-dd .ext-dark{display:block}
+/* anatomy：iframe で隔離。高さは中のページが知らせてくる */
+.ext-anatomy iframe{display:block;width:100%;border:0;background:transparent;color-scheme:light}
+/* iframe と中のページの color-scheme が食い違うと、ブラウザが下地を不透明に塗る。テーマごとに合わせる */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ext-anatomy iframe{color-scheme:dark}}
+:root[data-theme="dark"] .ext-anatomy iframe{color-scheme:dark}
+.ext-missing{padding:24px;border:1px dashed var(--rule);border-radius:10px;color:var(--muted);font-size:.9rem}

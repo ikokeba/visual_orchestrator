@@ -1,0 +1,245 @@
+<title>ウィンドケッセルモデル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* 1枚のカード：見出しと操作 → 模型（ポンプのたとえ）と回路図 → 式とつまみと読み値 → 圧と流れのグラフ → ツアーの帯 → 説明 */
+:root{--bg:#eef0f2;--card:#fbfbfa;--stage:#f3f5f7;--ink:#1f2328;--sub:#626a73;--line:#d6dbe0;--accent:#b8322c;--lit:#d9472f;
+  --blood:#c7363a;--blood2:#e98a7f;--vessel:#f3d9d4;--pipe:#8a939c;--metal:#5d6670;--air:#dfe9f4;
+  --font-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141618;--card:#1d2023;--stage:#23272b;--ink:#e9ecef;--sub:#a1a9b1;--line:#363b40;--accent:#ee7a70;--lit:#ff7a5c;--vessel:#4a2a2c;--pipe:#6c7682;--metal:#8a939c;--air:#26323f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141618;--card:#1d2023;--stage:#23272b;--ink:#e9ecef;--sub:#a1a9b1;--line:#363b40;--accent:#ee7a70;--lit:#ff7a5c;--vessel:#4a2a2c;--pipe:#6c7682;--metal:#8a939c;--air:#26323f;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.7;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.card{color:var(--ink);max-width:1240px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card>*{min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between;padding:16px 18px 12px}
+.head h1{margin:0;font-size:19px;font-weight:700;text-wrap:balance}.hint{margin:2px 0 0;color:var(--sub);font-size:13px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}.seg button{border:0;border-radius:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);border-top:1px solid var(--line);background:var(--stage);position:relative}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.stage svg{display:block;width:100%;height:auto}
+.pane{position:relative;padding:8px 10px}.pane+.pane{border-left:1px solid var(--line)}
+@media (max-width:860px){.pane+.pane{border-left:0;border-top:1px solid var(--line)}}
+.pane .cap{position:absolute;left:14px;right:130px;top:8px;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el{transition:filter .2s}.el.hot{filter:drop-shadow(0 0 4px var(--lit))}
+.zbar{position:absolute;right:8px;top:6px;z-index:4;display:flex;gap:4px}.zbar button{padding:1px 8px;font-size:12px;background:var(--card)}
+@media (max-width:640px){#sch .lab{font-size:19px}#sch .lab.s{font-size:15px}#cir .lab{font-size:16px}.pane{padding-top:30px}}
+.lab{font-size:12.5px;fill:var(--ink);font-family:var(--font-body)}.lab.s{font-size:11px;fill:var(--sub)}.lab.m{font-family:var(--font-mono);font-size:12px}
+.mid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);border-top:1px solid var(--line)}
+@media (max-width:960px){.mid{grid-template-columns:minmax(0,1fr)}}
+.mid>div{padding:12px 18px}.mid>div+div{border-left:1px solid var(--line)}
+@media (max-width:960px){.mid>div+div{border-left:0;border-top:1px solid var(--line)}}
+.eq{display:grid;gap:10px;align-content:start}.eq .row{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.eq .k{font-size:12px;color:var(--sub)}
+.dial{display:grid;gap:2px;margin-bottom:6px}.dial label{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;gap:8px}
+.dial label b{font-family:var(--font-mono);font-weight:500;color:var(--ink);white-space:nowrap}.dial input{width:100%;accent-color:var(--accent)}
+.dial[hidden]{display:none}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.read div{padding:6px 10px;border-bottom:1px solid var(--line);display:grid}.read div:nth-child(odd){border-right:1px solid var(--line)}
+.read div:nth-last-child(-n+2){border-bottom:0}
+.read span{font-size:12px;color:var(--sub)}.read b{font-family:var(--font-mono);font-weight:500;font-size:19px;font-variant-numeric:tabular-nums}
+.read small{font-family:var(--font-body);font-size:12px;color:var(--sub);font-weight:400;margin-left:3px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;padding:12px 18px;border-top:1px solid var(--line)}
+@media (max-width:860px){.charts{grid-template-columns:1fr}}
+.tour[hidden]{display:none}.tour{border-top:1px solid var(--line);padding:10px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tour p{margin:0;flex:1 1 320px;font-size:14px}.tour .n{font-family:var(--font-mono);font-size:12px;color:var(--sub)}
+.capt{padding:12px 18px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);display:grid;gap:6px}.capt p{margin:0;max-width:92ch}
+/* 図版用：白地、線は濃く、光らせない */
+.card.plate{--stage:#ffffff}.card.plate .flowdot{display:none}
+/* 映像用：暗い背景、内側から光る */
+.card.cinema{--card:#0b1118;--stage:#020812;--ink:#e8eef5;--sub:#8b98a8;--line:#22303e;--accent:#ff8a6a;--lit:#ffb25c;--vessel:#3a1416;--pipe:#3e4c5c;--metal:#6c7a8a;--air:#0f2236;--blood:#ff4a3a;color-scheme:dark}
+.card.cinema .stage{background:radial-gradient(ellipse at 45% 40%,#0b1a2c 0,#020812 70%)}
+.card.cinema .glow{filter:url(#glow)}
+</style>
+<style id="vzcss"></style>
+
+<article class="card" id="card" aria-labelledby="t">
+  <div class="head">
+    <div>
+      <h1 id="t">ウィンドケッセルモデル：心臓の脈打つ流れが、なめらかな血圧になるしくみ</h1>
+      <p class="hint">%%HINT%%</p>
+    </div>
+    <div class="ctl">
+      <span class="seg" role="group" aria-label="モデル"><button type="button" data-m="2" aria-pressed="false">2要素</button><button type="button" data-m="3" aria-pressed="true">3要素</button><button type="button" data-m="4" aria-pressed="false">4要素</button></span>
+      <span class="seg" role="group" aria-label="見た目"><button type="button" data-look="screen" aria-pressed="true">画面用</button><button type="button" data-look="plate" aria-pressed="false">図版用</button><button type="button" data-look="cinema" aria-pressed="false">映像用</button></span>
+      <button type="button" id="play" aria-pressed="true">一時停止</button>
+      <button type="button" id="tourBtn">解説を見る</button>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="pane"><span class="cap">たとえ：消防ポンプと空気だまり（0.5 倍速）</span><svg id="sch" viewBox="0 0 660 330" role="img" aria-label="心臓をポンプ、大動脈を空気だまり、末梢を細い管にたとえた模型"></svg></div>
+    <div class="pane"><span class="cap">電気回路に置き換えると</span><svg id="cir" viewBox="0 -24 380 354" role="img" aria-label="ウィンドケッセルモデルの回路図"></svg></div>
+  </div>
+  <div class="mid">
+    <div class="eq" id="eq" aria-label="式"></div>
+    <div>
+      <div class="dial"><label for="R">末梢の抵抗 R<b id="Rv"></b></label><input id="R" type="range" min="0.5" max="2" step="0.05" value="1.05"></div>
+      <div class="dial"><label for="C">動脈のコンプライアンス C<b id="Cv"></b></label><input id="C" type="range" min="0.4" max="2.5" step="0.05" value="1.3"></div>
+      <div class="dial" id="dZc"><label for="Zc">大動脈の特性インピーダンス Zc<b id="Zcv"></b></label><input id="Zc" type="range" min="0.01" max="0.12" step="0.005" value="0.05"></div>
+      <div class="dial" id="dL"><label for="L">血の慣性 L<b id="Lv"></b></label><input id="L" type="range" min="0.001" max="0.015" step="0.0005" value="0.005"></div>
+      <div class="dial"><label for="HR">心拍数<b id="HRv"></b></label><input id="HR" type="range" min="45" max="130" step="1" value="70"></div>
+      <div class="dial"><label for="SV">1回拍出量<b id="SVv"></b></label><input id="SV" type="range" min="40" max="110" step="1" value="75"></div>
+      <button type="button" id="reset">初めの値に戻す</button>
+    </div>
+    <div>
+      <div class="read">
+        <div><span>収縮期血圧</span><b id="oS">—<small>mmHg</small></b></div>
+        <div><span>拡張期血圧</span><b id="oD">—<small>mmHg</small></b></div>
+        <div><span>平均血圧</span><b id="oM">—<small>mmHg</small></b></div>
+        <div><span>脈圧</span><b id="oP">—<small>mmHg</small></b></div>
+        <div><span>時定数 τ = RC</span><b id="oT">—<small>s</small></b></div>
+        <div><span>心拍出量</span><b id="oQ">—<small>L/分</small></b></div>
+      </div>
+      <p class="hint" id="note" style="margin-top:8px"></p>
+    </div>
+  </div>
+  <div class="charts"><div id="chP"></div><div id="chQ"></div></div>
+  <div class="tour" id="tour" hidden><span class="n" id="tourN"></span><p id="tourP" aria-live="polite"></p><button type="button" id="prev">前へ</button><button type="button" id="next">次へ</button><button type="button" id="close">閉じる</button></div>
+  <div class="capt"><p>%%CAP1%%</p><p>%%CAP2%%</p><p>%%SRC%%</p></div>
+</article>
+
+<script type="module">
+%%MATHPLOT%%
+%%SVGZOOM%%
+document.getElementById("vzcss").textContent=VIZ_CSS;
+const $=id=>document.getElementById(id);
+const card=$("card"),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const TXT=%%TXT%%;
+
+// ---------- モデル（RK4、刻み 0.5 ms、12 拍まわして最後の 2 拍を使う） ----------
+const P0={R:1.05,C:1.3,Zc:0.05,L:0.005,HR:70,SV:75};let V={...P0},model=3;
+function inflow(t,T,Ts,Qm){const u=((t%T)+T)%T;return u<Ts?Qm*Math.sin(Math.PI*u/Ts):0}
+function simulate(m,p){const T=60/p.HR,Ts=0.33*Math.sqrt(T),Qm=p.SV*Math.PI/(2*Ts),dt=5e-4,N=Math.round(12*T/dt),keep=Math.round(2*T/dt);
+  let Pc=80,QL=0;const out={t:[],P:[],Q:[],Qo:[],Pc:[]};
+  const f=(t,y)=>{const q=inflow(t,T,Ts,Qm),[pc,ql]=y;const dPc=(q-pc/p.R)/p.C;const dQL=m===4?p.Zc*(q-ql)/p.L:0;return [dPc,dQL]};
+  const pin=(t,pc,ql)=>{const q=inflow(t,T,Ts,Qm);return m===2?pc:m===3?pc+p.Zc*q:pc+p.Zc*(q-ql)};
+  for(let i=0;i<N;i++){const t=i*dt,y=[Pc,QL];
+    const k1=f(t,y),k2=f(t+dt/2,y.map((v,j)=>v+dt/2*k1[j])),k3=f(t+dt/2,y.map((v,j)=>v+dt/2*k2[j])),k4=f(t+dt,y.map((v,j)=>v+dt*k3[j]));
+    Pc+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);QL+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+    if(i>=N-keep&&i%4===0){const tt=t+dt-(N-keep)*dt;out.t.push(tt);out.P.push(pin(t+dt,Pc,QL));out.Q.push(inflow(t+dt,T,Ts,Qm));out.Qo.push(Pc/p.R);out.Pc.push(Pc)}}
+  const s=out.P.slice(),mx=Math.max(...s),mn=Math.min(...s),mean=s.reduce((a,b)=>a+b,0)/s.length;
+  return {...out,T,Ts,sbp:mx,dbp:mn,map:mean}}
+let SIM={};
+function solve(){for(const m of [2,3,4])SIM[m]=simulate(m,V);const r=SIM[model];
+  $("oS").firstChild.nodeValue=Math.round(r.sbp);$("oD").firstChild.nodeValue=Math.round(r.dbp);$("oM").firstChild.nodeValue=Math.round(r.map);$("oP").firstChild.nodeValue=Math.round(r.sbp-r.dbp);
+  $("oT").firstChild.nodeValue=(V.R*V.C).toFixed(2);$("oQ").firstChild.nodeValue=(V.SV*V.HR/1000).toFixed(1);
+  $("note").textContent=TXT.note.replace("{tau}",(V.R*V.C).toFixed(2)).replace("{T}",r.T.toFixed(2));
+  drawCharts()}
+
+// ---------- グラフ（dataviz の規則：y 軸は1つ、圧と流れは別のグラフで十字線をそろえる） ----------
+let chP,chQ;
+function series(){const z=(a,b)=>a.map((v,i)=>[v,b[i]]);const r=SIM[model];
+  const band=[[0,r.Ts,"収縮期"],[r.T,r.T+r.Ts,"収縮期"]];
+  return {band,P:[2,3,4].map((m,i)=>({name:`${m}要素`,short:`${m}要素`,slot:i+1,data:z(SIM[m].t,SIM[m].P)})),
+    Q:[{name:"心臓から入る流れ",short:"入る",color:"var(--viz-ink2)",dash:true,data:z(r.t,r.Q)},{name:`末梢へ出る流れ（${model}要素）`,short:"出る",slot:model-1,data:z(r.t,r.Qo)}]}}
+function drawCharts(){const s=series();
+  if(!chP){chP=lineChart($("chP"),{id:"pressure",title:"大動脈の入口の圧（3つのモデルを重ねる）",x:{label:"時刻",unit:"s",dec:2},y:{label:"圧",unit:"mmHg",dec:0},series:s.P,group:"t",band:s.band,height:230});
+    chQ=lineChart($("chQ"),{id:"flow",title:"流れ（いま選んでいるモデル）",x:{label:"時刻",unit:"s",dec:2},y:{label:"流れ",unit:"mL/s",dec:0,zero:true},series:s.Q,group:"t",band:s.band,height:230})}
+  else{chP.update(s.P);chQ.update(s.Q)}}
+
+// ---------- たとえの模型（SVG） ----------
+const sch=$("sch"),cir=$("cir");
+el("defs",{},sch).innerHTML='<filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="660" height="330"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>';
+const G={};
+function buildSch(){for(const k in G)G[k].remove?.();sch.querySelectorAll(":scope>g").forEach(g=>g.remove());
+  const g=el("g",{},sch);
+  // 心臓（ポンプ）
+  const H=el("g",{class:"el","data-el":"Q"},g);el("rect",{x:28,y:120,width:96,height:130,rx:16,fill:"var(--vessel)",stroke:"var(--metal)","stroke-width":2},H);
+  G.blood=el("rect",{x:32,y:150,width:88,height:96,rx:12,fill:"var(--blood)",class:"glow"},H);
+  G.piston=el("rect",{x:30,y:126,width:92,height:12,rx:3,fill:"var(--metal)"},H);G.rod=el("rect",{x:72,y:70,width:8,height:60,fill:"var(--metal)"},H);
+  // 大動脈弁
+  G.valve=el("path",{d:"",fill:"var(--metal)"},g);
+  // 入口の管（Zc：細い区間）
+  el("path",{d:"M124 222 H150 M150 222 H176",stroke:"var(--blood)","stroke-width":18,fill:"none",class:"glow"},g);
+  const Z=el("g",{class:"el","data-el":"Zc"},g);el("rect",{x:176,y:214,width:52,height:16,rx:3,fill:"var(--blood)",class:"glow"},Z);el("rect",{x:176,y:210,width:52,height:24,rx:4,fill:"none",stroke:"var(--metal)","stroke-width":2},Z);
+  // L：並んだ迂回の管と、中の水の重り（4要素だけ）
+  G.Lg=el("g",{class:"el","data-el":"L"},g);el("path",{d:"M166 222 V180 H238 V222",fill:"none",stroke:"var(--blood)","stroke-width":12,class:"glow"},G.Lg);
+  G.mass=el("rect",{x:188,y:171,width:28,height:18,rx:4,fill:"var(--metal)"},G.Lg);
+  el("path",{d:"M228 222 H262",stroke:"var(--blood)","stroke-width":18,fill:"none",class:"glow"},g);
+  // 空気だまり（C）：大動脈の弾み。体積 = C × 圧
+  const Cg=el("g",{class:"el","data-el":"C"},g);G.dome=el("ellipse",{cx:300,cy:200,rx:40,ry:56,fill:"var(--air)",stroke:"var(--metal)","stroke-width":2.5},Cg);
+  G.water=el("rect",{x:262,y:200,width:76,height:60,fill:"var(--blood)",class:"glow"},Cg);
+  G.domeClip=el("clipPath",{id:"dc"},sch);G.domeClipE=el("ellipse",{cx:300,cy:200,rx:40,ry:56},G.domeClip);G.water.setAttribute("clip-path","url(#dc)");
+  G.gauge=el("text",{x:300,y:128,"text-anchor":"middle",class:"lab m"},g);
+  // 末梢の細い管（R）と毛細血管
+  const Rg=el("g",{class:"el","data-el":"R"},g);el("path",{d:"M338 232 H372",stroke:"var(--blood)","stroke-width":14,fill:"none",class:"glow"},Rg);
+  el("path",{d:"M372 232 H540",stroke:"var(--blood)","stroke-width":5,fill:"none",class:"glow"},Rg);
+  for(let i=0;i<7;i++){const y=196+i*12;el("path",{d:`M540 232 C560 232 560 ${y} 590 ${y} H630`,stroke:"var(--blood2)","stroke-width":2,fill:"none"},Rg)}
+  // 流れの粒
+  G.dots=[];const paths=[["M124 222 H262",1],["M338 232 H372 L540 232",0]];
+  G.p1=el("path",{d:paths[0][0],fill:"none",stroke:"none"},g);G.p2=el("path",{d:paths[1][0],fill:"none",stroke:"none"},g);
+  for(let i=0;i<10;i++)G.dots.push({p:G.p1,u:i/10,e:el("circle",{r:3,fill:"#fff",opacity:.85,class:"flowdot"},g),s:0});
+  for(let i=0;i<14;i++)G.dots.push({p:G.p2,u:i/14,e:el("circle",{r:2.2,fill:"#fff",opacity:.85,class:"flowdot"},g),s:1});
+  // 名札
+  const L=(x,y,t,c="lab",a="start")=>{const e=el("text",{x,y,class:c,"text-anchor":a},g);e.textContent=t;return e};
+  L(76,276,"心臓（ポンプ）","lab","middle");L(76,292,"収縮期だけ押し出す","lab s","middle");
+  L(202,262,"Zc（入口の抵抗）","lab","middle");G.Llab=L(202,160,"L（血の慣性）","lab","middle");
+  L(300,286,"C（大動脈の弾み）","lab","middle");L(300,302,"空気だまり","lab s","middle");
+  L(456,256,"R（末梢の細い血管）","lab","middle");L(600,190,"毛細血管へ","lab s","middle")}
+function drawSch(t){const r=SIM[model];if(!r)return;const T=r.T,u=t%(2*T);const i=Math.min(r.t.length-1,Math.round(u/(2*T)*(r.t.length-1)));
+  const q=r.Q[i],P=r.P[i],Pc=r.Pc[i],qo=r.Qo[i],qmax=Math.max(...r.Q);
+  const ph=((u%T)/T),lift=r.Ts/T;const k=ph<lift?Math.sin(Math.PI*ph/lift*0.5):Math.max(0,1-(ph-lift)/(1-lift)*1.2);
+  const py=126+(ph<lift?(ph/lift):Math.max(0,1-(ph-lift)/(0.25)))*70;G.piston.setAttribute("y",py);G.rod.setAttribute("height",py-70+4);G.blood.setAttribute("y",py+10);G.blood.setAttribute("height",Math.max(10,246-py-10));
+  const open=q>1;G.valve.setAttribute("d",open?"M124 210 L134 204 L134 212Z M124 234 L134 240 L134 232Z":"M124 212 L136 222 L124 232Z");
+  const rx=34+12*(Pc-50)/100,ry=48+16*(Pc-50)/100;G.dome.setAttribute("rx",rx);G.dome.setAttribute("ry",ry);G.domeClipE.setAttribute("rx",rx);G.domeClipE.setAttribute("ry",ry);
+  const lvl=200-ry*((Pc-40)/120);G.water.setAttribute("y",lvl);G.water.setAttribute("height",260-lvl);
+  G.gauge.textContent=`${Math.round(P)} mmHg`;
+  G.Lg.style.display=model===4?"":"none";G.Llab.style.display=model===4?"":"none";G.mass.setAttribute("x",188+6*Math.sin(2*Math.PI*u/T));
+  for(const d of G.dots){const L=d.p.getTotalLength(),sp=d.s===0?q/qmax:qo/qmax;d.u=(d.u+(sp*0.012))%1;const pt=d.p.getPointAtLength(d.u*L);d.e.setAttribute("cx",pt.x.toFixed(1));d.e.setAttribute("cy",(pt.y+(d.s===0?((d.u*97)%1-.5)*8:0)).toFixed(1));d.e.setAttribute("opacity",d.s===0&&q<1?.15:.85)}
+  chP&&chP.cursor(u);chQ&&chQ.cursor(u)}
+
+// ---------- 回路図 ----------
+function buildCir(){cir.innerHTML="";const g=el("g",{fill:"none",stroke:"var(--ink)","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"},cir);
+  const T=(x,y,t,c="lab",a="middle")=>{const e=el("text",{x,y,class:c,"text-anchor":a,stroke:"none"},cir);e.textContent=t;return e};
+  const res=(x,y,w,vertical,key)=>{const gg=el("g",{class:"el","data-el":key},g);let d="";const n=6;
+    if(!vertical){d=`M${x} ${y}`;for(let i=0;i<n;i++)d+=` L${x+w*(i+.5)/n} ${y+(i%2?7:-7)}`;d+=` L${x+w} ${y}`}else{d=`M${x} ${y}`;for(let i=0;i<n;i++)d+=` L${x+(i%2?7:-7)} ${y+w*(i+.5)/n}`;d+=` L${x} ${y+w}`}
+    el("path",{d},gg);return gg};
+  // 電源（心臓＝電流源）
+  const S=el("g",{class:"el","data-el":"Q"},g);el("circle",{cx:40,cy:180,r:22},S);el("path",{d:"M40 192 V168 M34 174 L40 166 L46 174"},S);
+  T(70,176,"心臓","lab","start");T(70,192,"Q(t)","lab s","start");
+  el("path",{d:"M40 158 V70 H80"},g);el("path",{d:"M40 202 V290 H330"},g);
+  // Zc（直列）と L（並列、4要素）
+  let x=80;
+  if(model>=3){res(80,70,70,false,"Zc");T(115,56,"Zc");x=150;if(model===4){const Lg=el("g",{class:"el","data-el":"L"},g);el("path",{d:"M80 70 V30 H92"},Lg);let d="M92 30";for(let i=0;i<4;i++)d+=` a8 8 0 0 1 16 0`;el("path",{d},Lg);el("path",{d:"M156 30 H150 V70"},Lg);T(124,20,"L")}}
+  else el("path",{d:"M80 70 H150"},g);
+  el("path",{d:`M150 70 H290`},g);
+  // C と R（並列で地面へ）
+  const Cg=el("g",{class:"el","data-el":"C"},g);el("path",{d:"M200 70 V160 M180 160 H220 M180 172 H220 M200 172 V290"},Cg);T(232,170,"C","lab","start");
+  const Rg=el("g",{class:"el","data-el":"R"},g);el("path",{d:"M290 70 V130"},Rg);let d="M290 130";for(let i=0;i<6;i++)d+=` L${290+(i%2?8:-8)} ${130+(i+.5)*10}`;d+=" L290 190 V290";el("path",{d},Rg);T(306,166,"R","lab","start");
+  el("path",{d:"M310 290 H330 M314 296 H326 M318 302 H322"},g);
+  T(245,58,"P(t)：大動脈の入口の圧","lab s");
+  T(190,318,"電流 ＝ 血の流れ、電圧 ＝ 血圧","lab s")}
+// 模型と回路の同じ部品を一緒に光らせる
+function hot(k){document.querySelectorAll(".el").forEach(e=>e.classList.toggle("hot",!!k&&e.dataset.el===k))}
+for(const s of [sch,cir])s.addEventListener("pointerover",e=>{const t=e.target.closest(".el");hot(t?t.dataset.el:null)});
+
+// ---------- 式 ----------
+function drawEq(){const E=TXT.eq[model];$("eq").innerHTML=`<div class="k">${TXT.eqHead[model]}</div>`+E.map(([tex,txt])=>`<div class="row"><span class="tex" data-display data-tex="${tex.replace(/"/g,"&quot;")}"></span><span class="k">${txt}</span></div>`).join("");renderMath($("eq"))}
+
+// ---------- 操作 ----------
+const fmtV={R:v=>`${v.toFixed(2)} mmHg·s/mL`,C:v=>`${v.toFixed(2)} mL/mmHg`,Zc:v=>`${v.toFixed(3)} mmHg·s/mL`,L:v=>`${v.toFixed(4)} mmHg·s²/mL`,HR:v=>`${v} 拍/分`,SV:v=>`${v} mL`};
+for(const k in fmtV){const i=$(k);const up=()=>{V[k]=+i.value;$(k+"v").textContent=fmtV[k](V[k])};up();i.addEventListener("input",()=>{up();solve()})}
+function setModel(m){model=m;document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m===m));$("dZc").hidden=m<3;$("dL").hidden=m<4;buildCir();drawEq();solve()}
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>setModel(+b.dataset.m));
+document.querySelectorAll("[data-look]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-look]").forEach(x=>x.setAttribute("aria-pressed",x===b));setLook(b.dataset.look)});
+function setLook(l){card.classList.toggle("plate",l==="plate");card.classList.toggle("cinema",l==="cinema");
+  for(const id of ["chP","chQ"]){$(id).classList.toggle("vz-dark",l==="cinema"||(l==="screen"&&matchMedia("(prefers-color-scheme: dark)").matches));$(id).classList.toggle("vz-plate",l==="plate")}drawCharts()}
+$("reset").onclick=()=>{V={...P0};for(const k in P0){$(k).value=P0[k];$(k+"v").textContent=fmtV[k](P0[k])}solve()};
+let playing=!reduce,tNow=0.12,last=null;$("play").onclick=e=>{playing=!playing;e.currentTarget.textContent=playing?"一時停止":"再生";e.currentTarget.setAttribute("aria-pressed",playing)};
+if(!playing){$("play").textContent="再生";$("play").setAttribute("aria-pressed","false")}
+let visible=true;new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe($("sch"));
+function loop(ts){if(last===null)last=ts;const dt=Math.min(64,ts-last);last=ts;if(playing&&visible){tNow+=dt/1000*0.5;drawSch(tNow)}requestAnimationFrame(loop)}
+// ---------- 解説ツアー ----------
+let ti=-1;function showTour(i){const S=TXT.tour;ti=i;const [k,txt,act]=S[i];$("tour").hidden=false;$("tourN").textContent=`${i+1} / ${S.length}`;$("tourP").textContent=txt;hot(k);
+  if(act==="stiff"){$("C").value=0.6;$("C").dispatchEvent(new Event("input"))}else if(act==="normal"){$("reset").click()}
+  if(act&&act.startsWith("m"))setModel(+act.slice(1));$("next").textContent=i===S.length-1?"もう一度":"次へ"}
+$("tourBtn").onclick=()=>showTour(0);$("next").onclick=()=>showTour(ti===TXT.tour.length-1?0:ti+1);$("prev").onclick=()=>showTour(Math.max(0,ti-1));$("close").onclick=()=>{$("tour").hidden=true;hot(null)};
+buildSch();setModel(3);svgZoom(sch,{host:sch.parentNode,max:4});svgZoom(cir,{host:cir.parentNode,max:4});setLook("screen");drawSch(tNow);requestAnimationFrame(loop);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setLook(card.classList.contains("cinema")?"cinema":card.classList.contains("plate")?"plate":"screen"));
+window.__wk={model:setModel,look:setLook,tour:showTour,pause(){playing=false},t:x=>{tNow=x;drawSch(x)},state:()=>({2:[SIM[2].sbp,SIM[2].dbp],3:[SIM[3].sbp,SIM[3].dbp],4:[SIM[4].sbp,SIM[4].dbp]}),svg:id=>svgForExport(document.querySelector(`svg[data-export="${id}"]`))};
+</script>

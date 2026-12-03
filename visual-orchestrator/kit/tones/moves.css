@@ -1,0 +1,5 @@
+/* 表現の技：文中の打ち消し線・蛍光ペン・言葉の札（どのトーンでも使う） */
+.sec del{text-decoration:none;color:var(--muted);background:linear-gradient(transparent 47%,var(--wine) 47% 57%,transparent 57%)}
+.sec del+strong,.sec del~strong{color:var(--wine)}
+.sec mark{color:inherit;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--gold) 32%,transparent) 58%)}
+.sec .chip{display:inline-block;padding:0 .55em;margin:0 .1em;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;font-size:.92em;line-height:1.6}

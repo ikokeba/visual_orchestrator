@@ -1,0 +1,374 @@
+{
+ "title": "脳の部位と働き",
+ "pre": "brain-bio の見本",
+ "lead": "脳を回しながら、部位の場所と働きを 9 つの場面でたどります。右の欄で、説明の深さ（やさしく／要点と根拠）と見た目を切り替えられます。",
+ "style": "glass",
+ "level": "std",
+ "view": "oblique",
+ "hide": [
+  "white",
+  "ventricle"
+ ],
+ "tour": [
+  {
+   "title": "脳は、大脳・小脳・脳幹の 3 つに分かれる",
+   "text": {
+    "easy": [
+     "いちばん大きいのが大脳で、考える・話す・見るなどを受け持ちます。後ろの下にある小脳は、体の動きをなめらかにします。",
+     "大脳と脊髄をつなぐ幹が脳幹です。息をする、目を覚ましておくなど、生きるための働きを受け持ちます。"
+    ],
+    "std": [
+     "大脳（左右の大脳半球）が脳の重さの約 8 割を占めます。表面の皮質は、しわ（脳回と脳溝）で面積を広げています。",
+     "小脳は運動の調整と学習を、脳幹（中脳・橋・延髄）は呼吸・循環・覚醒の調節と、大脳と脊髄を結ぶ線維の通り道を受け持ちます。"
+    ]
+   },
+   "focus": [],
+   "labels": [
+    "lateral_hemisphere_of_cerebellum",
+    "basilar_part_of_pons",
+    "pyramidal_part_of_medulla_oblongata",
+    "superior_frontal_gyrus"
+   ],
+   "view": {
+    "az": 75,
+    "el": 12
+   }
+  },
+  {
+   "title": "大脳の表面は、4 つの葉と島に分けて呼ぶ",
+   "text": {
+    "easy": [
+     "大脳の表面を、場所で 5 つに分けて呼びます。おでこ側が前頭葉、頭のてっぺんが頭頂葉、耳の横が側頭葉、後頭部が後頭葉です。",
+     "側頭葉をめくった奥に、島という部分が隠れています。"
+    ],
+    "std": [
+     "中心溝の前が前頭葉、後ろが頭頂葉、外側溝（シルビウス裂）の下が側頭葉、頭頂後頭溝より後ろが後頭葉です。",
+     "外側溝の奥の島は、内臓の感覚や味覚、体の内側の状態の感じ取りに関わります。"
+    ]
+   },
+   "style": "atlas",
+   "focus": [
+    "group:frontal",
+    "group:parietal",
+    "group:temporal",
+    "group:occipital",
+    "group:insula"
+   ],
+   "labels": [
+    "middle_frontal_gyrus",
+    "supraparietal_lobule",
+    "middle_temporal_gyrus",
+    "superior_occipital_gyrus"
+   ],
+   "view": {
+    "az": 90,
+    "el": 12
+   }
+  },
+  {
+   "title": "動かす帯と感じる帯が、中心溝をはさんで並ぶ",
+   "text": {
+    "easy": [
+     "頭のてっぺんを横切る 2 本の帯があります。前の帯は体を動かす命令を出し、後ろの帯は体からの感覚を受け取ります。",
+     "帯の上のほうが足、下のほうが顔と手に対応しています。"
+    ],
+    "std": [
+     "中心前回が一次運動野、中心後回が一次体性感覚野です。どちらも体の部位が順に並ぶ体部位局在（ホムンクルス）を持ちます。",
+     "手と顔の領域は、体の大きさの割に広く取られています。左の半球は体の右側を受け持ちます。"
+    ]
+   },
+   "style": "atlas",
+   "focus": [
+    "precentral_gyrus",
+    "postcentral_gyrus",
+    "paracentral_lobule_rostral_part",
+    "paracentral_lobule_caudal_part"
+   ],
+   "labels": [
+    "precentral_gyrus",
+    "postcentral_gyrus"
+   ],
+   "view": {
+    "az": 70,
+    "el": 38
+   }
+  },
+  {
+   "title": "言葉は、前頭葉の下と側頭葉の上が分けて受け持つ",
+   "text": {
+    "easy": [
+     "話すための場所は、左の前頭葉の下のほうにあります。聞いた言葉の意味をつかむ場所は、左の側頭葉の上のほうにあります。",
+     "多くの人では、言葉の働きは左の半球にかたよっています。"
+    ],
+    "std": [
+     "下前頭回の弁蓋部と三角部（ブローカ野）は発話の組み立てに、上側頭回の後部から側頭平面（ウェルニッケ野の周辺）は言葉の理解に関わります。",
+     "縁上回と角回は、音と文字と意味を結ぶ働きに関わります。右利きの人の 9 割以上で、言語の働きは左半球が優位です。"
+    ]
+   },
+   "style": "atlas",
+   "hemi": "L",
+   "focus": [
+    "inferior_frontal_gyrus_opercular_part",
+    "inferior_frontal_gyrus_triangular_part",
+    "superior_temporal_gyrus",
+    "planum_temporale",
+    "supramarginal_gyrus",
+    "angular_gyrus"
+   ],
+   "view": {
+    "az": 90,
+    "el": 10
+   }
+  },
+  {
+   "title": "見る働きは、目から後頭葉へ届き、前へ広がる",
+   "text": {
+    "easy": [
+     "目で受けた光の信号は、脳の奥の中継所を通って、後頭部の後頭葉に届きます。",
+     "そこから、物の形や顔を見分ける場所（側頭葉の下）と、位置や動きをつかむ場所（頭頂葉）へ送られます。"
+    ],
+    "std": [
+     "網膜からの信号は視索を通って外側膝状体で中継され、視放線を経て一次視覚野（楔部と舌状回にまたがる鳥距溝の周り）に届きます。",
+     "そこから腹側の経路（紡錘状回など。物や顔の認識）と、背側の経路（頭頂葉。位置と動き）に分かれます。"
+    ]
+   },
+   "style": "glass",
+   "show": [
+    "white"
+   ],
+   "focus": [
+    "cuneus",
+    "lingual_gyrus_medial_occipitotemporal_gyrus",
+    "occipital_pole",
+    "lateral_occipitotemporal_fusiform_gyrus_occipital_part",
+    "occipitotemporal_fusiform_gyrus_temporal_part",
+    "dorsal_lateral_geniculate_nucleus",
+    "optic_radiation",
+    "optic_tract",
+    "VH_M_optic_chiasm"
+   ],
+   "labels": [
+    "cuneus",
+    "lingual_gyrus_medial_occipitotemporal_gyrus",
+    "dorsal_lateral_geniculate_nucleus",
+    "optic_radiation",
+    "VH_M_optic_chiasm",
+    "occipitotemporal_fusiform_gyrus_temporal_part"
+   ],
+   "hideGroups": [
+    "white"
+   ],
+   "view": {
+    "az": 125,
+    "el": -20
+   }
+  },
+  {
+   "title": "記憶と感情は、大脳の内側の輪（辺縁系）が支える",
+   "text": {
+    "easy": [
+     "新しいことを覚えるのが海馬、怖い・好きなどの気持ちに関わるのが扁桃体です。どちらも側頭葉の内側の奥にあります。",
+     "海馬から出た線維の束（脳弓）は、脳の真ん中を弧を描いて前へ回ります。"
+    ],
+    "std": [
+     "海馬は出来事の記憶（エピソード記憶）の形成に、扁桃体は情動、特に恐怖の学習と評価に関わります。",
+     "海馬 → 脳弓 → 乳頭体 → 乳頭視床路 → 視床前核 → 帯状回 → 海馬傍回とめぐる回路（パペッツの回路）が、記憶と情動の回路として知られています。"
+    ]
+   },
+   "style": "glass",
+   "hemi": "L",
+   "focus": [
+    "head_of_hippocampus",
+    "body_of_hippocampus",
+    "tail_of_hippocampus",
+    "amygdaloid_complex",
+    "lateral_nucleus",
+    "basolateral_nucleus_basal_nucleus",
+    "central_nuclear_group",
+    "fornix",
+    "mammillary_region_of_HTH",
+    "mammillothalamic_tract",
+    "anterior_nuclear_complex_of_thalamus",
+    "cingulate_gyrus_rostral_anterior_part",
+    "cingulate_gyrus_caudal_posterior_part",
+    "anterior_parahippocampal_gyrus"
+   ],
+   "labels": [
+    "body_of_hippocampus",
+    "lateral_nucleus",
+    "fornix",
+    "mammillary_region_of_HTH",
+    "anterior_nuclear_complex_of_thalamus",
+    "cingulate_gyrus_caudal_posterior_part"
+   ],
+   "view": {
+    "az": -90,
+    "el": 8
+   }
+  },
+  {
+   "title": "動きの出し入れは、奥の大脳基底核が調整する",
+   "text": {
+    "easy": [
+     "大脳の奥に、動きを始めたり止めたりを調整する神経の集まりがあります。",
+     "中脳の黒質がつくるドーパミンが、この調整を支えています。黒質の細胞が減ると、動きがゆっくりになります（パーキンソン症状）。"
+    ],
+    "std": [
+     "線条体（尾状核と被殻）が大脳皮質から入力を受け、淡蒼球と視床下核を経て、視床から皮質へ戻すループで運動の選択を調整します。",
+     "黒質緻密部のドーパミン神経が線条体を調節します。この神経が失われると、動作緩慢・筋のこわばり・ふるえが出ます。"
+    ]
+   },
+   "style": "glass",
+   "focus": [
+    "head_of_caudate",
+    "body_of_caudate",
+    "tail_of_caudate",
+    "putamen",
+    "posteroventral_putamen",
+    "nucleus_accumbens",
+    "external_segment_of_globus_pallidus",
+    "internal_segment_of_globus_pallidus",
+    "subthalamic_nucleus",
+    "substantia_nigra"
+   ],
+   "labels": [
+    "head_of_caudate",
+    "putamen",
+    "external_segment_of_globus_pallidus",
+    "subthalamic_nucleus",
+    "substantia_nigra"
+   ],
+   "view": {
+    "az": 35,
+    "el": 22,
+    "zoom": 1.35
+   }
+  },
+  {
+   "title": "視床は感覚の中継所、視床下部は体の調節役",
+   "text": {
+    "easy": [
+     "脳の真ん中にある視床は、目・耳・体からの感覚を大脳へ振り分ける中継所です（においだけは通りません）。",
+     "その下の小さな視床下部は、体温・食欲・眠気・ホルモンを調節します。"
+    ],
+    "std": [
+     "視床は嗅覚を除く感覚の中継と、運動ループ・覚醒の調節に関わる核の集まりです。核ごとに大脳皮質の担当が決まっています（例：外側膝状体は視覚、内側膝状体は聴覚）。",
+     "視床下部は自律神経と内分泌の中枢で、体温・摂食・睡眠と覚醒のリズムを調節します。"
+    ]
+   },
+   "style": "glass",
+   "focus": [
+    "group:dien"
+   ],
+   "labels": [
+    "pulvinar_of_thalamus",
+    "mediodorsal_nucleus_of_thalamus",
+    "ventral_lateral_nucleus_of_thalamus",
+    "medial_geniculate_nuclei",
+    "tuberal_region_of_HTH",
+    "pineal_body"
+   ],
+   "view": {
+    "az": 55,
+    "el": 15,
+    "zoom": 1.5
+   }
+  },
+  {
+   "title": "脳幹は生きる働きを、小脳は動きのなめらかさを受け持つ",
+   "text": {
+    "easy": [
+     "脳幹は、上から中脳・橋・延髄と続きます。息をする、心臓を動かす、目を覚ましておくための大切な場所です。",
+     "小脳は、体のバランスを取り、動きをなめらかにします。"
+    ],
+    "std": [
+     "延髄には呼吸と循環の中枢、迷走神経の核があります。橋の被蓋には、覚醒と注意に関わる青斑核（ノルアドレナリン神経）があります。",
+     "小脳は、運動の誤差を比べて動きを補正し、体で覚える学習に関わります。上・中・下の小脳脚で脳幹とつながります。"
+    ]
+   },
+   "style": "atlas",
+   "focus": [
+    "group:midbrain",
+    "group:pons",
+    "group:medulla",
+    "group:cerebellum"
+   ],
+   "labels": [
+    "midbrain_tegmentum",
+    "pontine_tegmentum",
+    "tegmentum_of_medulla_oblongata",
+    "cerebellar_vermis",
+    "lateral_hemisphere_of_cerebellum",
+    "middle_cerebellar_peduncle"
+   ],
+   "view": {
+    "az": 70,
+    "el": 0,
+    "zoom": 1.3,
+    "target": [
+     0,
+     -30,
+     -20
+    ]
+   }
+  }
+ ],
+ "desc": {
+  "precentral_gyrus": {
+   "easy": "体を動かす命令を出す帯です。",
+   "std": "一次運動野。皮質脊髄路の起点で、体部位局在を持ちます。"
+  },
+  "postcentral_gyrus": {
+   "easy": "体からの感覚を受け取る帯です。",
+   "std": "一次体性感覚野。触覚・位置覚・温痛覚を受けます。"
+  },
+  "head_of_hippocampus": {
+   "easy": "新しいことを覚えるのに欠かせない場所です。",
+   "std": "エピソード記憶の形成に関わります。アルツハイマー型認知症で早くから萎縮します。"
+  },
+  "body_of_hippocampus": {
+   "easy": "新しいことを覚えるのに欠かせない場所です。",
+   "std": "エピソード記憶の形成に関わります。"
+  },
+  "amygdaloid_complex": {
+   "easy": "怖い・好きなどの気持ちに関わる場所です。",
+   "std": "情動、特に恐怖の学習と評価に関わる核の集まりです。"
+  },
+  "substantia_nigra": {
+   "easy": "動きを支えるドーパミンをつくる場所です。",
+   "std": "緻密部のドーパミン神経が線条体へ投射します。パーキンソン病で減ります。"
+  },
+  "basal_forebrain": {
+   "easy": "注意と記憶を支える物質（アセチルコリン）を大脳に配る場所です。",
+   "std": "マイネルト基底核などのコリン作動性神経が、大脳皮質と海馬へ広く投射します。"
+  },
+  "pontine_tegmentum": {
+   "easy": "目を覚ましておく、注意を向けるのに関わる場所を含みます。",
+   "std": "青斑核（ノルアドレナリン神経）や、レム睡眠中の筋の脱力に関わる核を含みます。"
+  },
+  "tegmentum_of_medulla_oblongata": {
+   "easy": "呼吸や心臓、胃腸の働きを調節する場所を含みます。",
+   "std": "迷走神経背側運動核・孤束核・呼吸と循環の中枢を含みます。"
+  },
+  "olfactory_bulb": {
+   "easy": "においの信号を最初に受け取る場所です。",
+   "std": "嗅神経の入力を受け、嗅索を通して梨状野などへ送ります。"
+  },
+  "cuneus": {
+   "easy": "見たものを最初に受け取る場所の一部です。",
+   "std": "鳥距溝の上側。一次視覚野の一部を含みます。"
+  },
+  "lingual_gyrus_medial_occipitotemporal_gyrus": {
+   "easy": "見たものを最初に受け取る場所の一部です。",
+   "std": "鳥距溝の下側。一次視覚野の一部を含みます。"
+  },
+  "pulvinar_of_thalamus": {
+   "easy": "見たものに注意を向ける働きに関わります。",
+   "std": "視床で最も大きな核。視覚性の注意や、連合野どうしの結びつきに関わります。"
+  }
+ },
+ "sources": [
+  "脳の形：HuBMAP 3D Reference Organ for Brain, Male v1.3（Allen Human Reference Atlas – 3D, 2020 由来、CC BY 4.0）",
+  "働きの説明は、神経解剖学の標準的な教科書の内容に沿って要約した"
+ ]
+}

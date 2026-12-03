@@ -1,0 +1,20 @@
+# visual-orchestrator が指揮するスキル一式（2026-12-03）
+
+すべて本体を同梱している（使うときに GitHub から取ってこない）。
+
+| スキル | 今回の変更 | 中身 |
+|---|---|---|
+| visual-orchestrator | あり（12/3：3D 小道具 42 種・高画質描画・不足部品は確認・図表の決まり・brain-bio の指揮・部品庫 38 件〔k7・k8 の入口の絵を追加〕） | 指揮役。kit（slides・tones・textlint・terms.json など） |
+| slide-patterns | あり | スライドの配置の型（コードは kit/slides） |
+| visual-tones | あり | トーン（CSS は kit/tones） |
+| motion-visual-handbook | あり | 資料と HTML スライド |
+| yomiyasu | あり | 日本語の推敲（本体 29d67cc を同梱） |
+| anatomy | あり（同梱版に） | 立体の模型の図（本体 1482e84。作例の PDF と明るい版の HTML は除く。build.mjs で組める） |
+| diagram-design | あり（同梱版に） | 構造図 30 種以上（本体 0b9b10c） |
+| design-to-motion | あり（同梱版に） | 静止デザインを動かして MP4・GIF に（本体 5e57840） |
+| landing-page-design | あり（同梱版に） | LP の構成とコピー（本体 ded7efc） |
+| motionsites-web-builder | あり（同梱版に） | 映像つきの LP（本体 faa30d5。examples と media は © MotionSites、再配布しない） |
+| anatomy-bio | なし | 人体・血管の図 |
+| bio-micro | なし | 組織と光の図 |
+| brain-bio | 追加（12/3） | 脳の部位と働き・病変の広がり（141 部位の 3D の脳、HuBMAP／Allen、CC BY 4.0） |
+| nn-arch | あり（12/3：注意の重みの弧） | AI モデルの構造図（3D の拡張〔弧・板の重ね・語のブロック・挿絵を 3D から直接撮る〕も同梱） |

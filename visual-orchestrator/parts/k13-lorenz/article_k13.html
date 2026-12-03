@@ -1,0 +1,80 @@
+<!-- 元：/mnt/project-files/famous-papers/report/physics/section.html（2026-12-03 に写した切り出し。元が正。） -->
+<article class="paper" id="k13">
+<header>
+<h3>決定論的な非周期の流れ</h3>
+<p>Edward N. Lorenz・1963 年（Journal of the Atmospheric Sciences 20 巻 2 号）</p>
+<span class="tag">物理学</span>
+</header>
+
+<h4>入口：ほんの少しのちがいが、大きく育つ</h4>
+<figure class="s1"><img src="img/k13_s1.png" alt="低い視点の地形の上に、等圧線を描いた天気図の面、雲、雷と雨の嵐の渦、小さな橙の蝶が置かれた場面。3D の模型で描いた想像図。" width="1600" height="1067"></figure>
+<p class="note">挿絵は 3D の模型（three.js、anatomy 流の等角の見た目）で作った想像図です。道具の形と位置は見本です。</p>
+<p>天気予報は、いまの空気の温度や風を測り、それを物理の式で先へ進めて計算します。気象学者のローレンツは、計算の入力をほんの少し変えただけで、しばらく先の天気がまったく違ってしまうことに気づきました。式は決まっていて偶然は入っていないのに、遠い先は読めなくなるのです。のちに彼は「ブラジルの蝶の羽ばたきはテキサスに竜巻を起こすか」という題で講演し、「バタフライ効果」という言葉が広まりました。</p>
+
+<h4>何が困っていて、どう考えたか</h4>
+<figure><img src="img/k13_fa.png" alt="図 37。上は 12 変数のモデルから 3 変数の式への流れ、左は下から温めた箱の中の対流、右は 3 つの変数の意味。" width="1600" height="900"></figure>
+<p>1961 年ごろ、ローレンツは 12 個の変数の簡単な天気のモデルを計算機（Royal McBee LGP-30）で動かしていました。途中から計算をやり直すとき、印刷された 0.506（計算機の中では 0.506127）を入れ直すと、しばらくして全く違う天気になりました。偶然でないことを確かめるため、論文では下から温め上から冷やした流体の対流の式（Saltzman 1962）を X・Y・Z の 3 つの数だけに縮めた式を調べました。</p>
+
+<h4>方法の要点</h4>
+\[ \begin{aligned} \frac{dX}{dt} &= \sigma\,(Y - X) \\ \frac{dY}{dt} &= X\,(\rho - Z) - Y \\ \frac{dZ}{dt} &= XY - \beta Z \end{aligned} \]
+<ul class="sym">
+<li>\(X\)：対流の強さ（渦の回る速さと向き）　\(Y\)：上昇流と下降流の温度差　\(Z\)：上下の温度分布の直線からのゆがみ。左辺は時間 \(t\)（無次元）での微分</li>
+<li>\(\sigma\)：プラントル数（粘りと熱の伝わりやすさの比）　\(\rho\)：レイリー数を対流が始まる値で割った比　\(\beta\)：箱の縦横の比で決まる係数</li>
+<li>論文は \(\sigma = 10\)、\(\beta = 8/3\)、\(\rho = 28\)、初期値 \((0, 1, 0)\)、\(\Delta t = 0.01\) で積分しました。</li>
+</ul>
+<p>この式の解は、2 つの渦（定常点 \(X = \pm 8.49\)、\(Z = 27\)）の周りを回り続け、閉じた輪（周期）になりません。最大リアプノフ指数 \(\lambda\) は、近い 2 つの解の差が \(|\delta(t)| \approx |\delta(0)|\,e^{\lambda t}\) で育つ速さです。\(\lambda\) が正なら、初期値の差は指数で育ちます。</p>
+<figure><img src="img/k13_fb.png" alt="図 38。A は X の時間変化、B は X–Z 平面の軌道。橙の＋は 2 つの定常点。" width="1400" height="689"></figure>
+<p>図 38 A では、はじめ片方の渦の近くで振れ幅が増え、\(t \approx 17\) から 2 つの渦の間を不規則に行き来します。\(X\) の符号は \(t = 40\) までに 19 回変わります（シミュレーション）。</p>
+
+<h4>自分で動かす</h4>
+<div class="sim" id="k13-sim">
+<div class="controls">
+<div class="ctl"><label for="k13-rho"><span>\(\rho\) <span class="unit">[無次元]</span></span><output id="k13-rho-o" for="k13-rho"></output></label><input type="range" id="k13-rho" min="10" max="40" step="0.5" value="28" aria-label="ρ（無次元）"></div>
+<div class="ctl"><label for="k13-de"><span>初期値の差 \(\delta\)（\(X\) に足す） <span class="unit">[無次元]</span></span><output id="k13-de-o" for="k13-de"></output></label><input type="range" id="k13-de" min="-12" max="-3" step="1" value="-8" aria-label="初期値の差 δ の常用対数"></div>
+<div class="ctl"><label for="k13-t"><span>見せる時刻 \(t\) <span class="unit">[無次元]</span></span><output id="k13-t-o" for="k13-t"></output></label><input type="range" id="k13-t" min="0" max="40" step="0.5" value="40" aria-label="見せる時刻 t"></div>
+</div>
+<div class="btns"><button type="button" id="k13-play" aria-label="時刻 t を 0 から進めて再生する">再生</button><button type="button" id="k13-reset" aria-label="つまみを初期値に戻す">初期値に戻す</button></div>
+<div class="plots">
+<div class="plot"><p class="cap">2 つの解の X–Z 平面の軌道（黒：もとの初期値、橙：\(X\) を \(\delta\) だけ変えた初期値。分かれる前は黒が橙の下に隠れる）</p><canvas id="k13-c1" width="600" height="480" data-ar="0.8" role="img" aria-label="2 つの解の X–Z 平面の軌道"></canvas></div>
+<div class="plot"><p class="cap">2 つの解の差の大きさの自然対数 \(\ln|\delta|\)（実線）と直線の当てはめ（破線）。縦の線は \(X\) の差が 1 を超えた時刻</p><canvas id="k13-c2" width="600" height="480" data-ar="0.8" role="img" aria-label="差の大きさの自然対数の時間変化"></canvas></div>
+</div>
+<dl class="readout">
+<div><dt>出発点（\(t = 0\)）の \(X, Y, Z\)</dt><dd id="k13-o-p0"></dd></div>
+<div><dt>\(X\) の差が 1 を超える時刻</dt><dd id="k13-o-sep"></dd></div>
+<div><dt>リアプノフ指数 \(\lambda\)（この 1 組の直線の傾き）</dt><dd id="k13-o-lam"></dd></div>
+<div><dt>\(\lambda\)（差を戻しながら \(t = 1{,}000\) まで平均）</dt><dd id="k13-o-ben"></dd></div>
+<div><dt>目安 \(\ln(1/\delta) \div \lambda\)（平均の \(\lambda\) を使用）</dt><dd id="k13-o-pred"></dd></div>
+<div><dt>\(t\) のときの差の大きさ \(|\delta|\)</dt><dd id="k13-o-d"></dd></div>
+</dl>
+<p class="look"><b>見るところ：</b>\(\ln|\delta|\) は初め直線で上がり、その傾きが \(\lambda\) です。\(\delta\) を 1 万分の 1 にしても、分かれる時刻は約 10（\(= \ln 10^4 \div \lambda\)）しか延びません。\(\rho\) を \(24.74\) より下げると、差は育たず（\(\lambda\) が 0 以下）、カオスが消えます。このシミュレーションに乱数はなく、同じつまみなら毎回同じ結果です。</p>
+<p class="status" id="k13-status"></p>
+</div>
+
+<h4>再現の結果</h4>
+<figure><img src="img/k13_fc.png" alt="図 39。A は初期値が 1e−8 違う 2 本の X、B は 2 つの解の差の大きさの自然対数と直線の当てはめ。" width="1300" height="908"></figure>
+<p>シミュレーション：\((0, 1, 0)\) から \(t = 50\) まで進めた点 \((-11.908,\ -17.037,\ 24.684)\) を出発点にし、\(X\) だけ \(10^{-8}\) ずらした解と比べました（8 次のルンゲ–クッタ法、許容誤差 1e−12、Python）。</p>
+<div class="tblwrap"><table class="num">
+<tr><th>量</th><th>値</th><th>比べるもの</th></tr>
+<tr><td>\(X\) の差が 1 を超える時刻</td><td class="v">\(t = 20.98\)</td><td>図 39 の縦線</td></tr>
+<tr><td>\(\lambda\)（\(t = 1\text{〜}13.96\) の直線の傾き）</td><td class="v">0.964</td><td>この 1 組だけの値は揺らぐ</td></tr>
+<tr><td>\(\lambda\)（Benettin の方法、\(t = 1{,}000\) まで平均）</td><td class="v">0.914</td><td>文献 \(0.9053 \pm 4.1\times10^{-4}\)（50 個の初期値の平均）と約 1 % の差</td></tr>
+<tr><td>差が \(e\) 倍になる時間</td><td class="v">約 1</td><td>\(1/\lambda\)</td></tr>
+<tr><td>\(X\) の符号の変化（\(t = 1\text{〜}40\)、初期値 \((0, 1, 0)\)）</td><td class="v">19 回</td><td>図 38 A</td></tr>
+</table></div>
+<p>\(\lambda = 0.91\) なら、初めの差を 10 分の 1 にしても、分かれる時刻は約 2.5 しか延びません。上の「自分で動かす」は 4 次のルンゲ–クッタ法（刻み 0.001）で解くため、初期値では図 39 とほぼ同じ時刻と傾きになります（出発点は図 39 の値を使用）。</p>
+
+<h4>何が変わったか・限界</h4>
+<ul class="limits">
+<li><b class="ok">済</b><span>決まった式でも、初期値の小さな差が指数で育ち、遠い先は予測できないことを示した</span></li>
+<li><b class="ok">済</b><span>少しずつ違う初期値から多数の予報を走らせて広がりを見るアンサンブル予報の土台になり、カオス研究の代表例になった</span></li>
+<li><b class="todo">未</b><span>3 変数の式は対流を大きく省いた近似で、実際の大気の予報できる日数は、後の研究が大規模なモデルで見積もった</span></li>
+<li><b class="todo">未</b><span>発表後しばらくは気象以外の分野でほとんど知られていなかった。注目されるのは後のことだった</span></li>
+</ul>
+<p class="note">\(\rho\) が \(24.74\) より大きいと 2 つの定常点が不安定になる（\(\sigma = 10\)、\(\beta = 8/3\) のとき \(\rho = \dfrac{\sigma(\sigma+\beta+3)}{\sigma-\beta-1} \approx 24.74\)。出どころ：英語版 Wikipedia「Lorenz system」に「\(\rho \gt 24.74\) で定常点は反発点になる」とある）。つまみの \(\rho\) はこの値をまたいで動かせます。</p>
+
+<h4>文献</h4>
+<div class="refs">
+<p>Lorenz, E. N. (1963). Deterministic nonperiodic flow. <i>Journal of the Atmospheric Sciences</i>, 20(2), 130–141. doi:10.1175/1520-0469(1963)020&lt;0130:DNF&gt;2.0.CO;2</p>
+<p class="src">事実の出どころ：論文本文（scispace.com/pdf/deterministic-nonperiodic-flow-1k20vjsax3.pdf）／ Physics Today「Chaos at fifty」（physicstoday.aip.org/features/chaos-at-fifty）／ 英語版 Wikipedia「Lorenz system」「Edward Norton Lorenz」／ リアプノフ指数 0.9053：arXiv:physics/0303077 ／ Science News「Born half a century ago, chaos theory languished for years」</p>
+</div>
+</article>

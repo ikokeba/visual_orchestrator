@@ -1,0 +1,174 @@
+{
+ "name": "cabin-dms-rppg",
+ "title_ja": "DMS カメラで運転者の顔を撮る",
+ "lead_ja": "ハンドルの奥の DMS カメラ 1 台が、運転者の顔を撮ります。同じ映像から、頭の位置・目の開き・顔の脈波（rPPG）を取ります。座席とハンドルは模式の形です。",
+ "unit": "mm",
+ "measure": "none",
+ "origin_ja": "原点は、運転者の股関節の中点の真下の床です。x は運転者から見て左、y は上、z は前です。位置は模式です。",
+ "axes_names": {
+  "x": "左",
+  "y": "上",
+  "z": "前"
+ },
+ "props": [
+  {
+   "id": "cushion",
+   "kind": "rbox",
+   "pos": [
+    0,
+    151,
+    7
+   ],
+   "size": [
+    500,
+    110,
+    694
+   ],
+   "r": 40,
+   "rot": [
+    -12,
+    0,
+    0
+   ],
+   "color": "#8c96a3",
+   "opacity": 0.55,
+   "label_ja": "座面",
+   "label_dy": -60
+  },
+  {
+   "id": "back",
+   "kind": "rbox",
+   "pos": [
+    0,
+    218,
+    -99
+   ],
+   "size": [
+    460,
+    550,
+    100
+   ],
+   "r": 35,
+   "rot": [
+    -28.4,
+    0,
+    0
+   ],
+   "color": "#8c96a3",
+   "opacity": 0.55
+  },
+  {
+   "id": "headrest",
+   "kind": "rbox",
+   "pos": [
+    0,
+    824,
+    -346
+   ],
+   "size": [
+    240,
+    170,
+    90
+   ],
+   "r": 30,
+   "rot": [
+    -28.4,
+    0,
+    0
+   ],
+   "color": "#8c96a3",
+   "opacity": 0.55
+  },
+  {
+   "id": "driver",
+   "kind": "person",
+   "pose": "seat",
+   "pos": [
+    0,
+    275,
+    0
+   ],
+   "label_ja": "運転者"
+  },
+  {
+   "id": "wheel",
+   "kind": "torus",
+   "pos": [
+    3,
+    638,
+    273
+   ],
+   "r": 180,
+   "tube": 16,
+   "rot": [
+    88,
+    0,
+    0
+   ],
+   "color": "#3a414a",
+   "opacity": 0.85,
+   "label_ja": "ハンドル"
+  },
+  {
+   "id": "column",
+   "kind": "cyl",
+   "pos": [
+    3,
+    638,
+    273
+   ],
+   "r": 22,
+   "h": 320,
+   "rot": [
+    88,
+    0,
+    0
+   ],
+   "color": "#6c7682"
+  },
+  {
+   "id": "dms",
+   "kind": "camera",
+   "pos": [
+    3,
+    568,
+    363
+   ],
+   "look_at": "eye",
+   "fov": {
+    "h": 50,
+    "v": 38
+   },
+   "range": 1000,
+   "res": [
+    1280,
+    800
+   ],
+   "color": "ok",
+   "label_ja": "DMS カメラ（顔を撮る）",
+   "short_ja": "DMS",
+   "dims": [
+    "distance",
+    "elev",
+    "height"
+   ],
+   "emph": true
+  }
+ ],
+ "targets": [
+  {
+   "id": "eye",
+   "label_ja": "顔（目・肌）",
+   "at": "driver.eye",
+   "face_w": 150
+  }
+ ],
+ "view": {
+  "az": 58,
+  "el": 12
+ },
+ "grid": {
+  "size": 2000,
+  "step": 500
+ }
+}

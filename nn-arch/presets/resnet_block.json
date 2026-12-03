@@ -1,0 +1,9 @@
+{"name": "ResNetBlock", "title": "ResNet basic blocks", "layers": [
+ {"id": "in", "type": "Input", "shape": [56, 56, 64], "label": "Input", "label_ja": "入力", "data": {"kind": "heatmap", "gen": "feature", "args": [14, 14, 3], "caption_ja": "特徴マップの 1 チャネル（例）", "caption": "One channel of the feature map (example)"}}, 
+ {"id": "c1", "type": "Conv", "shape": [56, 56, 64], "kernel": [3, 3], "label": "Conv 3×3", "label_ja": "畳み込み 3×3"}, 
+ {"id": "c2", "type": "Conv", "shape": [56, 56, 64], "kernel": [3, 3], "label": "Conv 3×3", "label_ja": "畳み込み 3×3"}, 
+ {"id": "a1", "type": "Add", "shape": [56, 56, 64], "label": "Add", "label_ja": "加算"}, 
+ {"id": "c3", "type": "Conv", "shape": [56, 56, 64], "kernel": [3, 3], "label": "Conv 3×3", "label_ja": "畳み込み 3×3"}, 
+ {"id": "c4", "type": "Conv", "shape": [56, 56, 64], "kernel": [3, 3], "label": "Conv 3×3", "label_ja": "畳み込み 3×3"}, 
+ {"id": "a2", "type": "Add", "shape": [56, 56, 64], "label": "Add", "label_ja": "加算"}, 
+ {"id": "out", "type": "Output", "shape": [56, 56, 64], "label": "Output", "label_ja": "出力", "data": {"kind": "heatmap", "gen": "feature", "args": [14, 14, 8], "caption_ja": "出力の 1 チャネル（例）", "caption": "One output channel (example)"}}], "skips": [{"from": "in", "to": "a1", "label": "identity"}, {"from": "a1", "to": "a2", "label": "identity"}], "groups": [{"label": "Block 1", "ja": "ブロック 1", "members": ["c1", "c2", "a1"]}, {"label": "Block 2", "ja": "ブロック 2", "members": ["c3", "c4", "a2"]}]}

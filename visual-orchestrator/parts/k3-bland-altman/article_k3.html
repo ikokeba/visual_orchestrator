@@ -1,0 +1,77 @@
+<!-- 元：/mnt/project-files/famous-papers/report/bio/section.html（2026-12-03 に写した切り出し。元が正。） -->
+<article class="paper" id="k3">
+<header>
+<span class="tag">生体信号・医療計測</span>
+<h3>2 つの臨床測定法の一致を評価する統計的方法（Statistical methods for assessing agreement between two methods of clinical measurement）</h3>
+<p class="by">Bland JM, Altman DG　1986</p>
+</header>
+
+<div class="intro">
+<figure><img src="img/k3_s1.png" alt="机に向かって座る人が、小さい測定器に息を吹き込む。机の上に丸い形の大きい測定器" width="1600" height="2032"><figcaption>anatomy-bio の人体と scene3d で作成した 3D の絵。人体は BodyParts3D © The Database Center for Life Science（CC BY 4.0）。</figcaption></figure>
+<p>思いきり息を吐いたときのいちばん速い流れ（最大呼気流量）は、ぜんそくの具合を見るのに使います。昔からの大きな測定器と、持ち運べる小さな測定器で同じ人を測ると、値は少しずつちがいます。</p>
+<p>小さいほうを大きいほうの代わりに使ってよいかを決めるには、「どれだけ違うか」を数で示す必要があります。この論文は、その比べ方を示しました。</p>
+</div>
+
+<h4>何が困っていて、どう考えたか</h4>
+<figure><img src="img/k3_fa.png" alt="A は一致の線に沿う点、B は一致の線から比例してずれる点。どちらも r は 0.99" width="1600" height="929"><figcaption>図 7　相関係数が同じでも一致の程度が違う 2 例の概念図（合成データ）</figcaption></figure>
+<p>新しい測定法を古い方法と比べる研究の多くは、相関係数 \(r\) が高いことを「よく一致する」と読んでいました。論文は、\(r\) は 2 つの量の関係の強さを測るだけで、一致を測らないと指摘しました。図 7 の B のように、片方がいつも 1.25 倍して 60 引いた値を出しても、\(r\) は A と同じ 0.99 です（差の平均は A が −5.7、B が +41.7）。また \(r\) は測った人の値の幅が広いほど高くなるので、対象の選び方で変わります。</p>
+
+<h4>方法の要点</h4>
+<div class="eq">
+<p>人ごとに、差と平均：</p>
+\[ d = \mathrm{Wright} - \mathrm{mini}, \qquad m = \frac{\mathrm{Wright} + \mathrm{mini}}{2} \]
+<p>一致の限界：</p>
+\[ \bar d \pm 1.96 \times s \]</div>
+<dl class="sym">
+<dt>\(\bar d\)</dt><dd>差の平均。2 つの測定器の偏り</dd>
+<dt>\(s\)</dt><dd>差の標準偏差（SD）</dd>
+<dt>\(1.96\)</dt><dd>差が正規分布なら、差の約 95 % がこの範囲に入る。論文は \(1.96\) を \(2\) に丸めて使った</dd>
+</dl>
+<p>横軸に平均 \(m\)、縦軸に差 \(d\) をとった図が Bland–Altman 図です。値の大きさで差が変わるかと、限界の外の人がいるかが、1 枚で見えます。この幅が臨床で許せるかどうかは、測る目的から判断します。</p>
+<figure><img src="img/k3_fb.png" alt="A は Wright と mini Wright の散布図と一致の線、B は人ごとの差（Wright − mini）と差の平均" width="1600" height="843"><figcaption>図 8　Wright と mini Wright の最大呼気流量の散布図と人ごとの差（論文の表 1、1 回目の測定、17 人）</figcaption></figure>
+
+<h4>自分で動かす</h4>
+<div class="sim" id="k3-sim">
+<p class="note" style="margin-top:0">実データです（論文の表 1、17 人の 1 回目の測定。シミュレーションではありません）。点にカーソルを合わせると（指で触れるか、Tab キーで移動しても）、その人の 2 つの値・差・平均が出て、もう一方の図の同じ人の点が光ります。</p>
+<div class="info" id="k3-info" aria-live="polite" role="status"></div>
+<div class="svgs">
+<div><div class="lg" style="margin-top:0">A　散布図（横：Wright、縦：mini Wright、l/min）</div><svg id="k3-sc" class="pl" viewBox="0 0 360 340" role="group" aria-label="Wright と mini Wright の散布図。17 点"></svg></div>
+<div><div class="lg" style="margin-top:0">B　Bland–Altman 図（横：平均、縦：差 Wright − mini、l/min）</div><svg id="k3-ba" class="pl" viewBox="0 0 360 340" role="group" aria-label="Bland–Altman 図。17 点"></svg></div>
+</div>
+<div class="row" role="radiogroup" aria-label="一致の限界の係数">
+<span>一致の限界の係数：</span>
+<label><input type="radio" name="k3-c" value="1.96" checked aria-label="係数 1.96"> 1.96（図 9）</label>
+<label><input type="radio" name="k3-c" value="2" aria-label="係数 2"> 2（論文の丸め）</label>
+</div>
+<div class="tw"><table aria-live="polite"><tbody id="k3-tb"></tbody></table></div>
+<p class="look">何を見るか：A では点が一致の線の近くに並び r は高いのに、B では差が −81〜+73 l/min に広がります。色のちがう点（警告色）が限界の外の 1 人です。</p>
+</div>
+
+<h4>再現の結果</h4>
+<figure><img src="img/k3_fc.png" alt="A は差のヒストグラム、B は 2 つの機器の平均を横軸、差を縦軸にした Bland–Altman 図。破線が ±1.96 SD" width="1600" height="741"><figcaption>図 9　Wright と mini Wright の差のヒストグラムと Bland–Altman 図（17 人）</figcaption></figure>
+<p>実データ（論文の表 1）を自分で再計算しました。差は Wright − mini Wright、1 回目の測定どうしです。</p>
+<div class="tw"><table>
+<tbody>
+<tr><td>相関係数 r</td><td>0.943（論文 0.94）</td></tr>
+<tr><td>差の平均 d̄</td><td>−2.12 l/min（論文 −2.1）</td></tr>
+<tr><td>差の SD</td><td>38.77 l/min（論文 38.8）</td></tr>
+<tr><td>一致の限界（±1.96 SD）</td><td>−78.1〜73.9 l/min</td></tr>
+<tr><td>一致の限界（論文の丸め、±2 SD）</td><td>−79.6〜75.4 l/min（論文の表記 −79.7〜75.5）</td></tr>
+<tr><td>限界の外の人</td><td>1 人（5.9 %）</td></tr>
+<tr><td>差の範囲</td><td>−81〜+73 l/min</td></tr>
+</tbody></table></div>
+<p>差の平均 −2.1 l/min でほぼ偏りはなく、値の大きさと差の間にもはっきりした傾向はありません。しかし 95 % の人の差は −78〜74 l/min の幅に入り、mini Wright で 80 l/min 近く違う値が出ることがあります。論文は、同じ機器の繰り返しの再現性の係数（mini 56.4・Wright 43.2 l/min）とも比べて使い分けを判断するよう勧めました。</p>
+
+<h4>何が変わったか・限界</h4>
+<ul class="dm">
+<li class="done"><b>済</b>相関では一致を言えず、差と一致の限界で表すと示した</li>
+<li class="done"><b>済</b>機器の評価で、いまも標準の図として使われる</li>
+<li class="todo"><b>未</b>差が値の大きさに比例するときは、対数をとるなどの工夫が要る</li>
+<li class="todo"><b>未</b>1 人を繰り返し測ったデータや、一致の限界の信頼区間の求め方は、後の論文などで扱われた</li>
+</ul>
+
+<h4>文献</h4>
+<ol class="ref">
+<li>Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. <i>Lancet.</i> 1986;1(8476):307-310. doi:10.1016/S0140-6736(86)90837-8</li>
+</ol>
+</article>

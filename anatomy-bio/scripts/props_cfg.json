@@ -1,0 +1,409 @@
+{
+ "wheel_r_min": 0.18,
+ "wheel_tube": 0.016,
+ "column_len": 0.32,
+ "seat_w": 0.5,
+ "cushion_t": 0.11,
+ "cushion_tilt_deg": 12,
+ "sink": 0.025,
+ "back_h": 0.55,
+ "back_t": 0.1,
+ "pedal_deg": 50,
+ "az": {
+  "rest": 0,
+  "T": 0,
+  "seat": -1.1
+ },
+ "view_override": {
+  "rest": {
+   "w": 0.75,
+   "h": 1.85,
+   "y": 0.9
+  },
+  "T": {
+   "w": 1.72,
+   "h": 1.15,
+   "y": 1.14
+  }
+ },
+ "view_margin": {
+  "seat": 1.22
+ },
+ "eye_drop": 0.115,
+ "cameras": [
+  {
+   "name": "dms",
+   "label": "DMS カメラ（運転者の顔）",
+   "mount": "column",
+   "offset": [
+    0,
+    -0.07,
+    0.09
+   ],
+   "hfov": 50,
+   "vfov": 38,
+   "range": 1.0
+  },
+  {
+   "name": "oms",
+   "label": "OMS カメラ（車室全体）",
+   "mount": "eyes",
+   "offset": [
+    0.42,
+    0.22,
+    0.62
+   ],
+   "aim_offset": [
+    0.1,
+    -0.25,
+    0
+   ],
+   "hfov": 110,
+   "vfov": 80,
+   "range": 1.2
+  }
+ ],
+ "places": {
+  "rest": {
+   "pose": "rest",
+   "label": "立位",
+   "items": [],
+   "az": 0,
+   "view": {
+    "w": 0.75,
+    "h": 1.85,
+    "y": 0.9
+   }
+  },
+  "T": {
+   "pose": "T",
+   "label": "腕を横に",
+   "items": [],
+   "az": 0,
+   "view": {
+    "w": 1.72,
+    "h": 1.15,
+    "y": 1.14
+   }
+  },
+  "seat": {
+   "pose": "seat",
+   "label": "運転席",
+   "az": -1.1,
+   "items": [
+    {
+     "t": "wheel"
+    },
+    {
+     "t": "seat",
+     "headrest": true
+    },
+    {
+     "t": "floor"
+    },
+    {
+     "t": "pedal"
+    }
+   ],
+   "cameras": [
+    {
+     "name": "dms",
+     "label": "DMS カメラ（運転者の顔）",
+     "mount": "column",
+     "offset": [
+      0,
+      -0.07,
+      0.09
+     ],
+     "hfov": 50,
+     "vfov": 38,
+     "range": 1.0,
+     "color": "#37c871"
+    },
+    {
+     "name": "oms",
+     "label": "OMS カメラ（車室全体）",
+     "mount": "eyes",
+     "offset": [
+      0.42,
+      0.22,
+      0.62
+     ],
+     "aim_offset": [
+      0.1,
+      -0.25,
+      0
+     ],
+     "hfov": 110,
+     "vfov": 80,
+     "range": 1.2,
+     "color": "#4aa3ff"
+    }
+   ],
+   "car": true
+  },
+  "passenger": {
+   "pose": "passenger",
+   "label": "助手席",
+   "az": -1.1,
+   "items": [
+    {
+     "t": "seat",
+     "headrest": true
+    },
+    {
+     "t": "floor"
+    },
+    {
+     "t": "dash"
+    }
+   ],
+   "cameras": [
+    {
+     "name": "oms",
+     "label": "OMS カメラ（車室全体）",
+     "mount": "eyes",
+     "offset": [
+      -0.42,
+      0.22,
+      0.62
+     ],
+     "aim_offset": [
+      -0.1,
+      -0.25,
+      0
+     ],
+     "hfov": 110,
+     "vfov": 80,
+     "range": 1.2,
+     "color": "#4aa3ff"
+    }
+   ],
+   "car": true
+  },
+  "rear": {
+   "pose": "passenger",
+   "label": "後部座席",
+   "az": -1.1,
+   "items": [
+    {
+     "t": "seat",
+     "headrest": true,
+     "w": 1.3
+    },
+    {
+     "t": "floor"
+    },
+    {
+     "t": "frontseat"
+    }
+   ],
+   "cameras": [
+    {
+     "name": "oms",
+     "label": "OMS カメラ（後部座席を見る）",
+     "mount": "eyes",
+     "offset": [
+      0.0,
+      0.25,
+      1.3
+     ],
+     "aim_offset": [
+      0,
+      -0.25,
+      0
+     ],
+     "hfov": 110,
+     "vfov": 80,
+     "range": 1.8,
+     "color": "#4aa3ff"
+    }
+   ],
+   "car": true
+  },
+  "office": {
+   "pose": "desk",
+   "label": "オフィス",
+   "az": -0.9,
+   "items": [
+    {
+     "t": "seat",
+     "tilt": 2,
+     "back_h": 0.5,
+     "pedestal": true
+    },
+    {
+     "t": "floor",
+     "front": 0.9,
+     "w": 1.4
+    },
+    {
+     "t": "desk"
+    },
+    {
+     "t": "monitor"
+    },
+    {
+     "t": "keyboard"
+    }
+   ],
+   "cameras": [
+    {
+     "name": "web",
+     "label": "Web カメラ（rPPG・眠気）",
+     "mount": "monitor",
+     "hfov": 70,
+     "vfov": 45,
+     "range": 1.0,
+     "color": "#37c871"
+    }
+   ]
+  },
+  "living": {
+   "pose": "sofa",
+   "label": "リビング",
+   "az": -0.9,
+   "items": [
+    {
+     "t": "seat",
+     "w": 1.7,
+     "arms": true,
+     "tilt": 8,
+     "back_h": 0.55,
+     "thick": 1.6
+    },
+    {
+     "t": "floor",
+     "front": 2.4,
+     "w": 2.2
+    },
+    {
+     "t": "tv",
+     "dist": 2.0
+    }
+   ],
+   "cameras": [
+    {
+     "name": "tv",
+     "label": "テレビのカメラ（見守り）",
+     "mount": "tv",
+     "hfov": 80,
+     "vfov": 50,
+     "range": 3.0,
+     "color": "#4aa3ff"
+    }
+   ],
+   "margin": 1.12
+  },
+  "fa": {
+   "pose": "stand",
+   "label": "FA（作業台）",
+   "az": -0.8,
+   "items": [
+    {
+     "t": "floor",
+     "front": 0.9,
+     "back": -0.4,
+     "w": 1.6
+    },
+    {
+     "t": "bench",
+     "w": 1.4,
+     "d": 0.6,
+     "under": 0.15
+    },
+    {
+     "t": "bins"
+    },
+    {
+     "t": "overhead"
+    }
+   ],
+   "cameras": [
+    {
+     "name": "fa",
+     "label": "天井のカメラ（作業者の見守り）",
+     "mount": "eyes",
+     "offset": [
+      0,
+      0.72,
+      0.55
+     ],
+     "aim_offset": [
+      0,
+      -0.35,
+      0.25
+     ],
+     "hfov": 90,
+     "vfov": 70,
+     "range": 1.6,
+     "color": "#4aa3ff"
+    }
+   ]
+  },
+  "lab": {
+   "pose": "desk",
+   "label": "ラボ試験（座位）",
+   "az": -0.9,
+   "items": [
+    {
+     "t": "seat",
+     "tilt": 2,
+     "back_h": 0.5
+    },
+    {
+     "t": "floor",
+     "front": 0.9,
+     "w": 1.4
+    },
+    {
+     "t": "labtable",
+     "w": 0.9,
+     "d": 0.6
+    },
+    {
+     "t": "fingerclip"
+    },
+    {
+     "t": "tripod",
+     "offset": [
+      0,
+      -0.05,
+      0.75
+     ]
+    }
+   ],
+   "cameras": [
+    {
+     "name": "lab",
+     "label": "試験用カメラ（顔の rPPG）",
+     "mount": "eyes",
+     "offset": [
+      0,
+      -0.05,
+      0.75
+     ],
+     "hfov": 40,
+     "vfov": 30,
+     "range": 1.0,
+     "color": "#37c871"
+    }
+   ]
+  }
+ },
+ "package": {
+  "_source": "SAE J1100 の寸法の定義。代表値の範囲は Reed ら 2002（乗用車 5 台の H30 189〜326 mm）と、SAE J1100・J4004 に基づく人間工学の講義資料（A40 18〜26°、座面の角度 5〜15°、座面の幅 500〜525 mm）",
+  "H30": [
+   189,
+   326
+  ],
+  "A40": [
+   18,
+   26
+  ],
+  "cushion": [
+   5,
+   15
+  ]
+ }
+}

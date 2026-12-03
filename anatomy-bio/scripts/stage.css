@@ -1,0 +1,21 @@
+/* stage.css — 操作できる 3D・可視化のページに共通の決まり（visual-orchestrator の kit）。各テンプレートの <style> の最後に入れる。
+   ・触る的は 32px 以上（スマホでも押せる）  ・文字は 11px 以上  ・印刷では操作を隠して図と説明だけにする
+   ・資料に埋め込まれたとき（iframe）と、説明が長いときは、説明を畳んで図と操作を 1 画面に収める（stage.js） */
+.vk-ui button,.vk-ui select{min-height:32px}
+.vk-ui button{min-width:32px}
+.vk-ui input[type=range]{min-height:32px}
+.vk-ui small{font-size:11px}
+.vk-ui .zbar button,.vk-ui [class*="zbar"] button{min-width:32px;min-height:32px}
+.vk-cap{border-top:1px solid var(--line,var(--rule,#d5d9df))}
+.vk-cap>summary{cursor:pointer;list-style:none;padding:10px 18px;font-size:13px;font-weight:600;color:var(--sub,var(--muted,#5d6672));display:flex;gap:8px;align-items:center;min-height:36px}
+.vk-cap>summary::-webkit-details-marker{display:none}
+.vk-cap>summary::before{content:"▸";transition:transform .2s}
+.vk-cap[open]>summary::before{transform:rotate(90deg)}
+.vk-cap>summary:focus-visible{outline:2px solid var(--navy,#2f5d9b);outline-offset:-2px}
+.vk-cap>.cap,.vk-cap>.capt{border-top:0!important;padding-top:0!important}
+.vk-load{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--sub,var(--muted,#5d6672));background:color-mix(in srgb,var(--stage,#e9edf1) 80%,transparent);z-index:5;pointer-events:none}
+@media print{
+  .vk-ui .bar,.vk-ui .ctrl,.vk-ui .controls,.vk-ui [role=toolbar],.vk-ui .zbar,.vk-ui [class*="zbar"],.vk-ui .drag,.vk-ui .hint,.vk-ui .tour,.vk-ui button{display:none!important}
+  .vk-ui{background:#fff!important;padding:0!important}.vk-ui .card{border:0!important;box-shadow:none!important;max-width:none!important}
+  .vk-cap>.cap,.vk-cap>.capt{display:block!important}.vk-cap:not([open])>*:not(summary){display:block!important}
+}

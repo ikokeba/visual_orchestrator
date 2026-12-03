@@ -1,0 +1,18 @@
+{"name": "DiT", "title": "Diffusion Transformer (DiT)", "title_ja": "DiT（拡散トランスフォーマー）", "layers": [
+ {"id": "z", "type": "Input", "shape": [32, 32, 4], "label": "z_t", "label_ja": "ノイズを含む潜在 z_t", "data": {"kind": "patches", "gen": "noisy", "args": [32, 0.55], "grid": 8, "caption_ja": "潜在 z_t をパッチに分ける（例、画像で表示）", "caption": "Patchify the latent z_t (example)"}}, 
+ {"id": "pe", "type": "Embed", "shape": [256, 384], "label": "Patchify + pos", "label_ja": "パッチの埋め込み＋位置"}, 
+ {"id": "n1", "type": "Norm", "shape": [256, 384], "label": "adaLN", "label_ja": "adaLN"}, 
+ {"id": "at", "type": "Attention", "shape": [256, 384], "label": "Self-attention", "label_ja": "自己注意"}, 
+ {"id": "a1", "type": "Add", "shape": [256, 384], "label": "Add", "label_ja": "加算"}, 
+ {"id": "n2", "type": "Norm", "shape": [256, 384], "label": "adaLN", "label_ja": "adaLN"}, 
+ {"id": "f1", "type": "Linear", "shape": [256, 1536], "in": 384, "label": "MLP up", "label_ja": "MLP（広げる）"}, 
+ {"id": "f2", "type": "Linear", "shape": [256, 384], "in": 1536, "label": "MLP down", "label_ja": "MLP（戻す）"}, 
+ {"id": "a2", "type": "Add", "shape": [256, 384], "label": "Add", "label_ja": "加算"}, 
+ {"id": "nf", "type": "Norm", "shape": [256, 384], "label": "Final adaLN", "label_ja": "最後の adaLN"}, 
+ {"id": "li", "type": "Linear", "shape": [256, 32], "in": 384, "label": "Linear", "label_ja": "線形（パッチへ）"}, 
+ {"id": "eps", "type": "Output", "shape": [32, 32, 8], "label": "Unpatchify", "label_ja": "並べ戻す（ε と分散）", "data": {"kind": "image", "gen": "noise", "args": [32, 5], "caption_ja": "予測したノイズ ε（例）", "caption": "Predicted noise ε (example)"}}, 
+ {"id": "t", "type": "Input", "shape": [1], "level": -1, "label": "t", "label_ja": "時刻 t", "rank": 1, "visual_size": {"d": 0.7, "h": 0.7, "w": 2.6}}, 
+ {"id": "te", "type": "Embed", "shape": [384], "level": -1, "label": "Time emb.", "label_ja": "時刻の埋め込み", "rank": 2, "visual_size": {"d": 0.7, "h": 0.7, "w": 2.6}}, 
+ {"id": "y", "type": "Input", "shape": [1], "level": -1.45, "label": "y", "label_ja": "クラス y", "rank": 3, "visual_size": {"d": 0.7, "h": 0.7, "w": 2.6}}, 
+ {"id": "ye", "type": "Embed", "shape": [384], "level": -1.45, "label": "Class emb.", "label_ja": "クラスの埋め込み", "rank": 4, "visual_size": {"d": 0.7, "h": 0.7, "w": 2.6}}, 
+ {"id": "c", "type": "Add", "shape": [384], "level": -1, "label": "c", "label_ja": "条件 c", "rank": 5}], "connections": [{"from": "z", "to": "pe"}, {"from": "pe", "to": "n1"}, {"from": "n1", "to": "at"}, {"from": "at", "to": "a1"}, {"from": "a1", "to": "n2"}, {"from": "n2", "to": "f1"}, {"from": "f1", "to": "f2"}, {"from": "f2", "to": "a2"}, {"from": "a2", "to": "nf"}, {"from": "nf", "to": "li"}, {"from": "li", "to": "eps"}, {"from": "t", "to": "te"}, {"from": "y", "to": "ye"}, {"from": "te", "to": "c"}, {"from": "ye", "to": "c"}], "skips": [{"from": "pe", "to": "a1"}, {"from": "a1", "to": "a2"}], "conds": [{"from": "c", "to": "n1", "label_ja": "adaLN-Zero（スケール・シフト・ゲート）", "label": "adaLN-Zero"}, {"from": "c", "to": "n2", "label_ja": "adaLN-Zero（スケール・シフト・ゲート）", "label": "adaLN-Zero"}, {"from": "c", "to": "nf", "label_ja": "adaLN-Zero（スケール・シフト・ゲート）", "label": "adaLN-Zero"}], "loops": [{"from": "eps", "to": "z", "label_ja": "サンプリングで T 回くり返す", "label": "repeat T times"}], "groups": [{"label": "DiT block ×N", "ja": "DiT ブロック ×N（N = 12）", "members": ["n1", "at", "a1", "n2", "f1", "f2", "a2"]}], "process": {"kind": "steps", "frames": [{"gen": "noisy", "args": [24, 1.0, 3]}, {"gen": "noisy", "args": [24, 0.7, 3]}, {"gen": "noisy", "args": [24, 0.4, 3]}, {"gen": "noisy", "args": [24, 0, 3]}], "labels": ["t = T", "", "", "t = 0"], "caption_ja": "サンプリング（潜在を VAE で画像に戻したところ、例）", "caption": "Sampling, decoded by the VAE (example)"}}

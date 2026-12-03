@@ -1,0 +1,141 @@
+# kit/slides — 編集できる HTML スライド
+
+1 枚の HTML で、発表と PowerPoint 型の編集ができるスライドを作る部品。資料の作り方（聞き取り・下書き・了承）は motion-visual-handbook の手順に従い、出す形が「スライド」「両方」のときにここを使う。
+
+```
+ 原稿 slides.md ──md2deck.py──▶ deck.json ──build.py──▶ page.html（Artifact）
+                                                   └──▶ --standalone（そのまま開ける HTML）
+ page.html を開く ─▶ 発表（→ で進む・段階表示・一覧・ノート）
+                  └─ E ─▶ 編集（自由配置・吸着ガイド・取り消し・保存）─▶ HTML／JSON に保存
+```
+
+## ファイル
+
+| ファイル | 役目 |
+|---|---|
+| `deck.js` | 型（レイアウト・要素の既定値）、描画、文字の自動縮小、段階表示、発表、保存、印刷 |
+| `editor.js` | 編集（選択・移動・拡大縮小・回転・吸着・値のパネル・取り消し・整列・重ね順・文脈メニュー・帯・ノート） |
+| `deck.css` | 色と文字の変数（ライト／ダーク）、発表と編集の画面、印刷（1 枚 1 ページ） |
+| `make.py` | **組み立てはこれ 1 本**：md2deck → patterns → build → トーン → check を順に回し、注意をまとめて出す |
+| `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
+| `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
+| `build.py` | deck.json と図の登録（js）から HTML を組み立てる |
+| `check.mjs` | 全スライドを描いて、入りきらない文字・舞台の外・空の枠を数え、1 枚ずつ撮影する |
+| `figs_glyphs.js` | 概要の模式図（kit/glyphs.js）を図として登録する（`fig:mlp` など） |
+| `figs_biosig.js` | 生体信号の図（`ecg`・`ppg`・`rppg`・`pat`）。kit/biosig.js を使う。点（anchors）を返す図の書き方の見本 |
+| `examples/` | 見本の原稿（`sample.slides.md`）と挿絵（`illust/`：人体・手・車室・皮膚・モデル） |
+
+## 書き方の決まり（visual-orchestrator の references/writing.md）
+
+- 上の行は、そのページの**結論の 1 文**（キーメッセージ）。名詞だけの題にしない。2 行まで入る。
+- 本文は**絵で語る**。挿絵（`kit/illust.md`）・図・波形を主にし、文字は 1 枚 90 字まで。説明はノートへ。
+- 名札や注記は、配置と線で分からないときだけ。略語は初出で展開する。
+- `check.mjs` が textlint を回し、結論になっていない表題・多すぎる文字・展開のない略語を知らせる。
+
+## 作り方
+
+```bash
+python3 kit/slides/make.py slides.md --out page.html [--tone editorial] [--figs figs.js]   # 型・トーン・検査まで 1 本で。「注意・指摘」が 0 になるまで直す
+# Artifact に載せる：page.html を公開（capabilities: {downloads: true}。保存に使う）
+# 3D・動く図のページ（figs/…/index.html と data/…）は files で一緒に載せる
+```
+
+## 原稿の書き方（slides.md）
+
+```markdown
+---
+title: 脈波の到着時間から血圧を考える      ← 保存するファイル名の元にもなる
+footer: 生体センシング勉強会               ← 下の帯の文字
+file: pat-slides
+library: 運転席の乗員と DMS カメラ | figs/cabin/index.html   ← 編集画面の「3D ▾」の候補
+---
+# 脈波の到着時間から、\n血圧を考える        ← # は表紙（\n で改行）
+kicker: 生体センシング勉強会
+sub: 2026-11-23　k.a.
+Note: 発表者ノート（次のスライドまで）
+
+---
+## PAT は、心拍から脈波までの時間差        ← ## は表題
+<!-- fig: pat {"pat":220} -->              ← 図があれば「説明＋図」になる
+- 心電図の R 波から、指先の脈波が立ち上がるまでの時間
+  - 下の階層は行頭に空白 2 つ
+- 次の行 {step}                            ← 行末の {step} から、1 段ずつ出す
+```
+
+- レイアウトは中身から決まる（`#`→表紙、図あり→説明＋図、図だけ→大きな図、表だけ→表題だけ、`<!-- col -->` あり→左右 2 段、ほか→表題＋本文）。決めたいときは `<!-- layout: content -->`。
+- 図：`<!-- fig: 名前 {値} -->`（`VK.figs` に登録した SVG の図）、`<!-- embed: 場所 | 名前 -->`（anatomy・anatomy-bio・bio-micro・nn-arch・scene3d・diagram-design のページを iframe で）、`<!-- image: path.png | 代わりの文 -->`（handbook の図の撮影や静止画。ファイルを埋め込む）。
+- 表は Markdown の表。1 行目が見出しになる。
+
+## 絵で語る：挿絵・流れ・並べて比べる・結ぶ線
+
+```markdown
+## 脈が心臓から指先に届く時間 PAT（Pulse Arrival Time）は、血圧が高いほど短くなる
+<!-- image#body: illust/body.png | 胸の電極と指先のセンサー | 64,160,380,500 -->
+<!-- fig#pat: pat {"pat":220} | 500,180,716,440 -->
+<!-- link: body.e2 -> pat.ecg -->                 ← 電極から心電図へ線を引く（点は挿絵の anchors）
+<!-- link: body.clip -> pat.ppg | color=ok -->
+
+## 車内のカメラ映像から、4 段で血圧を推定する
+<!-- flow: step -->
+- カメラで顔を撮る | illust/cabin.png              ← scene3d の挿絵
+- 肌の色の変化から脈をとる | illust/face.jpg       ← bio-micro の挿絵
+- 脈の波形から時間差と形を読む | fig:rppg {"beats":2}
+- 学習したモデルが血圧を出す | fig:cnn {"labels":"none"}  ← 概要なので模式図（内部構造なら nn-arch の挿絵）
+
+<!-- cards -->                                     ← 矢印なしで並べて比べる
+- 見出し | 挿絵 | 一言
+```
+
+- 結ぶ線（`link`）は要素の点どうしをつなぐ。編集画面で絵や図を動かすと、線もついてくる。
+- 挿絵は `kit/illust.md` の型で作る。出典（`<名前>.credits.txt`）は下の帯に自動で出る。
+
+## 図をスライドに入れる 3 つの道
+
+| 道 | 向く図 | 書き方 |
+|---|---|---|
+| `fig` | 段階で出したい図、値を編集画面で直したい図 | `figs.js` に `VK.figs.名前={label,w,h,params,labels,render(p){return '<svg…'}}`。`class="step"` の部分は → で 1 段ずつ出る |
+| `embed` | 回せる 3D・動く図（anatomy・nn-arch・scene3d など） | 各スキルで作ったページを `figs/名前/index.html` に置く。編集中は枠ごと動き、「3D を操作する」で中を回せる |
+| `image` | handbook の figkit の図、論文用の静止画 | 撮影した PNG（`verify.js` の撮影、`kit/still.js`） |
+
+資料（handbook）と両方を作るときは、同じ図を使い回す：外部のページは同じ HTML を embed に、figkit の図は撮影を image に。
+
+## データの形（deck.json）
+
+```json
+{"title":"…","footer":"…","file":"…","library":[{"title":"…","src":"…"}],"assets":{"a…":"data:image/…"},
+ "slides":[{"id":"…","layout":"figtext","notes":"…","els":[
+   {"id":"…","type":"box","ph":"title","x":64,"y":44,"w":1152,"h":76,"rot":0,"text":"…","size":"h","color":"fg","bold":true,"list":false,"shape":"none","fill":"none","stroke":"none","step":0},
+   {"type":"line","stroke":"fg","sw":3,"arrow":"end","dash":false},
+   {"type":"image","asset":"a…","fit":"contain","alt":"…"},
+   {"type":"fig","name":"pat","params":{"pat":220}},
+   {"type":"embed","src":"figs/cabin/index.html","title":"…","poster":""},
+   {"type":"table","rows":[["見出し","…"],["…","…"]],"size":"small"},
+   {"type":"ph","ph":"figure","hint":"…"}]}]}
+```
+
+- 座標は舞台 1280×720 の px。回転は中心まわりの度。大きさは幅と高さを書き換える（文字と線がゆがまない）。
+- 文字の大きさ（`size`）は段階から選ぶ：表題 56・見出し 36・大きめ 30・本文 26・小さめ 20・注記 16。入りきらないときは、元の大きさを保ったまま倍率で縮める（最小 16px）。それでも入らないと、編集画面と `check.mjs` で知らせる。
+- 色（`color`・`fill`・`stroke`）はトークン：`fg mute acc acc2 warn ok surface acc-weak line bg none`。ダークモードでは同じトークンが暗い色に替わる。
+- `step` は発表のときに出る順（0 は最初から）。図の中の `.step` は、その図が出たあとに 1 段ずつ出る。
+
+## 編集の決まり（調査に基づく）
+
+- **正のデータは JSON**。DOM は描画した結果で、保存では JSON を HTML に埋め込む（`<script type="application/json" id="vk-deck">`）。
+- **取り消し**：変更はすべて `begin → 何度でも描き直す → commit` を通し、ドラッグ 1 回・入力欄の 1 回の確定・文字の編集 1 回を 1 手にまとめる。矢印の連打は 0.6 秒以内なら 1 手。Esc でドラッグを取り消す。
+- **キーは PowerPoint に合わせる**：Alt＝吸着の一時解除、Ctrl＝中心から大きさを変える・ドラッグで複製、Shift＝比率固定・15° 刻み・縦横だけに動かす、矢印 8px・Ctrl+矢印 1px、Alt+←→ で 15° 回す、Ctrl+[ ] で重ね順、Ctrl+M で新しいスライド、F5 で発表。? で一覧を出す（Figma との違いも書いてある）。
+- **吸着とガイド**：ほかの要素の端と中心、舞台の中心、安全域（左右 48px・上下 40px）にそろうと線が出る。しきい値は画面上の 6px。
+- **文字の編集**：選んだだけでは文字は編集できない（ドラッグと文字の選択がぶつからない）。ダブルクリック・Enter・F2 で入り、Esc で抜ける。日本語の変換中の Enter と Esc は編集の操作に使わない（変換の確定の直後 80ms も無視。Safari の順序の違いへの対策）。貼り付けは文字だけ。
+- **3D の枠**：編集中は iframe に触らせず、枠ごと動かす。「3D を操作する」かダブルクリックで中を回せる。
+- **ドラッグしない操作の代わり**：位置・大きさ・回転は右のパネルに数字で入れられ、スライドの並べ替えは帯で Ctrl+↑↓ や右クリックのメニューでもできる（WCAG 2.5.7）。Tab で要素を順に選べる。
+- **誤りを防ぐ**：安全域の枠、はみ出しと入りきらない文字の印、削除は確認せずに取り消せるようにする。
+
+## 書き出し
+
+- **HTML**：編集画面の「保存 ▾」か Ctrl+S。開けばそのまま発表・編集できる。Artifact の中では、ブラウザの保存の確認が出る（`downloads` の機能を宣言しておく）。
+- **JSON**：データだけ。Claude に渡して直してもらうとき、版を管理するときに使う。
+- **PDF**：保存した HTML をブラウザで開き、印刷で「PDF に保存」。1 枚 1 ページ（16:9）で、段階表示の要素もすべて出る。Artifact の中からは印刷の画面を開けない。
+- 3D・動く図（iframe）は PDF には写らない。必要なら `poster`（静止画）を入れる。
+
+## まだ無いもの
+
+グループ化、ロック、画像（PNG）の書き出し、発表者用の別窓、自動で並べる枠。

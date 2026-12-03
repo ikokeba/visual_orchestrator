@@ -1,0 +1,34 @@
+{
+ "title":"脈波の到着時間から血圧を考える",
+ "file":"pat-slides",
+ "footer":"生体センシング勉強会",
+ "library":[{"title":"運転席の乗員と DMS カメラ","src":"figs/cabin/index.html"}],
+ "slides":[
+  {"layout":"title","notes":"今日の話の目的：PAT の考え方と、車室内で測るときの配置を共有する。","els":[
+   {"type":"box","ph":"kicker","x":96,"y":196,"w":1000,"h":44,"size":"small","color":"acc","bold":true,"text":"生体センシング勉強会"},
+   {"type":"box","ph":"title","x":96,"y":244,"w":1088,"h":180,"size":"title","bold":true,"valign":"bottom","text":"脈波の到着時間から、\n血圧を考える"},
+   {"type":"box","ph":"sub","x":96,"y":448,"w":1088,"h":96,"size":"body","color":"mute","text":"スライド編集の見本　2026-11-23"}]},
+  {"layout":"figtext","notes":"→ で、R 波、脈波の立ち上がり、時間差の順に出る。","els":[
+   {"type":"box","ph":"title","x":64,"y":44,"w":1152,"h":76,"size":"h","bold":true,"valign":"middle","text":"PAT は、心拍から脈波までの時間差"},
+   {"type":"box","ph":"body","x":64,"y":148,"w":440,"h":500,"size":"body","list":true,"text":"心電図の R 波から、指先の脈波が立ち上がるまでの時間\n血管が硬く、血圧が高いほど短くなる傾向がある\n  個人差が大きいので校正が要る"},
+   {"type":"fig","ph":"figure","name":"pat","params":{"pat":220},"x":536,"y":168,"w":680,"h":427}]},
+  {"layout":"figtext","notes":"3D はドラッグで回せる。編集中は「3D を操作する」で回す。","els":[
+   {"type":"box","ph":"title","x":64,"y":44,"w":1152,"h":76,"size":"h","bold":true,"valign":"middle","text":"運転席の乗員とカメラの位置"},
+   {"type":"box","ph":"body","x":64,"y":148,"w":440,"h":500,"size":"body","list":true,"text":"カメラは運転席の正面、ハンドルの奥に置く\n顔が画角の中央に入る高さにする"},
+   {"type":"embed","ph":"figure","src":"figs/cabin/index.html","title":"運転席の乗員と DMS カメラの 3D 図","x":536,"y":148,"w":680,"h":500}]},
+  {"layout":"titleonly","els":[
+   {"type":"box","ph":"title","x":64,"y":44,"w":1152,"h":76,"size":"h","bold":true,"valign":"middle","text":"計測方式の違い"},
+   {"type":"table","x":64,"y":160,"w":1152,"h":300,"size":"small","rows":[["方式","必要なもの","得意なこと","注意点"],["接触 PPG","指先のセンサー","脈波の形が安定する","接触が必要"],["rPPG（顔）","カメラ","非接触で測れる","照明と動きの影響を受ける"],["PAT","心電図と PPG","血圧に関わる時間差を取れる","個人ごとの校正が要る"]]},
+   {"type":"box","shape":"round","fill":"acc-weak","stroke":"none","x":64,"y":500,"w":1152,"h":96,"size":"small","valign":"middle","text":"車室内では、接触なしで測れる rPPG を主に使い、PAT は校正のときに併用する案を考えている"}]},
+  {"layout":"titleonly","notes":"→ で 1 段ずつ出る。図形は自由に動かせる。","els":[
+   {"type":"box","ph":"title","x":64,"y":44,"w":1152,"h":76,"size":"h","bold":true,"valign":"middle","text":"推定の流れ"},
+   {"type":"box","shape":"round","fill":"surface","stroke":"line","sw":2,"x":64,"y":300,"w":220,"h":120,"size":"small","align":"center","valign":"middle","bold":true,"text":"カメラの映像","step":1},
+   {"type":"line","x":296,"y":348,"w":72,"h":24,"stroke":"mute","sw":3,"arrow":"end","step":2},
+   {"type":"box","shape":"round","fill":"surface","stroke":"line","sw":2,"x":380,"y":300,"w":220,"h":120,"size":"small","align":"center","valign":"middle","bold":true,"text":"顔の rPPG","step":2},
+   {"type":"line","x":612,"y":348,"w":72,"h":24,"stroke":"mute","sw":3,"arrow":"end","step":3},
+   {"type":"box","shape":"round","fill":"surface","stroke":"line","sw":2,"x":696,"y":300,"w":220,"h":120,"size":"small","align":"center","valign":"middle","bold":true,"text":"時間差と\n波形の特徴","step":3},
+   {"type":"line","x":928,"y":348,"w":72,"h":24,"stroke":"acc","sw":3,"arrow":"end","step":4},
+   {"type":"box","shape":"round","fill":"acc","stroke":"none","x":1012,"y":300,"w":204,"h":120,"size":"small","color":"bg","align":"center","valign":"middle","bold":true,"text":"血圧の推定","step":4},
+   {"type":"box","x":64,"y":470,"w":1152,"h":60,"size":"small","color":"mute","text":"各段の中身は、次のスライドから順に説明する","step":4}]}
+ ]
+}

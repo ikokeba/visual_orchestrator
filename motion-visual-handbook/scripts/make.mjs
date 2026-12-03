@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+/* make.mjs — 資料を 1 コマンドで組み立てて検査する（motion-visual-handbook）
+ *
+ *   node scripts/make.mjs [作業フォルダ=.] [--draft] [--no-verify] [--no-shot]
+ *
+ * 作業フォルダの handbook.json を読み、次を順に実行する。
+ *   1. データの差し込み   figs_src（図の登録）の __DATA__ を data（JSON）で置き換え、figs.js を作る（figs_src が無ければ figs をそのまま使う）
+ *   2. 組み立て           build.mjs（本文・図・外部の図・数式）
+ *   3. 検査               verify.js（3 つの画面幅。問題があれば一覧を出して終了コード 1）
+ *   4. 一覧の画像         contact_sheet.py（python3 と Pillow があるとき）
+ *
+ * handbook.json の例：
+ *   { "md": "source.md", "figs_src": "figs_src.js", "data": "data.json", "figs": "figs.js",
+ *     "out": "page.html", "ext": ["ext-body.html", "ext-dd1-1.html"], "shots": "shots",
+ *     "widths": "1920x1080,1366x768,390x844" }
+ *   md と out 以外は省ける。handbook.json が無ければ、source.md・figs.js・page.html・ext-*.html を探して使う。
+ *
+ * --draft      試しの組み立て。台帳（feedback/docs.json）に登録せず、検査の撮影もしない
+ * --no-verify  検査を飛ばす
+ * --no-shot    検査はするが、図を撮影しない（速い）
+ */
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const argv = process.argv.slice(2), dir = resolve(argv.find((a) => !a.startsWith("--")) || ".");
+const draft = argv.includes("--draft"), noVerify = argv.includes("--no-verify"), noShot = argv.includes("--no-shot") || draft;
+const cfgPath = join(dir, "handbook.json");
+const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
+const md = cfg.md || "source.md", out = cfg.out || "page.html", figs = cfg.figs || "figs.js";
+const ext = cfg.ext || readdirSync(dir).filter((f) => /^ext-.*\.html$/.test(f)).sort();
+if (!existsSync(join(dir, md))) { console.error(`本文が無い：${join(dir, md)}（handbook.json の md で指定する）`); process.exit(2); }
+const run = (cmd, args, opt = {}) => { const r = spawnSync(cmd, args, { cwd: dir, stdio: "inherit", ...opt }); return r.status ?? 1; };
+const step = (n, s) => console.log(`\n── ${n}. ${s}`);
+
+// 1. データの差し込み
+if (cfg.figs_src) {
+  step(1, `データの差し込み（${cfg.figs_src} → ${figs}）`);
+  let src = readFileSync(join(dir, cfg.figs_src), "utf8");
+  if (cfg.data) { if (!src.includes("__DATA__")) { console.error(`${cfg.figs_src} に __DATA__ が無い`); process.exit(2); } src = src.replace("__DATA__", () => readFileSync(join(dir, cfg.data), "utf8").trim()); }
+  writeFileSync(join(dir, figs), src);
+  const chk = spawnSync(process.execPath, ["--check", join(dir, figs)], { encoding: "utf8" });
+  if (chk.status) { console.error(chk.stderr); process.exit(2); }
+} else step(1, "データの差し込みは無し（figs_src の指定なし）");
+
+// 2. 組み立て
+step(2, "組み立て");
+const bargs = [join(HERE, "build.mjs"), "--md", md, "--out", out];
+if (existsSync(join(dir, figs))) bargs.push("--figs", figs);
+if (ext.length) bargs.push("--ext", ...ext);
+if (draft) bargs.push("--no-register");
+if (run(process.execPath, bargs)) process.exit(2);
+
+// 2b. 文章の検査（visual-orchestrator の kit/textlint.mjs。略語の初出・強い言葉・説明の説明。止めずに知らせる）
+{ const tl = [join(HERE, "../../visual-orchestrator/kit/textlint.mjs"), join(HERE, "textlint.mjs")].find(existsSync);
+  if (tl) { step("2b", "文章の検査（textlint）"); run(process.execPath, [tl, md]); } }
+
+// 3. 検査
+if (noVerify) { console.log("\n検査は飛ばした（--no-verify）"); process.exit(0); }
+step(3, "検査（3 つの画面幅）");
+const shots = cfg.shots || "shots", vargs = [join(HERE, "verify.js"), out, shots];
+if (cfg.widths) vargs.push("--widths", cfg.widths);
+if (noShot) vargs.push("--no-shot");
+const bad = run(process.execPath, vargs);
+if (bad === 2) process.exit(2);
+
+// 4. 一覧の画像
+if (!noShot) { step(4, "一覧の画像"); run("python3", [join(HERE, "contact_sheet.py"), shots], { stdio: ["ignore", "inherit", "ignore"] }); }
+console.log(bad ? "\n検査で問題が見つかった。直してからもう一度 make する（確かめ済みの指摘は、図に verifyOk を書く）。" : "\n組み立てと検査が済んだ。");
+process.exit(bad ? 1 : 0);

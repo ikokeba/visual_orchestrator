@@ -1,0 +1,76 @@
+<!-- 元：/mnt/project-files/famous-papers/report/ai/section.html（2026-12-03 に写した切り出し。元が正。） -->
+<article class="paper" id="k7">
+<header>
+<h2>注意がすべて（Attention Is All You Need）</h2>
+<p class="meta">Vaswani A, Shazeer N, Parmar N, Uszkoreit J, Jones L, Gomez AN, Kaiser Ł, Polosukhin I（2017）／ 機械学習・AI</p>
+</header>
+
+<figure>
+<div class="fimg"><img src="img/k7_s1.png" alt="入力の語の列（色つきのブロック）が、6 枚の板を重ねたエンコーダーとデコーダーを通り、出力の語の列になる。橙の弧は語どうしを見比べる注意で、エンコーダーからデコーダーへの弧が交差注意" width="1600" height="709"></div>
+<figcaption>Transformer を nn-arch（3D）で作った図。エンコーダーとデコーダーは 6 枚の板の重ね（×6）で、橙の弧は注意（自己注意と交差注意）を表す模式です。色つきのブロックは語の例で、特定の文ではありません。</figcaption>
+</figure>
+<p>違う言葉を話す 2 人の間で、機械が通訳できるようになりました。文を別の言葉に直すには、文の中のどの語が、相手の言葉のどの語に当たるかを見つける必要があります。この論文の Transformer（トランスフォーマー）は、語どうしを一度に見比べる「注意」だけで組み立てた仕組みで、いまの対話型 AI の元になりました。</p>
+
+<h3>何が困っていて、どう考えたか</h3>
+<figure>
+<div class="fimg"><img src="img/k7_fa.png" alt="A は語を 1 つずつ順に処理する RNN、B はある語から全部の語へ注意の線を引く自己注意" width="1600" height="859"></div>
+<figcaption>図 19　順に読む RNN と全部を一度に見る自己注意（自作の概念図、\(n = 6\) 語の模式）</figcaption>
+</figure>
+<p>当時の翻訳の主流は、RNN（再帰型ニューラルネットワーク）や LSTM で語を 1 つずつ順に読み、前の語までの情報を次へ渡す方式でした。前の計算が終わらないと次へ進めず、長い文では最初と最後の語の関係が何段もの計算を通るうちに薄れます。論文は、各語が文中の全部の語を見比べて必要な情報を集める「自己注意」だけで層を作り、順に読む仕組みを取り去りました。どの 2 語の間も 1 回の計算でつながり、全部の位置を同時に計算できます。</p>
+
+<h3>方法の要点</h3>
+\[ \mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left( \frac{Q K^{\top}}{\sqrt{d_k}} \right) V \]
+<dl class="sym">
+<dt>\(Q\)</dt><dd>クエリ（問い）。各語のベクトルに重み行列を掛けて作る</dd>
+<dt>\(K\)</dt><dd>キー（鍵）。同じく別の重み行列で作る。\(Q\) との内積が「どれだけ見たいか」の点数</dd>
+<dt>\(V\)</dt><dd>バリュー（中身）。重みで足し合わせる対象</dd>
+<dt>\(d_k\)</dt><dd>\(Q\)・\(K\) の次元。大きいと内積が大きくなり softmax の勾配が極端に小さくなるため、\(\sqrt{d_k}\) で割る</dd>
+<dt>\(\mathrm{softmax}\)</dt><dd>行ごとに足して 1 になる重みにする</dd>
+</dl>
+<p>論文の基本の構成は、この注意を 8 つ並べ（マルチヘッド、\(d_k = 64\)）、全体の幅 \(d_{\mathrm{model}} = 512\) の層を 6 段重ねたものです。図 20 の再現は、埋め込み 32 次元に正弦波の位置の符号を足し、自己注意 1 層・1 ヘッド・パラメータ 8,992 個に縮めた小さなモデルで、長さ 8 の数字列を逆順にする作業を学ばせています。</p>
+<figure>
+<div class="fimg"><img src="img/k7_fb.png" alt="Q と K の転置の積を √d_k で割り、行ごとに softmax をとった重みで V を足し合わせる流れ。学習後の実際の値" width="1600" height="664"></div>
+<figcaption>図 20　スケールド・ドット積注意の計算の流れ（自作の再現。jax 0.12.1、種 10、入力 3 1 4 1 5 9 2 6、Q・K・V は最初の数次元だけを表示）</figcaption>
+</figure>
+
+<h3>自分で動かす</h3>
+<div class="sim" id="k7-sim">
+<p class="cap">図 21 B と同じ学習済みモデル（種 10）の注意の重みを、数通りの入力列で見られます。重みは make_figs.py の学習から書き出した値です。</p>
+<div class="row" role="group" aria-label="入力の数字列を選ぶ" id="k7-seqs"></div>
+<div class="row">
+<label><input type="checkbox" id="k7-pe" checked aria-label="位置の符号を足したモデルを使う"> 位置の符号を足したモデル</label>
+<label><input type="checkbox" id="k7-avg" aria-label="テスト 2,000 列の平均の重みを表示する"> テスト 2,000 列の平均を表示</label>
+</div>
+<svg id="k7-svg" viewBox="0 0 360 372" role="group" aria-label="注意の重みの行列。行は出力の位置、列は入力の位置"></svg>
+<div class="out" aria-live="polite">
+<div>出力<br><b id="k7-pred">–</b></div>
+<div>正解（逆順）と一致<br><b id="k7-match">–</b></div>
+<div>鏡の位置（\(9-i\) 番目）にかかる重みの平均<br><b id="k7-anti">–</b></div>
+<div id="k7-sel-box">見ている行<br><b id="k7-sel">–</b></div>
+</div>
+<p class="hint">何を見るか：出力の行にカーソルを合わせる（またはタップ・矢印キー）と、その出力が見に行く入力の位置が光ります。符号ありのモデルは右上から左下の斜め線に集まり、符号なしは並び順を区別できず散らばります。</p>
+</div>
+
+<h3>再現の結果</h3>
+<figure>
+<div class="fimg"><img src="img/k7_fc.png" alt="A は学習の歩数ごとのテスト正解率（位置の符号あり・なし）、B は学習後の注意の重みの行列" width="1600" height="735"></div>
+<figcaption>図 21　自己注意 1 層の数字列の反転の学習と注意の重み（自作の再現。自己注意 1 層・8,992 個、テスト 2,000 列、3 回（種 10〜12）の平均 ± SD、長さ 8 の反転・1,500 歩）</figcaption>
+</figure>
+<ul class="read">
+<li>位置の符号ありは 1,500 歩でテスト正解率 100.00±0.00 %。約 200 歩でほぼ 100 % に達する。</li>
+<li>符号なしは 31.91±0.06 % で止まる。自己注意は語の並び順を区別できないため。</li>
+<li>出力の位置 \(i\) は入力の \(9-i\) 番目を見る。テスト 2,000 列での鏡の位置にかかる重みの平均は 0.659（図 21 B の列 3 1 4 1 5 9 2 6 では 0.668）。</li>
+</ul>
+<p>論文の本物の翻訳では、大きいモデルが WMT 2014 の英語→ドイツ語で BLEU（機械翻訳の評価値）28.4、英語→フランス語で 41.8（単一モデル）を出し、学習は NVIDIA P100 GPU 8 台で 3.5 日でした（arXiv v7 本文で確認）。再現はこの翻訳とは別の、数字列の反転という小さな作業です。</p>
+
+<h3>何が変わったか・限界</h3>
+<ul class="limits">
+<li><b class="done">済</b><span>英独の BLEU 28.4 を 3.5 日の学習で出した</span></li>
+<li><b class="done">済</b><span>文章・画像の AI の共通の部品になった（BERT、GPT、ViT など）</span></li>
+<li><b class="todo">未</b><span>注意の計算と記憶が文の長さの 2 乗で増え、長文は重い（疎な注意・線形の注意・FlashAttention などが後に出た）</span></li>
+<li><b class="todo">未</b><span>この再現は 1 層・1 ヘッドの小さな例で、論文の 6 段・8 ヘッドの翻訳モデルではない</span></li>
+</ul>
+
+<h3>文献</h3>
+<p class="bib">Vaswani A, Shazeer N, Parmar N, Uszkoreit J, Jones L, Gomez AN, Kaiser Ł, Polosukhin I. Attention is all you need. <i>Advances in Neural Information Processing Systems</i> 30 (NIPS 2017). 2017:5998–6008. arXiv:1706.03762</p>
+</article>

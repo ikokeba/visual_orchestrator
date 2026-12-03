@@ -1,0 +1,363 @@
+<title>組織の光</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* 1枚のカード：見出しと操作 → 断面（左右に名札の列）＋モニターと読み値 → 吸収のグラフ → ツアーの帯 → 説明 */
+:root{
+  --bg:#eef0f2; --card:#fbfbfa; --stage:#e9edf0; --ink:#1f2328; --sub:#626a73; --line:#d6dbe0; --accent:#b8322c; --lit:#d9472f; --tag:#ffffff;
+  --cR:#d24a3c; --cG:#2f9e5b; --cB:#3c78d8; --cIR:#7a4fb8; --cRed:#e0453a;
+  --epi:#d9b48f; --pap:#f2c7bd; --ret:#f6d9cf; --fat:#f6e7b8; --mus:#e7a59a; --bone:#f1ead8; --nail:#efe6e0; --art:#c7363a; --vein:#3b6cc0; --air:#e9edf0;
+  --font-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141618;--card:#1d2023;--stage:#23272b;--ink:#e9ecef;--sub:#a1a9b1;--line:#363b40;--accent:#ee7a70;--lit:#ff7a5c;--tag:#262a2e;--air:#23272b;--cB:#6b9cf0;--cIR:#a77ee6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141618;--card:#1d2023;--stage:#23272b;--ink:#e9ecef;--sub:#a1a9b1;--line:#363b40;--accent:#ee7a70;--lit:#ff7a5c;--tag:#262a2e;--air:#23272b;--cB:#6b9cf0;--cIR:#a77ee6;color-scheme:dark}
+.plate{--epi:#efe0cf;--pap:#fbeae5;--ret:#fdf3ef;--fat:#fdf7e3;--mus:#f5d9d3;--bone:#faf7ee;--nail:#f7f2ee;--air:#ffffff}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.7;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.card{max-width:1600px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;display:grid;overflow:hidden}
+.card>*{min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between;padding:16px 18px 12px}
+.head h1{margin:0;font-size:19px;font-weight:700;text-wrap:balance}
+.hint{margin:2px 0 0;color:var(--sub);font-size:13px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-top:1px solid var(--line)}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage)}
+.stage.plate{background:#ffffff}
+#sv{display:block;width:100%;height:auto;position:relative}
+#gl{position:absolute;top:0;left:0;width:100%;aspect-ratio:960/600;display:none}#gl canvas{display:block}
+.stage.d3{background:#020812}.stage.d3 #gl{display:block}.stage.d3 #sv{pointer-events:none}.stage.d3 #sv .tag{pointer-events:auto}
+.stage.d3{--tag:rgba(14,20,28,.82);--ink:#e8eef5;--line:#2f3a46;--sub:#8b98a8;--lit:#ffb25c}
+.stage.d3.plate{background:#ffffff;--tag:rgba(255,255,255,.92);--ink:#1f2328;--line:#d6dbe0;--sub:#626a73;--lit:#b8322c}.stage.d3.plate::after{display:none}
+.stage.d3.plate .leg3d{background:rgba(255,255,255,.9);color:#1f2328;border-color:#d6dbe0}.stage.d3.plate .leg3d th,.stage.d3.plate .leg3d .lt,.stage.d3.plate .leg3d .lt2{color:#626a73}
+.stage.d3::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55));z-index:1}.stage.d3 #sv{z-index:2}.zbar{position:absolute;right:8px;top:8px;z-index:4;display:flex;gap:4px}.zbar button{padding:2px 8px;font-size:12px;background:color-mix(in srgb,var(--card) 85%,transparent)}
+.zbar.z3{display:none;top:auto;bottom:34px}.stage.d3 .zbar.z3{display:flex}.stage.d3 .zbar.z3 button{background:rgba(14,20,28,.8);color:#e8eef5;border-color:#2f3a46}.stage.d3.plate .zbar.z3 button{background:#fff;color:#1f2328;border-color:#d6dbe0}
+.hbzw,.specw,.mini{position:relative}.mini .zbar{top:28px;right:16px}
+.stage .drag{z-index:3}
+.stage .drag{position:absolute;right:12px;bottom:10px;font-size:12px;color:#8b98a8;display:none}.stage.d3 .drag{display:block}
+#sv .tag{cursor:pointer}
+.side{border-left:1px solid var(--line);display:grid;align-content:start}
+@media (max-width:900px){.side{border-left:0;border-top:1px solid var(--line)}}
+.mon{background:#08120f;margin:12px 12px 6px;border-radius:8px;padding:8px 8px 4px}
+.mon svg{display:block;width:100%;height:auto}
+.dial{display:grid;gap:2px;padding:4px 16px 6px}
+.dial label{font-size:12px;color:var(--sub);display:flex;justify-content:space-between}
+.dial label b{font-family:var(--font-mono);font-weight:500;color:var(--ink)}
+.dial input{width:100%;accent-color:var(--accent)}
+.read{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.read div{padding:8px 14px;border-bottom:1px solid var(--line);display:grid}
+.read div:nth-child(odd){border-right:1px solid var(--line)}
+.read span{font-size:12px;color:var(--sub)}
+.read b{font-family:var(--font-mono);font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}
+.read small{font-family:var(--font-body);font-size:12px;color:var(--sub);font-weight:400;margin-left:4px}
+.mini{padding:8px 12px 10px}.mini .ft{font-size:12px;color:var(--sub);margin:0 4px 4px}
+.mini svg{display:block;width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.leg3d{position:absolute;left:12px;bottom:10px;z-index:3;pointer-events:none;color:#c9d3df;font-size:11px;line-height:1.35;background:rgba(6,12,20,.72);border:1px solid #243041;border-radius:8px;padding:6px 9px}
+.leg3d:empty{display:none}.leg3d .lt{color:#8b98a8;margin-bottom:3px}.leg3d .lt2{color:#8b98a8;margin-top:3px}
+.leg3d table{border-collapse:collapse;font-family:var(--font-mono)}.leg3d th{font-weight:500;color:#9fb0c3;padding:0 6px;font-family:var(--font-body);white-space:nowrap}.leg3d td{padding:0 6px;text-align:center}.leg3d td:first-child{text-align:left;font-family:var(--font-body);white-space:nowrap}
+.leg3d i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:0}
+@media (max-width:640px){.leg3d{position:static;margin:0;border-radius:0;border:0;border-top:1px solid #243041}.stage.d3{display:flex;flex-direction:column}}
+.hbz{border-top:1px solid var(--line);padding:10px 18px 12px}.hbz .ft{font-size:12px;color:var(--sub);margin:0 0 6px}
+#hbz{display:block;width:100%;height:auto;border-radius:10px}
+@media (max-width:640px){.hbzw{overflow-x:auto}#hbz{min-width:960px}}
+.spec{border-top:1px solid var(--line);padding:10px 18px 12px}
+.spec .ft{font-size:12px;color:var(--sub);margin:0 0 4px}
+#spec{display:block;width:100%;height:auto}
+@media (max-width:640px){.specw{overflow-x:auto}#spec{min-width:960px}}
+.tour[hidden]{display:none}
+.tour{border-top:1px solid var(--line);padding:10px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tour p{margin:0;flex:1 1 320px;font-size:14px}
+.tour .n{font-family:var(--font-mono);font-size:12px;color:var(--sub)}
+.list{display:none;border-top:1px solid var(--line);padding:8px 18px;font-size:13px}
+.list ol{margin:0;padding-left:1.2em}
+@media (max-width:640px){.list.on{display:block}}
+.cap{padding:12px 18px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);display:grid;gap:6px}
+.cap p{margin:0;max-width:90ch}
+[data-mode="finger"] .only-face,[data-mode="face"] .only-finger,[data-mode="wrist"] .only-face,[data-mode="wrist"] .only-finger,[data-mode="finger"] .only-wrist,[data-mode="face"] .only-wrist{display:none}
+@media (max-width:700px){.hbzw,.specw{overflow-x:auto}.hbzw svg,.specw svg{min-width:900px}}   /* 狭い画面では実寸で置き、横スクロールで読む */
+</style>
+
+<article class="card" id="card" data-mode="finger" aria-labelledby="t">
+  <div class="head">
+    <div>
+      <h1 id="t">光で血の脈を読む：指先の SpO2 と顔の rPPG</h1>
+      <p class="hint">光の粒は計算で求めた通り道の一部。つまみを動かすと、吸収の計算がその場でやり直される。</p>
+    </div>
+    <div class="ctl">
+      <span class="seg" role="group" aria-label="題材"><button type="button" data-mode="finger" aria-pressed="true">指先の SpO2</button><button type="button" data-mode="wrist" aria-pressed="false">手首の PPG</button><button type="button" data-mode="face" aria-pressed="false">顔の rPPG</button></span>
+      <span class="seg" role="group" aria-label="見た目"><button type="button" data-look="screen" aria-pressed="true">画面用</button><button type="button" data-look="plate" aria-pressed="false">図版用</button></span>
+      <button type="button" id="notes" aria-pressed="true">注記</button>
+      <button type="button" id="play" aria-pressed="true">一時停止</button>
+      <button type="button" id="tourBtn">解説を見る</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="stage" id="stage"><div id="gl"></div><div id="leg3d" class="leg3d"></div><span class="drag">ドラッグで回る・右ドラッグで移動・ホイールかピンチで拡大</span><div class="zbar z3"><button type="button" id="z3in" aria-label="拡大">＋</button><button type="button" id="z3out" aria-label="縮小">−</button><button type="button" id="z3r" aria-label="元の見え方に戻す">戻す</button><button type="button" id="dof" aria-pressed="true" title="ピントの外をぼかす">ぼかし</button></div><svg id="sv" viewBox="0 0 960 600" role="img" aria-label="組織の断面と光の通り道"></svg></div>
+    <aside class="side" aria-label="波形と読み値">
+      <div class="mon"><svg id="mon" viewBox="0 0 280 200" role="img" aria-label="光の強さの波形"></svg></div>
+      <div class="dial only-finger"><label for="sa">動脈血の SpO2<b id="saV">97 %</b></label><input id="sa" type="range" min="70" max="100" step="1" value="97"></div>
+      <div class="dial only-finger"><label for="pf">脈の強さ（血流）<b id="pfV">1.0 倍</b></label><input id="pf" type="range" min="0.3" max="2" step="0.1" value="1"></div>
+      <div class="dial only-wrist"><label for="rho">LED と受光部の間隔<b id="rhoV">2.0 mm</b></label><input id="rho" type="range" min="1" max="4" step="0.5" value="2"></div>
+      <div class="dial only-wrist"><label for="melW">肌の色（メラニン）<b id="melWV">明るい</b></label><input id="melW" type="range" min="0" max="2" step="1" value="0"></div>
+      <div class="dial only-face"><label for="mel">肌の色（メラニン）<b id="melV">明るい</b></label><input id="mel" type="range" min="0" max="2" step="1" value="0"></div>
+      <div class="dial only-face"><label for="mv">体の動きと照明のゆれ<b id="mvV">少し</b></label><input id="mv" type="range" min="0" max="2" step="1" value="1"></div>
+      <div class="read only-finger">
+        <div><span>AC/DC 赤 660 nm</span><b id="rRed">—<small>%</small></b></div>
+        <div><span>AC/DC 赤外 940 nm</span><b id="rIr">—<small>%</small></b></div>
+        <div><span>比の比 R</span><b id="rR">—</b></div>
+        <div><span>SpO2 の推定（この模型の校正）</span><b id="rS">—<small>%</small></b></div>
+        <div><span>経験式 110−25R なら</span><b id="rE">—<small>%</small></b></div><div><span>心拍数</span><b id="rHR">70<small>/分</small></b></div>
+      </div>
+      <div class="read only-wrist">
+        <div><span>AC/DC 緑 530 nm</span><b id="wG">—<small>%</small></b></div>
+        <div><span>AC/DC 赤 650 nm</span><b id="wR">—<small>%</small></b></div>
+        <div><span>届く深さ（緑の平均）</span><b id="wDG">—<small>mm</small></b></div>
+        <div><span>届く深さ（赤の平均）</span><b id="wDR">—<small>mm</small></b></div>
+      </div>
+      <div class="read only-face">
+        <div><span>AC/DC R</span><b id="fR">—<small>%</small></b></div>
+        <div><span>AC/DC G</span><b id="fG">—<small>%</small></b></div>
+        <div><span>AC/DC B</span><b id="fB">—<small>%</small></b></div>
+        <div><span>届く深さ（G の平均）</span><b id="fD">—<small>mm</small></b></div>
+      </div>
+      <div class="mini only-finger"><div class="ft">R と SpO2 の関係（校正の曲線）</div><svg id="cal" viewBox="0 0 280 170" role="img" aria-label="比の比 R と SpO2 の関係"></svg></div>
+      <div class="mini only-wrist"><div class="ft">間隔と脈の大きさ（AC/DC）の関係</div><svg id="rhoc" viewBox="0 0 280 170" role="img" aria-label="LED と受光部の間隔と AC/DC の関係"></svg></div>
+      <div class="mini only-face"><div class="ft">色ごとの脈の大きさと、光の届く深さ</div><svg id="bars" viewBox="0 0 280 170" role="img" aria-label="RGB ごとの AC/DC と届く深さ"></svg></div>
+    </aside>
+  </div>
+  <div class="hbz"><div class="ft">拡大：赤血球の中の血色素。光子が当たると、相手（HbO₂ か Hb）と光の色によって、吸われるか通り抜けるかが決まる</div><div class="hbzw"><svg id="hbz" viewBox="0 0 960 300" role="img" aria-label="赤血球の中の酸素と結合した血色素と酸素を離した血色素に、光子が吸われる様子"></svg></div></div>
+  <div class="spec"><div class="ft">血色素とメラニンの吸収（縦は対数）。縦の帯は、いま使っている光</div><div class="specw"><svg id="spec" viewBox="0 0 960 200" role="img" aria-label="酸素化ヘモグロビンと脱酸素化ヘモグロビンの吸収スペクトル"></svg></div></div>
+  <div class="list" id="list"><ol id="listOl"></ol></div>
+  <div class="tour" id="tour" hidden><span class="n" id="tourN"></span><p id="tourP" aria-live="polite"></p><button type="button" id="prev">前へ</button><button type="button" id="next">次へ</button><button type="button" id="close">閉じる</button></div>
+  <div class="cap">
+    <p class="only-finger" id="capF">%%CAPF%%</p>
+    <p class="only-face" id="capR">%%CAPR%%</p>
+    <p class="only-wrist" id="capW">%%CAPW%%</p>
+    <p>%%CAPM%%</p>
+    <p>%%CAPS%%</p>
+  </div>
+</article>
+
+<script>%%FIT%%</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
+import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
+import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
+import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
+import {BokehPass} from "three/addons/postprocessing/BokehPass.js";
+const DATA=%%DATA%%;
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const card=$("card"), sv=$("sv");
+let mode="finger", look="screen", notesOn=true, playing=!reduce, tNow=0;
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e};
+const css=v=>getComputedStyle(card).getPropertyValue(v).trim();
+
+// ---------- 吸収の計算（微視的 Beer–Lambert：I = Σ exp(-Σ μa_i L_i)） ----------
+const LN10=Math.log(10), CHB=150/64500;   // 血の血色素 150 g/L
+const muaB=(e,S)=>LN10*(S*e[0]+(1-S)*e[1])*CHB/10;   // /mm
+const COMP={ // 部位ごとの中身：血の割合、そのうち動脈の割合、水、メラニン、血のない組織の吸収の倍率
+  finger:{epidermis:{b:0,a:0,w:.6,mel:1,base:1},dermis:{b:.03,a:.3,w:.65,base:1},subcutis:{b:.03,a:.3,w:.3,base:.5},bone:{b:.02,a:.3,w:.3,base:1},artery:{b:1,a:1,w:0,base:0},art_ring:{b:.03,a:.3,w:.3,base:.5}},
+  face:{epidermis:{b:0,a:0,w:.6,mel:1,base:1},papillary:{b:.04,a:.4,w:.65,base:1},reticular:{b:.008,a:.4,w:.65,base:1},subcutis:{b:.01,a:.3,w:.2,base:.5},muscle:{b:.05,a:.3,w:.75,base:1}}};
+const MEL=[.02,.12,.30], MELN=["明るい","中間","濃い"];   // 表皮のメラノソームの割合（Jacques の目安）
+const PULSE={finger:{ring:.25,rel:.05},face:{rel:.10},wrist:{rel:.03}};COMP.wrist=COMP.face;   // 脈1回で増える動脈血（輪の満ちる割合、細動脈の血の相対増加）
+function regionMua(kind,wl,name,Sa,sys,pf,fmel){const m=DATA.mc[kind][wl],c=COMP[kind][name];const Sv=Math.max(.2,Sa-.25);
+  let b=c.b,a=c.a;
+  if(sys){if(kind==="finger"&&name==="art_ring"){const fill=PULSE.finger.ring*pf;b=b*(1-fill)+fill;a=(c.b*c.a*(1-fill)+fill)/b}
+    else if(c.b>0&&name!=="artery"){const add=c.b*c.a*PULSE[kind].rel*pf;a=(c.b*c.a+add)/(c.b+add);b=c.b+add}}
+  let mu=b*(a*muaB(m.eps,Sa)+(1-a)*muaB(m.eps,Sv))+c.w*m.wat+(1-b)*c.base*m.base;
+  if(c.mel)mu+=fmel*m.mel;return mu}
+function intensity(kind,wl,Sa,sys,pf,fmel,rho){const m=DATA.mc[kind][wl],names=DATA.names[kind];const mu=names.map(n=>regionMua(kind,wl,n,Sa,sys,pf,fmel));
+  let s=0,sd=0;for(let i=0;i<m.L.length;i++){if(rho!==undefined&&Math.abs(m.rho[i]-rho)>.5)continue;const L=m.L[i];let x=0;for(let j=0;j<mu.length;j++)x+=mu[j]*L[j];const e=Math.exp(-x);s+=e;sd+=e*m.depth[i]}
+  return {I:s*m.w,depth:sd/Math.max(s,1e-30)}}
+function acdc(kind,wl,Sa,pf,fmel,rho){const d=intensity(kind,wl,Sa,false,pf,fmel,rho),y=intensity(kind,wl,Sa,true,pf,fmel,rho);return {dc:d.I,ac:d.I-y.I,r:(d.I-y.I)/d.I,depth:d.depth}}
+
+// ---------- 脈の形（1拍、0〜1） ----------
+// 全身の図（anatomy-bio）から開いたときは、URL の # で値を受け取る（例 #mode=finger&hr=70&sa=97）
+const HASH=Object.fromEntries(new URLSearchParams((location.hash||"").slice(1)));
+const HR=Math.min(150,Math.max(40,+HASH.hr||70)), TB=60000/HR;
+const g=(x,m,s)=>Math.exp(-(((x-m)/s)**2));
+function pulse(t){const ph=((t%TB)+TB)%TB/1000;const v=g(ph,.16,.07)+.38*g(ph,.40,.09)+.18*Math.exp(-Math.max(0,ph-.16)/.35);return v/1.18}
+
+// ---------- 状態 ----------
+let Sa=.97,pf=1,melI=0,mvI=1,F={},Fc=null,R={};
+function solveFinger(){const red=acdc("finger","660",Sa,pf,MEL[0]),ir=acdc("finger","940",Sa,pf,MEL[0]);F={red,ir,R:red.r/ir.r};F.spo2=110-25*F.R;
+  $("rRed").firstChild.nodeValue=(red.r*100).toFixed(2);$("rIr").firstChild.nodeValue=(ir.r*100).toFixed(2);$("rR").firstChild.nodeValue=F.R.toFixed(2);if(!Fc){Fc=[];for(let s=.70;s<=1.0001;s+=.01){const a=acdc("finger","660",s,1,MEL[0]),b=acdc("finger","940",s,1,MEL[0]);Fc.push([a.r/b.r,s*100])}}
+  const c=Fc.slice().sort((a,b)=>a[0]-b[0]);let est=c[0][1];for(let i=1;i<c.length;i++)if(F.R<=c[i][0]){const f=(F.R-c[i-1][0])/(c[i][0]-c[i-1][0]);est=c[i-1][1]+f*(c[i][1]-c[i-1][1]);break}else est=c[i][1];
+  F.est=est;if(G3.on&&G3.kind==="finger")rebuildBeams();$("rS").firstChild.nodeValue=Math.round(est);$("rE").firstChild.nodeValue=Math.round(Math.min(100,F.spo2));
+  drawCal()}
+const WLF=DATA.params.face.wl.map(String);
+const SENS={R:[610,22],G:[540,30],B:[460,24]};   // カメラの色ごとの感度（ガウスで近似、nm）
+function solveFace(){const per={};for(const w of WLF)per[w]=acdc("face",w,.97,1,MEL[melI]);
+  for(const c of ["R","G","B"]){let dc=0,ac=0,dp=0,ws=0;for(const w of WLF){const k=g(+w,SENS[c][0],SENS[c][1]);dc+=k*per[w].dc;ac+=k*per[w].ac;dp+=k*per[w].dc*per[w].depth;ws+=k*per[w].dc}R[c]={r:ac/dc,dc:dc,depth:dp/ws}}
+  $("fR").firstChild.nodeValue=(R.R.r*100).toFixed(2);$("fG").firstChild.nodeValue=(R.G.r*100).toFixed(2);$("fB").firstChild.nodeValue=(R.B.r*100).toFixed(2);$("fD").firstChild.nodeValue=R.G.depth.toFixed(2);
+  drawBars();buildRppg()}
+
+// ---------- 手首の反射型 PPG ----------
+let RHO=2,melW=0,Wd={},Wc=null;
+function solveWrist(){const g=acdc("wrist","530",.97,1,MEL[melW],RHO),r=acdc("wrist","650",.97,1,MEL[melW],RHO);Wd={g,r};
+  $("wG").firstChild.nodeValue=(g.r*100).toFixed(2);$("wR").firstChild.nodeValue=(r.r*100).toFixed(2);$("wDG").firstChild.nodeValue=g.depth.toFixed(2);$("wDR").firstChild.nodeValue=r.depth.toFixed(2);
+  Wc=[];for(let x=1;x<=4.001;x+=.25)Wc.push([x,acdc("wrist","530",.97,1,MEL[melW],x).r,acdc("wrist","650",.97,1,MEL[melW],x).r]);drawRho()}
+function drawRho(){const s=$("rhoc");while(s.firstChild)s.firstChild.remove();const e=(n,a)=>{const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);s.appendChild(x);return x};
+  const mx=Math.max(...Wc.map(w=>Math.max(w[1],w[2])))*1.15,X=r=>34+(r-1)/3*232,Y=v=>142-v/mx*124;
+  for(const f of [0,.5,1]){const v=mx*f/1.15;e("line",{x1:34,x2:266,y1:Y(v),y2:Y(v),stroke:"var(--line)"});e("text",{x:30,y:Y(v)+3,"font-size":12,"text-anchor":"end",fill:"var(--sub)"}).textContent=(v*100).toFixed(1)}
+  for(const r of [1,2,3,4])e("text",{x:X(r),y:156,"font-size":12,"text-anchor":"middle",fill:"var(--sub)"}).textContent=r+" mm";
+  e("text",{x:150,y:168,"font-size":12,"text-anchor":"middle",fill:"var(--sub)"}).textContent="LED と受光部の間隔（縦は AC/DC %）";
+  e("polyline",{points:Wc.map(w=>`${X(w[0]).toFixed(1)},${Y(w[1]).toFixed(1)}`).join(" "),fill:"none",stroke:"var(--cG)","stroke-width":1.8});
+  e("polyline",{points:Wc.map(w=>`${X(w[0]).toFixed(1)},${Y(w[2]).toFixed(1)}`).join(" "),fill:"none",stroke:"var(--cR)","stroke-width":1.8});
+  e("circle",{cx:X(RHO),cy:Y(Wd.g.r),r:4.5,fill:"var(--cG)",stroke:"#fff"});e("circle",{cx:X(RHO),cy:Y(Wd.r.r),r:4.5,fill:"var(--cR)",stroke:"#fff"});
+  e("text",{x:X(1.1),y:Y(Wc[0][1])-6,"font-size":12,fill:"var(--cG)"}).textContent="緑 530";e("text",{x:X(3.3),y:Y(Wc[Wc.length-4][2])-6,"font-size":12,fill:"var(--cR)"}).textContent="赤 650"}
+function drawWrist(){clear(gBody);clear(gTop);pulsers=[];traces=[];show3d("wrist");setFaceGain();PINS=pins3d();setupPaths()}
+// ---------- 断面の図 ----------
+const gBody=el("g",{}),gPath=el("g",{"clip-path":"url(#clipF)"}),gDots=el("g",{"clip-path":"url(#clipF)"}),gTop=el("g",{}),gTag=el("g",{});
+let PINS=[],traces=[],pulsers=[];
+const FX={cx:480,cy:318,s:21};             // 指：mm → px
+const FA={x0:480,y0:150,s:200,zmax:2.05,hw:1.35};   // 顔：mm → px（表面 y0、深さ下向き）。浅い所を大きく見せる
+function clear(g){while(g.firstChild)g.firstChild.remove()}
+function drawFinger(){clear(gBody);clear(gTop);pulsers=[];traces=[];show3d("finger");PINS=pins3d();setupPaths()}
+function drawFace(){clear(gBody);clear(gTop);pulsers=[];traces=[];show3d("face");setFaceGain();PINS=pins3d();setupPaths()}
+%%MICRO3D%%
+const DEFS=el("defs",{});DEFS.innerHTML='<clipPath id="clipF"><rect id="clipR" x="0" y="0" width="960" height="600"/></clipPath><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>';
+// 光の粒
+let dots=[];
+function setupPaths(){clear(gPath);clear(gDots);dots=[];const cr=$("clipR");if(mode==="face"){const {x0,y0,s,zmax,hw}=FA;cr.setAttribute("x",x0-hw*s);cr.setAttribute("y",y0-2);cr.setAttribute("width",2*hw*s);cr.setAttribute("height",zmax*s+2)}else{cr.setAttribute("x",0);cr.setAttribute("y",0);cr.setAttribute("width",960);cr.setAttribute("height",600)}
+  traces.forEach((t,i)=>{if(t.pts.length<2)return;const d="M"+t.pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");el("path",{d,fill:"none",stroke:t.col,"stroke-width":1,"stroke-opacity":.28,"stroke-linejoin":"round"},gPath);
+    let len=0;const cum=[0];for(let k=1;k<t.pts.length;k++){len+=Math.hypot(t.pts[k][0]-t.pts[k-1][0],t.pts[k][1]-t.pts[k-1][1]);cum.push(len)}
+    dots.push({t,cum,len,ph:(i*0.37)%1,e:el("circle",{r:3.2,fill:t.col,stroke:"#fff","stroke-width":.8},gDots)})})}
+function moveDots(t){for(const d of dots){const L=d.len,sp=90;const u=((t/1000*sp/L+d.ph)%1)*L;let k=1;while(k<d.cum.length-1&&d.cum[k]<u)k++;const a=d.t.pts[k-1],b=d.t.pts[k],f=(u-d.cum[k-1])/Math.max(1e-6,d.cum[k]-d.cum[k-1]);
+  d.e.setAttribute("cx",(a[0]+(b[0]-a[0])*f).toFixed(1));d.e.setAttribute("cy",(a[1]+(b[1]-a[1])*f).toFixed(1))}}
+
+// ---------- 注記 ----------
+let focusKey=null;
+function drawTags(){clear(gTag);const small=sv.clientWidth<560;sv.setAttribute("viewBox","0 0 960 600");if(G3.on)PINS=pins3d();$("list").classList.toggle("on",small&&notesOn);const ol=$("listOl");ol.innerHTML="";
+  PINS.forEach(([k,,,name],i)=>{const li=document.createElement("li");li.textContent=name;ol.appendChild(li)});
+  if(!notesOn||small)return;
+  const L=PINS.map((p,i)=>({p,i})).filter(o=>o.p[1]<480).sort((a,b)=>a.p[2]-b.p[2]),Rr=PINS.map((p,i)=>({p,i})).filter(o=>o.p[1]>=480).sort((a,b)=>a.p[2]-b.p[2]);
+  const cs_=getComputedStyle($("stage")),ink=cs_.getPropertyValue("--ink").trim(),sub=cs_.getPropertyValue("--sub").trim(),lit=cs_.getPropertyValue("--lit").trim();
+  const place=(arr,side)=>{let y=40;arr.forEach((o,j)=>{const [k,px,py,name]=o.p;y=Math.max(y,py-17);const ty=y;y+=44;const hot=focusKey===k;
+    const x0=side<0?8:960-8-178,ex=side<0?x0+178:x0,mx=side<0?x0+178+12+j*6:x0-12-j*6;
+    el("path",{d:`M${px} ${py}H${mx}V${ty+17}H${ex}`,fill:"none",stroke:hot?lit:sub,"stroke-width":1,"stroke-opacity":hot?1:.75},gTag);
+    el("circle",{cx:px,cy:py,r:3.6,fill:hot?lit:ink,stroke:"#fff","stroke-width":1},gTag);
+    const g_=el("g",{class:"tag",tabindex:0,role:"button","aria-label":name},gTag);
+    el("rect",{x:x0,y:ty,width:178,height:34,rx:5,fill:"var(--tag)",stroke:hot?lit:"var(--line)"},g_);
+    const t=el("text",{x:x0+9,y:ty+21,"font-size":12.5,"font-weight":600,fill:ink},g_);t.textContent=`${o.i+1}  ${name}`;
+    g_.addEventListener("pointerenter",()=>{focusKey=k;drawTags()});g_.addEventListener("pointerleave",()=>{focusKey=null;drawTags()})})};
+  place(L,-1);place(Rr,1)}
+
+// ---------- モニター ----------
+const mon=$("mon"),MW=280,MH=200;const mk=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||mon).appendChild(e);return e};
+let rows=[],rp=null;
+function setupMon(){while(mon.firstChild)mon.firstChild.remove();rows=[];
+  const defs=mode==="finger"?[["赤 660 nm","#ff6a5c"],["赤外 940 nm","#c39bff"]]:mode==="wrist"?[["緑 530 nm","#5ee08f"],["赤 650 nm","#ff6a5c"]]:[["R","#ff7a6b"],["G","#5ee08f"],["B","#7fb0ff"],["POS（脈の取り出し）","#ffd35e"]];
+  const h=(MH-24)/defs.length;defs.forEach(([n,c],i)=>{mk("text",{x:6,y:12+i*h,fill:c,"font-size":12,"font-family":"JetBrains Mono, monospace"}).textContent=n;
+    rows.push({c,y0:8+i*h,h,pl:mk("polyline",{fill:"none",stroke:c,"stroke-width":1.3,"stroke-linejoin":"round"}),val:mk("text",{x:MW-6,y:12+i*h,fill:c,"font-size":12,"text-anchor":"end","font-family":"JetBrains Mono, monospace"})})});
+  mk("text",{x:6,y:MH-4,fill:"#7d8a85","font-size":12,"font-family":"JetBrains Mono, monospace"}).textContent=mode==="face"?"縦：色ごとの変化（±2 %）、横：6 秒":"縦：光の強さの変化（AC/DC の大きいほうに合わせる）、横：3 秒"}
+function rnd(i){const x=Math.sin(i*12.9898)*43758.5453;return x-Math.floor(x)}
+function noise(t,seed){let s=0;for(let k=1;k<=4;k++)s+=Math.sin(t*0.0007*k*(1+rnd(seed+k))+rnd(seed*7+k)*6.28)/k;return s/2}
+// rPPG：色の信号 = 照明のゆれ ×（肌の拡散反射 ×（1 − AC/DC × 脈）＋ 表面の反射 × 動き）
+function buildRppg(){const fps=30,N=fps*6,amp=[0,1,2.4][mvI];const C={R:[],G:[],B:[]},tr=[];
+  for(let i=0;i<N;i++){const t=i*1000/fps;const I0=1+.006*amp*noise(t,1)+.003*amp*Math.sin(t*.0126);const sp=.012*amp*(1+noise(t*1.7,9));const p=pulse(t);tr.push(p);
+    for(const c of ["R","G","B"])C[c].push(I0*(R[c].dc*(1-R[c].r*p)+R.G.dc*sp))}
+  const mean=a=>a.reduce((s,x)=>s+x,0)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+  const Cn={};for(const c of ["R","G","B"]){const m=mean(C[c]);Cn[c]=C[c].map(x=>x/m-1)}
+  // POS（Wang ら 2017）：1.6 秒の窓で色を正規化し、2本の投影を混ぜる
+  const W=48,H=new Array(N).fill(0);for(let s=0;s+W<=N;s+=8){const seg=c=>{const a=C[c].slice(s,s+W),m=mean(a);return a.map(x=>x/m)};const r=seg("R"),gg=seg("G"),b=seg("B");
+    const S1=gg.map((x,k)=>x-b[k]),S2=gg.map((x,k)=>x+b[k]-2*r[k]);const al=sd(S1)/Math.max(1e-9,sd(S2));const h=S1.map((x,k)=>x+al*S2[k]);const mh=mean(h);for(let k=0;k<W;k++)H[s+k]+=h[k]-mh}
+  rp={Cn,H,N,tr}}
+function drawMon(t){if(mode!=="face"){const T=3000;const sets=mode==="wrist"?[["g",Wd.g],["r",Wd.r]]:[["red",F.red],["ir",F.ir]];const MSC=Math.max(.03,1.15*Math.max(...sets.map(q=>q[1].r)));rows.forEach((r,i)=>{const v=sets[i][1];const pts=[];for(let k=0;k<=150;k++){const tt=t-T+T*k/150;const y=-v.r*pulse(tt);pts.push(`${(6+k/150*(MW-12)).toFixed(1)},${(r.y0+r.h/2-y/MSC*(r.h/2-6)).toFixed(1)}`)}r.pl.setAttribute("points",pts.join(" "));r.val.textContent=`AC/DC ${(v.r*100).toFixed(2)} %`})}
+  else{if(!rp)return;const off=Math.floor(t/1000*30)%rp.N;const draw=(r,arr,sc)=>{const pts=[];for(let k=0;k<rp.N;k++){const v=arr[(k+off)%rp.N];pts.push(`${(6+k/(rp.N-1)*(MW-12)).toFixed(1)},${(r.y0+r.h/2-v*sc).toFixed(1)}`)}r.pl.setAttribute("points",pts.join(" "))};
+    ["R","G","B"].forEach((c,i)=>{draw(rows[i],rp.Cn[c],(rows[i].h/2-6)/0.02);rows[i].val.textContent=`AC/DC ${(R[c].r*100).toFixed(2)} %`});
+    const m=Math.max(...rp.H.map(Math.abs))||1;draw(rows[3],rp.H.map(x=>-x),(rows[3].h/2-6)/m);rows[3].val.textContent="脈だけが残る"}}
+
+// ---------- 校正の曲線 ----------
+function drawCal(){const s=$("cal");while(s.firstChild)s.firstChild.remove();const e=(n,a)=>{const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);s.appendChild(x);return x};
+  const X=r=>34+(r-.3)/(1.6-.3)*232,Y=p=>14+(100-p)/(100-65)*128;
+  for(const p of [70,80,90,100]){e("line",{x1:34,x2:266,y1:Y(p),y2:Y(p),stroke:"var(--line)"});e("text",{x:30,y:Y(p)+3,"font-size":12,"text-anchor":"end",fill:"var(--sub)"}).textContent=p}
+  for(const r of [.5,1,1.5]){e("text",{x:X(r),y:156,"font-size":12,"text-anchor":"middle",fill:"var(--sub)"}).textContent=r}
+  e("text",{x:150,y:168,"font-size":12,"text-anchor":"middle",fill:"var(--sub)"}).textContent="比の比 R";
+  e("polyline",{points:[[.4,100],[1.6,70]].map(([r,p])=>`${X(r)},${Y(p)}`).join(" "),fill:"none",stroke:"var(--sub)","stroke-dasharray":"4 3"});
+  e("text",{x:X(1.0),y:Y(85)+14,"font-size":12,fill:"var(--sub)"}).textContent="経験式 110−25R";
+  e("polyline",{points:Fc.filter(([r])=>r<1.6).map(([r,p])=>`${X(r).toFixed(1)},${Y(p).toFixed(1)}`).join(" "),fill:"none",stroke:"var(--accent)","stroke-width":1.8});
+  const lab=Fc.find(([,p])=>Math.abs(p-80)<.6);if(lab)e("text",{x:X(lab[0])-6,y:Y(lab[1]),"font-size":12,"text-anchor":"end",fill:"var(--accent)"}).textContent="この模型";
+  e("circle",{cx:X(Math.min(1.6,F.R)),cy:Y(Sa*100),r:4.5,fill:"var(--accent)",stroke:"#fff"})}
+// ---------- 棒グラフ（顔） ----------
+function drawBars(){const s=$("bars");while(s.firstChild)s.firstChild.remove();const e=(n,a)=>{const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);s.appendChild(x);return x};
+  const col={R:"var(--cR)",G:"var(--cG)",B:"var(--cB)"},mx=Math.max(R.R.r,R.G.r,R.B.r)*1.15;
+  ["R","G","B"].forEach((c,i)=>{const y=22+i*44;e("text",{x:10,y:y+12,"font-size":12,"font-weight":600,fill:col[c]}).textContent=c;
+    const w=R[c].r/mx*150;e("rect",{x:28,y,width:w,height:14,rx:3,fill:col[c]});e("text",{x:32+w,y:y+11,"font-size":12,fill:"var(--ink)","font-family":"JetBrains Mono, monospace"}).textContent=(R[c].r*100).toFixed(2)+" %";
+    const d=R[c].depth;e("rect",{x:28,y:y+18,width:Math.min(150,d/1.5*150),height:5,rx:2,fill:col[c],opacity:.4});e("text",{x:32+Math.min(150,d/1.5*150),y:y+24,"font-size":12,fill:"var(--sub)","font-family":"JetBrains Mono, monospace"}).textContent=d.toFixed(2)+" mm"});
+  e("text",{x:10,y:160,"font-size":12,fill:"var(--sub)"}).textContent="太い棒：脈の大きさ（AC/DC）／細い棒：届く深さの平均"}
+// ---------- 吸収のグラフ ----------
+function drawSpec(){const s=$("spec");while(s.firstChild)s.firstChild.remove();const e=(n,a)=>{const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);s.appendChild(x);return x};
+  const S=DATA.spectra,X=w=>60+(w-450)/(1000-450)*870,Y=v=>14+(5.7-Math.log10(v))/(5.7-2)*150;
+  for(const v of [1e2,1e3,1e4,1e5]){e("line",{x1:60,x2:930,y1:Y(v),y2:Y(v),stroke:"var(--line)"});e("text",{x:54,y:Y(v)+3,"font-size":12,"text-anchor":"end",fill:"var(--sub)","font-family":"JetBrains Mono, monospace"}).textContent="10"+["⁰","¹","²","³","⁴","⁵","⁶"][Math.log10(v)]}
+  for(let w=450;w<=1000;w+=50)e("text",{x:X(w),y:186,"font-size":12,"text-anchor":"middle",fill:"var(--sub)","font-family":"JetBrains Mono, monospace"}).textContent=w;
+  e("text",{x:930,y:198,"font-size":12,"text-anchor":"end",fill:"var(--sub)"}).textContent="波長 nm";
+  e("text",{x:8,y:10,"font-size":12,fill:"var(--sub)"}).textContent="モル吸光係数 cm⁻¹/M";
+  const bands=mode==="finger"?[[660,6,"var(--cRed)","660"],[940,6,"var(--cIR)","940"]]:mode==="wrist"?[[530,6,"var(--cG)","530"],[650,6,"var(--cR)","650"]]:[[460,24,"var(--cB)","B"],[540,30,"var(--cG)","G"],[610,22,"var(--cR)","R"]];
+  for(const [c,w,col,lab] of bands){e("rect",{x:X(c-w),y:14,width:X(c+w)-X(c-w),height:150,fill:col,opacity:.13});e("text",{x:X(c),y:26,"font-size":12,"font-weight":600,"text-anchor":"middle",fill:col}).textContent=lab}
+  const line=(arr,col,dash)=>e("polyline",{points:S.wl.map((w,i)=>`${X(w).toFixed(1)},${Y(Math.max(arr[i],100)).toFixed(1)}`).join(" "),fill:"none",stroke:col,"stroke-width":1.8,"stroke-dasharray":dash||""});
+  line(S.hbo2,"#c7363a");line(S.hb,"#3b6cc0","5 3");
+  const melScaled=S.mel.map(v=>v*1500);line(melScaled,"#8a6a4f","1 3");
+  e("text",{x:X(700),y:Y(S.hbo2[50])+16,"font-size":12,fill:"#c7363a"}).textContent="酸素と結合した血色素（HbO₂）";
+  e("text",{x:X(700),y:Y(S.hb[50])-8,"font-size":12,fill:"#3b6cc0"}).textContent="酸素を離した血色素（Hb）";
+  e("text",{x:X(860),y:Y(S.mel[82]*1500)-8,"font-size":12,fill:"#8a6a4f"}).textContent="メラニン（形だけ、縦は任意）";
+  e("line",{x1:X(805),x2:X(805),y1:14,y2:164,stroke:"var(--sub)","stroke-dasharray":"2 3"});e("text",{x:X(805)+4,y:160,"font-size":12,fill:"var(--sub)"}).textContent="等吸収点 約 805 nm"}
+
+%%SVGZOOM%%
+%%HB%%
+// ---------- 切り替え ----------
+function setMode(m){mode=m;card.dataset.mode=m;document.querySelectorAll("[data-mode]").forEach(b=>{if(b.tagName==="BUTTON")b.setAttribute("aria-pressed",b.dataset.mode===m)});
+  if(m==="finger"){drawFinger();solveFinger()}else if(m==="wrist"){solveWrist();drawWrist()}else{solveFace();drawFace()}setupMon();drawSpec();drawTags();frame()}
+function applyLook(){$("stage").classList.toggle("plate",look==="plate");card.classList.toggle("plate",look==="plate");set3dLook(look==="plate");drawTags()}
+function frame(){const p=pulse(tNow);for(const q of pulsers)q.e.setAttribute("r",(q.r0+q.dr*p*(mode==="finger"?Math.min(2,pf):1)).toFixed(2));moveDots(tNow);drawMon(tNow);renderGL(tNow);drawHb(tNow)}
+let last=null,visible=true;function loop(ts){if(last===null)last=ts;const dt=Math.min(64,ts-last);last=ts;if(playing&&visible){tNow+=dt;frame()}requestAnimationFrame(loop)}
+new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe($("stage"));new ResizeObserver(()=>drawTags()).observe($("stage"));
+document.querySelectorAll("button[data-mode]").forEach(b=>b.addEventListener("click",()=>{closeTour();setMode(b.dataset.mode)}));
+document.querySelectorAll("[data-look]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-look]").forEach(x=>x.setAttribute("aria-pressed",x===b));look=b.dataset.look;applyLook()}));
+$("notes").addEventListener("click",e=>{notesOn=!notesOn;e.currentTarget.setAttribute("aria-pressed",notesOn);drawTags()});
+$("play").addEventListener("click",e=>{playing=!playing;e.currentTarget.textContent=playing?"一時停止":"再生";e.currentTarget.setAttribute("aria-pressed",playing)});
+if(!playing){$("play").textContent="再生";$("play").setAttribute("aria-pressed","false")}
+$("sa").addEventListener("input",e=>{Sa=e.target.value/100;$("saV").textContent=e.target.value+" %";solveFinger();frame()});
+$("pf").addEventListener("input",e=>{pf=+e.target.value;$("pfV").textContent=pf.toFixed(1)+" 倍";solveFinger();frame()});
+$("mel").addEventListener("input",e=>{melI=+e.target.value;$("melV").textContent=MELN[melI];solveFace();setFaceGain();frame()});
+$("rho").addEventListener("input",e=>{RHO=+e.target.value;$("rhoV").textContent=RHO.toFixed(1)+" mm";solveWrist();frame()});
+$("melW").addEventListener("input",e=>{melW=+e.target.value;$("melWV").textContent=MELN[melW];solveWrist();setFaceGain();frame()});
+$("mv").addEventListener("input",e=>{mvI=+e.target.value;$("mvV").textContent=["なし","少し","大きい"][mvI];buildRppg();frame()});
+// ---------- 解説ツアー ----------
+const TOUR=%%TOUR%%;
+let ti=-1;function showTour(i){const list=TOUR[mode];ti=i;const [k,txt,act]=list[i];$("tour").hidden=false;$("tourN").textContent=`${i+1} / ${list.length}`;$("tourP").textContent=txt;focusKey=k;notesOn=true;$("notes").setAttribute("aria-pressed","true");
+  if(act==="sa70"){$("sa").value=75;Sa=.75;$("saV").textContent="75 %";solveFinger()}else if(act==="sa97"){$("sa").value=97;Sa=.97;$("saV").textContent="97 %";solveFinger()}
+  if(act==="dark"){$("mel").value=2;melI=2;$("melV").textContent=MELN[2];solveFace();setFaceGain()}else if(act==="light"){$("mel").value=0;melI=0;$("melV").textContent=MELN[0];solveFace();setFaceGain()}
+  if(act==="move"){$("mv").value=2;mvI=2;$("mvV").textContent="大きい";buildRppg()}
+  $("next").textContent=i===list.length-1?"もう一度":"次へ";drawTags();frame()}
+function closeTour(){$("tour").hidden=true;focusKey=null;drawTags()}
+$("tourBtn").addEventListener("click",()=>showTour(0));$("next").addEventListener("click",()=>showTour(ti===TOUR[mode].length-1?0:ti+1));$("prev").addEventListener("click",()=>showTour(Math.max(0,ti-1)));$("close").addEventListener("click",closeTour);
+$("rHR").firstChild.nodeValue=HR;
+if(HASH.sa){const v=Math.min(100,Math.max(70,+HASH.sa));$("sa").value=v;Sa=v/100;$("saV").textContent=v+" %"}
+$("z3in").onclick=()=>zoom3d(1/1.3);$("z3out").onclick=()=>zoom3d(1.3);$("z3r").onclick=reset3d;
+$("dof").onclick=e=>{DOF.on=!DOF.on;e.currentTarget.setAttribute("aria-pressed",DOF.on);if(G3.bokeh)G3.bokeh.enabled=DOF.on&&!LOOK3D.plate;renderGL(tNow)};
+svgZoom($("hbz"),{host:$("hbz").parentNode,max:5});svgZoom($("spec"),{host:$("spec").parentNode,max:6});
+for(const id of ["cal","bars","rhoc"])svgZoom($(id),{host:$(id).parentNode,max:4});
+// 題材：入れたものだけを出す（成果物は依頼の題材だけ。1 つなら切り替えを出さない）
+const MODES=%%MODES%%;document.querySelectorAll("button[data-mode]").forEach(b=>{if(!MODES.includes(b.dataset.mode))b.remove()});{const g=document.querySelector('[aria-label="題材"]');if(g&&MODES.length<2)g.style.display="none"}
+vkStage({root:$("card"),cap:document.querySelector("#card .cap")});
+$("stage").addEventListener("fit",()=>{try{sizeGL()}catch(e){}drawTags()});fitStage($("stage"),{ratio:600/960,min:300,mode:"width",side:document.querySelector(".side")});
+setMode(MODES.includes(HASH.mode)?HASH.mode:MODES[0]);applyLook();tNow=400;frame();requestAnimationFrame(loop);
+/* 挿絵の口（visual-orchestrator の kit/illust.mjs が呼ぶ）：3D の場面を図版用の白地で、名札・凡例なしで撮る */
+window.__illust=async(o={})=>{const k=o.mode||"face";if(typeof setMode==="function")setMode(k);show3d(k);look="plate";applyLook();playing=false;
+  if(o.t!=null)tNow=o.t;document.querySelectorAll("#leg3d,.tags,#list").forEach(e=>e.style.visibility="hidden");clear(gTag);renderGL(tNow);
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));renderGL(tNow);return {shoot:"#gl canvas"};};
+window.__anchors=names=>{const P=Object.fromEntries(pins3d().map(q=>[q[0],[q[1],q[2]]]));const c=document.querySelector("#gl canvas").getBoundingClientRect(),k=c.width/960;
+  return names.map(n=>{const q=P[n]||[480,300];return {name:n,x:q[0]*k,y:q[1]*k*600/600}});};
+window.__micro={mode:setMode,look:n=>{look=n;applyLook()},tour:showTour,pause(){playing=false},t:x=>{tNow=x;frame()},state:()=>({F,R})};
+</script>

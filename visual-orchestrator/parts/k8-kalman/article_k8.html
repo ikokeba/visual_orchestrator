@@ -1,0 +1,91 @@
+<!-- 元：/mnt/project-files/famous-papers/report/robot/section.html（2026-12-03 に写した切り出し。元が正。） -->
+<article class="paper" id="k8">
+<header>
+<h3>線形のろ過と予測の問題への新しい接近法（カルマンフィルタ）</h3>
+<p class="meta">R. E. Kalman・1960 年（A new approach to linear filtering and prediction problems）</p>
+<span class="tag">分野：ロボット・制御</span>
+</header>
+
+<h4>入口</h4>
+<figure>
+<div class="fig"><img src="img/k8_s1.png" alt="道路を走る車と、上空の GPS の衛星 3 機の 3D の絵。衛星から車の屋根へ細い青い円錐が伸びる。青い点は毎回ずれる GPS の位置、橙のピンは車の動きと合わせて出した位置" width="1600" height="1171"></div>
+<p class="credit" style="font-size:.8rem;color:var(--mute);margin:.3rem 0 0">絵：自作の 3D の挿絵（scene3d に自作の小道具を足し、three.js 0.160.0〔MIT〕で描画。外部の 3D モデルは不使用。場面と位置は見本）</p>
+</figure>
+<p>車のナビは、空の衛星の電波で今の場所を知ります。でも 1 回ごとの場所は、数メートルもずれます。「さっきの場所と速さなら、今はこのあたり」という予想と、ずれのある GPS を、うまい割合で混ぜると、どちらか 1 つよりも本当の場所に近づけます。この混ぜ方を決めたのが、1960 年のカルマンの論文です。</p>
+
+<h4>何が困っていて、どう考えたか</h4>
+<figure>
+<div class="fig"><img src="img/k8_fa.png" alt="運動のモデルとセンサーの観測を、カルマンゲイン K で混ぜて、推定と分散を次の時刻へ渡す流れの図" width="1600" height="839"></div>
+<figcaption class="sr">図 22　カルマンフィルタの考え方の概念図</figcaption>
+</figure>
+<p>車は急に横へ飛ばないので、動きのきまりから次の位置を予想できますが、予想は少しずつずれが積もります。GPS は今の位置を測れますが、毎回ばらつきます。どちらも不確かなとき、ばらつき（分散）の小さい方を重く信じて混ぜれば、一方だけよりよく当たります。Kalman は問題を状態空間で書き直し、1 つ前の推定と分散だけから最適な推定が再帰で計算できることを示しました。それまでの Wiener フィルタは、定常な信号を前提にしていました。</p>
+
+<h4>方法の要点</h4>
+<p>状態 \(x\) は位置と速さ。運動のモデルと観測を、平均 0 の正規分布の雑音つきで書きます。毎時刻、次の 2 段をくり返します。</p>
+\[ \text{運動}\quad x_k = F\,x_{k-1} + w_k, \qquad w \sim \mathcal{N}(0,\, Q) \]
+\[ \text{観測}\quad z_k = H\,x_k + v_k, \qquad v \sim \mathcal{N}(0,\, R) \]
+\[ \text{予測}\quad \hat{x}^{-} = F\,\hat{x}, \qquad P^{-} = F\,P\,F^{\top} + Q \]
+\[ \text{更新}\quad K = P^{-} H^{\top} \left( H\,P^{-} H^{\top} + R \right)^{-1} \]
+\[ \hat{x} = \hat{x}^{-} + K \left( z - H\,\hat{x}^{-} \right), \qquad P = \left( I - K H \right) P^{-} \]
+<ul class="sym">
+<li>\(\hat{x}\)：推定した状態（位置 [m]・速さ [m/s]）、\(P\)：その分散（共分散行列）、\(\hat{x}^{-}\)・\(P^{-}\)：予測の段の値</li>
+<li>\(F\)：状態の進め方（等速なら位置に速さ × \(\Delta t\) を足す。この例は \(\Delta t = 1\,\mathrm{s}\)）、\(H = \begin{bmatrix} 1 & 0 \end{bmatrix}\)：測るのは位置だけ</li>
+<li>\(Q = \sigma_a^{2} \begin{bmatrix} \Delta t^{4}/4 & \Delta t^{3}/2 \\ \Delta t^{3}/2 & \Delta t^{2} \end{bmatrix}\)：加速度の雑音（標準偏差 \(\sigma_a\) [\(\mathrm{m/s^2}\)]）による分散。この「過程雑音 \(q\)」を下のつまみで動かす</li>
+<li>\(R = \sigma_r^{2}\)：観測の分散（\(\sigma_r\) [m]）、\(K\)：カルマンゲイン（0 に近いと予測を、1 に近いと観測を信じる）</li>
+</ul>
+<figure>
+<div class="fig"><img src="img/k8_fb.png" alt="A は時刻 2 秒の 1 段の分布（1 秒前・予測・観測・更新後）、B は位置の標準偏差の時間変化" width="1600" height="742"></div>
+<figcaption class="sr">図 23　予測で広がり観測で縮む位置の分布</figcaption>
+</figure>
+<p>図 23 A では、予測の \(\sigma\) 7.1 m が観測の \(\sigma\) 5.0 m より大きいので \(K = 0.67\) と観測を重く見て、更新後は \(\sigma\) 4.1 m に縮みます。B では予測で上がり観測で下がる鋸の形をくり返し、\(K\) と \(\sigma\) は一定の値（\(K\) 0.29、\(\sigma\) 2.7 m）に収束します。</p>
+
+<h4>自分で動かす</h4>
+<div class="sim" id="k8-sim">
+<div class="knobs">
+<div class="knob"><label for="k8-q">過程雑音 \(q\)（加速度の雑音 \(\sigma_a\)）<output id="k8-q-o" for="k8-q">0.30 m/s²</output></label>
+<input type="range" id="k8-q" min="0.05" max="2" step="0.05" value="0.3" aria-label="過程雑音 q、加速度の雑音 σ_a、単位は メートル毎秒毎秒"></div>
+<div class="knob"><label for="k8-r">観測雑音 \(\sigma_r\)（GPS のばらつき）<output id="k8-r-o" for="k8-r">5.0 m</output></label>
+<input type="range" id="k8-r" min="1" max="15" step="0.5" value="5" aria-label="観測雑音 σ_r、GPS のばらつき、単位はメートル"></div>
+<div class="knob"><label for="k8-t0">左上の図の表示区間の開始<output id="k8-t0-o" for="k8-t0">40 s</output></label>
+<input type="range" id="k8-t0" min="0" max="100" step="5" value="40" aria-label="位置の図に出す 20 秒の区間の開始時刻、単位は秒"></div>
+</div>
+<div class="btns"><button type="button" id="k8-again">もう一度（雑音の種を変える）</button><button type="button" id="k8-reset">種 8 に戻す</button><span class="seedlab" id="k8-seed" role="status"></span></div>
+<div class="plots">
+<div class="pl"><h5>位置 [m]（20 秒の区間）</h5><canvas id="k8-c1" role="img" aria-label="真値、GPS の観測、フィルタの推定の位置の時間変化"></canvas>
+<p class="leg"><span><i style="border-color:var(--fg)"></i>真値</span><span><i class="dot" style="border-color:var(--acc2)"></i>観測（GPS）</span><span><i style="border-color:var(--acc)"></i>推定</span></p></div>
+<div class="pl"><h5>位置の誤差（推定または観測 − 真値）[m]</h5><canvas id="k8-c2" role="img" aria-label="観測の誤差とフィルタの誤差の時間変化"></canvas>
+<p class="leg"><span><i class="dot" style="border-color:var(--acc2)"></i>観測の誤差</span><span><i style="border-color:var(--acc)"></i>推定の誤差</span></p></div>
+<div class="pl"><h5>位置の標準偏差 \(\sqrt{P}\) [m]</h5><canvas id="k8-c3" role="img" aria-label="推定の分散から出した標準偏差の時間変化"></canvas>
+<p class="leg"><span><i style="border-color:var(--acc)"></i>\(\sqrt{P}\)（更新後）</span><span><i class="dash" style="border-color:var(--acc2)"></i>観測の \(\sigma_r\)</span></p></div>
+<div class="pl"><h5>カルマンゲイン \(K\)（位置の成分）</h5><canvas id="k8-c4" role="img" aria-label="カルマンゲインの時間変化"></canvas>
+<p class="leg"><span><i style="border-color:var(--acc)"></i>\(K\)</span></p></div>
+</div>
+<div class="res">
+<div class="hot"><b>RMSE：フィルタ（120 s）</b><output id="k8-rf">–</output></div>
+<div><b>RMSE：観測のまま</b><output id="k8-rz">–</output></div>
+<div><b>フィルタ ÷ 観測</b><output id="k8-ratio">–</output></div>
+<div><b>最大の誤差（フィルタ／観測）</b><output id="k8-max">–</output></div>
+<div><b>収束後の \(K\)・\(\sqrt{P}\)</b><output id="k8-ss">–</output></div>
+</div>
+<p class="note">シミュレーション。真値は初速 8 m/s の等速運動に加速度の雑音を加えたもの。フィルタは同じ \(q\) と \(\sigma_r\) を知っているとして動く。120 回の観測（1 Hz）で、RMSE は 120 秒すべての時刻で計算している。初期の種 8 は Python（make_figs.py）と同じ雑音の列で、つまみが初期位置（\(q\) 0.3・\(\sigma_r\) 5）なら下の図 24 の数値と一致する。</p>
+<div class="look"><p><b>何を見るか。</b>\(\sigma_r\) を大きくすると、観測の点が散り、\(K\) は小さくなって推定がなめらかになります。逆に \(q\) を大きくすると、真値そのものが揺れるので \(K\) は大きくなり、観測をより信じます。どの組み合わせでも、フィルタの RMSE は観測のままより小さくなる点を確かめてください。</p></div>
+</div>
+
+<h4>再現の結果</h4>
+<figure>
+<div class="fig"><img src="img/k8_fc.png" alt="A は 40〜60 秒の位置（真値・GPS の観測・推定）、B は 120 秒の誤差（観測と推定）" width="1600" height="782"></div>
+<figcaption class="sr">図 24　GPS の観測とカルマンフィルタの推定の比較（120 秒、\(\sigma\) 5 m）</figcaption>
+</figure>
+<p>シミュレーションの結果（上のつまみが初期位置のとき）：位置の RMSE（二乗平均平方根誤差）は、観測そのままが 5.29 m、フィルタが 2.84 m で、約半分（54 %）です。誤差の最大は観測 15.8 m、推定 7.5 m。速さは観測していないのに、位置の差から推定できています。推定は前の値を引き継ぐので、急な加速には少し遅れます。実際には \(Q\) を大きめに取って追従を速めます。</p>
+
+<h4>何が変わったか・限界</h4>
+<ul class="dn">
+<li class="ok"><b>済</b>NASA が非線形に広げ、アポロの航法に使った（Stanley Schmidt、エイムズ研究センター）</li>
+<li class="ok"><b>済</b>今も航空管制で、機体の位置の推定に使われる（FAA は Schmidt-Kalman フィルタを追跡の計算に加えた）</li>
+<li class="no"><b>未</b>元の論文は線形の系・正規分布の雑音・既知の Q と R が前提。強い非線形や正規分布でない雑音には、拡張カルマンフィルタや粒子フィルタなどの後の方法が使われる</li>
+<li class="no"><b>未</b>共著者 Bucy の言葉では、発表当初は誰もこれらの論文に関心を示さなかった</li>
+</ul>
+
+<h4>文献</h4>
+<ol class="refs"><li>Kalman, R. E. (1960). A new approach to linear filtering and prediction problems. <i>Transactions of the ASME, Journal of Basic Engineering</i>, 82(1), 35–45. doi:10.1115/1.3662552</li></ol>
+</article>

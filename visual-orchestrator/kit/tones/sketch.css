@@ -1,0 +1,24 @@
+/* tone: sketch — 手書きの見出しと図の文字、点の方眼、線を少し揺らす。ペンの青・赤・緑 */
+@import url("https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@500;700&display=swap");
+:root{--bg:#fbfaf5;--surface:#fffefa;--sunk:#f3f0e6;--ink:#23262b;--muted:#5d6068;--rule:#ddd8ca;
+ --navy:#2c5aa0;--navy-soft:rgba(44,90,160,.07);--navy-line:rgba(44,90,160,.35);--wine:#d1495b;--wine-soft:rgba(209,73,91,.07);--wine-line:rgba(209,73,91,.35);
+ --ok:#2a9d8f;--ok-soft:rgba(42,157,143,.09);--gold:#c98a14;--gold-soft:rgba(233,162,59,.14);--grid:rgba(35,38,43,.10);--grid-major:rgba(35,38,43,.10);
+ --f-sans:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Meiryo",sans-serif;--f-head:"Klee One","Hiragino Mincho ProN",serif;
+ --c-bg:#fffefa;--c-fg:#23262b;--c-mute:#5d6068;--c-line:#ddd8ca;--c-surface:#f3f0e6;--c-acc:#2c5aa0;--c-acc-weak:#dde6f4;--c-acc2:#2a9d8f;--c-warn:#d1495b;--c-ok:#2a9d8f;--vk-font:"Zen Maru Gothic",sans-serif;--vk-head:"Klee One",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1f1c;--surface:#252824;--sunk:#202320;--ink:#ecebe4;--muted:#b0b2aa;--rule:#3a3e38;
+ --navy:#8fb8f2;--navy-soft:rgba(143,184,242,.09);--navy-line:rgba(143,184,242,.35);--wine:#f28b98;--wine-soft:rgba(242,139,152,.08);--wine-line:rgba(242,139,152,.35);--ok:#6fd1c4;--gold:#f2c46b;--grid:rgba(236,235,228,.09);--grid-major:rgba(236,235,228,.09);
+ --c-bg:#252824;--c-fg:#ecebe4;--c-mute:#b0b2aa;--c-line:#3a3e38;--c-surface:#202320;--c-acc:#8fb8f2;--c-acc-weak:#2a3a52;--c-acc2:#6fd1c4;--c-warn:#f28b98;--c-ok:#6fd1c4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1f1c;--surface:#252824;--sunk:#202320;--ink:#ecebe4;--muted:#b0b2aa;--rule:#3a3e38;
+ --navy:#8fb8f2;--navy-soft:rgba(143,184,242,.09);--navy-line:rgba(143,184,242,.35);--wine:#f28b98;--wine-soft:rgba(242,139,152,.08);--wine-line:rgba(242,139,152,.35);--ok:#6fd1c4;--gold:#f2c46b;--grid:rgba(236,235,228,.09);--grid-major:rgba(236,235,228,.09);
+ --c-bg:#252824;--c-fg:#ecebe4;--c-mute:#b0b2aa;--c-line:#3a3e38;--c-surface:#202320;--c-acc:#8fb8f2;--c-acc-weak:#2a3a52;--c-acc2:#6fd1c4;--c-warn:#f28b98;--c-ok:#6fd1c4;color-scheme:dark}
+body{background-color:var(--bg);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:26px 26px}
+.hero h1 .main,.sec h2,.sec h3,h2,h3,.viz svg text,.box-title{font-family:var(--f-head);font-weight:600}
+.viz svg :is(rect,path,line,polyline,circle,ellipse,polygon):not(.pkt):not(.tracer){filter:url(#tone-sketch)}
+.box{border:2px solid var(--rule);border-radius:4px 14px 6px 12px/12px 5px 14px 6px}
+.box.column{background:var(--gold-soft);transform:rotate(-.4deg)}
+.monitor,ul.fields,.table-wrap,.math,.sig-board{border-radius:6px 16px 8px 14px/14px 6px 16px 8px;border-width:2px}
+.sec h2{text-decoration:underline wavy var(--wine) 2px;text-underline-offset:.4em;text-decoration-skip-ink:none}
+.viz{border:2px solid var(--rule);border-radius:8px 18px 10px 16px/16px 8px 18px 10px}
+.viz .bx{rx:16;stroke-width:2}
+.vk-s{background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:26px 26px}
+.vk-s .tx[style*="font-weight: 700"]{font-family:var(--vk-head)}

@@ -1,0 +1,57 @@
+# 変更履歴
+
+## 2026.12.03（追記 2：k7・k8 の入口の絵を good 部品に。VERSION は変えない）
+
+- ka の印「2026-12-03 05:00 どちらもいい感じです」で、直した入口の絵 2 つを部品にした（部品は 38 件）。
+  - `parts/k7-attention-entry`：語の列の上の注意の重みの弧＋論文の図 1 の描き直し。弧は nn-arch に正式に足した `kind:"attention_arcs"`（nn-arch 2026.12.03-1）と同じ絵。
+  - `parts/k8-kalman-entry`：3D の場面の周りに式の箱を置き、記号が当たる物へ引き出し線を引いた 1 枚。README に「3D と数式のつながりの 1 枚」の汎用の型（6 段の作り方）を書いた。
+- `parts/INDEX.md` の表、`parts/AVOID.md` の k7・k8 の項（「直した版は good」）、`parts/k7-attention`・`parts/k8-kalman` の README の注意、SKILL.md §3.8 を直した。
+
+## 2026.12.03（追記：部品庫 parts/。VERSION は変えない）
+
+- **部品庫 `parts/`**：ka が 2026-12-03 に good を付けた部品 36 件を、定義ファイルと README（生成元・作り直す手順・変えてよい所）にまとめた。一覧は `parts/INDEX.md`、bad と直してほしいというコメントは `parts/AVOID.md`（原文のまま）。SKILL.md §0 の 2b と §3.8、kit/illust.md の頭に「先に部品庫を見る」を足した。
+- 例のギャラリー（references/GALLERY.md・GALLERY_SKILL_PATCH.md・examples の 10 件）は採らず、スキルから外した（windkessel は残す）。
+
+## 2026.12.02（追記：入口の 3D の絵の部品と描画を kit に取り込み。VERSION は変えない）
+
+- **入口の絵は 3D のスキルで作る**（ka の決定）：kit/illust.md にスキルの選び方と、論文解説の入口の絵 13 枚の見本。SKILL.md の入口の図の節に同じ決まり。
+- **足りない部品は自作で黙って埋めず確認する**（ka の決定）：illust.md・scene3d/README.md・simready/README.md・SKILL.md に記載。build_page.py は置けない物を「名前・理由」で出して止まり（missing.json）、simready.py plan も一覧を出す。
+- **props3d**：場面の部品 42 種（道路・車・衛星・視線の円錐・GPS の点列・ピン・部屋・家具・実験台・掃除ロボット・目印・顕微鏡・スライドグラス・粒の軌跡・拡大の円・腕時計・試験管立て・フラスコ・スポイト・砂糖の山・ストップウォッチ・偏光計・水槽・電極の保持台・増幅器・オシロスコープ・マイク・録音機・記録ドラム・地震計・周波数の画面・音のふるえ・地形・雲・嵐・天気図・蝶）。`place`（底面の中心を置く）の規約。模様・透明・光る面は灰色化で潰さない。catalog.json に 1 行の説明つきで追加。
+- **scene3d**：`quality:"hq"`（影・環境光・ACES・金属とガラス・接地の影。既定は従来どおり）、`pose_overrides`（人体の姿勢の上書き）、`--quality`・`--three`、`dir`（平行投影の向き）。見本 3 つ（room_robot・car_satellite・person_watch）。
+- **illust.mjs**：`--scale`・`--width`（高解像度。バッファの上限を超えるときは倍率を下げて警告）、`--anchors-uv`（名札の点を `@u,v` で書く）。
+
+## 2026.12.02
+
+具体から入り、統計の前に実データを見せる（§3.7）：入口の図の 3 カット（全体・部位・中身、kit/illust.md「入口の図」）と実データの図 6 種（kit/dataplots）。データの出どころは 材料 → 材料の仕組み → 合成（明記）。スライドの型 scene・case と、その検査。illust.mjs の配信の種類を直した。
+
+スライドの読み取り：番号の丸は結論を支える key の枚だけ（2 割まで）。ほかの枚は帯に並べず、中身で 8 つの書き方（名札・図だけ・注記・大きな数字・対比・横に一言・数字の列・番号つき）を自動で使い分け、同じ形は 2 枚まで（slide-patterns 決まり 3）。
+
+図表の作法：論文の図表の決まり（荒瀬 2024）を kit/dataplots/FIGURE_RULES.md の確かめる項目にし、dataplots を合わせた（図の題は図の下に「図 N　体言止め」、色は役目で固定し白黒で見分けられるかを検査、縦軸のラベルは軸の上に横書き、凡例は上、2/3、A・B・C の枠、横棒 fig_hbar）。save() が check() で自動の項目を確かめる。スライドの表は横の罫 3 本、空欄・カンマ・小数の桁の検査。
+
+## 2026.11.23-2
+
+共通の土台：事前ヒアリング（読み手の専門度と深さ）、文章ルール（平易・略語の初出展開・話の流れ・引き算の設計、references/writing.md）、kit/textlint。挿絵の共通の型 kit/illust（scene3d・bio-micro・nn-arch の口、体のセンサーの点）、概要の模式図 kit/glyphs（機械学習 14 種・脈波と心電図の各部）、生体信号 kit/biosig。スライド：結論の表題、挿絵つきの流れ・並べて比べる・結ぶ線。handbook：副次的なラベルを出さない
+
+## 2026.11.23
+
+スライド形式を追加：kit/slides（PowerPoint 型の編集・発表・保存、md2deck・check）、handbook の聞き取りに「形」、SimReady を積極的に使う決まり（simready.py plan）
+
+## 2026.11.14-4
+
+人は anatomy-bio の人体だけを使う（scene3d の person も biobody.js で anatomy-bio の人体を描く。血管は既定で隠し、聞き取りで決める）。取り込んだモデルと具体の小道具は灰色を基本に、大事な物だけ emph で色を付ける。anatomy-bio に --vessels と cams の選択を足した。見本を 3 つ（運転席の DMS を組み込みの座席と SimReady の座席で、人のいない機器の配置）に作り直した。
+
+## 2026.11.14-3
+
+- 人を図に置くときは、箱や円柱の人形をやめ、anatomy-bio の人の模型を使う（kit/mannequin。2026.11.14-4 で取り消し、anatomy-bio の人体そのもの（biobody.js）を読む形に改めた）。
+- NVIDIA SimReady の 3D モデルを取り込めるようにした（kit/simready：索引 4,003 件、simready.py search・info・fetch・import・credits、usd2glb.py）。形だけを軽い GLB にし、出典の文をページに自動で出す。許可が CC BY 4.0・Apache-2.0・BSD-3-Clause 以外は自動で取り込まず、公開するページに入れない。3D モデルは zip に入れない。
+- scene3d：asset（取り込んだモデル）、出典の欄、--assets・--anatomy-bio・--local-only。export.mjs は出典の文も書き出す。
+
+## 2026.11.14-2
+
+- 基本の考え方（JTC で通用する、誇張しない UI/UX を、使う人と見る人の両方に）を visual-orchestrator の冒頭に置いた。
+- motion-visual-handbook：目次を右へ（畳むと細い帯）、文字の下限 10px（小さくなる図は全幅へ）、図の番号を読む順に、スマホ幅でグラフを組み直す、列の多い表は全幅、数式を組み立て時に埋め込む。figkit に凡例・散布図・小さい図の横並び・段のつまみ。verify.js を 3 つの幅・11 項目の検査に。make.mjs（1 コマンド）、--no-register、フィードバックの --prev。型にデータ収集計画（collection）を追加。聞き取りは、図の案の一覧を一度に確かめる形に。
+- kit に props3d（小道具 33 種・カメラ・寸法・3 面図と一覧表）と scene3d（部品を自由に置く 3D の図、小道具の一覧）を追加。配置の数値は頼まれたときだけ出す（measure: none・dims・full）。
+- anatomy-bio：カメラを共通の部品で描く。--measure・--mode layout・--lead・--scene（小道具の追加）。足もとと床まで入る視点。初めから小道具を出す。
+- nn-arch：定義の props（モデルの前後の小道具）、解説ツアー、モデルの形に合わせた図の縦横比。
+- 3D のページ共通：kit/stage（触る的 32px、文字 11px、説明を畳む、印刷）。bio-micro のスマホ幅の文字。
+- release.py（kit を配る・版・zip）と selftest.mjs（見本を全部組み立てて検査）。

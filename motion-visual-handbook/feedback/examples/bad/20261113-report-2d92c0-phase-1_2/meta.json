@@ -1,0 +1,17 @@
+{
+  "rating": "bad",
+  "doc": "report-2d92c0",
+  "docTitle": "こめかみ PPG 血圧推定モデル 設計概要",
+  "profile": "explainer",
+  "fig": "phase-1#2",
+  "title": "課題で 3 か所とも動き、上腕と指先は大動脈根より高い",
+  "made": "figkit",
+  "comment": "凡例がないのでどれがどの線かわかりにくい",
+  "lesson": "色で系列を分け、線の太さや線種で別の量（SBP と DBP など）も分ける折れ線は、線の端のラベルだけに頼らず、空いている場所に凡例（色と線種の対応）を必ず置く。重なる系列は破線にして、凡例にも破線で示す。",
+  "savedAt": "2026-11-13T12:41:54.414Z",
+  "files": [
+    "section.md",
+    "figure.js",
+    "figs.full.js"
+  ]
+}

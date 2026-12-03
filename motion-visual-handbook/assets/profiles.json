@@ -1,0 +1,621 @@
+{
+ "learning": {
+  "name": "学習ロードマップ",
+  "teaching": true,
+  "titleWords": [
+   "ロードマップ",
+   "入門",
+   "学習",
+   "講座"
+  ],
+  "item": {
+   "word": "Phase",
+   "tag": "PHASE",
+   "dur": "目安"
+  },
+  "progress": true,
+  "fields": {
+   "goal": "ゴール",
+   "check": "クリア条件",
+   "checkTitle": "クリア条件：ここまでできたら次へ"
+  },
+  "quiz": {
+   "match": "確認問題$",
+   "label": "章末の確認問題"
+  },
+  "answerSummary": "紙で解いてから答えを見る",
+  "callouts": {},
+  "sections": [
+   {
+    "match": "使い方|はじめに",
+    "id": "guide",
+    "kind": "guide",
+    "lab": "はじめに",
+    "k": "案内"
+   },
+   {
+    "match": "^付録",
+    "id": "appendix",
+    "lab": "付録",
+    "k": "付録"
+   }
+  ]
+ },
+ "explainer": {
+  "name": "設計・仕組みの解説",
+  "teaching": false,
+  "titleWords": [
+   "設計概要",
+   "設計",
+   "仕組み",
+   "解説",
+   "概要",
+   "アーキテクチャ"
+  ],
+  "item": {
+   "word": "項目",
+   "tag": "TOPIC",
+   "dur": "対象"
+  },
+  "progress": false,
+  "fields": {
+   "goal": "要点",
+   "check": null
+  },
+  "quiz": null,
+  "answerSummary": "計算を見る",
+  "callouts": {
+   "なぜ": "note",
+   "設計判断": "note",
+   "根拠": "column",
+   "計算": "column",
+   "補足": "column",
+   "限界": "warn",
+   "未実装": "warn"
+  },
+  "sections": [
+   {
+    "match": "^概要",
+    "id": "overview",
+    "kind": "guide",
+    "lab": "概要",
+    "k": "概要"
+   },
+   {
+    "match": "^前提|とは$",
+    "id": "premise",
+    "lab": "前提",
+    "k": "前提"
+   },
+   {
+    "match": "^参考",
+    "id": "refs",
+    "lab": "参考",
+    "k": "参考"
+   },
+   {
+    "match": "^付録",
+    "id": "appendix",
+    "lab": "付録",
+    "k": "付録"
+   }
+  ]
+ },
+ "runbook": {
+  "name": "運用手順書",
+  "teaching": true,
+  "titleWords": [
+   "手順書",
+   "手順",
+   "Runbook",
+   "対応"
+  ],
+  "item": {
+   "word": "手順",
+   "tag": "STEP",
+   "dur": "所要"
+  },
+  "progress": true,
+  "fields": {
+   "goal": "目的",
+   "check": "完了の確認",
+   "checkTitle": "完了の確認：これを満たしたら次の手順へ"
+  },
+  "quiz": {
+   "match": "確認項目$",
+   "label": "最後の確認"
+  },
+  "answerSummary": "期待される出力を見る",
+  "callouts": {
+   "実行": "steps",
+   "前提": "note",
+   "分岐": "note",
+   "期待される結果": "check",
+   "戻し方": "warn",
+   "危険": "warn"
+  },
+  "sections": [
+   {
+    "match": "^前提|^準備",
+    "id": "prereq",
+    "kind": "guide",
+    "lab": "前提",
+    "k": "前提"
+   },
+   {
+    "match": "^戻し方|ロールバック",
+    "id": "rollback",
+    "lab": "戻し方",
+    "k": "戻し方"
+   },
+   {
+    "match": "^連絡先|エスカレーション",
+    "id": "contacts",
+    "lab": "連絡先",
+    "k": "連絡"
+   }
+  ]
+ },
+ "proposal": {
+  "name": "提案・意思決定",
+  "teaching": false,
+  "titleWords": [
+   "提案",
+   "企画",
+   "検討",
+   "比較検討"
+  ],
+  "item": {
+   "word": "案",
+   "tag": "OPTION",
+   "dur": "工数"
+  },
+  "progress": false,
+  "fields": {
+   "goal": "概要",
+   "check": null
+  },
+  "quiz": null,
+  "answerSummary": "計算を見る",
+  "callouts": {
+   "結論": "note",
+   "推奨": "note",
+   "決定事項": "check",
+   "懸念": "warn",
+   "未決": "warn",
+   "前提": "column",
+   "計算": "column"
+  },
+  "sections": [
+   {
+    "match": "^要約|^結論",
+    "id": "summary",
+    "kind": "guide",
+    "lab": "要約",
+    "k": "要約"
+   },
+   {
+    "match": "^背景",
+    "id": "background",
+    "lab": "背景",
+    "k": "背景"
+   },
+   {
+    "match": "^選択肢",
+    "id": "options",
+    "lab": "選択肢",
+    "k": "選択肢"
+   },
+   {
+    "match": "^比較",
+    "id": "compare",
+    "lab": "比較",
+    "k": "比較"
+   },
+   {
+    "match": "^未決",
+    "id": "open",
+    "lab": "未決事項",
+    "k": "未決"
+   }
+  ]
+ },
+ "postmortem": {
+  "name": "振り返り（ポストモーテム）",
+  "teaching": false,
+  "titleWords": [
+   "振り返り",
+   "ポストモーテム",
+   "障害報告",
+   "事後報告"
+  ],
+  "item": {
+   "word": "対策",
+   "tag": "ACTION",
+   "dur": "期限"
+  },
+  "progress": false,
+  "fields": {
+   "goal": "内容",
+   "check": null
+  },
+  "quiz": null,
+  "answerSummary": "計算を見る",
+  "callouts": {
+   "事実": "column",
+   "影響": "warn",
+   "うまくいったこと": "check",
+   "捨てた案": "column",
+   "残課題": "warn"
+  },
+  "sections": [
+   {
+    "match": "^概要|^要約",
+    "id": "summary",
+    "kind": "guide",
+    "lab": "概要",
+    "k": "概要"
+   },
+   {
+    "match": "^前提|とは$",
+    "id": "premise",
+    "lab": "前提",
+    "k": "前提"
+   },
+   {
+    "match": "^経緯|タイムライン",
+    "id": "timeline",
+    "lab": "経緯",
+    "k": "経緯"
+   },
+   {
+    "match": "^原因",
+    "id": "cause",
+    "lab": "原因",
+    "k": "原因"
+   },
+   {
+    "match": "^対策",
+    "id": "actions",
+    "lab": "対策",
+    "k": "対策"
+   },
+   {
+    "match": "^学び|^教訓",
+    "id": "lessons",
+    "lab": "学び",
+    "k": "学び"
+   }
+  ]
+ },
+ "tutorial": {
+  "name": "ハンズオン・チュートリアル",
+  "teaching": true,
+  "titleWords": [
+   "ハンズオン",
+   "チュートリアル",
+   "入門",
+   "やってみる"
+  ],
+  "item": {
+   "word": "ステップ",
+   "tag": "STEP",
+   "dur": "目安"
+  },
+  "progress": true,
+  "fields": {
+   "goal": "できること",
+   "check": "できたかの確認",
+   "checkTitle": "できたかの確認：この結果になれば次へ"
+  },
+  "quiz": {
+   "match": "確認問題$|おさらい$",
+   "label": "おさらい"
+  },
+  "answerSummary": "期待される出力を見る",
+  "callouts": {
+   "期待される出力": "check",
+   "うまくいかないとき": "warn",
+   "ポイント": "note"
+  },
+  "sections": [
+   {
+    "match": "^準備|^はじめに",
+    "id": "prepare",
+    "kind": "guide",
+    "lab": "準備",
+    "k": "準備"
+   },
+   {
+    "match": "^次に読む|^発展",
+    "id": "next",
+    "lab": "次へ",
+    "k": "次へ"
+   }
+  ]
+ },
+ "research": {
+  "name": "調査・比較レポート",
+  "teaching": false,
+  "titleWords": [
+   "調査報告",
+   "調査",
+   "報告",
+   "レポート",
+   "比較",
+   "評価"
+  ],
+  "item": {
+   "word": "問い",
+   "tag": "QUESTION",
+   "dur": "対象"
+  },
+  "progress": false,
+  "fields": {
+   "goal": "結論",
+   "check": null
+  },
+  "quiz": null,
+  "answerSummary": "計算を見る",
+  "callouts": {
+   "仮説": "note",
+   "計測条件": "column",
+   "計算": "column",
+   "結果": "note",
+   "考察": "note",
+   "限界": "warn"
+  },
+  "sections": [
+   {
+    "match": "^要約",
+    "id": "summary",
+    "kind": "guide",
+    "lab": "要約",
+    "k": "要約"
+   },
+   {
+    "match": "^前提|とは$",
+    "id": "premise",
+    "lab": "前提",
+    "k": "前提"
+   },
+   {
+    "match": "^方法",
+    "id": "method",
+    "lab": "方法",
+    "k": "方法"
+   },
+   {
+    "match": "^考察|^まとめ",
+    "id": "discussion",
+    "lab": "考察",
+    "k": "考察"
+   },
+   {
+    "match": "^限界|^今後",
+    "id": "limits",
+    "lab": "限界",
+    "k": "限界"
+   }
+  ]
+ },
+ "meeting": {
+  "name": "会議資料",
+  "teaching": false,
+  "titleWords": [
+   "会議",
+   "定例",
+   "打ち合わせ",
+   "レビュー",
+   "資料"
+  ],
+  "item": {
+   "word": "議題",
+   "tag": "AGENDA",
+   "dur": "時間"
+  },
+  "progress": false,
+  "fields": {
+   "goal": "決めたいこと",
+   "check": null
+  },
+  "quiz": null,
+  "answerSummary": "計算を見る",
+  "callouts": {
+   "決めたいこと": "note",
+   "提案": "note",
+   "論点": "column",
+   "前提": "column",
+   "計算": "column",
+   "決定": "check",
+   "懸念": "warn",
+   "宿題": "warn"
+  },
+  "sections": [
+   {
+    "match": "^目的|^概要",
+    "id": "purpose",
+    "kind": "guide",
+    "lab": "目的",
+    "k": "目的"
+   },
+   {
+    "match": "^前回|^前提",
+    "id": "previous",
+    "lab": "前提",
+    "k": "前提"
+   },
+   {
+    "match": "^議題",
+    "id": "agenda",
+    "lab": "議題",
+    "k": "議題"
+   },
+   {
+    "match": "^決定事項|^宿題|^次回",
+    "id": "outcome",
+    "lab": "決定と宿題",
+    "k": "結果"
+   }
+  ]
+ },
+ "status": {
+  "name": "進捗報告",
+  "teaching": false,
+  "titleWords": [
+   "進捗報告",
+   "進捗",
+   "状況報告",
+   "週報",
+   "月報"
+  ],
+  "item": {
+   "word": "作業",
+   "tag": "WORK",
+   "dur": "状態",
+   "signal": {
+    "順調": "ok",
+    "注意": "gold",
+    "遅延": "wine",
+    "完了": "ok",
+    "未着手": "gold"
+   }
+  },
+  "progress": false,
+  "fields": {
+   "goal": "状況",
+   "check": null
+  },
+  "quiz": null,
+  "answerSummary": "計算を見る",
+  "callouts": {
+   "相談": "note",
+   "依頼": "note",
+   "決定": "check",
+   "リスク": "warn",
+   "遅延の理由": "warn",
+   "変更": "column",
+   "前回から": "column",
+   "計算": "column"
+  },
+  "sections": [
+   {
+    "match": "^概要|^サマリ",
+    "id": "summary",
+    "kind": "guide",
+    "lab": "概要",
+    "k": "概要"
+   },
+   {
+    "match": "^前提|とは$",
+    "id": "premise",
+    "lab": "前提",
+    "k": "前提"
+   },
+   {
+    "match": "^相談|^依頼",
+    "id": "asks",
+    "lab": "相談と依頼",
+    "k": "相談"
+   },
+   {
+    "match": "^リスク|^課題",
+    "id": "risks",
+    "lab": "リスク",
+    "k": "リスク"
+   },
+   {
+    "match": "^次の期間|^今後|^次回",
+    "id": "next",
+    "lab": "次の期間",
+    "k": "次"
+   }
+  ]
+ },
+ "collection": {
+  "name": "データ収集計画",
+  "teaching": false,
+  "titleWords": [
+   "データ収集計画",
+   "収集計画",
+   "計測計画",
+   "実験計画",
+   "撮影計画"
+  ],
+  "item": {
+   "word": "条件",
+   "tag": "CONDITION",
+   "dur": "所要"
+  },
+  "progress": false,
+  "fields": {
+   "goal": "ねらい",
+   "check": null
+  },
+  "quiz": null,
+  "answerSummary": "計算を見る",
+  "callouts": {
+   "目的": "note",
+   "測定条件": "note",
+   "配置": "column",
+   "機材": "column",
+   "手順": "steps",
+   "確認": "check",
+   "記録するもの": "check",
+   "注意": "warn",
+   "除外": "warn",
+   "安全": "warn"
+  },
+  "sections": [
+   {
+    "match": "^概要",
+    "id": "overview",
+    "kind": "guide",
+    "lab": "概要",
+    "k": "概要"
+   },
+   {
+    "match": "^前提",
+    "id": "premise",
+    "lab": "前提",
+    "k": "前提"
+   },
+   {
+    "match": "^機材と配置|^カメラの配置|^配置",
+    "id": "layout",
+    "lab": "機材と配置",
+    "k": "配置"
+   },
+   {
+    "match": "^手順",
+    "id": "procedure",
+    "lab": "手順",
+    "k": "手順"
+   },
+   {
+    "match": "^確認項目|^当日の確認",
+    "id": "checklist",
+    "lab": "確認項目",
+    "k": "確認"
+   },
+   {
+    "match": "^データの扱い|^保存",
+    "id": "data",
+    "lab": "データの扱い",
+    "k": "データ"
+   },
+   {
+    "match": "^未決",
+    "id": "open",
+    "lab": "未決事項",
+    "k": "未決"
+   },
+   {
+    "match": "^参考",
+    "id": "refs",
+    "lab": "参考",
+    "k": "参考"
+   }
+  ]
+ }
+}

@@ -1,0 +1,92 @@
+<!-- 元：/mnt/project-files/famous-papers/report/robot/section.html（2026-12-03 に写した切り出し。元が正。） -->
+<article class="paper" id="k9">
+<header>
+<h3>自己位置推定と地図作成の同時実行：第 1 部（SLAM）</h3>
+<p class="meta">H. Durrant-Whyte・T. Bailey・2006 年（Simultaneous localization and mapping: part I）</p>
+<span class="tag">分野：ロボット・制御</span>
+</header>
+
+<h4>入口</h4>
+<figure>
+<div class="fig"><img src="img/k9_s1.png" alt="部屋の床を回る掃除ロボット（橙）の 3D の絵。灰色の線は通った道、青い線はロボットから家具の上の目印（橙の旗）へのセンサーの視線" width="1600" height="1163"></div>
+<p class="credit" style="font-size:.8rem;color:var(--mute);margin:.3rem 0 0">絵：自作の 3D の挿絵（scene3d に自作の小道具を足し、three.js 0.160.0〔MIT〕で描画。外部の 3D モデルは不使用。場面と位置は見本）</p>
+</figure>
+<p>初めての部屋に置かれた掃除ロボットは、部屋の地図を持っていません。車輪の回転から進んだ距離は分かりますが、少しずつずれて、自分の場所が分からなくなります。そこでソファや机のような動かない物を目印にして、「あの目印から 1 m 右」と自分の場所を直し、同時に目印の場所を地図に書き込みます。地図を作りながら、その地図で自分の場所を決める。これが SLAM です。</p>
+
+<h4>何が困っていて、どう考えたか</h4>
+<figure>
+<div class="fig"><img src="img/k9_fa.png" alt="A は位置と地図が互いを必要とする問題、B はロボットと目印を 1 つの状態にまとめた共分散 P の形" width="1600" height="855"></div>
+<figcaption class="sr">図 25　SLAM の問題と、位置と地図を 1 つの状態で扱う考え方の概念図</figcaption>
+</figure>
+<p>地図が分かれば自分の位置が分かり、位置が分かれば地図が作れます。ところが最初はどちらも分かりません。論文の歴史の節によると、確率的な SLAM の議論は 1986 年の IEEE ロボティクスとオートメーションの国際会議で始まりました。初めは目印どうしの相関を小さくしようとしていましたが、実は相関が育つほど解は良くなる、という気づきが要でした。ロボットの位置の誤差は同じ時に見た目印すべてに共通に入るので、目印の推定は強く相関します。この結果と SLAM という略語は、1995 年の ISRR の論文で初めて示されました。</p>
+
+<h4>方法の要点</h4>
+<p>EKF-SLAM（拡張カルマンフィルタによる SLAM）では、ロボットと全部の目印を 1 つの状態にまとめ、共分散 \(P\) も全体で 1 つ持ちます。</p>
+<p>状態は、ロボットの \(x, y\)・向き \(\theta\) と、目印の \(x, y\) を並べたベクトルです。</p>
+\[ \text{状態}\quad \mathbf{x} = \Bigl[\, \underbrace{x_R,\ y_R,\ \theta}_{\text{ロボット}},\ \underbrace{x_1,\ y_1}_{\text{目印 1}},\ \underbrace{x_2,\ y_2}_{\text{目印 2}},\ \dots \Bigr]^{\top} \]
+<p>予測：車輪の回転（オドメトリ）でロボットの 3 つだけを進めます。</p>
+\[ \text{予測}\quad P^{-} = F\,P\,F^{\top} + G\,Q_u\,G^{\top} \]
+<p>観測：目印までの距離 \(r\) と方位 \(b\) です。</p>
+\[ \text{観測}\quad h(\mathbf{x}) = \begin{bmatrix} \sqrt{\Delta x^{2} + \Delta y^{2}} \\ \operatorname{atan2}(\Delta y,\, \Delta x) - \theta \end{bmatrix} \]
+\[ \text{更新}\quad H = \frac{\partial h}{\partial \mathbf{x}}\ \text{（ヤコビ行列）}, \qquad K = P H^{\top} \left( H P H^{\top} + R \right)^{-1} \]
+\[ \hat{\mathbf{x}} \leftarrow \hat{\mathbf{x}} + K \left( z - h(\hat{\mathbf{x}}) \right), \qquad P \leftarrow \left( I - K H \right) P \]
+<ul class="sym">
+<li>\(\Delta x,\ \Delta y\)：ロボットから目印までの差 [m]、\(\theta\)：ロボットの向き [rad]</li>
+<li>\(Q_u\)：オドメトリの雑音（速さ \(\sigma\) 0.03 m/s、角速度 \(\sigma\) 4°/s）、\(R\)：観測の雑音（距離 \(\sigma\) 5 cm、方位 \(\sigma\) 2°）</li>
+<li>初めて見た目印は、その時のロボットの推定と観測から状態に足し、共分散も広げる</li>
+</ul>
+<figure>
+<div class="fig"><img src="img/k9_fb.png" alt="A 半周（33 秒）、B ループを閉じる直前（54 秒）、C 閉じた直後（57 秒）。橙はロボット、青は目印の 2σ の楕円" width="1600" height="732"></div>
+<figcaption class="sr">図 26　自己位置と地図の不確かさの変化（\(2\sigma\) の楕円、EKF-SLAM のシミュレーション）</figcaption>
+</figure>
+<p>走るほど楕円が育ち、1 周して最初の目印を見ると全体が一度に縮みます。ロボットの位置の \(\sigma\) は、B（54.5 秒）の 0.24 m から C（57.0 秒）の 0.05 m に、目印の \(\sigma\) の平均は 0.14 m から 0.08 m になりました。</p>
+
+<h4>自分で動かす</h4>
+<div class="sim" id="k9-sim">
+<fieldset><legend>目印を見る回数（観測の間隔）</legend>
+<label><input type="radio" name="k9-int" value="5" checked aria-label="0.5 秒ごとに観測する（初期値）"> 0.5 秒ごと（初期値）</label>
+<label><input type="radio" name="k9-int" value="20" aria-label="2 秒ごとに観測する"> 2 秒ごと</label>
+<label><input type="radio" name="k9-int" value="100" aria-label="10 秒ごとに観測する"> 10 秒ごと</label>
+</fieldset>
+<div class="plots">
+<div class="pl"><h5>部屋（8 m × 6 m）の上から見た図</h5><canvas id="k9-map" class="map" role="img" aria-label="真の軌跡、推測航法、SLAM の推定の軌跡と、目印の真の位置と推定"></canvas>
+<p class="leg"><span><i style="border-color:var(--fg)"></i>真の軌跡</span><span><i class="dash" style="border-color:var(--acc2)"></i>推測航法</span><span><i style="border-color:var(--acc)"></i>SLAM</span><span>■ 目印の真の位置　× 推定</span></p></div>
+<div class="pl"><h5>位置の誤差 [m]</h5><canvas id="k9-err" class="cv" role="img" aria-label="推測航法と SLAM の位置の誤差の時間変化"></canvas>
+<p class="leg"><span><i class="dash" style="border-color:var(--acc2)"></i>推測航法</span><span><i style="border-color:var(--acc)"></i>SLAM</span><span><i class="dash" style="border-color:var(--fg)"></i>SLAM の \(2\sigma\)</span></p></div>
+</div>
+<div class="res">
+<div><b>観測した目印の延べ回数</b><output id="k9-nobs">–</output></div>
+<div class="hot"><b>位置の RMSE：SLAM</b><output id="k9-rs">–</output></div>
+<div><b>位置の RMSE：推測航法</b><output id="k9-ro">–</output></div>
+<div><b>最後の誤差（SLAM／推測航法）</b><output id="k9-end">–</output></div>
+<div><b>目印の位置の誤差の平均</b><output id="k9-lm">–</output></div>
+<div><b>最初の目印を見直した時刻</b><output id="k9-cl">–</output></div>
+</div>
+<p class="note">シミュレーション（図 26・27 と同じ EKF-SLAM を Python で事前に計算した結果を切り替えて表示している。この SLAM の部分はブラウザでは再計算しない）。0.5 秒ごとは図 27 と同じ試行。2 秒・10 秒ごとは、同じオドメトリの雑音で、観測の雑音だけ別の乱数を使った。推測航法は 3 つとも同じ。1 回ずつの試行なので、最後の誤差のような 1 点の値は乱数に左右される。</p>
+<div class="look"><p><b>何を見るか。</b>観測の回数が 308 → 78 → 17 と減るほど、SLAM の位置の RMSE は 0.17 → 0.22 → 0.36 m と大きくなり、右の図で誤差が育つ時間が長くなります。10 秒ごとでは目印の位置の誤差も 0.09 → 0.23 m に大きくなります。それでも、目印を見直したときに誤差が一度に下がる形は変わりません。</p></div>
+</div>
+
+<h4>再現の結果</h4>
+<figure>
+<div class="fig"><img src="img/k9_fc.png" alt="A は真の軌跡・推測航法・SLAM の推定と目印、B は位置の誤差の時間変化とループを閉じた時刻" width="1600" height="807"></div>
+<figcaption class="sr">図 27　推測航法と EKF-SLAM の位置の誤差の比較（1.3 周、目印 12 個）</figcaption>
+</figure>
+<p>シミュレーションの結果。部屋は 8 m × 6 m、目印（家具）12 個。ロボットは 5 m × 3 m の長方形を 0.3 m/s で 1.3 周（85 秒）します。目印と観測の対応は分かっている前提です。</p>
+<ul>
+<li>推測航法は向きの誤差が積もり、四角の形が傾きます。位置の RMSE は 推測航法 0.51 m、SLAM 0.17 m。最後の誤差は 0.44 m と 0.10 m、推測航法の最大は 0.87 m。</li>
+<li>54.5 秒に最初の目印を見直す（ループを閉じる）と、前後 3 秒の SLAM の誤差の平均は 0.37 m から 0.13 m に下がります。</li>
+<li>目印の位置も、平均 0.09 m の誤差で求まります。</li>
+</ul>
+<p class="note">これは解説のための小さなシミュレーションで、論文の数値ではありません。</p>
+
+<h4>何が変わったか・限界</h4>
+<ul class="dn">
+<li class="ok"><b>済</b>確率の定式化と、EKF-SLAM・Rao-Blackwell 化した粒子フィルタ（FastSLAM）の 2 つの解き方を整理した。要旨は「理論と概念の上では SLAM は解けた問題と考えてよい」</li>
+<li class="ok"><b>済</b>Roomba 980（2015 年）はカメラの画像で SLAM を行い、家の地図を作る</li>
+<li class="no"><b>未</b>EKF-SLAM は計算が目印の数の 2 乗で増え、対応づけ（どの観測がどの目印か）の誤りに弱い。要旨は「実際に作るには大きな課題が残る」とも述べる</li>
+<li class="no"><b>未</b>計算量・対応づけ・環境の表し方は、同じ年の Part II（Bailey & Durrant-Whyte）が扱った</li>
+</ul>
+
+<h4>文献</h4>
+<ol class="refs"><li>Durrant-Whyte, H., &amp; Bailey, T. (2006). Simultaneous localization and mapping: part I. <i>IEEE Robotics &amp; Automation Magazine</i>, 13(2), 99–110. doi:10.1109/MRA.2006.1638022</li></ol>
+</article>

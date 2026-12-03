@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""スライドの原稿（Markdown）を deck.json にする。
+使い方: python3 md2deck.py slides.md --out deck.json [--html page.html [--standalone] [--figs 図.js …]]
+
+原稿の書き方（README.md に例）
+- 先頭の front matter: title / footer / file / library（3D の候補。「名前 | 場所」を , で区切る）
+- スライドは 1 行だけの `---` で区切る
+- `# 題` は表紙、`## 題` はふつうのスライドの表題
+- `<!-- layout: content -->` でレイアウトを指定（title section content two figtext full titleonly blank）。
+  書かなければ、中身から決める（図があれば figtext、表だけなら titleonly、`# ` は title）
+- 箇条書き `- `（下の階層は行頭に空白 2 つ）→ 本文の枠
+- 2 段：`<!-- col -->` の行で左右に分ける
+- 図：`<!-- fig: 名前 {"値":1} -->`（VK.figs に登録した図）
+  3D・動く図：`<!-- embed: figs/cabin/index.html | 名前 -->`
+  画像：`<!-- image: path/to.png | 代わりの文 -->`（ファイルを読んで埋め込む）
+- 表：Markdown の表（| a | b |）
+- 表紙では `kicker: …`（上の小さな文字）と `sub: …`（副題）
+- 発表者ノート：`Note:` の行から、次のスライドまで
+- 要素を順に出す：箇条書きの行末に ` {step}` を付けると、その行から先を 1 段ずつ出す（行ごとに別の箱になる）
+- 挿絵つきの流れ：`<!-- flow -->`（`<!-- flow: step -->` で 1 段ずつ）のあとに `- 一言 | 挿絵のパス`（`fig:名前 {値}` も可）。箱の間に矢印が入る
+- 並べて比べる：`<!-- cards -->` のあとに `- 見出し | 挿絵のパス | 一言`。矢印なし
+- 自由に置く：`<!-- image#名前: パス | 代わりの文 | x,y,w,h -->`、`<!-- fig#名前: 図 {値} | x,y,w,h -->`（名前は置き場所の名前 label。図の種類は「図」の側）。挿絵の点（<名前>.anchors.json）も読む
+- 結ぶ線：`<!-- link: 名前.点 -> 名前.点 | route=elbow | color=ok | step=1 -->`。点は挿絵の anchors か図の anchors
+"""
+import argparse, base64, json, mimetypes, pathlib, re, struct, subprocess, sys, uuid
+
+L = {  # deck.js の VK.layouts と同じ枠
+ 'title': {'kicker': (96,196,1000,44), 'title': (96,244,1088,180), 'sub': (96,448,1088,96)},
+ 'section': {'num': (96,240,300,56), 'title': (96,300,1088,120)},
+ 'content': {'title': (64,40,1152,92), 'body': (64,164,1152,484)},
+ 'two': {'title': (64,40,1152,92), 'left': (64,164,552,484), 'right': (664,164,552,484)},
+ 'figtext': {'title': (64,40,1152,92), 'body': (64,164,440,484), 'figure': (536,164,680,484)},
+ 'full': {'title': (64,40,1152,92), 'figure': (64,164,1152,484)},
+ 'titleonly': {'title': (64,40,1152,92)},
+ 'blank': {},
+}
+def uid(): return 'e' + uuid.uuid4().hex[:7]
+def box(ph, lay, text, **kw):
+    x, y, w, h = L[lay][ph]
+    base = {'title': dict(size='lead', bold=True, valign='middle'), 'body': dict(size='body', list=True), 'left': dict(size='body', list=True), 'right': dict(size='body', list=True),
+            'kicker': dict(size='small', color='acc', bold=True), 'sub': dict(size='body', color='mute'), 'num': dict(size='h', color='acc', bold=True)}.get(ph, {})
+    if lay == 'title' and ph == 'title': base = dict(size='title', bold=True, valign='bottom')
+    if lay == 'section' and ph == 'title': base = dict(size='title', bold=True)
+    e = dict(id=uid(), type='box', ph=ph, x=x, y=y, w=w, h=h, shape='none', fill='none', stroke='none', text=text, align='left', valign='top', color='fg', bold=False, list=False)
+    e.update(base); e.update(kw); return e
+
+def parse_front(src):
+    m = re.match(r'^---\n(.*?)\n---\n', src, re.S)
+    meta = {}
+    if m:
+        for ln in m.group(1).splitlines():
+            if ':' in ln:
+                k, v = ln.split(':', 1); meta[k.strip()] = v.strip()
+        src = src[m.end():]
+    return meta, src
+
+def table_rows(lines):
+    rows = []
+    for ln in lines:
+        cells = [c.strip() for c in ln.strip().strip('|').split('|')]
+        if all(re.fullmatch(r':?-{2,}:?', c) for c in cells if c): continue
+        rows.append(cells)
+    return rows
+
+_IMG = {}
+def load_image(base_dir, rel, assets, warn):
+    if (base_dir, rel) in _IMG: return _IMG[(base_dir, rel)]
+    r = _load_image(base_dir, rel, assets, warn); _IMG[(base_dir, rel)] = r; return r
+
+def _load_image(base_dir, rel, assets, warn):
+    """画像を埋め込み、縦横比と点（<名前>.anchors.json があれば）を返す。挿絵は kit/illust.mjs や各スキルの illust で作る"""
+    f = base_dir / rel
+    if not f.exists(): warn(f'画像がありません: {rel}'); return None
+    raw = f.read_bytes(); mt = mimetypes.guess_type(f.name)[0] or 'image/png'; ar = None
+    if raw[:8] == b'\x89PNG\r\n\x1a\n': w, h = struct.unpack('>II', raw[16:24]); ar = w / h
+    elif f.suffix == '.svg':
+        m = re.search(rb'viewBox="\s*[-\d.]+[ ,]+[-\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)', raw)
+        if m: ar = float(m.group(1)) / float(m.group(2))
+    aid = 'a' + uid(); assets[aid] = f'data:{mt};base64,' + base64.b64encode(raw).decode()
+    anc = f.with_name(f.stem + '.anchors.json'); pts = None
+    if anc.exists():
+        j = json.loads(anc.read_text(encoding='utf-8')); pts = {k.split('.')[-1]: v for k, v in j.get('pts', {}).items()}
+        if not ar and j.get('size'): ar = j['size'][0] / j['size'][1]
+    cr = f.with_name(f.stem + '.credits.txt')
+    return {'asset': aid, 'ar': round(ar, 4) if ar else None, 'anchors': pts, 'credits': cr.read_text(encoding='utf-8').strip() if cr.exists() else ''}
+
+def opts(parts):
+    """「| x,y,w,h | step=1 | anchors=…」のような後ろの指定を読む"""
+    o = {}
+    for q in parts:
+        if re.fullmatch(r'[-\d.]+\s*,\s*[-\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+', q): o['box'] = [float(v) for v in q.split(',')]
+        elif '=' in q: k, v = q.split('=', 1); o[k.strip()] = v.strip()
+        elif q: o.setdefault('text', q)
+    return o
+
+def slide(chunk, base_dir, assets, warn, credits):
+    lines = chunk.strip('\n').splitlines()
+    d = {'layout': None, 'title': '', 'h1': False, 'kicker': '', 'sub': '', 'cols': [[]], 'fig': None, 'table': [], 'notes': [], 'para': [], 'placed': [], 'links': [], 'flow': None, 'flowitems': []}
+    in_note = False
+    for ln in lines:
+        if in_note: d['notes'].append(ln); continue
+        m = re.match(r'^\s*<!--\s*(\w+)(?:#([\w-]+))?\s*:?\s*(.*?)\s*-->\s*$', ln)
+        if m:
+            k, nm, v = m.group(1), m.group(2), m.group(3)
+            parts = [q.strip() for q in v.split('|')]
+            if k in ('flow', 'cards'): d['flow'] = {'step': 'step' in v, 'cards': k == 'cards'}; continue
+            if k == 'link':
+                ab = re.match(r'(\S+)\s*->\s*(\S+)', parts[0]); o = opts(parts[1:])
+                if ab: d['links'].append(dict(id=uid(), type='link', **{'from': ab.group(1)}, to=ab.group(2), stroke=o.get('color', 'acc'), route=o.get('route', 'straight'), step=int(o.get('step', 0)), dash=o.get('dash') == '1', x=0, y=0, w=1, h=1))
+                continue
+            if (k in ('image', 'fig') and nm) or (k in ('image', 'fig') and len(parts) > 1 and opts(parts[1:]).get('box')):
+                o = opts(parts[1:])
+                if k == 'image':
+                    im = load_image(base_dir, parts[0], assets, warn)
+                    if not im: continue
+                    if im['credits']: credits.add(im['credits'])
+                    e = dict(id=uid(), type='image', asset=im['asset'], ar=im['ar'], alt=o.get('text', ''), fit='contain', credit=im['credits'])
+                    if im['anchors']: e['anchors'] = im['anchors']
+                else:
+                    mm = re.match(r'(\S+)\s*(\{.*\})?$', parts[0]); e = dict(id=uid(), type='fig', name=mm.group(1), params=json.loads(mm.group(2)) if mm.group(2) else {})
+                if nm: e['label' if e['type'] == 'fig' else 'name'] = nm  # 図の name は図の種類なので、置き場所の名前は label に入れる（結ぶ線の端に使える）
+                if o.get('step'): e['step'] = int(o['step'])
+                x, y, w, h = o.get('box') or (536, 148, 680, 500); e.update(x=x, y=y, w=w, h=h)
+                if e['type'] == 'image' and e.get('ar') and not o.get('box'): pass
+                d['placed'].append(e); continue
+            if k == 'layout': d['layout'] = v
+            elif k == 'col': d['cols'].append([])
+            elif k == 'fig':
+                mm = re.match(r'(\S+)\s*(\{.*\})?$', parts[0]); d['fig'] = {'type': 'fig', 'name': mm.group(1), 'params': json.loads(mm.group(2)) if mm.group(2) else {}}
+                if nm: d['fig']['name_'] = nm
+            elif k == 'embed':
+                p = [s.strip() for s in v.split('|')]; d['fig'] = {'type': 'embed', 'src': p[0], 'title': p[1] if len(p) > 1 else ''}
+            elif k == 'image':
+                im = load_image(base_dir, parts[0], assets, warn)
+                if not im: continue
+                if im['credits']: credits.add(im['credits'])
+                d['fig'] = {'type': 'image', 'asset': im['asset'], 'ar': im['ar'], 'alt': parts[1] if len(parts) > 1 else '', 'fit': 'contain', 'credit': im['credits']}
+                if im['anchors']: d['fig']['anchors'] = im['anchors']
+                if nm: d['fig']['name'] = nm
+            elif k == 'col': pass
+            continue
+        if re.match(r'^Note:\s*', ln): in_note = True; d['notes'].append(re.sub(r'^Note:\s*', '', ln)); continue
+        if ln.startswith('# '): d['title'] = ln[2:].strip(); d['h1'] = True; continue
+        if ln.startswith('## '): d['title'] = ln[3:].strip(); continue
+        mk = re.match(r'^(kicker|sub|num):\s*(.*)$', ln)
+        if mk: d[mk.group(1)] = mk.group(2); continue
+        if re.match(r'^\s*\|', ln): d['table'].append(ln); continue
+        mb = re.match(r'^(\s*)[-*]\s+(.*)$', ln)
+        if mb and d['flow'] is not None:
+            d['flowitems'].append([q.strip() for q in mb.group(2).split('|')]); continue
+        if mb:
+            d['cols'][-1].append(('  ' if len(mb.group(1)) >= 2 else '') + mb.group(2)); continue
+        if ln.strip(): d['cols'][-1].append(ln.strip())
+    lay = d['layout'] or ('titleonly' if (d['placed'] or d['flow'] is not None) and not any(d['cols'][0]) else 'title' if d['h1'] else 'figtext' if d['fig'] and any(d['cols'][0]) else 'full' if d['fig'] else 'titleonly' if d['table'] else 'two' if len(d['cols']) > 1 else 'content')
+    if lay not in L: warn(f'知らないレイアウト: {lay}'); lay = 'content'
+    els = []
+    def body_lines(c): return '\n'.join(x for x in c)
+    if lay == 'title':
+        els += [box('kicker', lay, d['kicker']), box('title', lay, d['title'].replace('\\n', '\n')), box('sub', lay, d['sub'] or body_lines(d['cols'][0]), list=False)]
+    elif lay == 'section':
+        els += [box('num', lay, d['num'] if 'num' in d else ''), box('title', lay, d['title'])]
+    else:
+        if 'title' in L[lay]: els.append(box('title', lay, d['title']))
+        cols = d['cols']
+        # 行末 {step} を、行ごとの箱に分けて順に出す
+        def place(ph, c):
+            if not any('{step}' in x for x in c):
+                els.append(box(ph, lay, body_lines(c))); return
+            x, y, w, h = L[lay][ph]; k = 0; cur = []; yy = y; parts = []
+            for t in c:
+                if '{step}' in t: parts.append((cur, k)); cur = [t.replace('{step}', '').rstrip()]; k += 1
+                else: cur.append(t)
+            parts.append((cur, k)); parts = [p for p in parts if p[0]]
+            per = max(8, int(w / 24))  # 1 行に入る字数の目安（本文 26px）
+            def need(ls): return sum(max(1, -(-len(t.strip()) // per)) for t in ls) * 41 + len(ls) * 8 + 4
+            yy = y
+            for i, (ls, st) in enumerate(parts):
+                hh = need(ls) if i < len(parts) - 1 else max(need(ls), y + h - yy)
+                e = box(ph, lay, body_lines(ls)); e.update(y=round(yy, 1), h=round(hh, 1), step=st); yy += hh
+                if i: e.pop('ph', None)
+                els.append(e)
+        if lay == 'two': place('left', cols[0]); place('right', cols[1] if len(cols) > 1 else [])
+        elif lay in ('content', 'figtext'): place('body', cols[0])
+        if d['table']:
+            rows = table_rows(d['table']); n = len(rows)
+            top = 176 if lay == 'titleonly' else 164
+            if lay in ('content', 'figtext') and any(cols[0]): warn(f'「{d["title"]}」: 表と箇条書きが同じスライドにあります。表は本文の下に置きます')
+            els.append({'id': uid(), 'type': 'table', 'x': 64, 'y': top if lay == 'titleonly' else 430, 'w': 1152, 'h': min(480, 60 * n + 20), 'size': 'small' if n < 7 else 'note', 'rows': rows})
+        if d['fig']:
+            if 'figure' not in L[lay]: warn(f'「{d["title"]}」: このレイアウトには図の枠がありません（figtext か full にします）'); lay = 'figtext' if any(cols[0]) else 'full'
+            x, y, w, h = L[lay]['figure']; f = dict(id=uid(), ph='figure', x=x, y=y, w=w, h=h); f.update(d['fig']); els.append(f)
+        elif 'figure' in L[lay]:
+            x, y, w, h = L[lay]['figure']; els.append(dict(id=uid(), type='ph', ph='figure', x=x, y=y, w=w, h=h, hint='図・画像・3D を入れる\n（ダブルクリック）'))
+    # 挿絵つきの流れ：箱ごとに、上に絵、下に一言。間に矢印。<!-- flow: step --> なら 1 つずつ出す
+    if d['flowitems']:
+        it = d['flowitems']; n = len(it); gap = 56; bw = (1152 - gap * (n - 1)) / n; top = 184; ih = 300
+        for i, q in enumerate(it):
+            x = 64 + i * (bw + gap); st = (i + 1) if d['flow'].get('step') else 0
+            if len(q) > 1 and q[1].startswith('fig:'):
+                mm = re.match(r'fig:\s*(\S+)\s*(\{.*\})?$', q[1]); fh = min(ih, bw * 0.45) if mm.group(1) in ('ecg', 'ppg', 'rppg') else ih; els.append(dict(id=uid(), type='fig', name=mm.group(1), params=json.loads(mm.group(2)) if mm.group(2) else {}, x=round(x, 1), y=round(top + (ih - fh) / 2, 1), w=round(bw, 1), h=round(fh, 1), step=st))
+            elif len(q) > 1 and q[1]:
+                im = load_image(base_dir, q[1], assets, warn)
+                if im:
+                    if im['credits']: credits.add(im['credits'])
+                    els.append(dict(id=uid(), type='image', asset=im['asset'], ar=im['ar'], alt=q[0], fit='contain', credit=im['credits'], x=round(x, 1), y=top, w=round(bw, 1), h=ih, step=st))
+            els.append(dict(id=uid(), type='box', shape='none', fill='none', stroke='none', text=q[0], size='small', color='fg', bold=True, align='center', valign='top', list=False, x=round(x, 1), y=top + ih + 16, w=round(bw, 1), h=76 if len(q) > 2 else 100, step=st))
+            if len(q) > 2 and q[2]: els.append(dict(id=uid(), type='box', shape='none', fill='none', stroke='none', text=q[2], size='small', color='mute', bold=False, align='center', valign='top', list=False, x=round(x, 1), y=top + ih + 96, w=round(bw, 1), h=96, step=st))
+            if i < n - 1 and not d['flow'].get('cards'): els.append(dict(id=uid(), type='line', x=round(x + bw + 10, 1), y=top + ih / 2 - 12, w=gap - 20, h=24, stroke='mute', sw=3, arrow='end', dash=False, step=st + 1 if st else 0))
+    for e in d['placed']: els.append(e)
+    for e in els:
+        if e.get('name_'): e['label'] = e.pop('name_')
+    els += d['links']
+    return {'id': uid(), 'layout': lay, 'notes': '\n'.join(d['notes']).strip(), 'els': els}
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('md'); ap.add_argument('--out', required=True); ap.add_argument('--html'); ap.add_argument('--standalone', action='store_true'); ap.add_argument('--figs', nargs='*', default=[])
+    a = ap.parse_args(); p = pathlib.Path(a.md); src = p.read_text(encoding='utf-8')
+    meta, body = parse_front(src)
+    warns = []; assets = {}
+    chunks = [c for c in re.split(r'\n-{3,}\s*\n', '\n' + body) if c.strip()]
+    deck = {'title': meta.get('title', 'スライド'), 'footer': meta.get('footer', ''), 'file': meta.get('file', p.stem), 'slides': [], 'assets': assets}
+    if meta.get('library'):
+        deck['library'] = [dict(zip(('title', 'src'), [s.strip() for s in it.split('|')])) for it in meta['library'].split(',') if '|' in it]
+    credits = set()
+    for c in chunks: deck['slides'].append(slide(c, p.parent, assets, warns.append, credits))
+    if credits: deck['credits'] = sorted(credits)
+    pathlib.Path(a.out).write_text(json.dumps(deck, ensure_ascii=False, indent=1), encoding='utf-8')
+    print(f'{a.out}: スライド {len(deck["slides"])} 枚 ・ 画像 {len(assets)} 個')
+    for w in warns: print('注意:', w)
+    if a.html:
+        cmd = [sys.executable, str(pathlib.Path(__file__).with_name('build.py')), a.out, '--out', a.html] + (['--standalone'] if a.standalone else []) + (['--figs', *a.figs] if a.figs else [])
+        subprocess.run(cmd, check=True)
+
+if __name__ == '__main__': main()

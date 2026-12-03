@@ -1,0 +1,2 @@
+{"title":"視覚の経路","style":"glass","view":"oblique","hide":["white","ventricle"],
+ "tour":[{"title":"目から視覚野へ","text":"目から後頭葉へ","focus":["cuneus","lingual_gyrus_medial_occipitotemporal_gyrus","occipital_pole","dorsal_lateral_geniculate_nucleus","optic_radiation","optic_tract","VH_M_optic_chiasm"],"labels":[],"style":"glass","view":{"az":90,"el":80}}]}

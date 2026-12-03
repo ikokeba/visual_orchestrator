@@ -1,0 +1,11 @@
+{"name": "TransformerEncoder", "title": "Transformer encoder (1 layer)", "layers": [
+ {"id": "tok", "type": "Input", "shape": [128], "label": "Tokens", "label_ja": "トークン列", "data": {"kind": "tokens", "tokens": ["運転者", "の", "視線", "が", "前方", "から", "外れた"], "caption_ja": "トークン列（例）", "caption": "Tokens (example)"}}, 
+ {"id": "emb", "type": "Embed", "shape": [128, 512], "label": "Embedding + PE", "label_ja": "埋め込み＋位置"}, 
+ {"id": "att", "type": "Attention", "shape": [128, 512], "label": "Multi-head attention", "label_ja": "多頭注意"}, 
+ {"id": "add1", "type": "Add", "shape": [128, 512], "label": "Add", "label_ja": "加算"}, 
+ {"id": "ln1", "type": "Norm", "shape": [128, 512], "label": "LayerNorm", "label_ja": "層正規化"}, 
+ {"id": "ff1", "type": "Linear", "shape": [128, 2048], "in": 512, "label": "FFN up", "label_ja": "順伝播（広げる）"}, 
+ {"id": "ff2", "type": "Linear", "shape": [128, 512], "in": 2048, "label": "FFN down", "label_ja": "順伝播（戻す）"}, 
+ {"id": "add2", "type": "Add", "shape": [128, 512], "label": "Add", "label_ja": "加算"}, 
+ {"id": "ln2", "type": "Norm", "shape": [128, 512], "label": "LayerNorm", "label_ja": "層正規化"}, 
+ {"id": "head", "type": "Output", "shape": [128, 512], "label": "Output", "label_ja": "出力", "data": {"kind": "heatmap", "gen": "feature", "args": [7, 24, 4], "caption_ja": "トークンごとの文脈ベクトル（例）", "caption": "Contextual vectors (example)"}}], "skips": [{"from": "emb", "to": "add1"}, {"from": "ln1", "to": "add2"}], "groups": [{"label": "Encoder layer ×N", "ja": "符号化の層 ×N", "members": ["att", "add1", "ln1", "ff1", "ff2", "add2", "ln2"]}]}

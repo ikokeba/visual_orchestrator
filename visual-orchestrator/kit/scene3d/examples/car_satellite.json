@@ -1,0 +1,188 @@
+{
+ "name": "k8-gps-car",
+ "title_ja": "GPS で走る車と衛星",
+ "lead_ja": "場面のイメージ（見本）。道路・車・GPS 衛星・視線の円錐・位置の点列・ピン。撮り方：illust.mjs --set '{\"az\":35,\"el\":20}'",
+ "unit": "mm",
+ "measure": "none",
+ "origin_ja": "原点は道路の中央の床。x は走る向き、y は上、z は手前（見本）。",
+ "axes_names": {
+  "x": "前",
+  "y": "上",
+  "z": "手前"
+ },
+ "props": [
+  {
+   "id": "road",
+   "kind": "road",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    9400,
+    4600
+   ],
+   "gray": false,
+   "label_ja": "道路"
+  },
+  {
+   "id": "car",
+   "kind": "car",
+   "pos": [
+    0,
+    40,
+    1150
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "paint": "#aeb6c2",
+   "gray": false,
+   "label_ja": "車"
+  },
+  {
+   "id": "sat0",
+   "kind": "satellite",
+   "pos": [
+    -3300,
+    5000,
+    -2300
+   ],
+   "k": 0.75,
+   "rot": [
+    0,
+    -15,
+    0
+   ],
+   "gray": false
+  },
+  {
+   "id": "beam0",
+   "kind": "beam",
+   "from": [
+    -3300,
+    4550.0,
+    -2300
+   ],
+   "to": [
+    -150,
+    1660,
+    1150
+   ],
+   "r": 260,
+   "color": "#1f4e8c",
+   "gray": false
+  },
+  {
+   "id": "sat1",
+   "kind": "satellite",
+   "pos": [
+    900,
+    5900,
+    -3300
+   ],
+   "k": 0.8,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "gray": false,
+   "label_ja": "GPS 衛星"
+  },
+  {
+   "id": "beam1",
+   "kind": "beam",
+   "from": [
+    900,
+    5420.0,
+    -3300
+   ],
+   "to": [
+    -150,
+    1660,
+    1150
+   ],
+   "r": 260,
+   "color": "#1f4e8c",
+   "gray": false
+  },
+  {
+   "id": "sat2",
+   "kind": "satellite",
+   "pos": [
+    3800,
+    4700,
+    -2100
+   ],
+   "k": 0.75,
+   "rot": [
+    0,
+    15,
+    0
+   ],
+   "gray": false
+  },
+  {
+   "id": "beam2",
+   "kind": "beam",
+   "from": [
+    3800,
+    4250.0,
+    -2100
+   ],
+   "to": [
+    -150,
+    1660,
+    1150
+   ],
+   "r": 260,
+   "color": "#1f4e8c",
+   "gray": false
+  },
+  {
+   "id": "dots",
+   "kind": "gps_dots",
+   "pos": [
+    1500,
+    40,
+    1150
+   ],
+   "n": 18,
+   "sigma": 800,
+   "sx": 1.6,
+   "sz": 0.9,
+   "dot": 125,
+   "seed": 8,
+   "gray": false,
+   "label_ja": "GPS の位置（毎回ずれる）"
+  },
+  {
+   "id": "pin",
+   "kind": "pin",
+   "pos": [
+    3300,
+    40,
+    1150
+   ],
+   "k": 1.5,
+   "gray": false,
+   "label_ja": "動きと合わせて出した位置"
+  }
+ ],
+ "view": {
+  "az": 35,
+  "el": 18
+ },
+ "axes": false,
+ "grid": false,
+ "quality": "hq",
+ "sun": [
+  -1.2,
+  3.0,
+  2.0
+ ]
+}

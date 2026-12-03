@@ -1,0 +1,197 @@
+<style>
+.s3{--bg:#f4f5f7;--surface:#fbfbfa;--ink:#1d2530;--muted:#5d6672;--rule:#d5d9df;--navy:#2f5d9b;--wine:#b23a48;--ok:#2e8b57;--stage:#e9edf1;
+  font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);padding:16px;line-height:1.7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .s3{--bg:#12161b;--surface:#1a2027;--ink:#e8ecf1;--muted:#a3adb9;--rule:#313a45;--stage:#222a33}}
+:root[data-theme="dark"] .s3{--bg:#12161b;--surface:#1a2027;--ink:#e8ecf1;--muted:#a3adb9;--rule:#313a45;--stage:#222a33}
+.s3 *{box-sizing:border-box}
+.s3 .card{max-width:1600px;margin:0 auto;background:var(--surface);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.s3 header{padding:16px 20px 10px}
+.s3 h1{font-size:1.15rem;margin:0 0 2px;line-height:1.4}
+.s3 .lead{margin:0 0 10px;font-size:.84rem;color:var(--muted)}
+.s3 .bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.s3 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden;background:var(--surface)}
+.s3 .seg span.cap{font-size:.75rem;color:var(--muted);padding:0 8px 0 10px;align-self:center}
+.s3 button{font:inherit;font-size:.82rem;min-height:34px;padding:5px 12px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.s3 .seg button+button{border-left:1px solid var(--rule)}
+.s3 button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.s3 button.solo{border:1px solid var(--rule);border-radius:9px;background:var(--surface)}
+.s3 button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.s3 .main{display:grid;grid-template-columns:minmax(0,1fr) 340px;border-top:1px solid var(--rule)}
+.s3 .stage{position:relative;background:var(--stage);min-height:300px;aspect-ratio:16/10;touch-action:none}
+.s3 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.s3 .hint{position:absolute;left:12px;bottom:10px;font-size:.74rem;color:var(--muted);pointer-events:none}
+.s3 .vname{position:absolute;left:12px;top:10px;font-size:.8rem;font-weight:700;background:color-mix(in srgb,var(--surface) 88%,transparent);padding:3px 10px;border-radius:7px;border:1px solid var(--rule)}
+.s3 aside{border-left:1px solid var(--rule);padding:14px 16px;font-size:.82rem;overflow:auto}
+.s3 aside h2{font-size:.8rem;margin:0 0 8px;color:var(--muted);font-weight:600}
+.s3 .cam{border:1px solid var(--rule);border-radius:11px;padding:10px 12px;margin:0 0 10px;background:var(--bg)}
+.s3 .cam b.n{display:flex;gap:8px;align-items:center;font-size:.88rem;margin-bottom:6px}
+.s3 .cam b.n i{width:10px;height:10px;border-radius:3px;flex:none}
+.s3 .cam dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}
+.s3 .cam dt{color:var(--muted)}.s3 .cam dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
+.s3 .ok{color:var(--ok)}.s3 .ng{color:var(--wine)}
+.s3 .note{font-size:.76rem;color:var(--muted);margin:6px 0 0}
+.s3 .sheet{border-top:1px solid var(--rule);padding:14px 20px 18px}
+.s3 .sheet h2{font-size:.9rem;margin:0 0 4px}
+.s3 .sheet .sv{overflow-x:auto;margin-top:8px}.s3 .sheet svg{min-width:1240px;width:100%;height:auto;display:block}
+.s3 .credits{margin:0;padding:8px 20px;overflow-wrap:anywhere;border-top:1px solid var(--rule);font-size:.74rem;color:var(--muted);line-height:1.6}.s3 .credits a{color:inherit}
+.s3 .localonly{margin:0;padding:8px 20px;background:#fff3cd;color:#5c4400;font-size:.8rem;font-weight:600}
+.s3 .tour{border-top:1px solid var(--rule);padding:12px 20px;display:none;gap:14px;align-items:center}
+.s3 .tour.on{display:flex}.s3 .tour .tx{flex:1;min-width:0}.s3 .tour b{display:block;font-size:.9rem}.s3 .tour span{font-size:.82rem;color:var(--muted)}
+@media (max-width:900px){.s3{padding:8px}.s3 .main{grid-template-columns:minmax(0,1fr)}.s3 aside{border-left:0;border-top:1px solid var(--rule)}.s3 .stage{aspect-ratio:1/1}}
+.s3.embedded{padding:0;background:transparent}.s3.embedded .card{border-radius:12px}.s3.embedded .lead{display:none}
+</style>
+<div class="s3" id="s3"><div class="card">
+  <header>
+    <h1>%%TITLE%%</h1><p class="lead" id="lead"></p>
+    <div class="bar" role="toolbar" aria-label="図の操作">
+      <div class="seg" id="views"><span class="cap">見え方</span><button type="button" data-v="3d" aria-pressed="true">立体</button><button type="button" data-v="top" aria-pressed="false">上面</button><button type="button" data-v="side" aria-pressed="false">側面</button><button type="button" data-v="front" aria-pressed="false">正面</button></div>
+      <div class="seg" id="shows"><span class="cap">表示</span><button type="button" data-s="dims" aria-pressed="true">寸法</button><button type="button" data-s="fov" aria-pressed="true">視野</button><button type="button" data-s="name" aria-pressed="true">名札</button></div>
+      <button type="button" class="solo" id="reset">視点を戻す</button>
+      <button type="button" class="solo" id="tourBtn" hidden>解説を見る</button>
+      <button type="button" class="solo" id="sheetBtn" aria-expanded="true">3 面図と一覧表</button>
+    </div>
+  </header>
+  <div class="main">
+    <div class="stage" id="stage"><canvas id="cv" aria-label="配置の立体図"></canvas><div class="vname" id="vname">立体</div><div class="hint" id="hint">ドラッグで回る・右ドラッグで移動・ホイールかピンチで拡大</div></div>
+    <aside id="side"><h2>カメラと対象の関係</h2><div id="cams"></div><p class="note" id="origin"></p></aside>
+  </div>
+  <p class="credits" id="credits" hidden></p>
+  <div class="tour" id="tour"><div class="tx"><b id="tt"></b><span id="td"></span></div><button type="button" class="solo" id="tprev">前へ</button><button type="button" class="solo" id="tnext">次へ</button><button type="button" class="solo" id="tclose">閉じる</button></div>
+  <div class="sheet" id="sheet"><h2>3 面図と一覧表</h2><p class="note" style="margin:0">3 つの図は同じ縮尺の正投影です。距離は立体での値（2 点を結んだ長さ）です。<button type="button" class="solo" id="dl" style="margin-left:10px">SVG を保存</button></p><div class="sv" id="sv"></div></div>
+</div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>%%FIT%%</script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+%%BIO%%
+%%PROPS3D%%
+const DEF=%%DEF%%;
+const $=s=>document.querySelector(s),root=$("#s3"),stage=$("#stage"),cv=$("#cv");
+const embedded=(()=>{try{return self!==top}catch(_){return true}})();if(embedded)root.classList.add("embedded");
+$("#lead").textContent=DEF.lead_ja||"";$("#origin").textContent=DEF.origin_ja||"";
+const P3=createProps3D(THREE,{unit:DEF.unit||"mm"}),U=P3.U;
+/* 描画の質：quality "hq" で、影・環境光（RoomEnvironment）・ACES の色調・金属やガラスの映り込み・床の柔らかい接地の影。既定（書かない・"std"）は従来どおり */
+const HQ=DEF.quality==="hq";
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(HQ?4:2,devicePixelRatio));
+const scene=new THREE.Scene();let SUN=null;
+if(!HQ){scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f96,1.25));{const k=new THREE.DirectionalLight(0xffffff,1.5);k.position.set(1.5,3,2);scene.add(k);}}
+else{R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=DEF.exposure??1.05;R.outputColorSpace=THREE.SRGBColorSpace;
+  const{RoomEnvironment}=await import("three/addons/environments/RoomEnvironment.js");const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x9aa0a8,0.4));SUN=new THREE.DirectionalLight(0xfff6ea,2.1);SUN.userData.dir=new THREE.Vector3(...(DEF.sun||[1.6,3.2,2.2])).normalize();scene.add(SUN,SUN.target);}
+/* ---- 定義から組み立てる ---- */
+/* 配置の数値（距離・角度・高さ）は、頼まれたときだけ出す。measure: "none"（既定。出さない）／"dims"（図に寸法、右の欄に値）／"full"（さらに 3 面図と一覧表） */
+const MEAS=["dims","full"].includes(DEF.measure)?DEF.measure:"none";
+const byId={},targets=[],objects=[],cams=[],extras=new THREE.Group();scene.add(extras);
+const resolve=n=>{if(n==null)return null;if(Array.isArray(n))return P3.V(n);const s=String(n).replace(/^anchor:/,""),[id,part]=s.split(".");const t=targets.find(t=>t.id===s);if(t)return t.pos.clone();
+  const g=byId[id];if(!g)throw new Error("scene3d：「"+n+"」という id の部品・対象が無い");if(part&&g.userData[part])return g.localToWorld(g.userData[part].clone());return g.getWorldPosition(new THREE.Vector3());};
+const ctx={resolve,floor:DEF.floor??0,facing:DEF.facing||[0,0,1]};
+/* 取り込んだ 3D モデル（SimReady など）と人体を、組み立ての前に読み込んでおく */
+const ASSETS=%%ASSETS%%,AOBJ={},CREDITS=[];
+{const buf=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,off=typeof vkStage!=="undefined"&&vkStage.loading?vkStage.loading(stage,"読み込み中…"):()=>{};
+  try{for(const k in ASSETS){const g=await new GLTFLoader().parseAsync(buf(ASSETS[k].b64),"");AOBJ[k]={object:g.scene,meta:ASSETS[k].meta};}}finally{off();}
+  /* 人：anatomy-bio の人体（data/body.glb.txt）。姿勢・肌だけ／血管つきは定義ごとに決める */
+  if(BIOMETA){const off2=typeof vkStage!=="undefined"&&vkStage.loading?vkStage.loading(stage,"人体を読み込み中…"):()=>{};
+    try{const t=await fetch("data/body.glb.txt").then(r=>{if(!r.ok)throw new Error("data/body.glb.txt が無い");return r.text()});const gl=await new GLTFLoader().parseAsync(buf(t.trim()),"");const BIO=createBioBody(THREE,{gltf:gl,meta:BIOMETA,SkeletonUtils});ctx.person=p=>BIO.person(p);CREDITS.push(BIO.credit);}
+    catch(e){const m=document.createElement("p");m.className="note";m.style.cssText="position:absolute;left:12px;top:12px;margin:0;background:#fff;padding:6px 10px";m.textContent="人体を読み込めませんでした（"+e.message+"）";stage.appendChild(m);}finally{off2();}}
+  (DEF.__asset_credits||[]).forEach(c=>CREDITS.push(c));}
+ctx.asset=n=>AOBJ[n];
+const props=DEF.props||[],first=props.filter(p=>p.kind!=="camera"&&p.kind!=="arrow"),later=props.filter(p=>p.kind==="camera"||p.kind==="arrow");
+const addT=t=>{const pos=t.at?resolve(t.at):P3.V(t.pos);targets.push({...t,pos});
+  const m=new THREE.Mesh(new THREE.SphereGeometry(0.012,16,12),new THREE.MeshBasicMaterial({color:0x1d2530,depthTest:false}));m.position.copy(pos);m.renderOrder=6;m.userData.part="target";scene.add(m);
+  const lb=P3.A.label(t.label_ja||t.id,{px:12});lb.position.copy(pos).add(new THREE.Vector3(0,0.05,0));lb.userData.part="name";scene.add(lb);};
+(DEF.targets||[]).filter(t=>!t.at).forEach(addT);   /* 座標で書いた対象は先に（小道具の look_at に使える） */
+first.forEach(p=>{if(p.kind==="person"&&!ctx.person)return;if(p.at){const v=resolve(p.at),o=p.offset||[0,0,0];p={...p,pos:[v.x/U+o[0],v.y/U+o[1],v.z/U+o[2]]};}const g=P3.build(p,ctx);scene.add(g);g.updateWorldMatrix(true,true);if(p.id)byId[p.id]=g;objects.push(g);});
+(DEF.targets||[]).filter(t=>t.at).forEach(addT);
+later.forEach(p=>{if(p.kind==="camera"&&p.axis===false){const g=P3.build(p,ctx);scene.add(g);objects.push(g);return;}if(p.kind==="camera"){const q={...p,dims:MEAS==="none"?[]:(p.dims||["distance","elev"])};const g=P3.build(q,ctx);scene.add(g);if(p.id)byId[p.id]=g;objects.push(g);if(g.userData.extras)extras.add(g.userData.extras);
+    const tg=typeof p.look_at==="string"?targets.find(t=>t.id===p.look_at.replace(/^anchor:/,"")):null;
+    const tpos=g.userData.target,info=tpos?P3.cameraInfo({...p,aim:null},{pos:[tpos.x/U,tpos.y/U,tpos.z/U],facing:(tg&&tg.facing)||ctx.facing,face_w:tg&&tg.face_w}):null;
+    cams.push({spec:q,group:g,info,target_ja:tg?(tg.label_ja||tg.id):""});}
+  else{const g=P3.build(p,ctx);scene.add(g);objects.push(g);}});
+let gridCorner=null,AXES=null;if(DEF.grid!==false){const b=P3.bounds(objects);const c=b.getCenter(new THREE.Vector3()),G=DEF.grid||{};const st=G.step??500,sz=G.size??Math.ceil(Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/U/st+1)*st;{const GR=P3.grid(sz,G.step??500,{center:[c.x/U,0,c.z/U],y:ctx.floor,scale:MEAS!=="none"});GR.userData.part="grid";scene.add(GR);}gridCorner=new THREE.Vector3(c.x-sz*U/2+0.06,ctx.floor*U,c.z-sz*U/2+0.06);}
+if(DEF.axes===true||(DEF.axes!==false&&MEAS!=="none")){const a=P3.axes(DEF.axes_len??250,{names:DEF.axes_names||{x:"",y:"上",z:"前"}});const b=P3.bounds(objects);a.position.set(b.min.x-0.12,ctx.floor*U,b.min.z-0.12);a.userData.part="name";scene.add(a);AXES=a;}
+/* ---- hq：影の範囲・材質・接地の影（床に落とす柔らかい影）。noShadow の部品（視線の円錐など）は影を落とさない ---- */
+const noSh=o=>{while(o){if(o.userData&&o.userData.noShadow)return true;o=o.parent}return false};
+let HQBLOB=null;
+function hqBlobs(){if(!HQ||DEF.contact_shadow===false)return;HQBLOB=new THREE.Group();HQBLOB.userData.noShadow=true;
+  const cvs=document.createElement("canvas");cvs.width=cvs.height=128;const x=cvs.getContext("2d"),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(20,24,32,.42)");gr.addColorStop(.45,"rgba(20,24,32,.2)");gr.addColorStop(1,"rgba(20,24,32,0)");x.fillStyle=gr;x.fillRect(0,0,128,128);
+  const tx=new THREE.CanvasTexture(cvs),fy=(ctx.floor??0)*U;
+  objects.forEach(o=>{const k=o.userData.kind;if(["camera","beam","sight","arrow","label","frustum","cable","tube","gps_dots","road","room","terrain"].includes(k)||noSh(o))return;const b=new THREE.Box3().setFromObject(o);if(!isFinite(b.min.y)||b.min.y>fy+0.06)return;
+    const sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),w=Math.max(sz.x,0.05)*1.5,d=Math.max(sz.z,0.05)*1.5;if(w>6||d>6)return;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.rotation.x=-Math.PI/2;m.position.set(c.x,Math.max(fy,b.min.y)+0.002,c.z);m.renderOrder=1;m.userData.noShadow=true;m.userData.part="blob";HQBLOB.add(m);});
+  /* 影だけを受ける床（背景は透明のまま）。床の部品が無い図で、定義に floor_shadow:true と書いたときだけ。宙に浮く物の影が床の外に落ちるので既定は無し */
+  if(DEF.floor_shadow===true){const sh=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.2}));sh.rotation.x=-Math.PI/2;sh.position.set(0,fy+0.0005,0);sh.receiveShadow=true;sh.userData.noShadow=true;sh.userData.part="catcher";HQBLOB.add(sh);}scene.add(HQBLOB);}
+function hqPrep(){if(!HQ)return;const box=new THREE.Box3();scene.traverse(o=>{if(o.isMesh&&!noSh(o)&&o.userData.part!=="blob"&&o.userData.part!=="catcher")box.expandByObject(o)});if(box.isEmpty())return;
+  const c=box.getCenter(new THREE.Vector3()),rad=box.getSize(new THREE.Vector3()).length()/2;
+  SUN.position.copy(c).add(SUN.userData.dir.clone().multiplyScalar(rad*2));SUN.target.position.copy(c);SUN.castShadow=true;
+  const sc=SUN.shadow.camera;sc.left=-rad;sc.right=rad;sc.top=rad;sc.bottom=-rad;sc.near=0.01;sc.far=rad*5;sc.updateProjectionMatrix();SUN.shadow.mapSize.set(4096,4096);SUN.shadow.bias=-0.0004;SUN.shadow.normalBias=rad*0.002;SUN.shadow.radius=5;
+  scene.traverse(o=>{if(o.isSprite){o.material.toneMapped=false;return}if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m&&m.envMapIntensity!==undefined)m.envMapIntensity=0.45});
+    const ns=noSh(o),m=ms[0],tr=m&&m.transparent&&m.opacity<0.9;o.castShadow=!ns&&!tr;o.receiveShadow=!ns||o.userData.part==="catcher";});}
+/* ---- 視点 ---- */
+const box=P3.bounds(objects);cams.forEach(c=>box.expandByPoint(c.group.position));if(AXES){const L=(DEF.axes_len??250)*U;box.expandByPoint(AXES.position);box.expandByPoint(AXES.position.clone().add(new THREE.Vector3(L,L,L)));}targets.forEach(t=>box.expandByPoint(t.pos));const ctr=box.getCenter(new THREE.Vector3()),rad=box.getSize(new THREE.Vector3()).length()/2||1;
+const pcam=new THREE.PerspectiveCamera(24,1.6,0.01,100),ocam=new THREE.OrthographicCamera(-1,1,1,-1,-50,100);let cam=pcam,view="3d";
+const ctl=new OrbitControls(pcam,cv);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.target.copy(ctr);
+const V0=DEF.view||{az:-35,el:20};
+function home(){const az=V0.az*Math.PI/180,el=V0.el*Math.PI/180,asp=stage.clientWidth/Math.max(1,stage.clientHeight),f=pcam.fov*Math.PI/360,d=rad/Math.sin(Math.min(f,Math.atan(Math.tan(f)*asp)))*1.02;
+  pcam.position.set(ctr.x+Math.sin(az)*Math.cos(el)*d,ctr.y+Math.sin(el)*d,ctr.z+Math.cos(az)*Math.cos(el)*d);ctl.target.copy(ctr);ctl.update();}
+const VN={"3d":"立体",top:"上面図（上から見る。上が前）",side:"側面図（横から見る。右が前）",front:"正面図（前から見る）"};
+function setView(v){view=v;document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));$("#vname").textContent=VN[v];
+  if(v==="3d"){cam=pcam;ctl.enabled=true;$("#hint").hidden=false;}
+  else{cam=ocam;ctl.enabled=false;$("#hint").hidden=true;const d={top:[0,1,0],side:[-1,0,0],front:[0,0,1]}[v];ocam.position.copy(ctr).add(new THREE.Vector3(...d).multiplyScalar(20));ocam.up.set(...(v==="top"?[0,0,1]:[0,1,0]));ocam.lookAt(ctr);fitOrtho();}
+  draw();}
+function fitOrtho(){const s=box.getSize(new THREE.Vector3()),w=view==="side"?s.z:s.x,h=view==="top"?s.z:s.y,asp=stage.clientWidth/Math.max(1,stage.clientHeight),m=1.22,hh=Math.max(h*m/2,w*m/2/asp);
+  ocam.left=-hh*asp;ocam.right=hh*asp;ocam.top=hh;ocam.bottom=-hh;ocam.zoom=1;ocam.updateProjectionMatrix();}
+/* ---- 表示の切り替え（寸法・視野・名札） ---- */
+const show={dims:true,fov:true,name:true};
+function applyShow(){scene.traverse(o=>{const p=o.userData&&o.userData.part;if(p==="dims")o.visible=show.dims;else if(p==="fov"||p==="axis")o.visible=show.fov;else if(p==="name")o.visible=show.name;});draw();}
+document.querySelectorAll("#shows button").forEach(b=>b.onclick=()=>{const k=b.dataset.s;show[k]=!show[k];b.setAttribute("aria-pressed",show[k]);applyShow();});
+document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+$("#reset").onclick=()=>{home();setView("3d");};
+/* ---- 描画 ---- */
+let need=true;function draw(){need=true;}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);pcam.aspect=w/h;pcam.updateProjectionMatrix();if(view!=="3d")fitOrtho();draw();}
+new ResizeObserver(size).observe(stage);
+ctl.addEventListener("change",draw);
+(function loop(){requestAnimationFrame(loop);if(view==="3d")ctl.update();if(!need)return;need=false;P3.fitLabels(scene,cam,stage.clientHeight);P3.declutter(scene,cam,stage.clientWidth,stage.clientHeight);R.render(scene,cam);})();
+/* ---- 挿絵の口（visual-orchestrator の kit/illust.mjs が呼ぶ）：名札・寸法・格子・軸を消し、背景なしで決めた向きから撮る ---- */
+window.__illust=async(o={})=>{if(o.dpr){R.setPixelRatio(o.dpr);size();}hqPrep();const hide=o.hide||["dims","fov","axis","name","grid","target"];scene.traverse(x=>{const p=x.userData&&x.userData.part;if(p&&hide.includes(p))x.visible=false;});
+  if(o.az!=null||o.el!=null){if(o.az!=null)V0.az=o.az;if(o.el!=null)V0.el=o.el;home();}setView(o.view||"3d");if(view!=="3d"&&(o.center||o.dir)){const c=o.center?resolve(o.center):ctr.clone(),d=o.dir||{top:[0,1,0],side:[-1,0,0],front:[0,0,1]}[view];ocam.position.copy(c).add(new THREE.Vector3(...d).normalize().multiplyScalar(20));ocam.up.set(...(Math.abs(d[1])>.97&&o.dir?[0,0,1]:view==="top"?[0,0,1]:[0,1,0]));ocam.lookAt(c);ocam.zoom=o.zoom||1;ocam.updateProjectionMatrix();}R.setClearColor(0x000000,0);document.body.classList.add("illust");draw();
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {shoot:"#stage canvas"};};
+/* 描ける最大の大きさ（WebGL のバッファの上限）と、いまの絵の css の大きさ。illust.mjs が --scale を決めるのに使う */
+window.__limits=()=>{const gl=R.getContext(),v=gl.getParameter(gl.MAX_VIEWPORT_DIMS);return{max:Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),gl.getParameter(gl.MAX_TEXTURE_SIZE),v[0],v[1]),w:stage.clientWidth,h:stage.clientHeight,dpr:R.getPixelRatio()}};
+/* 名札のある部品の点（絵の中の位置の目安：部品の外形の中心）。illust.mjs --anchors-uv が使う */
+window.__labelPoints=()=>{const r=R.domElement.getBoundingClientRect(),out=[];(DEF.props||[]).forEach(p=>{const g=p.id&&byId[p.id];if(!g||!p.label_ja||p.kind==="camera")return;g.updateWorldMatrix(true,true);const b=new THREE.Box3().setFromObject(g);if(b.isEmpty())return;const v=b.getCenter(new THREE.Vector3()).project(cam);out.push({name:p.id,label:p.label_ja,x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height});});return out;};
+window.__anchors=names=>{const r=R.domElement.getBoundingClientRect();return names.map(n=>{const v=resolve(n).project(cam);return {name:n,x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height};});};
+/* ---- 右の欄：カメラごとの値 ---- */
+const f1=v=>Math.abs(v).toFixed(1);
+$("#cams").innerHTML=cams.length?cams.map(c=>{const i=c.info,s=c.spec,col="#"+P3.col(s.color||"ok").toString(16).padStart(6,"0");
+  return `<div class="cam"><b class="n"><i style="background:${col}"></i>${s.label_ja||s.id}</b><dl>
+    <dt>位置（x, y, z）</dt><dd>${s.pos.map(v=>Math.round(v)).join(", ")} ${P3.unitName}</dd>
+    ${i?`<dt>${c.target_ja||"対象"}までの距離</dt><dd>${P3.fmtLen(i.distance*U)}</dd>
+    <dt>上下の角度</dt><dd>${Math.abs(i.elev)<.5?"水平":(i.elev>0?"見上げ ":"見下ろし ")+f1(i.elev)+"°"}</dd>
+    <dt>正面からの角度</dt><dd>${Math.abs(i.azim)<.5?"正面":(i.azim>0?"左 ":"右 ")+f1(i.azim)+"°"}</dd>`:""}
+    ${s.fov?`<dt>画角（横×縦）</dt><dd>${s.fov.h}° × ${s.fov.v}°</dd>`:""}
+    ${i?`<dt>視野に入るか</dt><dd class="${i.inView&&i.inRange?"ok":"ng"}">${i.inView?(i.inRange?"入る":"入る（届く距離の外）"):"入らない"}</dd>`:""}
+    ${i&&i.facePx?`<dt>顔の幅の画素数</dt><dd>約 ${i.facePx} px</dd>`:""}</dl></div>`;}).join(""):`<p class="note">カメラは置いていません。</p>`;
+if(!cams.length||MEAS==="none"){$("#side").hidden=true;document.querySelector(".s3 .main").style.gridTemplateColumns="minmax(0,1fr)";}
+/* ---- 3 面図と一覧表 ---- */
+const sheetSVG=()=>P3.threeView({objects,cams,targets,title:DEF.title_ja,origin_ja:DEF.origin_ja,floor:ctx.floor,axes_names:DEF.axes_names});
+const renderSheet=()=>{$("#sv").innerHTML=sheetSVG();};
+$("#sheetBtn").onclick=()=>{const s=$("#sheet"),open=s.hidden;s.hidden=!open;$("#sheetBtn").setAttribute("aria-expanded",open);};
+if(MEAS!=="full"){$("#sheet").hidden=true;$("#sheetBtn").hidden=true;}
+if(MEAS==="none"){document.querySelector('#shows button[data-s="dims"]').hidden=true;}
+/* 「SVG を保存」は、単体で開いたとき（file・localhost）だけ出す。Artifact の中では保存が働かないので、export.mjs で書き出す */
+if(!/^(file:|https?:\/\/(localhost|127\.))/.test(location.href))$("#dl").hidden=true;
+$("#dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([sheetSVG()],{type:"image/svg+xml"}));a.download=(DEF.name||"layout")+"-3view.svg";a.click();};
+if(CREDITS.length){const c=$("#credits");c.hidden=false;c.innerHTML="出典："+CREDITS.map(t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/(https?:\/\/[^\s,）]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')).join("<br>");}
+if(DEF.__local_only){const w=document.createElement("p");w.className="localonly";w.textContent="このページには、再配布できない素材が入っています。手元で見るだけにし、公開・共有しないでください。";$("#s3 header").after(w);}
+window.__credits=CREDITS;window.__byId=byId;window.__name=DEF.name||"layout";window.__threeViewSVG=sheetSVG;window.__setView=setView;window.__ready=false;
+/* ---- 解説ツアー ---- */
+const TOUR=DEF.tour||[];let ti=0;if(TOUR.length){$("#tourBtn").hidden=false;const go=i=>{ti=(i+TOUR.length)%TOUR.length;const t=TOUR[ti];$("#tt").textContent=`${ti+1}/${TOUR.length}　${t.t}`;$("#td").textContent=t.d||"";if(t.view)setView(t.view);};
+  $("#tourBtn").onclick=()=>{$("#tour").classList.add("on");go(0);};$("#tnext").onclick=()=>go(ti+1);$("#tprev").onclick=()=>go(ti-1);$("#tclose").onclick=()=>$("#tour").classList.remove("on");}
+vkStage({root});
+fitStage(stage,{ratio:cams.length&&MEAS!=="none"?10/16:8/16,min:320,side:cams.length&&MEAS!=="none"?$("#side"):null,reserve:embedded?8:16});
+hqBlobs();hqPrep();size();home();applyShow();renderSheet();setTimeout(()=>{size();home();draw();window.__ready=true;},60);
+</script>

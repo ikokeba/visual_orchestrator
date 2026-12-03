@@ -1,0 +1,14 @@
+{"name": "UNet", "title": "U-Net (small)", "layers": [
+ {"id": "in", "type": "Input", "shape": [256, 256, 3], "level": 0, "label": "Input", "label_ja": "入力", "data": {"kind": "image", "gen": "face", "caption_ja": "顔の画像", "caption": "Face image"}}, 
+ {"id": "e1", "type": "Conv", "shape": [256, 256, 32], "kernel": [3, 3], "level": 0, "label": "Enc 1", "label_ja": "符号化 1"}, 
+ {"id": "p1", "type": "Pool", "shape": [128, 128, 32], "level": 1, "label": "Pool", "label_ja": "縮小"}, 
+ {"id": "e2", "type": "Conv", "shape": [128, 128, 64], "kernel": [3, 3], "level": 1, "label": "Enc 2", "label_ja": "符号化 2"}, 
+ {"id": "p2", "type": "Pool", "shape": [64, 64, 64], "level": 2, "label": "Pool", "label_ja": "縮小"}, 
+ {"id": "b", "type": "Conv", "shape": [64, 64, 128], "kernel": [3, 3], "level": 2, "label": "Bottleneck", "label_ja": "底"}, 
+ {"id": "u2", "type": "Up", "shape": [128, 128, 64], "level": 1, "label": "Up 2", "label_ja": "拡大 2"}, 
+ {"id": "c2", "type": "Concat", "shape": [128, 128, 128], "level": 1, "label": "Concat", "label_ja": "結合"}, 
+ {"id": "d2", "type": "Conv", "shape": [128, 128, 64], "kernel": [3, 3], "level": 1, "label": "Dec 2", "label_ja": "復号 2", "in": 128}, 
+ {"id": "u1", "type": "Up", "shape": [256, 256, 32], "level": 0, "label": "Up 1", "label_ja": "拡大 1"}, 
+ {"id": "c1", "type": "Concat", "shape": [256, 256, 64], "level": 0, "label": "Concat", "label_ja": "結合"}, 
+ {"id": "d1", "type": "Conv", "shape": [256, 256, 32], "kernel": [3, 3], "level": 0, "label": "Dec 1", "label_ja": "復号 1", "in": 64}, 
+ {"id": "out", "type": "Output", "shape": [256, 256, 1], "level": 0, "label": "Mask", "label_ja": "出力（マスク）", "data": {"kind": "mask", "gen": "face_mask", "caption_ja": "肌の領域のマスク（例）", "caption": "Skin mask (example)"}}], "skips": [{"from": "e2", "to": "c2", "route": "straight"}, {"from": "e1", "to": "c1", "route": "straight"}], "groups": [{"label": "Encoder", "ja": "符号化側", "members": ["e1", "p1", "e2", "p2"]}, {"label": "Decoder", "ja": "復号側", "members": ["u2", "c2", "d2", "u1", "c1", "d1"]}]}

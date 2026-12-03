@@ -1,0 +1,91 @@
+<!-- 元：/mnt/project-files/famous-papers/report/bio/section.html（2026-12-03 に写した切り出し。元が正。） -->
+<article class="paper" id="k1">
+<header>
+<span class="tag">生体信号・医療計測</span>
+<h3>実時間 QRS 検出アルゴリズム（A real-time QRS detection algorithm）</h3>
+<p class="by">Pan J, Tompkins WJ　1985</p>
+</header>
+
+<div class="intro">
+<figure><img src="img/k1_s1.png" alt="ベッドに背を起こして座る人。胸の電極から出た線が、ベッド脇の心電図モニターにつながる" width="1600" height="1237"><figcaption>anatomy-bio の人体と scene3d で作成した 3D の絵。人体は BodyParts3D © The Database Center for Life Science（CC BY 4.0）。</figcaption></figure>
+<p>心臓はドキッと縮むたびに、ごく弱い電気を出します。胸に電極を貼ると、その電気がギザギザの線になって見えます。これが心電図です。いちばん鋭くとがった山が 1 回の鼓動の合図で、病院のモニターはこの山を数えて、1 分間の脈の数を出しています。</p>
+<p>この論文は、ゆれや雑音がまじった線の中から、その山を 1 つずつ、その場で見つける方法を示しました。</p>
+</div>
+
+<h4>何が困っていて、どう考えたか</h4>
+<figure><img src="img/k1_fa.png" alt="横軸は周波数。基線の揺れ・P 波と T 波・QRS 波・筋電・電源の雑音が占める帯と、QRS のエネルギーが集まる 5〜15 Hz の帯" width="1600" height="750"><figcaption>図 1　心電図の成分と雑音の周波数帯（概念図。帯の位置は目安）</figcaption></figure>
+<p>体の動きや呼吸で線全体がゆれ、筋肉の電気や電源の 50/60 Hz の雑音も重なります。背の高い T 波は鋭い山とまぎらわしく、原波形に決まったしきい値を当てるだけでは、見逃しと誤検出が増えます。論文は、QRS 波（心室が縮むときの鋭い波）のエネルギーが 5〜15 Hz に集まり、傾きが急で幅が狭いことに目をつけました。帯域を絞って雑音を落とし、傾きと幅を強調し、しきい値を信号と雑音の大きさに合わせて動かします。</p>
+
+<h4>方法の要点</h4>
+<p>200 標本/秒で記録した波形に、整数の係数だけで書ける次の段を順にかけます。</p>
+<div class="eq">
+<p>帯域通過：低域通過と高域通過の縦続（3 dB の通過帯 約 \(5\)〜\(12\,\mathrm{Hz}\)）。低域通過は</p>
+\[ y(n) = 2y(n-1) - y(n-2) + x(n) - 2x(n-6) + x(n-12) \]
+<p>微分：</p>
+\[ y(nT) = \frac{1}{8T}\bigl[\, -x(nT-2T) - 2x(nT-T) + 2x(nT+T) + x(nT+2T) \,\bigr] \]
+<p>二乗：</p>
+\[ y(nT) = \bigl[x(nT)\bigr]^2 \]
+<p>移動窓積分（\(N = 30\)、\(150\,\mathrm{ms}\)）：</p>
+\[ y(nT) = \frac{1}{N}\bigl[\, x\bigl(nT-(N-1)T\bigr) + \cdots + x(nT) \,\bigr] \]
+<p>しきい値（山が QRS のとき、雑音のとき、しきい値）：</p>
+\[ \begin{aligned}
+\mathrm{SPKI} &\leftarrow 0.125\,\mathrm{PEAKI} + 0.875\,\mathrm{SPKI} \\
+\mathrm{NPKI} &\leftarrow 0.125\,\mathrm{PEAKI} + 0.875\,\mathrm{NPKI} \\
+\mathrm{THRESHOLD\ I1} &= \mathrm{NPKI} + 0.25\,(\mathrm{SPKI} - \mathrm{NPKI})
+\end{aligned} \]</div>
+<dl class="sym">
+<dt>\(x(n),\ T\)</dt><dd>n 番目の標本、標本の間隔（200 標本/秒なので \(5\,\mathrm{ms}\)）</dd>
+<dt>\(\mathrm{PEAKI}\)</dt><dd>移動窓積分の波形で見つけた山の高さ</dd>
+<dt>\(\mathrm{SPKI}\)</dt><dd>信号（QRS）の山の高さの移動平均</dd>
+<dt>\(\mathrm{NPKI}\)</dt><dd>雑音の山の高さの移動平均</dd>
+<dt>\(\mathrm{I1}\)</dt><dd>山を QRS と決めるしきい値。信号と雑音の水準の間で、雑音の側から 25 % の所</dd>
+</dl>
+<p>ほかに、200 ms の不応期、360 ms 以内で傾きが半分未満の山を T 波とみなす規則、平均 RR 間隔の 166 % を過ぎたら半分のしきい値で探し戻す規則があります。</p>
+<figure><img src="img/k1_fb.png" alt="上から原波形・帯域通過・微分・二乗・移動窓積分。最下段の破線がしきい値、丸が QRS と判定した山" width="1600" height="1566"><figcaption>図 2　Pan–Tompkins の各段の波形（合成心電図・5 秒、シミュレーション）</figcaption></figure>
+
+<h4>自分で動かす</h4>
+<div class="sim" id="k1-sim">
+<p class="note" style="margin-top:0">シミュレーション：図 3 の A と同じ 1 本の合成心電図（72 拍/分・60 秒）に、基線の揺れ・筋電・50 Hz・体動の雑音を k 倍して足します。下の図はそのうち 10 秒です。</p>
+<div class="ctl"><div>
+<label for="k1-k">雑音の強さ k（倍）　<span class="val" id="k1-kv"></span></label>
+<input type="range" id="k1-k" min="0" max="6" step="1" value="2" aria-label="雑音の強さ k。0 から 3 まで 0.5 刻み" aria-valuetext="">
+</div></div>
+<div class="row">
+<label><input type="checkbox" id="k1-showpt" checked aria-label="Pan–Tompkins の検出を表示"> Pan–Tompkins の検出（○）</label>
+<label><input type="checkbox" id="k1-showfx" checked aria-label="単純なしきい値の検出を表示"> 単純なしきい値の検出（×）</label>
+</div>
+<canvas id="k1-cv" height="260" role="img" aria-label="雑音を足した心電図 10 秒と、各方法の検出位置"></canvas>
+<p class="lg"><b>▽</b> 正しい R 波の時刻　<b style="color:var(--acc)">○</b> Pan–Tompkins　<b style="color:var(--warn)">×</b> 単純なしきい値（最初の 2 秒の最大値の 60 % を超えた山）　横軸は時間 [s]、縦軸は mV</p>
+<div class="tw"><table aria-live="polite"><thead><tr><th>この 1 本（60 秒・<span id="k1-nb"></span> 拍）</th><th>正しい検出 TP</th><th>見逃し FN</th><th>誤検出 FP</th><th>感度</th><th>陽性的中率</th></tr></thead><tbody id="k1-tb"></tbody></table></div>
+<p class="note" id="k1-all"></p>
+<p class="look">何を見るか：k を 1 にすると、単純なしきい値は T 波などを拾って × が増えますが、Pan–Tompkins は拍ごとに 1 つの ○ のままです。k を 3 まで上げると、○ も抜け始めます。この 1 本では k = 3 のとき、最初の 2 秒に入った大きな体動の雑音でしきい値の初期値が高すぎ、1 拍も拾えません（20 本の平均では感度 69.8 %）。</p>
+</div>
+
+<h4>再現の結果</h4>
+<figure><img src="img/k1_fc.png" alt="A は雑音入りの 10 秒と検出の印。B と C は雑音の強さ別の感度と陽性的中率" width="1600" height="1201"><figcaption>図 3　雑音の強さ別の QRS 検出の感度と陽性的中率（合成心電図 20 本・シミュレーション）</figcaption></figure>
+<p>シミュレーションです。ECGSYN で作った 20 本×120 秒（各段 2,846 拍）の R 波の正しい時刻と、検出を ±75 ms で 1 対 1 に照合しました。Pan–Tompkins は SNR（信号対雑音比）−7.2 dB まで感度 99.5 % 以上を保ち、−9.1 dB で 82.7 %、−10.9 dB で 69.8 % に下がります。強い体動の雑音でしきい値が上がり、見逃しが続くためです。</p>
+<div class="tw"><table>
+<thead><tr><th>雑音の強さ k</th><th>0</th><th>0.5</th><th>1</th><th>1.5</th><th>2</th><th>2.5</th><th>3</th></tr></thead>
+<tbody>
+<tr><td>SNR [dB]</td><td>なし</td><td>4.9</td><td>−1.4</td><td>−4.8</td><td>−7.2</td><td>−9.1</td><td>−10.9</td></tr>
+<tr><td>本法 感度 [%]</td><td>100</td><td>100</td><td>100</td><td>100</td><td>99.5</td><td>82.7</td><td>69.8</td></tr>
+<tr><td>本法 陽性的中率 [%]</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>99.8</td><td>99.5</td></tr>
+<tr><td>単純 感度 [%]</td><td>100</td><td>92.4</td><td>51.7</td><td>45.7</td><td>34.3</td><td>35.7</td><td>42.7</td></tr>
+<tr><td>単純 陽性的中率 [%]</td><td>100</td><td>99.8</td><td>92.4</td><td>78.6</td><td>64.6</td><td>58.6</td><td>50.0</td></tr>
+</tbody></table></div>
+<p>図 3 の A の 1 本（k = 1、60 秒、70 拍）では、本法は TP 70・FN 0・FP 0、単純なしきい値は TP 69・FN 1・FP 22 でした。論文の 99.3 % は MIT/BIH 不整脈データベースの実際の記録での値で、この合成データの数字とは比べられません。</p>
+
+<h4>何が変わったか・限界</h4>
+<ul class="dm">
+<li class="done"><b>済</b>整数の係数で実時間に動き、QRS の 99.3 % を検出した（116,000 拍あまり、誤検出 0.437 %・見逃し 0.239 %）</li>
+<li class="done"><b>済</b>いまも QRS 検出器を比べる基準になっている</li>
+<li class="todo"><b>未</b>強い体動の雑音では、しきい値が上がって見逃しが続く（上の再現でも SNR −9 dB より強い雑音で表れた）</li>
+<li class="todo"><b>未</b>しきい値は過去の山の大きさにしか合わせないので、急に大きな雑音が入ると戻りにくい</li>
+</ul>
+
+<h4>文献</h4>
+<ol class="ref">
+<li>Pan J, Tompkins WJ. A real-time QRS detection algorithm. <i>IEEE Trans Biomed Eng.</i> 1985;32(3):230-236. doi:10.1109/TBME.1985.325532</li>
+<li>McSharry PE, Clifford GD, Tarassenko L, Smith LA. A dynamical model for generating synthetic electrocardiogram signals. <i>IEEE Trans Biomed Eng.</i> 2003;50(3):289-294.（合成心電図 ECGSYN。式と係数：physionet.org/content/ecgsyn/1.0.0/paper/node4.html）</li>
+</ol>
+</article>

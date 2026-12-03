@@ -1,0 +1,25 @@
+/* tone: editorial — 明朝の見出し、細い罫、余白。深緑と弁柄 */
+@import url("https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap");
+:root{--bg:#f4f1ea;--surface:#fbfaf6;--sunk:#ece7dc;--ink:#1d211e;--muted:#5f655f;--rule:#d6cfbf;
+ --navy:#1f4d3a;--navy-soft:rgba(31,77,58,.07);--navy-line:rgba(31,77,58,.30);--wine:#9a3b25;--wine-soft:rgba(154,59,37,.06);--wine-line:rgba(154,59,37,.32);
+ --ok:#4d6b2f;--ok-soft:rgba(77,107,47,.08);--gold:#8a6a22;--gold-soft:rgba(138,106,34,.08);--grid:rgba(31,77,58,.05);--grid-major:rgba(31,77,58,.10);
+ --f-sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;--f-head:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+ --c-bg:#fbfaf6;--c-fg:#1d211e;--c-mute:#5f655f;--c-line:#d6cfbf;--c-surface:#ece7dc;--c-acc:#1f4d3a;--c-acc-weak:#dbe7df;--c-acc2:#9a3b25;--c-warn:#9a3b25;--c-ok:#4d6b2f;--vk-font:"Zen Kaku Gothic New",sans-serif;--vk-head:"Shippori Mincho B1",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141713;--surface:#1b1f1b;--sunk:#171a17;--ink:#e8e6df;--muted:#a4a89f;--rule:#2f342e;
+ --navy:#8cc5a6;--navy-soft:rgba(140,197,166,.09);--navy-line:rgba(140,197,166,.32);--wine:#e5987f;--wine-soft:rgba(229,152,127,.08);--wine-line:rgba(229,152,127,.32);--ok:#b4d38a;--gold:#d9bb75;
+ --c-bg:#1b1f1b;--c-fg:#e8e6df;--c-mute:#a4a89f;--c-line:#2f342e;--c-surface:#171a17;--c-acc:#8cc5a6;--c-acc-weak:#22372c;--c-acc2:#e5987f;--c-warn:#e5987f;--c-ok:#b4d38a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141713;--surface:#1b1f1b;--sunk:#171a17;--ink:#e8e6df;--muted:#a4a89f;--rule:#2f342e;
+ --navy:#8cc5a6;--navy-soft:rgba(140,197,166,.09);--navy-line:rgba(140,197,166,.32);--wine:#e5987f;--wine-soft:rgba(229,152,127,.08);--wine-line:rgba(229,152,127,.32);--ok:#b4d38a;--gold:#d9bb75;
+ --c-bg:#1b1f1b;--c-fg:#e8e6df;--c-mute:#a4a89f;--c-line:#2f342e;--c-surface:#171a17;--c-acc:#8cc5a6;--c-acc-weak:#22372c;--c-acc2:#e5987f;--c-warn:#e5987f;--c-ok:#b4d38a;color-scheme:dark}
+.hero h1 .main,.sec h2,.sec h3,.item h3,h2,h3{font-family:var(--f-head);font-weight:800;letter-spacing:.02em}
+.hero h1 .main{font-size:clamp(2.2rem,6vw,4.2rem);line-height:1.25}
+.hero h1 .pre,.sec-head .label{letter-spacing:.3em;font-size:.8rem}
+.sec-head .rule{height:1px;background:var(--ink)!important}
+.box,.monitor,ul.fields,.table-wrap,.math,figure.code,.sig-board{border-radius:2px;box-shadow:none}
+.box{border-left:3px solid var(--navy-line)}
+.sec h2{font-size:clamp(1.8rem,3.4vw,2.6rem);line-height:1.35}
+.viz{border:0;border-top:2px solid var(--ink);border-radius:0;background:transparent}
+.viz:hover{box-shadow:none;transform:none}
+.viz .bx{rx:0}
+.viz-head,.viz .viz-t{font-family:var(--f-head)}
+.vk-s .tx[style*="font-weight: 700"]{font-family:var(--vk-head)}

@@ -1,0 +1,283 @@
+{
+ "name": "k9-robot-room",
+ "title_ja": "部屋を回る掃除ロボット",
+ "lead_ja": "場面のイメージ（見本）。部屋・家具・掃除ロボット・目印・視線。撮り方：illust.mjs --set '{\"az\":-32,\"el\":30}' --anchors-uv",
+ "unit": "mm",
+ "measure": "none",
+ "origin_ja": "原点は部屋の中央の床。x は右、y は上、z は手前（見本）。",
+ "axes_names": {
+  "x": "右",
+  "y": "上",
+  "z": "手前"
+ },
+ "props": [
+  {
+   "id": "room",
+   "kind": "room",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    4600,
+    3600
+   ],
+   "wall_h": 1700,
+   "walls": [
+    "back",
+    "right"
+   ],
+   "gray": false
+  },
+  {
+   "id": "sofa",
+   "kind": "sofa",
+   "pos": [
+    250,
+    30,
+    -1330.0
+   ],
+   "gray": false,
+   "label_ja": "ソファ"
+  },
+  {
+   "id": "desk",
+   "kind": "desk_office",
+   "pos": [
+    -1450,
+    30,
+    -1410.0
+   ],
+   "gray": false,
+   "label_ja": "机"
+  },
+  {
+   "id": "chair",
+   "kind": "chair_office",
+   "pos": [
+    -1500,
+    30,
+    -850
+   ],
+   "rot": [
+    0,
+    200,
+    0
+   ],
+   "gray": false
+  },
+  {
+   "id": "shelf",
+   "kind": "bookshelf",
+   "pos": [
+    2100.0,
+    30,
+    250
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "gray": false,
+   "label_ja": "棚"
+  },
+  {
+   "id": "table",
+   "kind": "round_table",
+   "pos": [
+    -650,
+    30,
+    750
+   ],
+   "gray": false,
+   "label_ja": "テーブル"
+  },
+  {
+   "id": "m_shelf",
+   "kind": "marker",
+   "pos": [
+    2100.0,
+    1930,
+    250
+   ],
+   "k": 1.3,
+   "gray": false
+  },
+  {
+   "id": "m_sofa",
+   "kind": "marker",
+   "pos": [
+    250,
+    750,
+    -1240.0
+   ],
+   "k": 1.3,
+   "gray": false
+  },
+  {
+   "id": "m_desk",
+   "kind": "marker",
+   "pos": [
+    -1450,
+    790,
+    -1410.0
+   ],
+   "k": 1.3,
+   "gray": false
+  },
+  {
+   "id": "m_table",
+   "kind": "marker",
+   "pos": [
+    -650,
+    530,
+    750
+   ],
+   "k": 1.3,
+   "gray": false,
+   "label_ja": "目印"
+  },
+  {
+   "id": "robot",
+   "kind": "robot_vac",
+   "pos": [
+    650,
+    30,
+    650
+   ],
+   "k": 1.45,
+   "gray": false,
+   "label_ja": "掃除ロボット"
+  },
+  {
+   "id": "sight_m_shelf",
+   "kind": "sight",
+   "from": [
+    650,
+    220,
+    650
+   ],
+   "to": [
+    2100.0,
+    2140,
+    250
+   ],
+   "color": "#1f4e8c",
+   "r": 26,
+   "gray": false
+  },
+  {
+   "id": "sight_m_sofa",
+   "kind": "sight",
+   "from": [
+    650,
+    220,
+    650
+   ],
+   "to": [
+    250,
+    960,
+    -1240.0
+   ],
+   "color": "#1f4e8c",
+   "r": 26,
+   "gray": false
+  },
+  {
+   "id": "sight_m_desk",
+   "kind": "sight",
+   "from": [
+    650,
+    220,
+    650
+   ],
+   "to": [
+    -1450,
+    1000,
+    -1410.0
+   ],
+   "color": "#1f4e8c",
+   "r": 26,
+   "gray": false
+  },
+  {
+   "id": "sight_m_table",
+   "kind": "sight",
+   "from": [
+    650,
+    220,
+    650
+   ],
+   "to": [
+    -650,
+    740,
+    750
+   ],
+   "color": "#1f4e8c",
+   "r": 26,
+   "gray": false
+  },
+  {
+   "id": "trail",
+   "kind": "cable",
+   "path": [
+    [
+     -2000,
+     45,
+     1500
+    ],
+    [
+     -1650,
+     45,
+     1300
+    ],
+    [
+     -1400,
+     45,
+     950
+    ],
+    [
+     -1000,
+     45,
+     1450
+    ],
+    [
+     -300,
+     45,
+     1500
+    ],
+    [
+     150,
+     45,
+     1050
+    ],
+    [
+     300,
+     45,
+     720
+    ],
+    [
+     450,
+     45,
+     650
+    ]
+   ],
+   "r": 11,
+   "color": "#3f4753"
+  }
+ ],
+ "view": {
+  "az": -32,
+  "el": 30
+ },
+ "axes": false,
+ "grid": false,
+ "quality": "hq",
+ "sun": [
+  -1.6,
+  3.2,
+  2.2
+ ]
+}
