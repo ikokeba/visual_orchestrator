@@ -20,6 +20,7 @@
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
 | `build.py` | deck.json と図の登録（js）から HTML を組み立てる |
+| `../edit/` | 文章をその場で直す編集機能（make.py の最後に入る。db の edits に保存。README は kit/edit/README.md） |
 | `check.mjs` | 全スライドを描いて、入りきらない文字・舞台の外・空の枠を数え、1 枚ずつ撮影する |
 | `figs_glyphs.js` | 概要の模式図（kit/glyphs.js）を図として登録する（`fig:mlp` など） |
 | `figs_biosig.js` | 生体信号の図（`ecg`・`ppg`・`rppg`・`pat`）。kit/biosig.js を使う。点（anchors）を返す図の書き方の見本 |
@@ -36,7 +37,8 @@
 
 ```bash
 python3 kit/slides/make.py slides.md --out page.html [--tone editorial] [--figs figs.js]   # 型・トーン・検査まで 1 本で。「注意・指摘」が 0 になるまで直す
-# Artifact に載せる：page.html を公開（capabilities: {downloads: true}。保存に使う）
+# 最後に kit/edit/add_edit.py が入る（文章をその場で直す編集機能。--no-edit で外せる）
+# Artifact に載せる：page.html を公開（capabilities: {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。downloads は保存、db は文章の編集に使う）
 # 3D・動く図のページ（figs/…/index.html と data/…）は files で一緒に載せる
 ```
 

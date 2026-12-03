@@ -1,0 +1,39 @@
+/* kit/edit/edit.css — 文章をその場で直す部品の見た目。色は変数で持つ（ライト／ダーク）。
+   ページ側に --ve-* があればそれを使う。無ければ下の既定。 */
+:root{--ve-acc:#1d5fa8;--ve-onacc:#fff;--ve-bg:#fff;--ve-fg:#1f2430;--ve-line:#9aa3b2;--ve-soft:rgba(29,95,168,.10);--ve-bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ve-acc:#6aa8ee;--ve-onacc:#0d1117;--ve-bg:#1c212a;--ve-fg:#e8eaf0;--ve-line:#5d6676;--ve-soft:rgba(106,168,238,.16);--ve-bad:#ff8a80}}
+:root[data-theme="dark"]{--ve-acc:#6aa8ee;--ve-onacc:#0d1117;--ve-bg:#1c212a;--ve-fg:#e8eaf0;--ve-line:#5d6676;--ve-soft:rgba(106,168,238,.16);--ve-bad:#ff8a80}
+
+#ve-ui,#ve-ui *{box-sizing:border-box}
+#ve-ui{font:500 14px/1.4 'Noto Sans JP','Hiragino Sans','Yu Gothic UI','Meiryo',system-ui,sans-serif;color:var(--ve-fg)}
+#ve-ui[hidden]{display:none}
+.ve-btn{position:fixed;z-index:2147483000;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));min-width:64px;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--ve-line);background:var(--ve-bg);color:var(--ve-fg);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ve-btn[aria-pressed="true"]{background:var(--ve-acc);border-color:var(--ve-acc);color:var(--ve-onacc)}
+.ve-btn:disabled{opacity:.55;cursor:default}
+.ve-btn:focus-visible,.ve-chip:focus-visible,.ve-menu button:focus-visible{outline:3px solid var(--ve-acc);outline-offset:2px}
+/* スライドでは下の操作の帯と重ならない位置へ */
+body.vk-on .ve-btn{bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
+.ve-bar{position:fixed;z-index:2147483000;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:6px 14px;min-height:34px;border-radius:17px;background:var(--ve-bg);color:var(--ve-fg);border:1px solid var(--ve-acc);box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:14px}
+.ve-bar[data-bad="1"]{border-color:var(--ve-bad)}
+.ve-bar .ve-warn{color:var(--ve-bad);font-weight:700}
+.ve-bar button{min-height:32px;min-width:32px;padding:0 10px;border-radius:16px;border:1px solid var(--ve-line);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.ve-chip{position:fixed;z-index:2147483000;min-width:32px;min-height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--ve-acc);background:var(--ve-bg);color:var(--ve-acc);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.2)}
+.ve-menu{position:fixed;z-index:2147483001;background:var(--ve-bg);border:1px solid var(--ve-line);border-radius:10px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.ve-menu button{display:block;min-height:36px;width:100%;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--ve-fg);font:inherit;text-align:left;cursor:pointer}
+.ve-menu button:hover{background:var(--ve-soft)}
+.ve-list{position:fixed;z-index:2147483001;right:max(12px,env(safe-area-inset-right));bottom:max(60px,calc(env(safe-area-inset-bottom) + 56px));width:min(360px,calc(100vw - 24px));max-height:50vh;overflow:auto;background:var(--ve-bg);border:1px solid var(--ve-line);border-radius:12px;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.ve-list p{margin:4px 6px;font-size:13px}
+.ve-list li{list-style:none;display:flex;gap:8px;align-items:center;margin:4px 0;padding:4px 6px;border-top:1px solid var(--ve-line)}
+.ve-list li span{flex:1;font-size:13px;overflow-wrap:anywhere}
+.ve-list button{min-height:32px;min-width:32px;border-radius:16px;border:1px solid var(--ve-line);background:transparent;color:inherit;font:inherit;cursor:pointer}
+
+/* 編集中：直せる文に薄い枠。直した文は実線 */
+body.ve-editing [data-eid][contenteditable]{outline:1px dashed var(--ve-line);outline-offset:2px;cursor:text;-webkit-user-modify:read-write}
+body.ve-editing [data-eid][contenteditable]:hover{outline-color:var(--ve-acc);background:var(--ve-soft)}
+body.ve-editing [data-eid][contenteditable]:focus{outline:2px solid var(--ve-acc);background:var(--ve-soft)}
+body.ve-editing [data-eid][data-ve="1"][contenteditable]{outline:1px solid var(--ve-acc)}
+body.ve-editing [data-eid][data-ve="stale"][contenteditable]{outline:1px solid var(--ve-bad)}
+body.ve-editing .vk-view{cursor:default}
+
+@media print{#ve-ui{display:none!important}body.ve-editing [data-eid][contenteditable]{outline:none!important;background:none!important}}
+@media (max-width:480px){.ve-bar{font-size:13px;padding:4px 10px}}
