@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""編集機能を後から差し込む（ビルドの最後に 1 行）。
-  python3 add_edit.py page.html [--out page.html]
+"""レポート（長い 1 本の HTML）に、スライドの編集と同じ操作体系の編集（report_editor.js）を差し込む。ビルドの最後に 1 行。
+  python3 add_report_editor.py page.html [--out page.html]
+（スライドには要らない。スライドは kit/slides/editor.js が編集の本体で、build.py が dbsave.js・deck_share.js を入れる）
 
 - 直せる要素（p・h1-h6・li・td・th・figcaption・dd・dt・.credit で、子が b・i・strong・em・code・sub・sup・br だけのもの）に
   data-eid（元の文の短いハッシュ-同じ文の何番目か）と data-eh（元の文のハッシュ）を付ける。
   数式（math）・svg・canvas・iframe・pre・つまみ（label・button・select・output）・id の付いた要素（動かして書き換える所）は対象外。
-- edit.css と edit.js を <style id="ve-css">・<script id="ve-js"> として埋め込む。
+- report_editor.css・dbsave.js・report_editor.js を <style id="ve-css">・<script id="vs-js">・<script id="ve-js"> として埋め込む。
 - 2 回かけても同じ結果（前の差し込みは消してからやり直す）。
-- スライド（kit/slides の出力）は文が実行時に描かれるので、data-eid は edit.js が付ける。部品だけ入る。
 公開のとき：capabilities = {"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}
 """
 import argparse, pathlib, re, sys
@@ -87,25 +87,27 @@ class Tagger(HTMLParser):
 def strip_old(src):
     src = re.sub(r'<style id="ve-css">.*?</style>\n?', '', src, flags=re.S)
     src = re.sub(r'<script id="ve-js">.*?</script>\n?', '', src, flags=re.S)
+    src = re.sub(r'<script id="vs-js">.*?</script>\n?', '', src, flags=re.S)
     return re.sub(r' data-eid="[^"]*" data-eh="[0-9a-f]{8}"', '', src)
 
 def main():
-    ap = argparse.ArgumentParser(description='html に編集機能（kit/edit）を差し込む')
+    ap = argparse.ArgumentParser(description='レポートの html に編集（kit/dbsave）を差し込む')
     ap.add_argument('html'); ap.add_argument('--out')
     a = ap.parse_args()
     p = pathlib.Path(a.html); src = strip_old(p.read_text(encoding='utf-8'))
     t = Tagger(src); t.feed(src); t.close()
     for pos, s in sorted(t.ins, reverse=True): src = src[:pos] + s + src[pos:]
-    css = (HERE / 'edit.css').read_text(encoding='utf-8'); js = (HERE / 'edit.js').read_text(encoding='utf-8')
-    assert '</script' not in js.lower()
+    css = (HERE / 'report_editor.css').read_text(encoding='utf-8')
+    lib = (HERE / 'dbsave.js').read_text(encoding='utf-8'); js = (HERE / 'report_editor.js').read_text(encoding='utf-8')
+    assert '</script' not in (js + lib).lower()
     style = '<style id="ve-css">\n' + css + '</style>\n'
-    script = '<script id="ve-js">\n' + js + '</script>\n'
+    script = '<script id="vs-js">\n' + lib + '</script>\n<script id="ve-js">\n' + js + '</script>\n'
     i = src.lower().find('</head>')
     src = (src[:i] + style + src[i:]) if i >= 0 else style + src
     j = src.lower().rfind('</body>')
     src = (src[:j] + script + src[j:]) if j >= 0 else src + script
     out = pathlib.Path(a.out or a.html); out.write_text(src, encoding='utf-8')
-    print(f'add_edit: {out}  直せる文 {len(t.ins)} 件（{out.stat().st_size/1e6:.2f} MB）')
+    print(f'add_report_editor: {out}  直せる文 {len(t.ins)} 件（{out.stat().st_size/1e6:.2f} MB）')
     print('公開の capabilities: {"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}')
 
 if __name__ == '__main__': main()

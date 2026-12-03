@@ -1,5 +1,16 @@
 # 変更履歴
 
+## 2026.12.03（追記 4：編集を PowerPoint 型に一本化。VERSION は変えない）
+
+- ka の方針「スキルには PowerPoint 型の編集（kit/slides/editor.js）が既にある。別機能を作らない」に従い、追記 3 の `kit/edit` を作り直した。**編集の操作体系は editor.js の 1 つ**。
+- `kit/edit` → **`kit/dbsave`**（「編集機能」ではなく「公開ページで他の人にも見える保存の層」）。
+  - `dbsave.js`：db・文のハッシュ id・消毒・順に書く層（共通）。
+  - `deck_share.js`：editor.js に「公開に保存」（Ctrl+Shift+S）を足す。db の `edits` に 1 枚 1 件（`s.<id>`）＋並び順（`deck`）＋新しい画像（`a.<id>`）。HTML／JSON の保存は今までどおり。元の原稿が変わった枚は適用せず知らせる。「公開ページの保存を消して元に戻す」。
+  - `report_editor.js`・`.css`・`add_report_editor.py`：レポート・資料（長い 1 本のページ）用。editor.js と同じキー（E・Ctrl+Z・Ctrl+Y・?）・道具帯・ノートで、文章の直接編集。自由配置・吸着は付けない。
+- スライドから「文章を直す」ボタンと `add_edit` 呼び出しを外した（`make.py` の step 6 と `--no-edit` を削除）。`build.py` が dbsave.js・deck_share.js を入れる。`deck.js` に `P.redraw`・`app.editing`・`app.redraw`、`editor.js` に「公開に保存」と、取り消し・やり直しでボタンの状態が更新されない不具合の修正。
+- 公開の capabilities は変わらない：`{"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}`（スライドは `"downloads":true` も）。
+- SKILL.md の「編集機能を必ず付ける」の項・kit の一覧、kit/slides/README.md、kit/dbsave/README.md を一本化に合わせて書き直した。
+
 ## 2026.12.03（追記 3：編集機能 kit/edit。VERSION は変えない）
 
 - ka の決まり「レポートやスライドには編集機能を必ず付ける」を部品にした。`kit/edit/`（`add_edit.py`・`edit.js`・`edit.css`・`README.md`）。直した文章は Artifact の db（`edits`、ドキュメント＝要素の id）に 1 文ずつ保存する。ページ全体の再公開はしない（動く図・MathML を壊さない）。

@@ -35,9 +35,9 @@ VK.Editor=function(app){
  function commit(){if(!tx)return;const a=snap();if(a!==tx.b){hist.push({b:tx.b,a,label:tx.label,cur,sel:sel.slice(),t:Date.now()});if(hist.length>200)hist.shift();redo=[]}tx=null;syncUndo();thumbsSoon()}
  function cancel(){if(!tx)return;D().slides=JSON.parse(tx.b);tx=null;draw()}
  function change(label,fn,keepSel){begin(label);fn();commit();draw(keepSel)}
- function undo(){if(editing)exitText();if(tx)commit();const h=hist.pop();if(!h)return;redo.push(h);D().slides=JSON.parse(h.b);cur=clamp(h.cur,0,D().slides.length-1);sel=h.sel.filter(id=>find(id));drawAll();say('元に戻しました：'+h.label)}
- function redoF(){const h=redo.pop();if(!h)return;hist.push(h);D().slides=JSON.parse(h.a);cur=clamp(h.cur,0,D().slides.length-1);sel=h.sel.filter(id=>find(id));drawAll();say('やり直しました：'+h.label)}
- function syncUndo(){bUndo.disabled=!hist.length;bRedo.disabled=!redo.length;bUndo.title='元に戻す（'+CTRL+'+Z）'+(hist.length?'：'+hist[hist.length-1].label:'')}
+ function undo(){if(editing)exitText();if(tx)commit();const h=hist.pop();if(!h)return;redo.push(h);D().slides=JSON.parse(h.b);cur=clamp(h.cur,0,D().slides.length-1);sel=h.sel.filter(id=>find(id));drawAll();syncUndo();say('元に戻しました：'+h.label)}
+ function redoF(){const h=redo.pop();if(!h)return;hist.push(h);D().slides=JSON.parse(h.a);cur=clamp(h.cur,0,D().slides.length-1);sel=h.sel.filter(id=>find(id));drawAll();syncUndo();say('やり直しました：'+h.label)}
+ function syncUndo(){if(typeof syncShare==='function')syncShare();bUndo.disabled=!hist.length;bRedo.disabled=!redo.length;bUndo.title='元に戻す（'+CTRL+'+Z）'+(hist.length?'：'+hist[hist.length-1].label:'')}
 
  /* ── データの手がかり ── */
  const S=()=>D().slides[cur];
@@ -220,6 +220,7 @@ VK.Editor=function(app){
   const inStrip=t&&strip.contains(t);
   if(mod&&(k==='z'||k==='Z')&&!ev.shiftKey){ev.preventDefault();undo();return}
   if(mod&&(k==='y'||k==='Y'||((k==='z'||k==='Z')&&ev.shiftKey))){ev.preventDefault();redoF();return}
+  if(mod&&ev.shiftKey&&(k==='s'||k==='S')){ev.preventDefault();if(SH())shareSave();else say('公開ページに保存できる状態ではありません');return}
   if(mod&&(k==='s'||k==='S')){ev.preventDefault();app.save('html',say);return}
   if(mod&&(k==='m'||k==='M')){ev.preventDefault();addSlide(S().layout==='title'?'content':S().layout);return}
   if(k==='F5'){ev.preventDefault();app.present(ev.shiftKey?cur:0);return}
@@ -346,9 +347,15 @@ VK.Editor=function(app){
  T('レイアウト ▾','この 1 枚のレイアウト',ev=>{const r=ev.currentTarget.getBoundingClientRect();layoutMenu(r.left,r.bottom+4,setLayout,true)});
  const bSnap=T('吸着','吸着とガイド（ドラッグ中は Alt で一時解除）',()=>{snapOn=!snapOn;bSnap.setAttribute('aria-pressed',snapOn)});bSnap.setAttribute('aria-pressed','true');
  const bSafe=T('安全域','安全域の枠を表示',()=>{showSafe=!showSafe;bSafe.setAttribute('aria-pressed',showSafe);overlay()});bSafe.setAttribute('aria-pressed','true');sep();
+ const bShare=T('公開に保存','公開ページに保存：このページを開く他の人にも見える（'+CTRL+'+Shift+S）',()=>shareSave());bShare.hidden=true;
  T('保存 ▾','保存（'+CTRL+'+S で HTML）',ev=>saveMenu(ev.currentTarget));
  T('?','ショートカットの一覧（?）',()=>help());
 
+ /* 公開ページへの保存（kit/dbsave）。db が使えて編集の権限があるときだけ出る。HTML／JSON の保存は今までどおり */
+ const SH=()=>app.share&&app.share.ok()?app.share:null;
+ function shareSave(){const sh=SH();if(sh)sh.save(say).then(syncShare)}
+ function syncShare(){const sh=SH();bShare.hidden=!sh;if(!sh)return;const d=sh.dirty();bShare.textContent=d?'公開に保存 ●':'公開に保存';bShare.disabled=!d}
+ if(app.share)app.share.onChange(()=>{if(root.isConnected)syncShare()});
  function syncTools(){const n=sels().length;bAlign.disabled=!n;bOrder.disabled=!n;ttl.textContent=D().title||'';}
 
  /* ── メニュー ── */
@@ -370,7 +377,7 @@ VK.Editor=function(app){
  const orderItems=()=>[{t:'最前面へ',k:CTRL+'+Shift+]',f:()=>order('front')},{t:'前面へ',k:CTRL+'+]',f:()=>order('fwd')},{t:'背面へ',k:CTRL+'+[',f:()=>order('bwd')},{t:'最背面へ',k:CTRL+'+Shift+[',f:()=>order('back')}];
  function layoutMenu(x,y,fn,mark){menu(x,y,Object.keys(VK.layouts).map(k=>({t:(mark&&S().layout===k?'● ':'')+VK.layouts[k].name,f:()=>fn(k)})).concat(mark?['-',{t:'枠をレイアウトの位置に戻す',f:resetLayout}]:[]))}
  function insertMenu(x,y){menu(x,y,[{label:'この枠に入れる'},{t:'画像…',f:()=>fileIn.click()}].concat(Object.keys(VK.figs).map(k=>({t:'図：'+(VK.figs[k].label||k),f:()=>addFig(k)})),(D().library||[]).map(it=>({t:'3D：'+(it.title||it.src),f:()=>addEmbed(it)})),[{t:'3D：場所を指定…',f:()=>addEmbed(null)}]))}
- function saveMenu(b){const mb=(VK.size(D())/1048576).toFixed(1);menu(...at(b),[{label:'全体の大きさ '+mb+' MB'},{t:'HTML で保存（開くと発表・編集できる）',k:CTRL+'+S',f:()=>app.save('html',say)},{t:'JSON で保存（データだけ）',f:()=>app.save('json',say)},'-',{t:'PDF にする方法',f:()=>dialog('PDF にする方法','<p>HTML で保存したファイルをブラウザで開き、印刷（'+CTRL+'+P）で「PDF に保存」を選びます。用紙は自動で 16:9、1 枚 1 ページになり、段階表示の要素もすべて出ます。</p><p class="vk-hint">この画面（Claude のページ）の中からは印刷の画面を開けません。</p>')}])}
+ function saveMenu(b){const mb=(VK.size(D())/1048576).toFixed(1);menu(...at(b),[{label:'全体の大きさ '+mb+' MB'+(SH()&&SH().info()?'　'+SH().info():'')}].concat(SH()?[{t:'公開ページに保存（他の人にも見える）',k:CTRL+'+Shift+S',f:shareSave},{t:'公開ページの保存を消して元に戻す',f:()=>{if(confirm('公開ページに保存した内容をすべて消して、元の原稿に戻します。よろしいですか？'))SH().reset(say)}},'-']:[]).concat([{t:'HTML で保存（開くと発表・編集できる）',k:CTRL+'+S',f:()=>app.save('html',say)},{t:'JSON で保存（データだけ）',f:()=>app.save('json',say)},'-',{t:'PDF にする方法',f:()=>dialog('PDF にする方法','<p>HTML で保存したファイルをブラウザで開き、印刷（'+CTRL+'+P）で「PDF に保存」を選びます。用紙は自動で 16:9、1 枚 1 ページになり、段階表示の要素もすべて出ます。</p><p class="vk-hint">この画面（Claude のページ）の中からは印刷の画面を開けません。</p>')}]))}
  function ctxMenu(x,y){const n=sels().length;const e=sels()[0];
   if(!n){menu(x,y,[{t:'貼り付け',k:CTRL+'+V',off:!(clip&&clip.els),f:paste},'-',{t:'文字の箱を追加',f:()=>addBox({})},{t:'レイアウト…',f:()=>layoutMenu(x,y,setLayout,true)},{t:'すべて選ぶ',k:CTRL+'+A',f:()=>{sel=S().els.map(e=>e.id);overlay();renderPanel()}}]);return}
   menu(x,y,[].concat(e&&(e.type==='box'||e.type==='table')&&n===1?[{t:'文字を編集',k:'Enter',f:()=>enterText(e.id)},'-']:[],e&&e.type==='embed'&&n===1?[{t:'3D を操作する',f:()=>toggleLive(e.id)},'-']:[],
@@ -458,7 +465,7 @@ VK.Editor=function(app){
  const ro=new ResizeObserver(()=>{fitCanvas();VK.thumbScale(strip)});
  E.mount=function(at){cur=clamp(at||0,0,D().slides.length-1);sel=[];document.body.append(root);addEventListener('keydown',key);ro.observe(sw);drawAll();fitCanvas();syncUndo();canvas.focus({preventScroll:true});say('編集モード：? で操作の一覧')};
  E.unmount=function(){if(editing)exitText();if(tx)commit();closeMenu();removeEventListener('keydown',key);ro.disconnect();root.remove()};
- E.index=()=>cur;
+ E.index=()=>cur;E.root=root;
  return E;
 };
 })();

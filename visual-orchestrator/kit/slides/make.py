@@ -2,10 +2,10 @@
 """スライドを組む道はこれ 1 本：md2deck → patterns（型と検査） → build → トーン → check（撮影・はみ出し・文章）。
 使い方:
   python3 <kit>/slides/make.py slides.md [--out slides.html] [--tone standard|editorial|blueprint|sketch]
-                               [--figs figs.js …] [--dark] [--no-check] [--no-edit]
+                               [--figs figs.js …] [--dark] [--no-check]
 - 型を使わない原稿でも同じ道を通す（patterns.py は型のないスライドに出典の帯だけ付ける）。
 - figs_patterns.js は必ず入る。自分の figs.js は --figs で足す。
-- 最後に 6 で編集機能（kit/edit/add_edit.py）を差し込む（決まり。--no-edit は途中の確認だけのとき）。公開の capabilities は {"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。
+- 編集は editor.js（PowerPoint 型）に一本化。公開ページの db に保存する層（kit/dbsave）は build.py が入れる。公開の capabilities は {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。
 - 最後に「注意」の件数をまとめて出す。0 にしてから仕上げる（止めはしない）。
 """
 import argparse, pathlib, subprocess, sys
@@ -26,7 +26,6 @@ def main():
     ap.add_argument('md'); ap.add_argument('--out'); ap.add_argument('--tone', default='standard', choices=TONES)
     ap.add_argument('--figs', nargs='*', default=[]); ap.add_argument('--dark', action='store_true')
     ap.add_argument('--no-check', action='store_true', help='撮影の検査を飛ばす（途中の確認だけのとき）')
-    ap.add_argument('--no-edit', action='store_true', help='編集機能を差し込まない（途中の確認だけのとき）')
     a = ap.parse_args()
     md = pathlib.Path(a.md).resolve(); out = pathlib.Path(a.out or md.with_suffix('.html')).resolve()
     deck = out.with_suffix('.deck.json'); py = sys.executable
@@ -47,9 +46,6 @@ def main():
     else:
         c, o = run('5 check（撮影・はみ出し・文章）', ['node', str(K / 'check.mjs'), str(out), '--out', str(out.parent / 'check')] + (['--dark'] if a.dark else []))
         if c: notes += 1
-    if not a.no_edit:
-        c, o = run('6 edit（編集機能）', [py, str(KIT / 'edit' / 'add_edit.py'), str(out)])
-        if c: sys.exit('編集機能の差し込みで止まりました')
     print(f'\n{out}\n注意・指摘 {notes} 件' + ('（0 にしてから仕上げる）' if notes else ''))
 
 if __name__ == '__main__': main()

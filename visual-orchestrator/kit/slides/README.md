@@ -6,7 +6,7 @@
  原稿 slides.md ──md2deck.py──▶ deck.json ──build.py──▶ page.html（Artifact）
                                                    └──▶ --standalone（そのまま開ける HTML）
  page.html を開く ─▶ 発表（→ で進む・段階表示・一覧・ノート）
-                  └─ E ─▶ 編集（自由配置・吸着ガイド・取り消し・保存）─▶ HTML／JSON に保存
+                  └─ E ─▶ 編集（自由配置・吸着ガイド・取り消し・保存）─▶ HTML／JSON に保存／公開ページに保存（db）
 ```
 
 ## ファイル
@@ -20,7 +20,7 @@
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
 | `build.py` | deck.json と図の登録（js）から HTML を組み立てる |
-| `../edit/` | 文章をその場で直す編集機能（make.py の最後に入る。db の edits に保存。README は kit/edit/README.md） |
+| `../dbsave/` | 公開ページの db に保存する層（`dbsave.js`・`deck_share.js`）。build.py が入れる。editor.js の「公開に保存」が使う。README は kit/dbsave/README.md |
 | `check.mjs` | 全スライドを描いて、入りきらない文字・舞台の外・空の枠を数え、1 枚ずつ撮影する |
 | `figs_glyphs.js` | 概要の模式図（kit/glyphs.js）を図として登録する（`fig:mlp` など） |
 | `figs_biosig.js` | 生体信号の図（`ecg`・`ppg`・`rppg`・`pat`）。kit/biosig.js を使う。点（anchors）を返す図の書き方の見本 |
@@ -37,8 +37,8 @@
 
 ```bash
 python3 kit/slides/make.py slides.md --out page.html [--tone editorial] [--figs figs.js]   # 型・トーン・検査まで 1 本で。「注意・指摘」が 0 になるまで直す
-# 最後に kit/edit/add_edit.py が入る（文章をその場で直す編集機能。--no-edit で外せる）
-# Artifact に載せる：page.html を公開（capabilities: {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。downloads は保存、db は文章の編集に使う）
+# 編集は editor.js に一本化（別の編集機能は付けない）。公開ページの db に保存する層 kit/dbsave は build.py が入れる
+# Artifact に載せる：page.html を公開（capabilities: {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。downloads は HTML／JSON の保存、db は「公開に保存」、user は保存した人の id と編集の権限の確認）
 # 3D・動く図のページ（figs/…/index.html と data/…）は files で一緒に載せる
 ```
 
@@ -130,6 +130,14 @@ Note: 発表者ノート（次のスライドまで）
 - **3D の枠**：編集中は iframe に触らせず、枠ごと動かす。「3D を操作する」かダブルクリックで中を回せる。
 - **ドラッグしない操作の代わり**：位置・大きさ・回転は右のパネルに数字で入れられ、スライドの並べ替えは帯で Ctrl+↑↓ や右クリックのメニューでもできる（WCAG 2.5.7）。Tab で要素を順に選べる。
 - **誤りを防ぐ**：安全域の枠、はみ出しと入りきらない文字の印、削除は確認せずに取り消せるようにする。
+
+## 公開ページに保存（db）
+
+編集画面の「公開に保存」（Ctrl+Shift+S）。公開した Artifact の db（`edits`）に保存し、そのページを開く全員に、保存した内容で見える。
+- 出る条件：db が使えて、編集の権限（Editor 以上）があるとき。ローカルで開いたとき・閲覧のみの人には出ない（閲覧のみの人にも保存した内容は見える。編集して HTML で保存するのは今までどおり誰でもできる）。
+- 1 枚 1 件（`s.<スライドの id>`）＋ 並び順（`deck`）＋ 新しく入れた画像（`a.<id>`）。1 件 256 KiB までなので、デッキ全体は 1 件にしない。元の原稿と同じ枚は保存しない。
+- 元の原稿が変わった（保存したときの元の枚と今の元の枚が違う）スライドの保存は適用せず、保存メニューの一行目で知らせる。「公開ページの保存を消して元に戻す」で全部消せる。
+- 240 KB を超える画像・スライドは共有できない（HTML で保存する）。編集中に他の人の保存が届いたら、編集を出てから反映する。同じ枚を同時に直すと後の保存が勝つ。
 
 ## 書き出し
 

@@ -234,7 +234,7 @@ VK.Player=function(app){
  view.addEventListener('click',e=>{if(over||e.target.closest('iframe,button,a,input'))return;const r=view.getBoundingClientRect();(e.clientX-r.left<r.width*.25)?prev():next()});
  P.mount=function(at){cur=at==null?cur:at;n=0;document.body.append(root);addEventListener('keydown',key);new ResizeObserver(scale).observe(view);scale();draw()};
  P.unmount=function(){removeEventListener('keydown',key);root.remove()};
- P.index=()=>cur;
+ P.index=()=>cur;P.redraw=()=>{if(root.isConnected)draw()};
  return P;
 };
 VK.thumb=function(s,deck,i){const b=el('button','vk-thumb');b.type='button';b.setAttribute('aria-label',(i+1)+'枚目');const r=VK.renderSlide(s,deck,{mode:'thumb',page:i+1});b.append(r);return b};
@@ -248,10 +248,13 @@ VK.boot=function(opt){
  document.body.classList.add('vk-on');
  const app={deck,canEdit:!!VK.Editor};VK.app=app;
  const player=VK.Player(app);let editor=null;
- app.present=function(at){if(editor){editor.unmount()}player.mount(at)};
+ app.present=function(at){if(editor){editor.unmount()}app.share&&app.share.settle();player.mount(at)};
+ app.editing=()=>!!(editor&&editor.root&&editor.root.isConnected);
+ app.redraw=()=>{if(app.editing())return;player.redraw()};
  app.edit=function(){if(!VK.Editor)return;const at=player.index();player.unmount();editor=editor||VK.Editor(app);editor.mount(at)};
  app.save=(kind,say)=>{const base=(deck.file||'slides');return kind==='json'?VK.download(base+'.json',JSON.stringify(deck,null,1),say):VK.download(base+'.html',VK.htmlFile(deck),say)};
  addEventListener('beforeprint',()=>printAll(app));
+ if(window.VKS&&VKS.attachDeck)VKS.attachDeck(app);   /* 公開ページの db に保存する層（kit/dbsave）。無ければ何もしない */
  const start=(location.hash==='#edit'&&VK.Editor)?'edit':'present';
  if(start==='edit'){editor=VK.Editor(app);editor.mount(0)}else player.mount(0);
  return app;

@@ -10,7 +10,8 @@ ap=argparse.ArgumentParser();ap.add_argument('deck');ap.add_argument('--out',req
 a=ap.parse_args()
 deck=json.loads(pathlib.Path(a.deck).read_text(encoding='utf-8'))
 css=(here/'deck.css').read_text(encoding='utf-8')
-srcs=[(here/'deck.js').read_text(encoding='utf-8'),(here/'editor.js').read_text(encoding='utf-8'),(here.parent/'biosig.js').read_text(encoding='utf-8'),(here/'figs_biosig.js').read_text(encoding='utf-8'),(here.parent/'glyphs.js').read_text(encoding='utf-8'),(here/'figs_glyphs.js').read_text(encoding='utf-8')]+[pathlib.Path(f).read_text(encoding='utf-8') for f in a.figs]+['VK.boot();']
+dbs=here.parent/'dbsave'
+srcs=[(dbs/'dbsave.js').read_text(encoding='utf-8'),(dbs/'deck_share.js').read_text(encoding='utf-8'),(here/'deck.js').read_text(encoding='utf-8'),(here/'editor.js').read_text(encoding='utf-8'),(here.parent/'biosig.js').read_text(encoding='utf-8'),(here/'figs_biosig.js').read_text(encoding='utf-8'),(here.parent/'glyphs.js').read_text(encoding='utf-8'),(here/'figs_glyphs.js').read_text(encoding='utf-8')]+[pathlib.Path(f).read_text(encoding='utf-8') for f in a.figs]+['VK.boot();']
 for s in srcs:
     if '</script' in s.lower(): sys.exit('スクリプトに </script が含まれています')
 js=json.dumps(deck,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
