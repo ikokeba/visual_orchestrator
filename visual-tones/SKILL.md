@@ -41,6 +41,7 @@ python3 -I <orchestrator>/kit/tones/inject.py page.html <orchestrator>/kit/tones
 
 - **資料**（motion-visual-handbook）：`build.mjs`（または make.mjs）で page.html を作った直後に差し込む。そのあとで verify.js を通す（文字の 10px の下限・重なり・凡例の検査はトーンを入れた状態で行う）。
 - **スライド**（kit/slides）：`make.py slides.md --tone <トーン>` が build のあとに差し込む（手で差し込まない）。deck.css の `--c-*` と `--vk-font` をトーンが上書きする。太字の箱（表題）には見出しの書体が付く。そのあとで check.mjs を通す。
+- **データの図**（kit/dataplots のプロット・表）は、どのトーンでも論文の図表の作法（visual-orchestrator `kit/dataplots/FIGURE_RULES.md`：白地・役目で固定した色・図の題は図の下）のまま。トーンで色を付け替えない。
 - **外部の図**（diagram-design・anatomy・nn-arch などの iframe）は、各スキルの見た目のまま残す（visual-orchestrator の決まり）。トーンが合わないときは、図の台の色だけ合わせ、描き直さない。
 - 暗い設定（`prefers-color-scheme: dark` と `data-theme="dark"`）の色も、各トーンが持つ。両方で撮って確かめる。
 
@@ -90,6 +91,8 @@ cp cover.html cover-standard.html
 | `metro(題, [体の線, 車の線], {w,join})` | 2 つの流れが合流する時点 | 2 段の時間軸 |
 | `zoom(題, W, H, 全体の絵, [x,y,w,h], cx, cy, r, レンズの中の絵)` | 全体のどこを見ているかと、その細部 | 箱の流れ図・別々の 2 枚の図 |
 | `note(x, y, tx, ty, 文, 色, r)`（色は wine・navy・ok） | 図の 1 点に直接の注記（凡例を読みに行かせない） | 凡例・図の下の説明文 |
+
+スライド（kit/slides）の読み取りは、slide-patterns 決まり 3 の 8 つの書き方（名札・図だけ・注記・大きな数字・対比・横に一言・数字の列・番号つき）を patterns.py が自動で当てる。名札と注記の引き出し線は figs_patterns.js の `leader` で描くので、スライドではこの `note` を重ねない。番号の丸は結論を支える key の枚だけ（内容の枚の 2 割まで）。`note` は handbook と単独の図で使う。
 
 使い方の例：
 

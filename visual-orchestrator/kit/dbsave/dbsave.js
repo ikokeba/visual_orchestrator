@@ -1,12 +1,12 @@
 /* kit/dbsave/dbsave.js — 公開したページで「他の人にも見える保存」をする共通の層（編集の操作そのものは持たない）。
-   スライドの editor.js（PowerPoint 型）とレポートの report_editor.js が、同じ db の `edits` に保存するために使う。
+   スライドの editor.js（PowerPoint 型）が、同じ db の `edits` に保存するために使う。
    db が無い・ログインしていない・ローカルで開いたときは ready() が null を返し、ページは元のまま動く。 */
 (function(){
 'use strict';
 if(window.VKS)return;
 var V=window.VKS={};
 var OK={B:1,I:1,STRONG:1,EM:1,CODE:1,SUB:1,SUP:1,BR:1};
-/* 文字の扱い（add_report_editor.py と同じ手順。文のハッシュ id の元） */
+/* 文字の扱い（文のハッシュ id の元） */
 V.norm=function(t){return String(t||'').replace(/​/g,'').replace(/\s+/g,' ').trim()};
 V.fnv=function(s){s=String(s);var h=0x811c9dc5;for(var i=0;i<s.length;i++){h=(h^s.charCodeAt(i))>>>0;h=Math.imul(h,16777619)>>>0}return ('00000000'+h.toString(16)).slice(-8)};
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}

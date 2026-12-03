@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 2026.12.03（追記 5：編集機能の一本化。VERSION は変えない）
+
+- スライドは `kit/slides/editor.js`、レポート・資料は motion-visual-handbook の hbedit に分けた。二重に見える簡易編集 `kit/dbsave/report_editor.js`・`.css`・`add_report_editor.py` を削除した（git の履歴に残る）。`kit/dbsave` は「保存の層」（dbsave.js・deck_share.js）として残す。make.py・build.py の呼び出しは dbsave.js・deck_share.js だけを読むので変わらない。
+- SKILL.md の「編集機能を必ず付ける」を「2 つの道に分ける」に直し、資料の手本（運転中の意識障害解説）を 1 行足した。
+
 ## 2026.12.03（追記 4：編集を PowerPoint 型に一本化。VERSION は変えない）
 
 - ka の方針「スキルには PowerPoint 型の編集（kit/slides/editor.js）が既にある。別機能を作らない」に従い、追記 3 の `kit/edit` を作り直した。**編集の操作体系は editor.js の 1 つ**。

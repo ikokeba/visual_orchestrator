@@ -156,7 +156,8 @@ description: "LP、静止・動くサムネイル、動画、解説資料とそ�
 - **画面に収める**：操作できるページは、16:9 の画面で見出し・操作・図・右の欄が 1 画面に収まるようにする（`kit/fit.js`。iframe の中では親の画面の高さで決める）。資料（handbook）は既定で 16:9 に広げ、本文の右に図を置く。
 - **図は聞いてから作る**：資料やページの図は、作る前に、全部の図の案（何を示すか・形・見取り図・動き・中身の範囲・置き方）を推奨で埋めた一覧にして利用者に見せ、直したい図と迷う図だけ深く聞く。往復は少なくし、毎回同じ答え（文体・幅・図の側）は覚えた既定を使う。見る人が誰かは毎回聞く。
 - **配置の数値は頼まれたときだけ**：距離・角度・高さ・3 面図・一覧表は、既定では出さない。要るかどうかを聞き取りで確かめ、要るときだけ付ける。
-- **編集機能を必ず付ける（編集は 1 つの操作体系）**：レポート・スライド・資料には、PowerPoint 型の編集（`kit/slides/editor.js`、E キー、元に戻す・やり直し・ノート、保存）を必ず付ける。別の編集機能を作らない。スライドは `editor.js` そのもの（自由配置・吸着・回転・取り消し）で、公開ページでは「公開に保存」を足してある（`kit/dbsave/deck_share.js`）。レポート・資料のような文章が流れる長いページは、同じキーと見た目の `kit/dbsave/report_editor.js`（文章の直接編集・元に戻す・やり直し・ノート）を `python3 kit/dbsave/add_report_editor.py page.html` でビルドの最後に入れる（自由配置は付けない。数式・図・シミュレーションの位置を動かさないため）。公開のときは capabilities に `{"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}`（スライドは `"downloads":true` も）を渡す。保存は db の `edits`（形は `kit/dbsave/README.md`。Claude は ArtifactData で読める）。ページ全体を再公開する方式にはしない（動く図・数式を壊すため）。
+- **編集機能は 2 つの道に分ける（二重に付けない）**：スライドは `kit/slides/editor.js`（PowerPoint 型、E キー、自由配置・吸着・回転・元に戻す・やり直し・ノート、保存。公開ページでは「公開に保存」を足してある）。レポート・資料（長い 1 本の HTML）は motion-visual-handbook の **hbedit**（`build.mjs` が埋め込む編集モード。公開に保存は任意）。どちらも作る人が何もしなくてよい（make.py／build.mjs が入れる）。`kit/dbsave` は編集機能ではなく、公開ページの db に保存する「保存の層」（editor.js が使う）。簡易編集の report_editor は廃止した。公開のとき、スライドは capabilities に `{"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}` と `"downloads":true` を渡す（hbedit 側は motion-visual-handbook の手順）。ページ全体を再公開する方式にはしない（動く図・数式を壊すため）。
+- **資料の手本**：運転中の意識障害解説（https://claude.ai/artifact/8EhmmCLLaGz3j9QjMQfBBP、回せる 3D・動くグラフ・hbedit）。部品は `parts/` の reference。
 - **宣伝・クレジットは入れない**（MotionSites のアップグレード案内を含む）。
 - **ファイルで渡すもの**（MP4・GIF・PNG・PDF）は SendUserFile で送る。
 
@@ -269,7 +270,7 @@ fc-cache -f
 - `kit/glyphs.js`：概要を伝える代表的な構造の模式図（機械学習 14 種・脈波と心電図の各部）。内部構造は nn-arch、概要はこちら（`references/writing.md` §5）。スライドの図と handbook の figs.js の両方で使える。
 - `kit/biosig.js`：心電図・脈波・rPPG の模式の波形（SVG と点）。スライドの図 `ecg`・`ppg`・`rppg`・`pat`。
 - `kit/textlint.mjs`：文章の共通ルールの検査（略語の初出・強い言葉・説明の説明・スライドの結論の表題と文字量）。handbook の make.mjs とスライドの check.mjs が使う。
-- `kit/dbsave/`：公開ページで「他の人にも見える保存」をする層と、長いページ用の編集（編集の本体は `kit/slides/editor.js` の 1 つ）。`dbsave.js`（db・文のハッシュ id・消毒）、`deck_share.js`（スライドの「公開に保存」）、`report_editor.js`／`.css`・`add_report_editor.py`（レポート・資料の編集。editor.js と同じ操作体系の小さな版）。元の文が変わっていたら古い保存は適用しない。
+- `kit/dbsave/`：公開ページの db に保存する「保存の層」（編集の本体ではない）。`dbsave.js`（db・文のハッシュ id・消毒）、`deck_share.js`（スライドの「公開に保存」）。build.py が入れる。レポート・資料の編集は motion-visual-handbook の hbedit。
 - `kit/slides/`：編集できる HTML スライド（R4b）。`deck.js`（描画・発表・保存）・`editor.js`（PowerPoint 型の編集）・`md2deck.py`（原稿→deck.json）・`build.py`・`check.mjs`（入りきらない文字・はみ出しの検査と撮影）。
 - `kit/fit.js`：操作できるページの図の高さを、画面に収まるように決める部品（§3「画面に収める」）。anatomy-bio・bio-micro・nn-arch のテンプレートに入っている。
 - anatomy-bio・bio-micro・nn-arch のページと §3.6 の作例は、同梱の `kit/record_page.js`（時刻を進める式を渡す）と `kit/still.js`（2 倍の解像度の静止画）で撮れる。three.js を手元から読ませるときは、環境変数 `THREE_DIR` に置き場所を渡す。
