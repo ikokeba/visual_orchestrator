@@ -13,7 +13,7 @@ Figma の画面・スクショ・ダッシュボード・カード・ヒーロ�
 
 録画の手順は [../visual-orchestrator/references/capture-and-kit.md](../visual-orchestrator/references/capture-and-kit.md) §4。
 
-## 関連スキル
+## 一緒に使うスキル
 
 [landing-page-design](../landing-page-design/README.md)、[visual-orchestrator](../visual-orchestrator/README.md)
 

@@ -13,7 +13,7 @@
 
 SKILL.md の聞き取りから始める。実装は motionsites-web-builder。
 
-## 関連スキル
+## 一緒に使うスキル
 
 [motionsites-web-builder](../motionsites-web-builder/README.md)、[visual-orchestrator](../visual-orchestrator/README.md)（R1）
 

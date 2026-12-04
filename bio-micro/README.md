@@ -18,7 +18,7 @@
 cd bio-micro/scripts && python3 build_page.py --modes face --title 題   # 依頼の題材だけ
 ```
 
-## 関連スキル
+## 一緒に使うスキル
 
 [anatomy-bio](../anatomy-bio/README.md)、[visual-orchestrator](../visual-orchestrator/README.md)（入口の挿絵 `kit/illust.md`）
 

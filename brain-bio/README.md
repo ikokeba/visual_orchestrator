@@ -19,7 +19,7 @@ cd brain-bio
 python3 scripts/build_page.py examples/dlb-progression.json --out site
 ```
 
-## 関連スキル
+## 一緒に使うスキル
 
 [anatomy-bio](../anatomy-bio/README.md)、[visual-orchestrator](../visual-orchestrator/README.md)
 

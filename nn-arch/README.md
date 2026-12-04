@@ -17,7 +17,7 @@ CNN・ResNet・U-Net・Transformer・拡散モデル・DiT などの構造を、
 cd nn-arch && python3 scripts/build_page.py --def mymodel.json --out site   # 依頼のモデルだけ
 ```
 
-## 関連スキル
+## 一緒に使うスキル
 
 [visual-orchestrator](../visual-orchestrator/README.md)、[diagram-design](../diagram-design/README.md)
 

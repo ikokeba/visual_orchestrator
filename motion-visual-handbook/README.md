@@ -1,6 +1,6 @@
 # motion-visual-handbook
 
-> **1 画面で分かる要約**：材料（Markdown・Docs・メモ）から、図解とモーション入りの社内向け HTML 資料と、PowerPoint 型で編集できる HTML スライドを作るスキル。入口は [SKILL.md](SKILL.md)（必読の表つき）。型 10 種（学習・解説・調査・提案・Runbook・振り返り・ハンズオン・会議・進捗）。組み立ては `node scripts/make.mjs 作業フォルダ`（`--draft` で試し）。細部は `references/` に分けてあり、全ファイルの索引は [../visual-orchestrator/references/INDEX.md](../visual-orchestrator/references/INDEX.md)。
+> **1 画面で分かる要約**：材料（Markdown・Docs・メモ）から、図解とモーション入りの社内向け HTML 資料と、PowerPoint 型で編集できる HTML スライドを作るスキル。最初に開くのは [SKILL.md](SKILL.md)（必読の表つき）。型は 10 種（学習・解説・調査・提案・Runbook・振り返り・ハンズオン・会議・進捗）。組み立ては `node scripts/make.mjs 作業フォルダ` で、`--draft` を付けると試しで作れる。細部は `references/` に分けてある。全ファイルの索引は [../visual-orchestrator/references/INDEX.md](../visual-orchestrator/references/INDEX.md)。
 
 文書・メモ・Markdown などの材料から、**図解とモーションをふんだんに使った社内向けのリッチな HTML 資料**を Claude に作らせるためのスキルです。
 

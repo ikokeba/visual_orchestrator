@@ -4,7 +4,7 @@
 
 元の作業場所（`/mnt/project-files/…`）は作ったときの場所で、リポジトリには入っていない。作り直すときは自分の置き場所に直す。three.js（`three@0.160.0`）・props3d（`visual-orchestrator/kit/props3d/props3d.js`）・Node の Playwright が要る。
 
-## 1. 入口の絵 A（NHK 風）— `entry/`
+## 1. 入口の絵 A（NHK 風）：`entry/`
 
 暗い背景・縁だけ光る X 線風・光の粒・細い引き出し線の名札。ブルームは 0.25 前後。グラフは平らな板に置く。
 
@@ -19,7 +19,7 @@
 
 共通部品：[../visual-orchestrator/parts/nhk-entry-scene/README.md](../visual-orchestrator/parts/nhk-entry-scene/README.md)（`lib_k11_13`・`inject_k9`）。自作部品の一覧（ka の確認が要る）も同じ README にある。
 
-## 2. 核の図（白地の技術文書型）— `core/`
+## 2. 核の図（白地の技術文書型）：`core/`
 
 3D 小挿絵＋実データ plot＋式＋結果カード＋出典帯。plot は `kit/dataplots` の共通スタイル。
 
@@ -30,16 +30,16 @@
 | ![k9](core/k9_core.jpg) `k9_core.jpg` | SLAM（部屋の 3D＋楕円＋式） | `make_all.sh`・`make_core.mjs`・`make_k9_def.py`・`build3d.sh` |
 | ![k4](core/k4_core.jpg) `k4_core.jpg` | Hodgkin–Huxley（装置の 3D＋ゲート変数＋式。縦に長い） | `build_core.sh`・`make_core.mjs`・`make_def.py`・`build3d.sh` |
 
-## 3. plot の前後（共通スタイルの適用）— `plot/`
+## 3. plot の前後（共通スタイルの適用）：`plot/`
 
 | 画像 | 内容 |
 |---|---|
 | ![k1-k2](plot/plot_before_after_k1-k2.jpg) `plot_before_after_k1-k2.jpg` | 左が前、右が後（k1・k2 の plot）。線を太く、凡例を図の上、題を画像に入れない |
 | ![k3-k4](plot/plot_before_after_k3-k4.jpg) `plot_before_after_k3-k4.jpg` | 同（k3・k4 の plot） |
 
-作り方：`visual-orchestrator/kit/dataplots/dataplots.py` の `setup()`・`style_pass()`（[FIGURE_RULES §7](../visual-orchestrator/kit/dataplots/FIGURE_RULES.md)）。前の版は `famous-papers/core-figs/orig_scripts/*.orig`。
+作り方：`visual-orchestrator/kit/dataplots/dataplots.py` の `setup()`・`style_pass()`（[FIGURE_RULES §7](../visual-orchestrator/kit/dataplots/FIGURE_RULES.md)）。変更前のスクリプトは `famous-papers/core-figs/orig_scripts/*.orig`。
 
-## 4. 実験結果の解説（血圧推定 v5）— `experiment/`
+## 4. 実験結果の解説（血圧推定 v5）：`experiment/`
 
 | 画像 | 内容 | 作り方 |
 |---|---|---|

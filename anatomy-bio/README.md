@@ -10,16 +10,16 @@
 - `scripts/build_page.py`：ページを組み立てる
 - `scripts/export_fig.py`：論文・特許・図版の静止画
 - `assets/`・`templates/`：人体のデータ・ページの雛形
-- [LICENSES.md](LICENSES.md)：素材の台帳と出典の文
+- [LICENSES.md](LICENSES.md)：素材の一覧と出典の文
 
 ## 使い方（最小）
 
 ```bash
 cd anatomy-bio/scripts && python3 build_page.py --places seat --title 題   # 依頼の場所だけを入れる
 ```
-見本帳は `--samples`（試すときだけ）。
+見本の一覧は `--samples`（試すときだけ）。
 
-## 関連スキル
+## 一緒に使うスキル
 
 [bio-micro](../bio-micro/README.md)（組織と光）、[brain-bio](../brain-bio/README.md)（脳）、[visual-orchestrator](../visual-orchestrator/README.md)（kit/scene3d に人体を置く）
 

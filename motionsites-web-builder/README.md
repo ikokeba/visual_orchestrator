@@ -13,7 +13,7 @@
 
 SKILL.md の仕様書の手順から始める。
 
-## 関連スキル
+## 一緒に使うスキル
 
 [landing-page-design](../landing-page-design/README.md)、[visual-orchestrator](../visual-orchestrator/README.md)（R1）
 

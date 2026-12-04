@@ -1,6 +1,9 @@
 # visual_orchestrator
 
-資料・スライド・図・3D・動くページを作る**ビジュアル系スキルの一式**です。指揮役の `visual-orchestrator` が、配下のスキルを用途に合わせて順に使います。論文・概念の紹介（入口は NHK 風の絵、核の図は白地の技術文書型）と、実験結果の説明（要約版＋プロットを多数付けた全量版）の 2 つの作り方の方針も持っています。
+資料・スライド・図・3D・動くページを作る、**ビジュアル系スキルの一式**。指揮役の `visual-orchestrator` が、配下のスキルを用途に合わせて順に使う。作り方の方針は 2 つある。
+
+- 論文・概念の紹介：入口は NHK 風の絵、核の図は白地の技術文書型にする。
+- 実験結果の説明：要約版と、プロットを多数付けた全量版の 2 層にする。
 
 ## どれから読むか
 
@@ -32,13 +35,13 @@
 | [landing-page-design](landing-page-design/README.md) | LP の構成とコピー（同梱版） |
 | [motionsites-web-builder](motionsites-web-builder/README.md) | 映像つきの LP（同梱版） |
 
-一覧と同梱の版は [SKILLS.md](SKILLS.md)。
+スキルの一覧と、同梱した本体のバージョンは [SKILLS.md](SKILLS.md)。
 
 ## 使い方
 
 **スキルとして入れる**：各フォルダがスキル 1 つ（`SKILL.md` が入口）。Claude の設定画面にアップロードするときは、フォルダごと zip にする。`visual-orchestrator` は他のスキルが同じ場所に並んでいる前提で動く（`kit/` と `parts/` は visual-orchestrator の中）。Claude Code では、このフォルダ全体を `~/.claude/skills/` に置く。
 
-**kit を動かす**（Python 3・Node.js・Playwright・matplotlib・scipy が要る）：
+**kit を動かす**。Python 3・Node.js・Playwright・matplotlib・scipy が要る。
 
 ```bash
 # スライドの組み立て（サンプルの原稿。検査なし）
@@ -57,7 +60,7 @@ cd motion-visual-handbook && node scripts/make.mjs 作業フォルダ
 
 ## 更新の運用
 
-- 正本はこのリポジトリ（main）。スキルを直したら、ここを更新する（zip は更新しない）。
+- 基準になるのは、このリポジトリ（main）。スキルを直したら、ここを更新する（zip は更新しない）。
 - 直したら `python3 tools/check_skill_docs.py` を 0 件にしてから push する。新しい md は [INDEX.md](visual-orchestrator/references/INDEX.md) に 1 行足す。
 - 変更の記録：ルートの [CHANGES.md](CHANGES.md)、各スキルの CHANGELOG・VERSION（日付の版：2026.12.04 など）。
 - `upstream/` 配下は取り込んだ本体で、直さない。

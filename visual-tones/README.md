@@ -13,7 +13,7 @@
 
 下書きで違うトーン 3 案の表紙を撮って選び、front matter の `tone:` に書く。差し込みは SKILL.md §3。
 
-## 関連スキル
+## 一緒に使うスキル
 
 [motion-visual-handbook](../motion-visual-handbook/README.md)、[slide-patterns](../slide-patterns/README.md)
 

@@ -15,7 +15,7 @@
 python3 yomiyasu/upstream/scripts/yomiyasu_check.py run --final 最終稿.md --source 原文.md
 ```
 
-## 関連スキル
+## 一緒に使うスキル
 
 [visual-orchestrator](../visual-orchestrator/README.md)
 

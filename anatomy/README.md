@@ -13,7 +13,7 @@
 
 upstream/README.md の手順に従う。
 
-## 関連スキル
+## 一緒に使うスキル
 
 [diagram-design](../diagram-design/README.md)、[motion-visual-handbook](../motion-visual-handbook/README.md)
 

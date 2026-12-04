@@ -1,5 +1,11 @@
 # 変更履歴
 
+## 2026.12.04（追記：方針 B を血圧推定 v5 の実測に合わせた。VERSION は変えない）
+
+- 全体版 169 枚・要約版 19 枚の deck の JSON を集計し、部・節・各枚の型と図の種類の表を `/mnt/project-files/famous-papers/core-figs/v5_structure.md` に残した（読み取りだけで、公開物は変えていない）。
+- `policy-experiment-report.md`・`experiment-plot-checklist.md` の枚数の目安と流れを実測に直した。全量版は「共通 約 70 枚＋試行 1 本につき約 2 枚」、方式 1 つ平均 9 枚（旧：実験ごと 8〜14 枚）。試行が 10 本を超えるときは、共通の節＋試行の辞書にする。チェックリストを 18 種から 21 種にし、v5 の枚数の列を付けた。
+- 方針 A・B、各 README、samples/README.md の日本語を yomiyasu で推敲した（内容は変えていない）。
+
 ## 2026.12.04（ka「論文紹介と実験結果解説の方針を明記・skills ファイルの整理・README・サンプル」）
 
 - **方針を明記**：`references/policy-paper-intro.md`（方針 A：論文・概念の紹介。入口は NHK 風・ブルーム 0.25 前後、核の図は白地の技術文書型、plot は kit/dataplots 共通スタイル、グラフを立体にしない、3D のチープさ対策、自作部品は列挙して確認、スマホ用の縦構図）と `references/policy-experiment-report.md`＋`references/experiment-plot-checklist.md`（方針 B：実験結果解説の型。要約版＋全量版の 2 層、個別→分布→統計→条件別→良い例／悪い例→失敗例、plot の網羅チェックリスト 18 種、1 実験あたりの枚数の目安、主役と付録、型の割り当て）を新設。

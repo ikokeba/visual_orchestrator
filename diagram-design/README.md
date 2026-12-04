@@ -15,7 +15,7 @@
 python3 diagram-design/upstream/scripts/self_check.py 図.html
 ```
 
-## 関連スキル
+## 一緒に使うスキル
 
 [anatomy](../anatomy/README.md)、[motion-visual-handbook](../motion-visual-handbook/README.md)
 
