@@ -3,9 +3,9 @@ name: "anatomy"
 description: "Build crafted interactive isometric SVG figures that explain a technical idea as a real physical object, with eased motion, live readouts, optional WebGL effects and A4 PDF printing."
 ---
 
-# anatomy（同梱版の入口）
+# anatomy（入口）
 
-このスキルは、Ryan の anatomy（MIT、https://github.com/wheresryan22/anatomy、コミット 1482e84、2026-10-18 に確認した版）の本体を `upstream/` に同梱し、その手順に従うための入口です。本体は取ってこない。
+このスキルは、Ryan の anatomy（MIT、https://github.com/wheresryan22/anatomy。版は台帳 `upstreams.json`）の本体（`upstream/`）に従うための入口です。
 
 > **本体の置き場**：`upstream/` はリポジトリに入れず、台帳 `upstreams.json` の版を元の GitHub から取って置く。`upstream/` が無いときは、リポジトリのルートで `python3 tools/setup.py --only anatomy` を回す（版は固定。版の上げ方は `tools/UPSTREAMS.md`）。
 
@@ -19,7 +19,7 @@ upstream/scripts/    検査と撮影（Node 20.10 以上と Chromium が要る�
 upstream/examples/   作例 9 つ（build.mjs で組み直せる。PDF と明るい版の HTML は容量のため入れていない）
 ```
 
-版を上げるのは利用者が頼んだときだけ。upstream/ を入れ替え、スクリプトを読み直して確かめてから、この節の版の番号を直す。
+版は台帳 `upstreams.json` で固定する。上げるのは、台帳の更新（Actions の自動取り込み、または `--latest --update-lock`）だけで、使うときに最新を取りに行かない。この入口は版の番号を持たない。
 
 ## 2. 本体の手順に従う
 

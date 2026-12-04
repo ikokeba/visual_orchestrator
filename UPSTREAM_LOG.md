@@ -1,0 +1,12 @@
+# 他者作スキルの取り込みの記録
+
+週 1 の Actions（`.github/workflows/upstream-sync.yml`）と手作業の取り込みの記録。保留の物は、人が確かめるまで台帳の版のまま。
+
+| 日付 | スキル | 版 | ファイル | 結果 | 元の最新の題 |
+|---|---|---|---|---|---|
+| 2026-12-04 | yomiyasu | 29d67cc → 3979c75 | +0 ~23 -1 | 手で取り込み（v2.5.0 → v3.4.1。中身を読んで確認：通信なし。子プロセスは自前の lint・diff だけ。入口に hook 用スクリプトの注意を追記） | v3.4.1 |
+| 2026-12-04 | diagram-design | 0b9b10c → 8a6398c | +49 ~33 -0 | 手で取り込み（report_issue.py が gh で元のリポジトリに issue を作るため、入口で「利用者が頼んだときだけ」に制限。mcp_server.py は起動しない） | chore(release) 2.6.192 |
+| 2026-12-04 | motionsites-web-builder | faa30d5 → a57e6d2 | +15 ~12 -38 | 手で取り込み（2.0：作例を 1 つ選んで作る手順に。納品の Credit line と MCP は入口で使わない決まり） | README: animated preview |
+| 2026-12-04 | landing-page-design | ded7efc → 456d9e0 | +0 ~1 -0 | 手で取り込み（文字の型の名前・事実を作らない・390px の確認が加わった。問題なし） | README: SlopScan banner |
+| 2026-12-04 | anatomy | 1482e84 | — | 最新のまま | — |
+| 2026-12-04 | design-to-motion | 5e57840 | — | 取り込めない（元の置き場から削除済み。移動先 elayadesign/Design-to-motion は未公開） | — |

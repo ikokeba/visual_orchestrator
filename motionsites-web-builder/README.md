@@ -7,7 +7,7 @@
 
 ## 主なファイル
 
-- `upstream/`：本体（faa30d5）。examples と media は © MotionSites のため再配布しない
+- `upstream/`：本体（版は upstreams.json）。examples と media は © MotionSites のため再配布しない
 
 ## 使い方（最小）
 

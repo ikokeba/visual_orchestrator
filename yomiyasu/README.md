@@ -7,7 +7,7 @@
 
 ## 主なファイル
 
-- `upstream/`：本体（29d67cc）と検査 `scripts/yomiyasu_lint.py`・`yomiyasu_check.py`・`yomiyasu_diff.py`
+- `upstream/`：本体（版は upstreams.json）と検査 `scripts/yomiyasu_lint.py`・`yomiyasu_check.py`・`yomiyasu_diff.py`
 
 ## 使い方（最小）
 

@@ -1,0 +1,83 @@
+name: upstream-sync
+# 週 1 回、他者作スキルの元に新しい版があるかを調べ、検査に通れば自動で台帳に取り込む。
+# 検査に引っかかった物は取り込まず、Issue で知らせる（人が見て決める）。
+# 記録：UPSTREAM_LOG.md・コミットのメッセージ・この実行の Summary
+on:
+  schedule:
+    - cron: "0 0 * * 1"   # 毎週月曜 00:00 UTC（日本時間 9:00）
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 検査して、通った物を台帳に取り込む
+        run: python3 tools/upstream_sync.py --out sync-result.json
+
+      - name: コミットして main に push（取り込みがあるときだけ）
+        run: |
+          python3 - <<'PY'
+          import json
+          r = json.load(open("sync-result.json", encoding="utf-8"))
+          lines = [f"{x['skill']}: {x['from'][:7]} → {x['to'][:7]}（+{x['stats']['added']} ~{x['stats']['changed']} -{x['stats']['removed']}）" for x in r["imported"]]
+          open("commit-msg.txt", "w", encoding="utf-8").write(
+              "他者作スキルを自動で最新に取り込み（" + ", ".join(x["skill"] for x in r["imported"]) + "）\n\n" +
+              "\n".join(lines) + "\n\n検査（隠し文字・通信と実行の呼び出し・実行ファイル・許可・容量・入口の参照）はすべて通過。記録は UPSTREAM_LOG.md。\n")
+          open("imported.txt", "w").write(str(len(r["imported"])))
+          PY
+          if [ "$(cat imported.txt)" != "0" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add upstreams.json UPSTREAM_LOG.md
+            git commit -F commit-msg.txt
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Summary と Issue（保留・移動の疑い）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json
+          r = json.load(open("sync-result.json", encoding="utf-8"))
+          s = ["## 他者作スキルの取り込み（" + r["date"] + "）", ""]
+          for x in r["imported"]:
+              s.append(f"- ✅ **{x['skill']}** を取り込み：{x['from'][:7]} → {x['to'][:7]}（+{x['stats']['added']} ~{x['stats']['changed']} -{x['stats']['removed']}）{x['subject']}")
+          for x in r["held"]:
+              s.append(f"- ⏸ **{x['skill']}** は保留：{x['from'][:7]} → {x['to'][:7]}")
+              s += [f"  - {p}" for p in x["problems"]]
+          for x in r["moved"]:
+              s.append(f"- ❓ **{x['skill']}** は元の置き場から消えた（移動？）：{x['repo']}")
+          if r["latest"]:
+              s.append("- 最新のまま：" + ", ".join(r["latest"]))
+          open("summary.md", "w", encoding="utf-8").write("\n".join(s) + "\n")
+          body = ["人が確かめる物があります（取り込んでいません。台帳は元の版のままです）。", ""]
+          for x in r["held"]:
+              body.append(f"### {x['skill']}（{x['from'][:7]} → {x['to'][:7]}、+{x['stats']['added']} ~{x['stats']['changed']} -{x['stats']['removed']}）")
+              body += [f"- {p}" for p in x["problems"]] + [f"- 元の最新：{x['subject']}", ""]
+          for x in r["moved"]:
+              body += [f"### {x['skill']}", f"- 元の置き場に無くなった（移動の疑い）：{x['repo']}", ""]
+          body.append("見て問題なければ、`python3 tools/setup.py --latest --update-lock --only <スキル>` で取り込み、入口の SKILL.md の参照を確かめてから commit する（tools/UPSTREAMS.md）。")
+          open("issue-body.md", "w", encoding="utf-8").write("\n".join(body))
+          open("needs.txt", "w").write(str(len(r["held"]) + len(r["moved"])))
+          PY
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          TITLE="他者作スキルの取り込みが保留になっています"
+          NUM=$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')
+          if [ "$(cat needs.txt)" = "0" ]; then
+            [ -n "$NUM" ] && gh issue close "$NUM" --comment "保留の物はなくなりました。"
+            exit 0
+          fi
+          if [ -n "$NUM" ]; then gh issue edit "$NUM" --body-file issue-body.md
+          else gh issue create --title "$TITLE" --body-file issue-body.md; fi

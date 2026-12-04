@@ -7,7 +7,7 @@
 
 ## 主なファイル
 
-- `upstream/`：本体（1482e84。作例の PDF と明るい版の HTML は除く）。`build.mjs` で組める
+- `upstream/`：本体（版は upstreams.json。作例の PDF と明るい版の HTML は除く）。`build.mjs` で組める
 
 ## 使い方（最小）
 

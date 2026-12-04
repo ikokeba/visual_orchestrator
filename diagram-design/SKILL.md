@@ -3,9 +3,9 @@ name: "diagram-design"
 description: "Create editorial architecture, flowchart, sequence, state machine, data flow, ER, timeline, Gantt, Sankey, fishbone, heatmap, scatter and 30+ other diagram types as HTML/SVG/PNG, or import Mermaid/draw.io/Excalidraw."
 ---
 
-# diagram-design（同梱版の入口）
+# diagram-design（入口）
 
-このスキルは、Cathryn Lavery の diagram-design（MIT、https://github.com/cathrynlavery/diagram-design、コミット 0b9b10c、v2.6、2026-10-24。6 つの Python スクリプトは通信もシェルの呼び出しもしないことを確認済み）の本体を `upstream/` に同梱し、その手順に従うための入口です。本体は取ってこない。
+このスキルは、Cathryn Lavery の diagram-design（MIT、https://github.com/cathrynlavery/diagram-design。版は台帳 `upstreams.json`）の本体（`upstream/`）に従うための入口です。
 
 > **本体の置き場**：`upstream/` はリポジトリに入れず、台帳 `upstreams.json` の版を元の GitHub から取って置く。`upstream/` が無いときは、リポジトリのルートで `python3 tools/setup.py --only diagram-design` を回す（版は固定。版の上げ方は `tools/UPSTREAMS.md`）。
 
@@ -18,7 +18,7 @@ upstream/assets/      テンプレート
 upstream/scripts/     書き出しと取り込み（Python）
 ```
 
-版を上げるのは利用者が頼んだときだけ。upstream/ を入れ替え、スクリプトを読み直して確かめてから、この節の版の番号を直す。
+版は台帳 `upstreams.json` で固定する。上げるのは、台帳の更新（Actions の自動取り込み、または `--latest --update-lock`）だけで、使うときに最新を取りに行かない。この入口は版の番号を持たない。
 
 ## 2. 本体の手順に従う
 
@@ -39,6 +39,8 @@ upstream/scripts/     書き出しと取り込み（Python）
 - 利用者には日本語で答える。図の中の文字は、利用者が中身を書いた言語に合わせる。
 - 本体の最初の「スタイルを選ぶ」問いは、選択肢つきで聞く。
 - 仕上がった図は Artifact（1 枚の HTML）で渡す。PNG・SVG を頼まれたときはファイルで送る。
+- **本体の「§13 スキル自体の不具合の報告」は使わない。** `scripts/report_issue.py` は `gh` で元のリポジトリ（cathrynlavery/diagram-design）に issue を作る。利用者がはっきり頼んだときだけ下書きを見せ、`--submit` は利用者が内容を見て「出してよい」と言ったあとだけ回す。環境変数 `DIAGRAM_DESIGN_AUTO_REPORT` は設定しない。
+- `scripts/mcp_server.py` は MCP サーバー用で、ここでは起動・登録しない。
 
 ## 4. 出典
 

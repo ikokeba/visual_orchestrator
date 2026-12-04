@@ -23,16 +23,16 @@
       "skill": "diagram-design",
       "repo": "https://github.com/cathrynlavery/diagram-design.git",
       "subdir": "skills/diagram-design",
-      "commit": "0b9b10cab3dbf695642fa1a6c4b4f60df9083689",
-      "pinned_on": "2026-10-24",
+      "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6",
+      "pinned_on": "2026-12-04",
       "license": "MIT",
       "root_files": [
         "LICENSE",
         "THIRD_PARTY_LICENSES.md"
       ],
       "exclude": [],
-      "note": "THIRD_PARTY_LICENSES.md は同梱のアイコン（Tabler・Simple Icons・log-z/logos・Devicon）の帰属。必ず一緒に取る。ブランドロゴは各社の商標。",
-      "tree_sha256": "9f72c821c3bf4d4bb5ef8d7b0e63570f09c05877f1da5070b73f56a84949b6eb"
+      "note": "THIRD_PARTY_LICENSES.md は同梱のアイコン（Tabler・Simple Icons・log-z/logos・Devicon）の帰属。必ず一緒に取る。ブランドロゴは各社の商標。2.6 の scripts/report_issue.py は元のリポジトリへ issue を作る（gh）。入口で使わない決まりにしてある。",
+      "tree_sha256": "0a865e75e820f9e4ccc972d371dc5a40eca0e6a9dd737e7c0a2ef10c21828707"
     },
     {
       "skill": "design-to-motion",
@@ -52,22 +52,22 @@
       "skill": "landing-page-design",
       "repo": "https://github.com/elayadesign/ai-design-skills.git",
       "subdir": "skills/landing-page-design",
-      "commit": "ded7efc9d5c02761c41a03caf3b78f9259ab8828",
-      "pinned_on": "2026-10-27",
+      "commit": "456d9e0d3e2d84c748bb143c6ca3d90c45e16213",
+      "pinned_on": "2026-12-04",
       "license": "MIT",
       "root_files": [
         "LICENSE"
       ],
       "exclude": [],
       "note": "元の README に taste-skill（Leonxlnx）を参考にしたと書かれている。",
-      "tree_sha256": "c48b13b4db9f8503cabdbbf19ca98b67546270b72e947650748cbb256bf179b8"
+      "tree_sha256": "33cb664df32a8481f46f8c9b52fef9f113c0d32065de26605020292a174a6a0a"
     },
     {
       "skill": "motionsites-web-builder",
       "repo": "https://github.com/Motionsites-AI/claude-skill.git",
       "subdir": "plugins/motionsites-web-builder/skills/motionsites-web-builder",
-      "commit": "faa30d512e3973e58675c72101a7ef42ed37ae83",
-      "pinned_on": "2026-10-26",
+      "commit": "a57e6d245ec4982fd804db5ac38711569bdfd094",
+      "pinned_on": "2026-12-04",
       "license": "MIT（本文）／ examples と media は © MotionSites（再配布禁止）",
       "root_files": [
         "LICENSE"
@@ -79,21 +79,21 @@
         "media"
       ],
       "note": "examples と media（映像・画像）は MotionSites の条件で、自分のサイトを作るために使うのは可、再配布・素材集としての公開は不可。このリポジトリにも公開の zip にも入れない。各自が setup.py で元から取り、自分用に使う。",
-      "tree_sha256": "e16aeaad1d0dc870865b1a3e56a923f97c7d3ec67751b53e5023840484de779a"
+      "tree_sha256": "b9ddb401c1426cd4d0972593ccf3bbde6039e87e713569d099e30a24ebb2a0a3"
     },
     {
       "skill": "yomiyasu",
       "repo": "https://github.com/nanaism/yomiyasu.git",
       "subdir": "skills/yomiyasu",
-      "commit": "29d67ccb05e370b5958d72920a9cd1aa829dee80",
-      "pinned_on": "2026-10-30",
+      "commit": "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
+      "pinned_on": "2026-12-04",
       "license": "MIT（Unicode データは Unicode License V3）",
       "root_files": [
         "LICENSE"
       ],
       "exclude": [],
-      "note": "UNICODE-LICENSE.txt は本体のフォルダに入っているので一緒に取れる。最新は v3.4.1（SKILL.md が大きく書き直された）。入口 yomiyasu/SKILL.md の参照を確かめてから --latest で上げる。",
-      "tree_sha256": "d9089dd2bf618a674a7593eb3cbc9978c46991699771c6862ab8e6a20fd28c74"
+      "note": "UNICODE-LICENSE.txt は本体のフォルダに入っているので一緒に取れる。v3.4.1（2026-12-04 に最新へ更新。SKILL.md は v3 で大きく書き直された）。",
+      "tree_sha256": "6b46a2555eb4bf80cac7fde0d29717ecd5bf10485b204c58ea635c3464f35e96"
     }
   ]
 }
