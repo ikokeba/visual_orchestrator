@@ -16,7 +16,8 @@ clone 直後         python3 tools/setup.py             できあがり
 |---|---|
 | 初めて clone した直後に、全部そろえる | `python3 tools/setup.py` |
 | 1 つだけ取る | `python3 tools/setup.py --only yomiyasu` |
-| 取って、claude.ai に上げる zip も作る（自分用） | `python3 tools/setup.py --zip`（`dist/` に出る） |
+| 取って、claude.ai に上げる zip も作る | `python3 tools/setup.py --zip`（`dist/` に出る。SKILL.md 1 個・200 ファイル以下を自動検査。規則は `tools/zip_rules.json`） |
+| zip だけ検査し直す | `python3 tools/build_zips.py --check-only` |
 | 元に新しい版があるか調べる | `python3 tools/setup.py --check` |
 | 最新を試す（台帳は変えない） | `python3 tools/setup.py --latest --only yomiyasu` |
 | 試して良ければ、台帳の版を上げる | `python3 tools/setup.py --latest --update-lock --only yomiyasu` → `git diff upstreams.json` を見て commit |
@@ -67,6 +68,6 @@ clone 直後         python3 tools/setup.py             できあがり
 | `commit`・`pinned_on` | 固定した版（40 桁）と、その日付 |
 | `root_files` | 元のリポジトリ直下にある帰属・許可のファイル。`upstream/` 直下に一緒に置く |
 | `exclude` | 取らない物（容量が大きい作例など。`fnmatch` の書き方） |
-| `redistribute: false`・`restricted_paths` | 再配布できない物を含む印。リポジトリにも公開 zip にも入れない |
+| `redistribute: false`・`restricted_paths` | 再配布できない物を含む印。リポジトリにも zip にも入れない（zip は `zip_rules.json` の drop で除く） |
 | `tree_sha256` | 置くファイル全体の指紋（初回は `--lock` で入る） |
 | `status: "moved-pending"`・`moved_to` | 元の置き場から消え、移動先が未公開の物。固定した版は取り続け、Actions は黙って飛ばす。移動先が公開されると Actions が Issue で知らせる（差し替えたら `status` を消す） |

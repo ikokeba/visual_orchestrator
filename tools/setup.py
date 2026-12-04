@@ -8,7 +8,7 @@ clone した直後に 1 回：  python3 tools/setup.py          （Windows は p
   --update-lock  --latest と併せると、取った版と指紋を台帳に書く（差分を見てから commit する）
   --lock         台帳の版を取り直して、指紋だけ台帳に書く（初回用）
   --check        取らずに、元に新しい版があるかだけ調べる（週 1 の確認が使う）。--json で機械向けの出力
-  --zip          できたスキルを dist/<スキル>.zip にする（自分用。公開しない）
+  --zip          できたスキルを dist/<スキル>.zip にし、登録できる形か検査する（tools/build_zips.py）
   --only 名前    指定したスキルだけ（複数可）
   --dry-run      何をするかだけ表示する
 
@@ -109,6 +109,13 @@ def tree_hash(files):
     return h.hexdigest()
 
 
+def rel_installed(rel):
+    """置くときの名前。本体の SKILL.md は PROCEDURE.md にする（claude.ai は zip 内の SKILL.md が 2 個だと断る。
+    指紋は元の名前で数えるので、台帳は変わらない）。"""
+    p = Path(rel)
+    return (p.with_name("PROCEDURE.md") if p.name == "SKILL.md" else p).as_posix()
+
+
 def install(entry, files, dest):
     dest_resolved = dest.resolve()
     if dest_resolved.parent.parent != ROOT.resolve() or dest_resolved.name != "upstream":
@@ -116,7 +123,7 @@ def install(entry, files, dest):
     if dest.exists():
         shutil.rmtree(dest)
     for rel, src in files.items():
-        out = dest / rel
+        out = dest / rel_installed(rel)
         out.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, out)
 
@@ -148,7 +155,7 @@ def run_get(entry, args, ledger_dirty):
             ledger_dirty[0] = True
     if entry.get("redistribute") is False:
         print(f"  ⚠ {name} は再配布できない物を含む（{', '.join(entry.get('restricted_paths', []))}）。"
-              "このフォルダと zip は自分用。公開しない。")
+              "このフォルダは自分用。公開しない（zip には入れない）。")
 
 
 def moved_target_public(entry):
@@ -193,20 +200,6 @@ def run_check(entry):
             "skill_changed": changed, "head_subject": subj, "repo": entry["repo"]}
 
 
-def build_zips(skills_dirs):
-    out = ROOT / "dist"
-    out.mkdir(exist_ok=True)
-    for d in skills_dirs:
-        z = out / f"{d.name}.zip"
-        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
-            for p in sorted(d.rglob("*")):
-                rel = p.relative_to(d.parent)
-                if any(part in ZIP_SKIP for part in rel.parts) or p.is_symlink() or not p.is_file():
-                    continue
-                zf.write(p, rel.as_posix())
-        print(f"  zip：{z.relative_to(ROOT)}（{z.stat().st_size/1e6:.1f} MB）")
-
-
 def main():
     ap = argparse.ArgumentParser(description="台帳から他者作スキルを取り、スキルセットを組む")
     ap.add_argument("--latest", action="store_true")
@@ -245,8 +238,10 @@ def main():
         LEDGER.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print("台帳 upstreams.json を更新した。差分を見てから commit する。")
     if args.zip and not args.dry_run:
-        print("zip を作る（自分用。MotionSites の examples・media を含むので公開しない）")
-        build_zips(sorted(p.parent for p in ROOT.glob("*/SKILL.md")))
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import build_zips
+        print("zip を作る（claude.ai に登録できる形。規則は tools/zip_rules.json）")
+        sys.exit(build_zips.main(args.only))
     if not args.dry_run:
         print("完了。")
 

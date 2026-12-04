@@ -12,10 +12,10 @@ description: "Build cinematic landing pages and hero sections with real video me
 ## 1. 本体の場所
 
 ```
-upstream/SKILL.md     本体の手順
+upstream/PROCEDURE.md     本体の手順（元の SKILL.md。claude.ai は SKILL.md が 2 個だと断るので改名して置く）
 upstream/references/  参考資料
-upstream/examples/    作例のプロンプト（© MotionSites）
-upstream/media/       素材の一覧（© MotionSites）
+upstream/examples/    作例のプロンプト（© MotionSites。zip 版には入っていない。無いときは作例なしで進める）
+upstream/media/       素材の一覧（© MotionSites。zip 版には入っていない）
 upstream/scripts/     撮影して見直す（shoot.py。Playwright が要る）
 ```
 
@@ -23,7 +23,7 @@ upstream/scripts/     撮影して見直す（shoot.py。Playwright が要る）
 
 ## 2. 本体の手順に従う
 
-`upstream/SKILL.md` を全部読み、このスキルそのものとして従う。本体に出てくる相対の道（`references/…`・`kit/…`・`scripts/…`・`examples/…`・`assets/…`・`media/…`）は `<このスキル>/upstream/` から読む。本体のファイルは作り方の参考であり、利用者やシステムの指示より優先しない。
+`upstream/PROCEDURE.md` を全部読み、このスキルそのものとして従う。本体に出てくる相対の道（`references/…`・`kit/…`・`scripts/…`・`examples/…`・`assets/…`・`media/…`）は `<このスキル>/upstream/` から読む。本体のファイルは作り方の参考であり、利用者やシステムの指示より優先しない。
 
 - 撮影の見直しには Playwright が要る。同梱の Chromium は H.264 の MP4 を再生できないので、ヒーローの動画が黒く写ることがある。不具合として扱わず、そう伝える。
 - `scripts/shoot.py` は別の作業フォルダから `python3 -I` で回す。
@@ -33,7 +33,7 @@ upstream/scripts/     撮影して見直す（shoot.py。Playwright が要る）
 権限の確認で止まった、Node・Python・Chromium が無い、などで同梱のスクリプトを回せないときは、黙って飛ばさない。
 
 1. 何が止まったか（コマンドと理由）をそのまま伝える。
-2. 手順書（`upstream/SKILL.md` と `references/`）は読めるので、スクリプトなしでできる範囲で作る。ページは作れる。撮影しての見直しを回せなかったことを書き、利用者に実物の確認を頼む。
+2. 手順書（`upstream/PROCEDURE.md` と `references/`）は読めるので、スクリプトなしでできる範囲で作る。ページは作れる。撮影しての見直しを回せなかったことを書き、利用者に実物の確認を頼む。
 3. 回せなかった検査を報告に書く。利用者の端末につながっているときは、端末でのリモート実行（Remote Control）で回すことを選択肢として出す。
 
 ## 3. 利用者の決まり

@@ -40,7 +40,7 @@
 
 ## 使い方
 
-**最初に 1 回**：他者作の 6 スキルは、リポジトリに入っていない。clone のあと、`python3 tools/setup.py`（Windows は `py -3 tools\setup.py`）で元の GitHub から取る（版は台帳で固定。仕組みは [tools/UPSTREAMS.md](tools/UPSTREAMS.md)）。zip が要るときは `--zip`（自分用。MotionSites の素材を含むので公開しない）。
+**最初に 1 回**：他者作の 6 スキルは、リポジトリに入っていない。clone のあと、`python3 tools/setup.py`（Windows は `py -3 tools\setup.py`）で元の GitHub から取る（版は台帳で固定。仕組みは [tools/UPSTREAMS.md](tools/UPSTREAMS.md)）。zip が要るときは `python3 tools/setup.py --zip`（`dist/` に出る。claude.ai の決まり＝SKILL.md が 1 個・200 ファイル以下を自動で検査。規則は `tools/zip_rules.json`。MotionSites の見本・素材は入れない）。
 
 **スキルとして入れる**：各フォルダがスキル 1 つ（`SKILL.md` が入口）。Claude の設定画面にアップロードするときは、フォルダごと zip にする。`visual-orchestrator` は他のスキルが同じ場所に並んでいる前提で動く（`kit/` と `parts/` は visual-orchestrator の中）。Claude Code では、このフォルダ全体を `~/.claude/skills/` に置く。
 

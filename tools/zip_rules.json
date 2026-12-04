@@ -1,0 +1,31 @@
+{
+  "_about": "claude.ai に登録する zip の作り方の規則。claude.ai の決まり：SKILL.md はちょうど 1 個、ファイルは 200 個以下。ここに書いた規則は zip を作るときだけ効く（リポジトリのファイルは変えない）。",
+  "max_files": 200,
+  "target_files": 190,
+  "skills": {
+    "diagram-design": {
+      "drop": [
+        "upstream/assets/example-*-dark.html",
+        "upstream/assets/example-*-full.html",
+        "upstream/assets/example-*-animated.html",
+        "upstream/assets/example-*-terminal.html"
+      ],
+      "note": "作例のうち、明るい版（example-<型>.html）だけ入れる。暗い版・full 版・動く版・ターミナル版の作例は入れない（テンプレート template*.html は全部入れる）。要るときはテンプレートから作る。"
+    },
+    "motionsites-web-builder": {
+      "drop": [
+        "upstream/examples/*",
+        "upstream/media/*"
+      ],
+      "note": "MotionSites の見本（examples）と素材（media）は元の作者の © で再配布できないので、zip に入れない。"
+    },
+    "visual-orchestrator": {
+      "bundle": [
+        {"dirs": "parts/*", "min_files": 5},
+        {"dirs": "kit/scene3d", "min_files": 5},
+        {"dirs": "kit/slides/examples", "min_files": 5}
+      ],
+      "note": "ファイルが多い部品のフォルダは、README だけ残して、残りを 1 つの _bundle.tar.gz にまとめる。使うときは、そのフォルダで tar xzf _bundle.tar.gz。"
+    }
+  }
+}
