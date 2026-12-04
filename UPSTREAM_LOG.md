@@ -9,4 +9,4 @@
 | 2026-12-04 | motionsites-web-builder | faa30d5 → a57e6d2 | +15 ~12 -38 | 手で取り込み（2.0：作例を 1 つ選んで作る手順に。納品の Credit line と MCP は入口で使わない決まり） | README: animated preview |
 | 2026-12-04 | landing-page-design | ded7efc → 456d9e0 | +0 ~1 -0 | 手で取り込み（文字の型の名前・事実を作らない・390px の確認が加わった。問題なし） | README: SlopScan banner |
 | 2026-12-04 | anatomy | 1482e84 | — | 最新のまま | — |
-| 2026-12-04 | design-to-motion | 5e57840 | — | 取り込めない（元の置き場から削除済み。移動先 elayadesign/Design-to-motion は未公開） | — |
+| 2026-12-04 | design-to-motion | 5e57840 | — | 移動待ちにした（status: moved-pending。固定版を取り続け、Actions は黙って飛ばす。移動先が公開されたら Issue） | — |

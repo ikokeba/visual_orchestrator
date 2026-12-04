@@ -69,3 +69,4 @@ clone 直後         python3 tools/setup.py             できあがり
 | `exclude` | 取らない物（容量が大きい作例など。`fnmatch` の書き方） |
 | `redistribute: false`・`restricted_paths` | 再配布できない物を含む印。リポジトリにも公開 zip にも入れない |
 | `tree_sha256` | 置くファイル全体の指紋（初回は `--lock` で入る） |
+| `status: "moved-pending"`・`moved_to` | 元の置き場から消え、移動先が未公開の物。固定した版は取り続け、Actions は黙って飛ばす。移動先が公開されると Actions が Issue で知らせる（差し替えたら `status` を消す） |

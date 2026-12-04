@@ -45,8 +45,10 @@
         "LICENSE"
       ],
       "exclude": [],
-      "note": "元の置き場からは削除済み（履歴には残る）。新しい置き場は elayadesign/Design-to-motion だが、2026-12-04 時点で公開されていない。見つかったら repo・subdir・commit を差し替える。",
-      "tree_sha256": "4d3cd605213404aba7aa15ddb22f76e2698995a9e1a9c7a4170e8c5e8c896f6f"
+      "note": "元の置き場からは削除済み（履歴には残る）。移動先 elayadesign/Design-to-motion は 2026-12-04 時点で未公開。移動待ちの間は、固定した版（5e57840）を取り続け、Actions は黙って飛ばす。移動先が公開されたら Actions が Issue で知らせるので、repo・subdir・commit を差し替えて status を消す。年末まで公開されなければ、MIT の条件で最後の版を同梱する案がある。",
+      "tree_sha256": "4d3cd605213404aba7aa15ddb22f76e2698995a9e1a9c7a4170e8c5e8c896f6f",
+      "status": "moved-pending",
+      "moved_to": "https://github.com/elayadesign/Design-to-motion.git"
     },
     {
       "skill": "landing-page-design",

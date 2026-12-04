@@ -151,8 +151,25 @@ def run_get(entry, args, ledger_dirty):
               "このフォルダと zip は自分用。公開しない。")
 
 
+def moved_target_public(entry):
+    """移動先（moved_to）が匿名で読めるか（公開されたか）。"""
+    url = entry.get("moved_to", "")
+    if not url.startswith(ALLOWED_PREFIX) or not url.endswith(".git"):
+        return False
+    with tempfile.TemporaryDirectory(prefix="vo-mv-") as tmp:
+        r = git(["ls-remote", "--exit-code", url, "HEAD"], tmp, check=False)
+    return r.returncode == 0
+
+
 def run_check(entry):
     """元に新しい版があるか。skill の中身（subdir）が変わったかまで見る。"""
+    if entry.get("status") == "moved-pending":
+        public = moved_target_public(entry)
+        return {"skill": entry["skill"], "pinned": entry["commit"], "head": entry["commit"],
+                "pinned_fetchable": True, "path_missing_at_head": False, "skill_changed": False,
+                "moved_pending": True, "moved_target_public": public,
+                "head_subject": "移動先が公開された。台帳を差し替える" if public else "移動待ち（移動先は未公開）",
+                "repo": entry["repo"]}
     with tempfile.TemporaryDirectory(prefix="vo-chk-") as tmp:
         tmp = Path(tmp)
         git(["init", "-q"], tmp)
@@ -214,7 +231,9 @@ def main():
             print(json.dumps(res, ensure_ascii=False, indent=2))
         else:
             for r in res:
-                mark = ("元の置き場から消えた（移動？）" if r["path_missing_at_head"]
+                mark = ("移動先が公開された！差し替える" if r.get("moved_target_public")
+                        else "移動待ち（スキップ）" if r.get("moved_pending")
+                        else "元の置き場から消えた（移動？）" if r["path_missing_at_head"]
                         else "新しい版あり" if r["skill_changed"] else "最新")
                 print(f"{r['skill']:26} {mark}  台帳 {r['pinned'][:7]} → 元 {r['head'][:7]}  {r['head_subject'][:60]}")
         return
