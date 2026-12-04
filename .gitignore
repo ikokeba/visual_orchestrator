@@ -2,3 +2,7 @@ __pycache__/
 node_modules/
 .DS_Store
 *.pyc
+
+# 他者作スキルの本体は setup.py が台帳（upstreams.json）から取る。リポジトリには入れない
+*/upstream/
+dist/

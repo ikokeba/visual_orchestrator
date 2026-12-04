@@ -7,6 +7,8 @@ description: "Build crafted interactive isometric SVG figures that explain a tec
 
 このスキルは、Ryan の anatomy（MIT、https://github.com/wheresryan22/anatomy、コミット 1482e84、2026-10-18 に確認した版）の本体を `upstream/` に同梱し、その手順に従うための入口です。本体は取ってこない。
 
+> **本体の置き場**：`upstream/` はリポジトリに入れず、台帳 `upstreams.json` の版を元の GitHub から取って置く。`upstream/` が無いときは、リポジトリのルートで `python3 tools/setup.py --only anatomy` を回す（版は固定。版の上げ方は `tools/UPSTREAMS.md`）。
+
 ## 1. 本体の場所
 
 ```

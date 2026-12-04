@@ -3,7 +3,7 @@
 アーキテクチャ・フロー・シーケンス・状態遷移・ER・時系列・ガント・サンキー・フィッシュボーンなど 30 種以上の構造図を HTML・SVG・PNG で作る。Mermaid・draw.io・Excalidraw の取り込みもできる。
 
 - **いつ使うか**：関係・順序・規則・担当・循環を図にしたいとき。
-- **入口**：[SKILL.md](SKILL.md)（本体は upstream/ に同梱）
+- **入口**：[SKILL.md](SKILL.md)（本体は台帳で取る：`python3 tools/setup.py --only diagram-design`）
 
 ## 主なファイル
 

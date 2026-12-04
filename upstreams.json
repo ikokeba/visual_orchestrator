@@ -1,0 +1,99 @@
+{
+  "_about": "他者が作ったスキルの台帳。リポジトリには本体を入れず、tools/setup.py がここに書いた版を元の GitHub から取ってくる。版の上げ方は tools/UPSTREAMS.md。",
+  "schema": 1,
+  "skills": [
+    {
+      "skill": "anatomy",
+      "repo": "https://github.com/wheresryan22/anatomy.git",
+      "subdir": "",
+      "commit": "1482e8469b0a9e0d8cc18ea2740a01423d29ae80",
+      "pinned_on": "2026-10-18",
+      "license": "MIT",
+      "root_files": [
+        "LICENSE"
+      ],
+      "exclude": [
+        "*.pdf",
+        "examples/*/*-light.html"
+      ],
+      "note": "作例の PDF（A4）と明るい版の HTML は容量が大きいので取らない。",
+      "tree_sha256": "7095df4a97eaa94ce2d06668f61f300e1790adedf6e374492d0f286bae491781"
+    },
+    {
+      "skill": "diagram-design",
+      "repo": "https://github.com/cathrynlavery/diagram-design.git",
+      "subdir": "skills/diagram-design",
+      "commit": "0b9b10cab3dbf695642fa1a6c4b4f60df9083689",
+      "pinned_on": "2026-10-24",
+      "license": "MIT",
+      "root_files": [
+        "LICENSE",
+        "THIRD_PARTY_LICENSES.md"
+      ],
+      "exclude": [],
+      "note": "THIRD_PARTY_LICENSES.md は同梱のアイコン（Tabler・Simple Icons・log-z/logos・Devicon）の帰属。必ず一緒に取る。ブランドロゴは各社の商標。",
+      "tree_sha256": "9f72c821c3bf4d4bb5ef8d7b0e63570f09c05877f1da5070b73f56a84949b6eb"
+    },
+    {
+      "skill": "design-to-motion",
+      "repo": "https://github.com/elayadesign/ai-design-skills.git",
+      "subdir": "skills/design-to-motion",
+      "commit": "5e578402da175cdc539c900e4b09ceecfadcb37c",
+      "pinned_on": "2026-10-27",
+      "license": "MIT",
+      "root_files": [
+        "LICENSE"
+      ],
+      "exclude": [],
+      "note": "元の置き場からは削除済み（履歴には残る）。新しい置き場は elayadesign/Design-to-motion だが、2026-12-04 時点で公開されていない。見つかったら repo・subdir・commit を差し替える。",
+      "tree_sha256": "4d3cd605213404aba7aa15ddb22f76e2698995a9e1a9c7a4170e8c5e8c896f6f"
+    },
+    {
+      "skill": "landing-page-design",
+      "repo": "https://github.com/elayadesign/ai-design-skills.git",
+      "subdir": "skills/landing-page-design",
+      "commit": "ded7efc9d5c02761c41a03caf3b78f9259ab8828",
+      "pinned_on": "2026-10-27",
+      "license": "MIT",
+      "root_files": [
+        "LICENSE"
+      ],
+      "exclude": [],
+      "note": "元の README に taste-skill（Leonxlnx）を参考にしたと書かれている。",
+      "tree_sha256": "c48b13b4db9f8503cabdbbf19ca98b67546270b72e947650748cbb256bf179b8"
+    },
+    {
+      "skill": "motionsites-web-builder",
+      "repo": "https://github.com/Motionsites-AI/claude-skill.git",
+      "subdir": "plugins/motionsites-web-builder/skills/motionsites-web-builder",
+      "commit": "faa30d512e3973e58675c72101a7ef42ed37ae83",
+      "pinned_on": "2026-10-26",
+      "license": "MIT（本文）／ examples と media は © MotionSites（再配布禁止）",
+      "root_files": [
+        "LICENSE"
+      ],
+      "exclude": [],
+      "redistribute": false,
+      "restricted_paths": [
+        "examples",
+        "media"
+      ],
+      "note": "examples と media（映像・画像）は MotionSites の条件で、自分のサイトを作るために使うのは可、再配布・素材集としての公開は不可。このリポジトリにも公開の zip にも入れない。各自が setup.py で元から取り、自分用に使う。",
+      "tree_sha256": "e16aeaad1d0dc870865b1a3e56a923f97c7d3ec67751b53e5023840484de779a"
+    },
+    {
+      "skill": "yomiyasu",
+      "repo": "https://github.com/nanaism/yomiyasu.git",
+      "subdir": "skills/yomiyasu",
+      "commit": "29d67ccb05e370b5958d72920a9cd1aa829dee80",
+      "pinned_on": "2026-10-30",
+      "license": "MIT（Unicode データは Unicode License V3）",
+      "root_files": [
+        "LICENSE"
+      ],
+      "exclude": [],
+      "note": "UNICODE-LICENSE.txt は本体のフォルダに入っているので一緒に取れる。最新は v3.4.1（SKILL.md が大きく書き直された）。入口 yomiyasu/SKILL.md の参照を確かめてから --latest で上げる。",
+      "tree_sha256": "d9089dd2bf618a674a7593eb3cbc9978c46991699771c6862ab8e6a20fd28c74"
+    }
+  ]
+}

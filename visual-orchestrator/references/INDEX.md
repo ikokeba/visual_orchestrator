@@ -44,7 +44,9 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 |---|---|
 | [CHANGES.md](../../CHANGES.md) | リポジトリ全体の変更の記録 |
 | [README.md](../../README.md) | リポジトリの README（何か・スキル一覧・入口・使い方・サンプル・運用・ライセンス） |
-| [SKILLS.md](../../SKILLS.md) | スキル一覧と役割・同梱の版 |
+| [SKILLS.md](../../SKILLS.md) | スキル一覧と役割・他者作スキルの版 |
+| [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) | 他者の著作物と許可の一覧 |
+| [tools/UPSTREAMS.md](../../tools/UPSTREAMS.md) | 他者作スキルの取り込み（台帳＋取得スクリプト）の使い方 |
 
 ### samples
 
