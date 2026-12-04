@@ -59,6 +59,8 @@ jobs:
               s += [f"  - {p}" for p in x["problems"]]
           for x in r["moved"]:
               s.append(f"- ❓ **{x['skill']}** は元の置き場から消えた（移動？）：{x['repo']}")
+          if r.get("pending"):
+              s.append("- ⏳ 移動待ち（スキップ）：" + ", ".join(r["pending"]))
           if r["latest"]:
               s.append("- 最新のまま：" + ", ".join(r["latest"]))
           open("summary.md", "w", encoding="utf-8").write("\n".join(s) + "\n")

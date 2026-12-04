@@ -142,12 +142,20 @@ def main():
     data = S.load()
     entries = [e for e in data["skills"] if not args.only or e["skill"] in args.only]
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-    result = {"date": today, "imported": [], "held": [], "moved": [], "latest": []}
+    result = {"date": today, "imported": [], "held": [], "moved": [], "latest": [], "pending": []}
     log_rows = []
 
     for e in entries:
         c = S.run_check(e)
         name = e["skill"]
+        if c.get("moved_pending"):
+            if c["moved_target_public"]:
+                result["moved"].append({"skill": name, "repo": e.get("moved_to", e["repo"]), "head": "-", "subject": "移動先が公開された。台帳の repo・subdir・commit を差し替える"})
+                print(f"{name}：移動先が公開された。人が台帳を差し替える")
+            else:
+                result["pending"].append(name)
+                print(f"{name}：移動待ち（移動先は未公開）。スキップ")
+            continue
         if c["path_missing_at_head"]:
             result["moved"].append({"skill": name, "repo": e["repo"], "head": c["head"], "subject": c["head_subject"]})
             print(f"{name}：元の置き場から消えた（移動？）。人が確かめる")
@@ -186,7 +194,7 @@ def main():
             old_rows = txt.split("|---|---|---|---|---|---|\n", 1)[1] if "|---|---|---|---|---|---|\n" in txt else ""
         LOG.write_text(head + "\n".join(log_rows) + "\n" + old_rows, encoding="utf-8")
     Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"取り込み {len(result['imported'])} 件、保留 {len(result['held'])} 件、移動の疑い {len(result['moved'])} 件、最新 {len(result['latest'])} 件")
+    print(f"取り込み {len(result['imported'])} 件、移動待ち {len(result['pending'])} 件、保留 {len(result['held'])} 件、移動の疑い {len(result['moved'])} 件、最新 {len(result['latest'])} 件")
 
 
 if __name__ == "__main__":
