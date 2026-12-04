@@ -53,7 +53,7 @@ description: "LP、静止・動くサムネイル、動画、解説資料とそ�
 1. **用途を決める**（[recipes.md](references/recipes.md) の R1〜R10 から1つ。複合なら主となる1つ＋後工程）。依頼から明らかなら聞かない。迷うときだけ AskUserQuestion で選択肢を出し、推奨を先頭に「(推奨)」と付ける。
 1b. **事前ヒアリング（必須・毎回）**：作り始める前に、**読み手の専門度と踏み込みの深さ**を 1 問で聞く（初学者向け・やさしく／業務の担当者向け・要点と根拠 (推奨)／専門家向け・式と数値まで。`references/writing.md` §0）。ほかの質問と同じ呼び出しにまとめてよいが、省かない。答えは `audience:` として配下のスキルに渡す。答えから前提の地図（[motion-visual-handbook design-defaults.md §2b](../motion-visual-handbook/references/design-defaults.md)）を作り、前置きの量・図の中身・細かさを読み手の段に合わせる。
 2. **使えるスキルを確かめる**：Skill の一覧に §1 の表のスキルがあるか見る。無いものがあれば、その工程は代わりの方法（[dimensions-fallbacks.md](references/dimensions-fallbacks.md) §6）で進め、報告に書く。
-2b. **部品庫（`parts/`）を先に引く**：ゼロから作る前に、必ず `parts/INDEX.md` と `parts/AVOID.md` を見る。似た部品があればそれをベースに組む（[references/parts-library.md](references/parts-library.md)、§3.8）。
+2b. **部品庫（`parts/`）を先に引く**：ゼロから作る前に、必ず `parts/INDEX.md` と `parts/AVOID.md` を見る。似た部品があればそれをベースに組む（[references/parts-library.md](references/parts-library.md)、§3.8）。zip 版でフォルダに `_bundle.tar.gz` があるときは、そのフォルダで `tar xzf _bundle.tar.gz` と展開してから使う（一覧は `BUNDLED.md`）。
 2c. **方針を選ぶ**：論文・概念・手法の紹介なら [方針 A](references/policy-paper-intro.md)、自分たちの実験結果の説明・解説なら [方針 B](references/policy-experiment-report.md)（2 層＝要約版＋全量版、plot を多数付ける）。両方なら、紹介の部は A、結果の部は B。
 3. **素材を先に集める**：ユーザーの実物（リポジトリの画面・GIF・動画・仕様書・README・告知文）を最優先。材料に図・グラフがあれば全部を一覧にし、どれをどこに使うかを図の案に入れる（使わない図には理由を付ける）。リポジトリが関係するなら読みに行く。架空の利用者の声・ロゴ・数字は作らない。
 4. **工程表を TaskCreate で作る**（工程ごとに1タスク。文章がある成果物には「yomiyasu で推敲」の工程を入れ、最後は必ず検証）。

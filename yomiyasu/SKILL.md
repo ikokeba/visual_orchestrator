@@ -14,7 +14,7 @@ description: "AIが書いた日本語を推敲するスキル。「/yomiyasu」�
 本体は、このスキルの `upstream/` にある（台帳で固定した版。使うときに最新を取りに行かない）。本体の手順の `${CLAUDE_SKILL_DIR}` は `<このスキル>/upstream` と読み替える。
 
 ```
-upstream/SKILL.md      本体の手順（約 1.6 万字（v3 で短く書き直された）。冒頭と目次から読み、要る節だけ読み足す）
+upstream/PROCEDURE.md      本体の手順（約 1.6 万字（v3 で短く書き直された）。冒頭と目次から読み、要る節だけ読み足す）
 upstream/references/   参考資料（文書の種類・分野・言い換えの一覧など）
 upstream/scripts/      検査（yomiyasu_lint.py・yomiyasu_check.py・yomiyasu_diff.py）。標準のライブラリだけで動く
 ```
@@ -23,7 +23,7 @@ upstream/scripts/      検査（yomiyasu_lint.py・yomiyasu_check.py・yomiyasu_
 
 ## 2. 本体の手順に従う
 
-- `upstream/SKILL.md` を Read で読み、その手順どおりに推敲する。まず冒頭から「1. 基本原則」までと目次を読み、必要な節と `references/` を手順の指示どおりに読み足す。
+- `upstream/PROCEDURE.md` を Read で読み、その手順どおりに推敲する。まず冒頭から「1. 基本原則」までと目次を読み、必要な節と `references/` を手順の指示どおりに読み足す。
 - 検査は同梱のスクリプトを使う：`python3 <このスキル>/upstream/scripts/yomiyasu_lint.py <最終稿>`、まとめて行うときは `python3 <このスキル>/upstream/scripts/yomiyasu_check.py run --final <最終稿> --source <原文>`（新規作成なら `--material <資料>`）。
 - 他の日本語校正スキルと同時に効かせない。
 - 検査（`yomiyasu_check.py run`）は、既定で検査の記録を作る（`--no-record` で作らない）。記録は手元に残るだけで、外へは送らない。

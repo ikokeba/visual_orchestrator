@@ -73,7 +73,7 @@ def referenced_paths(skill):
         for m in REF_UPSTREAM.findall(t):
             m = m.rstrip(".,;:)、。」`")
             if m and "*" not in m and not m.endswith("…"):
-                refs.add(m.rstrip("/"))
+                refs.add("SKILL.md" if m == "PROCEDURE.md" else m.rstrip("/"))   # 置くとき SKILL.md → PROCEDURE.md に改名している
         for m in REF_SCRIPT.findall(t):
             refs.add(m)
     return refs

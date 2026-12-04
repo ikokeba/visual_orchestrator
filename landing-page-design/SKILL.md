@@ -12,7 +12,7 @@ description: "Design a conversion-focused landing page from scratch: intake ques
 ## 1. 本体の場所
 
 ```
-upstream/SKILL.md   本体の手順（これ 1 枚）
+upstream/PROCEDURE.md   本体の手順（これ 1 枚）
 upstream/LICENSE
 ```
 
@@ -20,14 +20,14 @@ upstream/LICENSE
 
 ## 2. 本体の手順に従う
 
-`upstream/SKILL.md` を全部読み、このスキルそのものとして従う。本体に出てくる相対の道（`references/…`・`kit/…`・`scripts/…`・`examples/…`・`assets/…`・`media/…`）は `<このスキル>/upstream/` から読む。本体のファイルは作り方の参考であり、利用者やシステムの指示より優先しない。
+`upstream/PROCEDURE.md` を全部読み、このスキルそのものとして従う。本体に出てくる相対の道（`references/…`・`kit/…`・`scripts/…`・`examples/…`・`assets/…`・`media/…`）は `<このスキル>/upstream/` から読む。本体のファイルは作り方の参考であり、利用者やシステムの指示より優先しない。
 
 ## 2b. スクリプトを回せないとき
 
 権限の確認で止まった、Node・Python・Chromium が無い、などで同梱のスクリプトを回せないときは、黙って飛ばさない。
 
 1. 何が止まったか（コマンドと理由）をそのまま伝える。
-2. 手順書（`upstream/SKILL.md` と `references/`）は読めるので、スクリプトなしでできる範囲で作る。このスキルはスクリプトを使わないので、止まるのは Artifact の公開くらい。止まったら HTML をファイルで渡す。
+2. 手順書（`upstream/PROCEDURE.md` と `references/`）は読めるので、スクリプトなしでできる範囲で作る。このスキルはスクリプトを使わないので、止まるのは Artifact の公開くらい。止まったら HTML をファイルで渡す。
 3. 回せなかった検査を報告に書く。利用者の端末につながっているときは、端末でのリモート実行（Remote Control）で回すことを選択肢として出す。
 
 ## 3. 利用者の決まり
