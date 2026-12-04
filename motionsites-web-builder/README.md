@@ -3,7 +3,7 @@
 実際の映像・ガラス風の質感・3D・スクロールの物語で、ヒーローと LP を作る。仕様書→実装→スクショ採点の修正ループで仕上げる。
 
 - **いつ使うか**：映像つきの LP・ヒーローを作り込むとき。
-- **入口**：[SKILL.md](SKILL.md)（本体は upstream/ に同梱）
+- **入口**：[SKILL.md](SKILL.md)（本体は台帳で取る：`python3 tools/setup.py --only motionsites-web-builder`）
 
 ## 主なファイル
 

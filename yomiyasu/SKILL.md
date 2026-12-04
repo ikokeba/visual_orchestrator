@@ -7,9 +7,11 @@ description: "AIが書いた日本語を推敲するスキル。「/yomiyasu」�
 
 このスキルは、nanaism/yomiyasu（MIT ライセンス、v2.5.0、コミット 29d67cc）の本体を `upstream/` に同梱し、その手順に従うための入口です。
 
+> **本体の置き場**：`upstream/` はリポジトリに入れず、台帳 `upstreams.json` の版を元の GitHub から取って置く。`upstream/` が無いときは、リポジトリのルートで `python3 tools/setup.py --only yomiyasu` を回す（版は固定。版の上げ方は `tools/UPSTREAMS.md`）。
+
 ## 1. 本体の場所
 
-本体は、このスキルの `upstream/` に同梱してある（固定した版 29d67cc。取ってこない）。本体の手順の `${CLAUDE_SKILL_DIR}` は `<このスキル>/upstream` と読み替える。
+本体は、このスキルの `upstream/` にある（台帳で固定した版 29d67cc。使うときに最新を取りに行かない）。本体の手順の `${CLAUDE_SKILL_DIR}` は `<このスキル>/upstream` と読み替える。
 
 ```
 upstream/SKILL.md      本体の手順（約 13 万字。冒頭と目次から読み、要る節だけ読み足す）

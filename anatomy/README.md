@@ -3,7 +3,7 @@
 技術的な仕組みを、本物の道具・機械のような模型（等角投影の SVG）として見せる。イージングつきの動き、読み値、WebGL の効果、A4 PDF の印刷に対応する。
 
 - **いつ使うか**：1 つの概念を触って分からせたいとき、空間・時間・因果を体感させたいとき。
-- **入口**：[SKILL.md](SKILL.md)（本体は [upstream/](upstream/README.md) に同梱）
+- **入口**：[SKILL.md](SKILL.md)（本体は台帳で取る：`python3 tools/setup.py --only anatomy`）
 
 ## 主なファイル
 

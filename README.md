@@ -29,15 +29,17 @@
 | [bio-micro](bio-micro/README.md) | 組織と光（PPG・SpO2・rPPG） |
 | [brain-bio](brain-bio/README.md) | 141 部位の回せる 3D の脳 |
 | [nn-arch](nn-arch/README.md) | AI モデルの構造を層の直方体で描く |
-| [anatomy](anatomy/README.md) | 触れる・動くアイソメトリックの模型の図（同梱版） |
-| [diagram-design](diagram-design/README.md) | 構造図 30 種以上（同梱版） |
-| [design-to-motion](design-to-motion/README.md) | 静止デザインを MP4・GIF に（同梱版） |
-| [landing-page-design](landing-page-design/README.md) | LP の構成とコピー（同梱版） |
-| [motionsites-web-builder](motionsites-web-builder/README.md) | 映像つきの LP（同梱版） |
+| [anatomy](anatomy/README.md) | 触れる・動くアイソメトリックの模型の図（他者作・台帳で取る） |
+| [diagram-design](diagram-design/README.md) | 構造図 30 種以上（他者作・台帳で取る） |
+| [design-to-motion](design-to-motion/README.md) | 静止デザインを MP4・GIF に（他者作・台帳で取る） |
+| [landing-page-design](landing-page-design/README.md) | LP の構成とコピー（他者作・台帳で取る） |
+| [motionsites-web-builder](motionsites-web-builder/README.md) | 映像つきの LP（他者作・台帳で取る） |
 
-スキルの一覧と、同梱した本体のバージョンは [SKILLS.md](SKILLS.md)。
+スキルの一覧と、他者作スキルの取得元・版は [SKILLS.md](SKILLS.md)・[upstreams.json](upstreams.json)。
 
 ## 使い方
+
+**最初に 1 回**：他者作の 6 スキルは、リポジトリに入っていない。clone のあと、`python3 tools/setup.py`（Windows は `py -3 tools\setup.py`）で元の GitHub から取る（版は台帳で固定。仕組みは [tools/UPSTREAMS.md](tools/UPSTREAMS.md)）。zip が要るときは `--zip`（自分用。MotionSites の素材を含むので公開しない）。
 
 **スキルとして入れる**：各フォルダがスキル 1 つ（`SKILL.md` が入口）。Claude の設定画面にアップロードするときは、フォルダごと zip にする。`visual-orchestrator` は他のスキルが同じ場所に並んでいる前提で動く（`kit/` と `parts/` は visual-orchestrator の中）。Claude Code では、このフォルダ全体を `~/.claude/skills/` に置く。
 
@@ -63,11 +65,12 @@ cd motion-visual-handbook && node scripts/make.mjs 作業フォルダ
 - 基準になるのは、このリポジトリ（main）。スキルを直したら、ここを更新する（zip は更新しない）。
 - 直したら `python3 tools/check_skill_docs.py` を 0 件にしてから push する。新しい md は [INDEX.md](visual-orchestrator/references/INDEX.md) に 1 行足す。
 - 変更の記録：ルートの [CHANGES.md](CHANGES.md)、各スキルの CHANGELOG・VERSION（日付の版：2026.12.04 など）。
-- `upstream/` 配下は取り込んだ本体で、直さない。
+- `upstream/` は台帳から取った本体で、リポジトリには入れない（`.gitignore`）。直さない。版を上げるときは [tools/UPSTREAMS.md](tools/UPSTREAMS.md)。週 1 回の確認（`.github/workflows/upstream-check.yml`）が、新しい版を Issue で知らせる。
 
 ## ライセンス・出典
 
-- 取り込んだ本体（`anatomy`・`diagram-design`・`design-to-motion`・`landing-page-design`・`motionsites-web-builder`・`yomiyasu` の `upstream/`）は、各 `upstream/LICENSE` に従う。motionsites-web-builder の examples と media は © MotionSites で再配布しない。
+- このリポジトリの自作の部分は MIT（[LICENSE](LICENSE)）。他者の素材と許可の一覧は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 他者作の 6 スキル（`upstream/`）は、各 `upstream/LICENSE` に従う。motionsites-web-builder の examples と media は © MotionSites で再配布しない（リポジトリにも入れていない）。
 - 人体の 3D モデル：BodyParts3D 4.0（DBCLS、CC BY 4.0）。成果物には出典の文を入れる（[anatomy-bio/LICENSES.md](anatomy-bio/LICENSES.md)）。
 - 脳の 3D モデル：HuBMAP・Allen（CC BY 4.0）（[brain-bio/LICENSES.md](brain-bio/LICENSES.md)）。
 - 3D 描画：three.js（MIT）。

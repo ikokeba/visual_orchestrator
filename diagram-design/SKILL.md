@@ -7,6 +7,8 @@ description: "Create editorial architecture, flowchart, sequence, state machine,
 
 このスキルは、Cathryn Lavery の diagram-design（MIT、https://github.com/cathrynlavery/diagram-design、コミット 0b9b10c、v2.6、2026-10-24。6 つの Python スクリプトは通信もシェルの呼び出しもしないことを確認済み）の本体を `upstream/` に同梱し、その手順に従うための入口です。本体は取ってこない。
 
+> **本体の置き場**：`upstream/` はリポジトリに入れず、台帳 `upstreams.json` の版を元の GitHub から取って置く。`upstream/` が無いときは、リポジトリのルートで `python3 tools/setup.py --only diagram-design` を回す（版は固定。版の上げ方は `tools/UPSTREAMS.md`）。
+
 ## 1. 本体の場所
 
 ```

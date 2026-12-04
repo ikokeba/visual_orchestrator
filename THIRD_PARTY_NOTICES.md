@@ -1,0 +1,48 @@
+# 他者の著作物と許可の一覧
+
+最終更新：2026-12-04。リポジトリ全体の許可は [LICENSE](LICENSE)（MIT、自作の部分）。この表の物は、それぞれの許可に従う。
+
+## 1. 他者作スキル（リポジトリに入れない。`python3 tools/setup.py` が元から取る）
+
+取得元・版・指紋は台帳 [upstreams.json](upstreams.json)。取ると各 `upstream/` に元の LICENSE と帰属ファイルが一緒に置かれる。
+
+| スキル | 作者・元 | 許可 | 配るときの注意 |
+|---|---|---|---|
+| anatomy | Ryan（wheresryan22/anatomy） | MIT | 著作権表示と許可文を残す（取得時に LICENSE も置かれる） |
+| diagram-design | Cathryn Lavery（cathrynlavery/diagram-design） | MIT | 同梱アイコンの帰属 THIRD_PARTY_LICENSES.md（Tabler・Simple Icons・log-z/logos・Devicon・Instrument Serif）を一緒に配る。ブランドロゴは各社の商標で、説明用 |
+| design-to-motion | Elaya（elayadesign） | MIT | 元の置き場（ai-design-skills）からは削除済みで、移動先は未公開。台帳に注記 |
+| landing-page-design | Elaya（elayadesign/ai-design-skills） | MIT | 元の README に taste-skill（Leonxlnx）を参考にしたと書かれている |
+| motionsites-web-builder | MotionSites（Motionsites-AI/claude-skill） | 本文は MIT／**examples と media は © MotionSites** | **examples と media は再配布禁止**（自分のサイトを作るための利用は可）。公開リポジトリ・公開 zip に入れない |
+| yomiyasu | nanaism（nanaism/yomiyasu） | MIT＋Unicode License V3 | UNICODE-LICENSE.txt を一緒に配る |
+
+## 2. リポジトリに入っている他者の素材
+
+| 素材 | 場所 | 出どころ | 許可 | 守ること |
+|---|---|---|---|---|
+| 人体の 3D モデル（body.glb ほか） | anatomy-bio/assets/ | Z-Anatomy（BodyParts3D 由来の形を含む） | **CC BY-SA 4.0** | このモデルと、そこから抜き出した形の図は CC BY-SA 4.0 で出す。表示文は [anatomy-bio/LICENSES.md](anatomy-bio/LICENSES.md) |
+| 人体の挿絵（body.png・hand.png・cabin.png） | visual-orchestrator/kit/slides/examples/illust/ | BodyParts3D（DBCLS） | CC BY 4.0 | 図に出典の文を入れる（各 credits.txt） |
+| 脳の 3D モデル | brain-bio/assets/ | HuBMAP 3D Reference Organ for Brain, Male v1.3（元は Allen Human Reference Atlas） | CC BY 4.0 | 出典の文を出す（[brain-bio/LICENSES.md](brain-bio/LICENSES.md)） |
+| SimReady の索引（4,003 件の名前・提供元・許可） | visual-orchestrator/kit/simready/index.csv | NVIDIA SimReady の公開登録 | 索引のみ。モデル本体は入っていない | 取り込むたびに配布元で許可を確かめる（CC BY 4.0・Apache-2.0・BSD-3-Clause だけ自動） |
+| 吸光係数・皮膚の光学の式 | bio-micro/assets/data.json ほか | S. Prahl（OMLC）、S. L. Jacques、Hale & Querry | 出典つきの数値・式。再配布の条件は個別に未確認 | [bio-micro/LICENSES.md](bio-micro/LICENSES.md) の出典を図に書く |
+| 図表の作法 | visual-orchestrator/kit/dataplots/FIGURE_RULES.md | 荒瀬康司「科学論文での図表作成のルール」人間ドック 38(5), 2024 | 要約と確認項目のみ（本文の転載ではない） | 出典を書く |
+
+## 3. 実行時に外から読み込むもの（リポジトリには入っていない）
+
+HTML を開くと、閲覧者のブラウザが次の配信元に接続する（閲覧者の IP が先方に渡る）。オフラインや社内資料では、同梱に切り替える。
+
+| ライブラリ・フォント | 許可（確認した範囲） | どこで使うか |
+|---|---|---|
+| three.js 0.160.0（jsdelivr） | MIT | 3D の図（kit/scene3d・props3d、nn-arch、anatomy-bio ほか） |
+| MathJax 3.2.2（cdnjs） | Apache-2.0 | 数式（handbook、kit） |
+| KaTeX 0.16.9・marked 12.0.2（cdnjs） | MIT | handbook の読み込み |
+| React 18.3.1・framer-motion 11・Babel standalone（unpkg） | MIT | handbook の例 |
+| GSAP 3.12.5（cdnjs） | GSAP 独自の許可（要確認：用途によって条件がある） | handbook の例 |
+| Font Awesome 6.5.2（cdnjs） | アイコン CC BY 4.0／フォント OFL／コード MIT | handbook の例 |
+| Google Fonts：Noto Sans JP・JetBrains Mono ほか | SIL OFL 1.1 | 資料・スライドの書体 |
+| SimReady の各モデル | 個別（上の表） | 3D の部品（使うときだけ取り込む） |
+
+## 4. 守ること（短く）
+
+- 他者の素材を足したら、この表に 1 行足してから使う。
+- 公開する成果物には、使った素材の出典の文を入れる（credits.txt・LICENSES.md の「表示する文」）。
+- 許可が分からない物は、リポジトリに入れず、台帳か「各自で入手」の手順にする。

@@ -7,6 +7,8 @@ description: "Turn a static design (Figma frame, screenshot, dashboard, cards, h
 
 このスキルは、Elaya の design-to-motion（MIT）。作者は 2026-10-27 に別のリポジトリへ移したが、まだ公開されていないので、https://github.com/elayadesign/ai-design-skills の履歴にある最後の版（コミット 5e57840）を使うの本体を `upstream/` に同梱し、その手順に従うための入口です。本体は取ってこない。
 
+> **本体の置き場**：`upstream/` はリポジトリに入れず、台帳 `upstreams.json` の版を元の GitHub から取って置く。`upstream/` が無いときは、リポジトリのルートで `python3 tools/setup.py --only design-to-motion` を回す（版は固定。版の上げ方は `tools/UPSTREAMS.md`）。
+
 ## 1. 本体の場所
 
 ```

@@ -7,6 +7,8 @@ description: "Build cinematic landing pages and hero sections with real video me
 
 このスキルは、MotionSites Web Builder（https://github.com/Motionsites-AI/claude-skill、コミット faa30d5、2026-10-26）。手順・参考・スクリプトは MIT。`examples/` のプロンプトと `media/` は © MotionSites で、このスキルでサイトを作るのには使えるが、まとめて再配布・販売してはいけない（この zip を他の人に配らない）の本体を `upstream/` に同梱し、その手順に従うための入口です。本体は取ってこない。
 
+> **本体の置き場**：`upstream/` はリポジトリに入れず、台帳 `upstreams.json` の版を元の GitHub から取って置く。`upstream/` が無いときは、リポジトリのルートで `python3 tools/setup.py --only motionsites-web-builder` を回す（版は固定。版の上げ方は `tools/UPSTREAMS.md`）。
+
 ## 1. 本体の場所
 
 ```
