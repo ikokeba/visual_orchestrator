@@ -1,5 +1,9 @@
 # 文体（常体・敬体）
 
+**このファイルを読むとき**：本文の文末（常体・敬体）を決める、確かめるとき。
+
+**関連**：[profiles.md](profiles.md)／[../../visual-orchestrator/references/writing.md](../../visual-orchestrator/references/writing.md)／[../SKILL.md](../SKILL.md)
+
 front matter の `style:` に `常体` か `敬体` を書く。ページの見た目は変わらない。本文を書くときの約束で、組み立て時に表示されるので、最後にこの表で確かめる。
 
 ## どこに効くか

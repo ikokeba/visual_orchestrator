@@ -1,0 +1,78 @@
+# 方針 A：論文・概念の紹介（入口の絵は NHK 風、核の図は白地の技術文書型）
+
+**このファイルを読むとき**：論文・古典的な手法・概念（Pan–Tompkins、PTT、Bland–Altman、Hodgkin–Huxley、注意、Kalman、SLAM など）を、資料・スライド・動くレポートで紹介するとき。実験結果の説明は [policy-experiment-report.md](policy-experiment-report.md)。
+
+**関連**：[entry-and-realdata.md](entry-and-realdata.md)（入口の図と実データの図の一般則）／[parts-library.md](parts-library.md)（部品庫を先に引く）／[../parts/nhk-entry-scene/README.md](../parts/nhk-entry-scene/README.md)／[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md)／[../kit/dataplots/README.md](../kit/dataplots/README.md)／[../kit/illust.md](../kit/illust.md)
+
+決定の日付：2026-12-03（ka「各 A はいい感じ。ただしブルームが強すぎる。入口はこれでよい」「グラフを立体にしない」）。
+
+## 1. 1 つの紹介は「入口の絵」と「核の図」の 2 枚でできている
+
+| | 入口の絵（entry） | 核の図（core） |
+|---|---|---|
+| 役目 | 何の話かを、絵で一目で伝える | 論文の核（仕組み・式・結果）を 1 枚で読ませる |
+| 見た目 | NHK 風：暗い背景、縁だけ光る X 線風の材質、光の粒 | 白地の技術文書型 |
+| 3D | 主役 | 小さな挿絵として使う |
+| plot | 板（canvas）に置くだけ。立体にしない | 実データの plot が主役 |
+| 文字 | 名札だけ（細い引き出し線＋小さな文字、14px 相当以上） | 式・結果カード・出典の帯 |
+| 出力 | 横 1400px 前後 `kN_s1.png` と、スマホ用の縦構図 `kN_s1n.png` | `kN_core.png`（横 1400）と `kN_core_n.png`（幅 600） |
+
+## 2. 入口の絵（NHK 風）の決まり
+
+部品は [parts/nhk-entry-scene](../parts/nhk-entry-scene/README.md)。新しく作るときは `lib_k11_13/`（共通ライブラリ v2）から始める。
+
+- 暗い背景。縁だけ光る X 線風の材質。光の粒。名札は**細い引き出し線**で指し、小さな文字（14px 相当以上）。
+- **ブルームは弱め：強さ 0.25 前後**（しきい値 0.24〜0.4）。v4 の 0.5〜0.85 は強すぎた。白飛びさせない。撮ったあとに画像を見て、潰れ・暗すぎ・白飛びを直す。
+- **グラフを 3D の立体にしない**（ka：わかりにくい）。グラフは平らな光る板（canvas）に置く。軌道のように元から空間の曲線のものだけ 3D にする。
+- 数値は本物の計算結果。
+- **スマホ用の縦構図**を必ず 2 枚目として出す：幅 600px で、名札と文字が 14px 以上に読める構図（縦長か 1:1）。
+- **3D のチープさ対策**：(1) `parts/INDEX.md` と `parts/AVOID.md` を先に引き、good の部品をベースにする。(2) scene3d の定義は `"quality":"hq"`（`kit/scene3d/README.md`）。(3) 人体は anatomy-bio、機器・部屋は props3d と SimReady、AI モデルは nn-arch、脳は brain-bio を使い、手描きの SVG にしない。(4) 灰一色ののっぺりした面にしない（材質と陰影を付ける）。
+- **自作部品は黙って埋めない。** SimReady・カタログ・小道具に無い、または取り込めない部品は、自作したものを**列挙して ka に確認**する（選択肢：SimReady の別の物・小道具で代用・自作で設計・絵から外す、と推奨）。自作したら報告と出典の帯に書く。一覧の書き方は nhk-entry-scene README の「自作部品の一覧」。
+
+## 3. 核の図（白地の技術文書型）の決まり
+
+手本：`/mnt/project-files/famous-papers/core-figs/k1|k3|k9|k4/*_core.png`（比較は `core_k1_k3_k9.jpg`、全体は `sheet.jpg`）。サンプルは [../../samples/README.md](../../samples/README.md)。
+
+構成（上から）：
+
+1. **題と 1 行のリード**（副題は付けない）。
+2. **3D の小挿絵**：hq の scene3d / anatomy-bio / nn-arch の絵を撮って貼る。名札は 3 つまで。
+3. **実データの plot**：`kit/dataplots` の共通スタイル（§4）。段ごとに並べ、各段に式（KaTeX）を添える。
+4. **結果カード**：数えた結果（検出数・見逃し・誤検出など）を数値で。手法と比較対象を同じ形で並べる。
+5. **出典の帯**：データの出どころ（合成なら「合成」と明記・乱数の種）、論文の条件。
+
+生成スクリプト（各フォルダに最初から作り直せる `build_core.sh` がある）：
+
+| ファイル | 役目 |
+|---|---|
+| `gen_data.py` | 本物の計算で `data.json` を作る（乱数の種を固定） |
+| `plots.py` | `kit/dataplots` の共通スタイルで plot を `parts/` に出す（wide と narrow の 2 種） |
+| `scene_def.py`・`make_scene.sh` | scene3d の定義を作り、hq で 3D の絵と名札の位置（anchors）を撮る |
+| `make_core.mjs` | HTML（Noto Sans CJK JP＋KaTeX）で組み、chromium で撮る。横 1400 と 600 を出す |
+| `build_core.sh` | 上を順に回す |
+
+## 4. plot の共通スタイル（kit/dataplots）
+
+どの plot も `kit/dataplots` の `setup()` と `style_pass()` の 1 か所で整える。各図のスクリプトで個別に直さない。
+
+- 線は太く：本線 2.2〜2.8 pt。字は書き出し幅 1400px で 24px 以上。
+- 色は役目で固定：真値・主＝墨、推定＝橙、補助＝青、当てはめ＝緑、基準＝灰の点線。
+- **凡例は図の上。題は図の下**（本文の figcaption に「図 N　体言止め」）。**画像の中に題を入れない**（`CAPTION_IN_IMAGE = False`）。
+- `save()` が `check(fig)` で自動の項目を確かめる。注意を 0 にしてから使う。
+- plot の前後の比較は `core-figs/plot_before_after.jpg`（サンプルに抜粋）。
+
+## 5. 手順
+
+1. 材料（論文・README）の図を一覧にし、使う図と理由を決める（[entry-and-realdata.md](entry-and-realdata.md)）。
+2. 部品庫（`parts/INDEX.md`・`AVOID.md`）を引き、近い部品をベースにする。
+3. 入口の絵を作る（§2）。自作部品の一覧を作り、ka に確認する。
+4. 核の図を作る（§3・§4）。plot は本物のデータか、材料の仕組みで作る。
+5. 画像を見て、潰れ・暗すぎ・白飛び・文字の重なりを直す。スマホ用（幅 600px）も見る。
+6. スライドなら型 `scene`（入口）と `evidence`（核の図）に載せる（[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)）。
+7. 文章は yomiyasu で推敲する（[common-rules.md](common-rules.md) §3.5）。
+
+## 6. 公開済みの手本
+
+- 動く論文レポート：https://claude.ai/artifact/WtRhtTcZ86rLsfZEevcmut
+- 論文解説スライド：https://claude.ai/artifact/J5wqDfLFVDgtJPuKGNNgmr
+- 部品の一覧：`parts/INDEX.md` の「1. 論文解説」

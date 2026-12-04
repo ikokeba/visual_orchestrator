@@ -1,0 +1,24 @@
+# diagram-design：構造図 30 種以上（アーキテクチャ・シーケンス・状態遷移など）
+
+アーキテクチャ・フロー・シーケンス・状態遷移・ER・時系列・ガント・サンキー・フィッシュボーンなど 30 種以上の構造図を HTML・SVG・PNG で作る。Mermaid・draw.io・Excalidraw の取り込みもできる。
+
+- **いつ使うか**：関係・順序・規則・担当・循環を図にしたいとき。
+- **入口**：[SKILL.md](SKILL.md)（本体は upstream/ に同梱）
+
+## 主なファイル
+
+- `upstream/`：本体（0b9b10c）と検査 `scripts/self_check.py`
+
+## 使い方（最小）
+
+```bash
+python3 diagram-design/upstream/scripts/self_check.py 図.html
+```
+
+## 関連スキル
+
+[anatomy](../anatomy/README.md)、[motion-visual-handbook](../motion-visual-handbook/README.md)
+
+## 出典・ライセンス
+
+本体の LICENSE は upstream/LICENSE。

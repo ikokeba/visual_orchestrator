@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""自作の説明文（md）の検査。CI 風に回して 0 件にする。
+
+検査する項目（upstream/・examples/・node_modules/・.git/ 配下の md は対象外）：
+  1. 行数：どの md も 300 行以下
+  2. リンク切れ：md のリンク [..](相対パス) の先が存在する（コードの中は見ない）
+  3. 索引：visual-orchestrator/references/INDEX.md が全 md へ直接リンクしている
+  4. 到達：README.md と INDEX.md から、リンクをたどってどの md にも着く
+  5. 分割ファイル：references/ の md（INDEX を除く）は先頭に「このファイルを読むとき」と「関連」がある
+
+使い方：python3 tools/check_skill_docs.py [--root リポジトリ] [--max-lines 300]
+終了コード：問題が 1 件でもあれば 1。
+"""
+import argparse, os, re, sys
+
+SKIP_DIRS = {".git", "node_modules", "upstream", "examples", "__pycache__"}
+INDEX_REL = "visual-orchestrator/references/INDEX.md"
+ROOTS_REL = ["README.md", INDEX_REL]
+
+FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.S | re.M)
+INLINE = re.compile(r"`[^`\n]*`")
+LINK = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+
+
+def collect(root):
+    out = []
+    for dp, dn, fn in os.walk(root):
+        dn[:] = sorted(d for d in dn if d not in SKIP_DIRS)
+        for f in sorted(fn):
+            if f.endswith(".md"):
+                out.append(os.path.join(dp, f))
+    return out
+
+
+def links_of(path):
+    text = open(path, encoding="utf-8").read()
+    text = FENCE.sub("", text)
+    text = INLINE.sub("", text)
+    res = []
+    for m in LINK.finditer(text):
+        t = m.group(1)
+        if re.match(r"^[a-z][a-z0-9+.-]*:", t, re.I) or t.startswith("#"):
+            continue
+        res.append(t.split("#")[0].split("?")[0])
+    return [r for r in res if r]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    ap.add_argument("--max-lines", type=int, default=300)
+    a = ap.parse_args()
+    root = os.path.abspath(a.root)
+    files = collect(root)
+    rel = lambda p: os.path.relpath(p, root)
+    problems = []
+
+    # 1 行数
+    for p in files:
+        n = len(open(p, encoding="utf-8").read().splitlines())
+        if n > a.max_lines:
+            problems.append(("行数", rel(p), f"{n} 行（上限 {a.max_lines}）"))
+
+    # 2 リンク切れ + グラフ
+    graph = {}
+    for p in files:
+        outs = set()
+        for t in links_of(p):
+            tp = os.path.normpath(os.path.join(os.path.dirname(p), t))
+            if not os.path.exists(tp):
+                problems.append(("リンク切れ", rel(p), t))
+                continue
+            if tp.endswith(".md"):
+                outs.add(tp)
+        graph[p] = outs
+
+    # 3 索引が全 md へ直接リンク
+    index = os.path.join(root, INDEX_REL)
+    if not os.path.exists(index):
+        problems.append(("索引", INDEX_REL, "索引が無い"))
+    else:
+        listed = graph.get(index, set())
+        for p in files:
+            if p != index and p not in listed:
+                problems.append(("索引に無い", rel(p), f"{INDEX_REL} からリンクされていない"))
+
+    # 4 到達
+    seen, stack = set(), [os.path.join(root, r) for r in ROOTS_REL if os.path.exists(os.path.join(root, r))]
+    while stack:
+        x = stack.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        stack.extend(graph.get(x, ()))
+    for p in files:
+        if p not in seen:
+            problems.append(("到達不能", rel(p), "README・INDEX からリンクをたどって着けない"))
+
+    # 5 分割ファイルの先頭
+    for p in files:
+        parts = rel(p).split(os.sep)
+        if "references" in parts[:-1] and parts[-1] != "INDEX.md":
+            head = "\n".join(open(p, encoding="utf-8").read().splitlines()[:15])
+            for k in ("このファイルを読むとき", "関連"):
+                if k not in head:
+                    problems.append(("先頭の案内", rel(p), f"先頭 15 行に「{k}」が無い"))
+
+    print(f"検査した md：{len(files)} 件（上限 {a.max_lines} 行）")
+    for kind, f, msg in problems:
+        print(f"  [{kind}] {f}：{msg}")
+    print(f"問題：{len(problems)} 件")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

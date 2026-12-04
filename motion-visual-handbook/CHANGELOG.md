@@ -1,5 +1,11 @@
 # 変更履歴
 
+## 2026.12.04（説明文の分割。動作は変えない）
+
+- SKILL.md（342 行）を、入口（必読の表つき、約 95 行）と `references/` に分割：`design-defaults.md`（§2・§2a・§2b）、`figures-and-motion.md`（§3〜§7）、`verify-publish.md`（§8〜§10）、`external-skills.md`（§11）、`slides-mode.md`（§12）。内容は削らず、節番号は各ファイルの見出しに残した。
+- 既存の references（draft・feedback・interview・profiles・style・visuals）の先頭に「このファイルを読むとき」と「関連」を付けた。
+- README に 1 画面の要約と新しい references を足した。他のスキルから参照していた節番号をリンクに直した。
+
 ## 2026.12.03（編集モード hbedit）
 
 - 公開した実績ページ（motion-visual-handbook 製）にだけ入っていた編集機能 hbedit を、スキルの部品にした。

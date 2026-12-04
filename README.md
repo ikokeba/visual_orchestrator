@@ -1,13 +1,72 @@
 # visual_orchestrator
 
-資料・スライド・図・3D・動くページを作るビジュアル系スキルの一式です。指揮役の `visual-orchestrator` が、配下のスキルを順に使います。
+資料・スライド・図・3D・動くページを作る**ビジュアル系スキルの一式**です。指揮役の `visual-orchestrator` が、配下のスキルを用途に合わせて順に使います。論文・概念の紹介（入口は NHK 風の絵、核の図は白地の技術文書型）と、実験結果の説明（要約版＋プロットを多数付けた全量版）の 2 つの作り方の方針も持っています。
 
-- 一覧と各スキルの役割：[SKILLS.md](SKILLS.md)
-- 変更の記録：[CHANGES.md](CHANGES.md)
-- 部品庫（ka が good を付けた部品）：[visual-orchestrator/parts/INDEX.md](visual-orchestrator/parts/INDEX.md)
-- 避ける例：[visual-orchestrator/parts/AVOID.md](visual-orchestrator/parts/AVOID.md)
+## どれから読むか
 
-各フォルダがスキル 1 つ（`SKILL.md` が入口）です。Claude の設定画面にアップロードするときは、フォルダごと zip にします。
+| あなたの目的 | 最初に開くファイル |
+|---|---|
+| 何を作るか決まっていない・全体を知りたい | [visual-orchestrator/SKILL.md](visual-orchestrator/SKILL.md)（必読の表つき） |
+| 全ファイルから探す | [visual-orchestrator/references/INDEX.md](visual-orchestrator/references/INDEX.md) |
+| 論文・概念の紹介を作る | [方針 A](visual-orchestrator/references/policy-paper-intro.md) |
+| 実験結果の説明・解説を作る | [方針 B](visual-orchestrator/references/policy-experiment-report.md)・[plot のチェックリスト](visual-orchestrator/references/experiment-plot-checklist.md) |
+| 出来上がりの例を見る | [samples/README.md](samples/README.md) |
+| 変えた点を知る | [CHANGES.md](CHANGES.md)・各スキルの CHANGELOG |
 
-## 更新の決まり
-スキルを直したら、このリポジトリを更新し、あわせて zip も作り直す。
+## スキル一覧（1 行ずつ）
+
+| スキル | 役割 |
+|---|---|
+| [visual-orchestrator](visual-orchestrator/README.md) | 指揮役。kit（スライド・図表・3D・トーン）、部品庫 parts、方針、レシピ |
+| [motion-visual-handbook](motion-visual-handbook/README.md) | 図解とモーション入りの社内向け HTML 資料と、編集できるスライド |
+| [slide-patterns](slide-patterns/README.md) | 根拠を主にしたスライドの配置の型と出典の帯 |
+| [visual-tones](visual-tones/README.md) | 見た目のトーン 4 種と表現の技 |
+| [yomiyasu](yomiyasu/README.md) | AI が書いた日本語の推敲（検査つき） |
+| [anatomy-bio](anatomy-bio/README.md) | 人体マネキンと血管網で生体センシングを見せる |
+| [bio-micro](bio-micro/README.md) | 組織と光（PPG・SpO2・rPPG） |
+| [brain-bio](brain-bio/README.md) | 141 部位の回せる 3D の脳 |
+| [nn-arch](nn-arch/README.md) | AI モデルの構造を層の直方体で描く |
+| [anatomy](anatomy/README.md) | 触れる・動くアイソメトリックの模型の図（同梱版） |
+| [diagram-design](diagram-design/README.md) | 構造図 30 種以上（同梱版） |
+| [design-to-motion](design-to-motion/README.md) | 静止デザインを MP4・GIF に（同梱版） |
+| [landing-page-design](landing-page-design/README.md) | LP の構成とコピー（同梱版） |
+| [motionsites-web-builder](motionsites-web-builder/README.md) | 映像つきの LP（同梱版） |
+
+一覧と同梱の版は [SKILLS.md](SKILLS.md)。
+
+## 使い方
+
+**スキルとして入れる**：各フォルダがスキル 1 つ（`SKILL.md` が入口）。Claude の設定画面にアップロードするときは、フォルダごと zip にする。`visual-orchestrator` は他のスキルが同じ場所に並んでいる前提で動く（`kit/` と `parts/` は visual-orchestrator の中）。Claude Code では、このフォルダ全体を `~/.claude/skills/` に置く。
+
+**kit を動かす**（Python 3・Node.js・Playwright・matplotlib・scipy が要る）：
+
+```bash
+# スライドの組み立て（サンプルの原稿。検査なし）
+python3 visual-orchestrator/kit/slides/make.py visual-orchestrator/kit/slides/examples/sample.slides.md --out /tmp/sample.html --no-check
+
+# 説明文（md）の検査：行数 300 以下・リンク切れ・索引・到達
+python3 tools/check_skill_docs.py
+
+# 資料（HTML）の組み立てと検査
+cd motion-visual-handbook && node scripts/make.mjs 作業フォルダ
+```
+
+## サンプルの置き場所
+
+[samples/](samples/README.md)：入口の絵（NHK 風）、核の図、plot の前後、実験結果の図、公開 URL（論文レポート・スライド・血圧推定 v5・運転中の意識障害）と、それぞれの作り方。全体で 3 MB 前後の軽量版。
+
+## 更新の運用
+
+- 正本はこのリポジトリ（main）。スキルを直したら、ここを更新する（zip は更新しない）。
+- 直したら `python3 tools/check_skill_docs.py` を 0 件にしてから push する。新しい md は [INDEX.md](visual-orchestrator/references/INDEX.md) に 1 行足す。
+- 変更の記録：ルートの [CHANGES.md](CHANGES.md)、各スキルの CHANGELOG・VERSION（日付の版：2026.12.04 など）。
+- `upstream/` 配下は取り込んだ本体で、直さない。
+
+## ライセンス・出典
+
+- 取り込んだ本体（`anatomy`・`diagram-design`・`design-to-motion`・`landing-page-design`・`motionsites-web-builder`・`yomiyasu` の `upstream/`）は、各 `upstream/LICENSE` に従う。motionsites-web-builder の examples と media は © MotionSites で再配布しない。
+- 人体の 3D モデル：BodyParts3D 4.0（DBCLS、CC BY 4.0）。成果物には出典の文を入れる（[anatomy-bio/LICENSES.md](anatomy-bio/LICENSES.md)）。
+- 脳の 3D モデル：HuBMAP・Allen（CC BY 4.0）（[brain-bio/LICENSES.md](brain-bio/LICENSES.md)）。
+- 3D 描画：three.js（MIT）。
+- SimReady のモデルは許可が個別（CC BY 4.0・Apache-2.0・BSD-3-Clause のものだけ使う）。リポジトリには入れず、使うときに取り込む。
+- 図表の作法：荒瀬康司「科学論文での図表作成のルール」人間ドック 38(5), 2024 から作った確かめる項目（[FIGURE_RULES.md](visual-orchestrator/kit/dataplots/FIGURE_RULES.md)）。

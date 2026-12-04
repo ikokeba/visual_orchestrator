@@ -1,6 +1,6 @@
 # kit/dataplots：実データの図（論文の図）
 
-`SKILL.md` §3.7「実データの図」の 6 種を、同じ色・同じ書体・出典の帯つきで描く。matplotlib と scipy を使う（無ければ `pip install matplotlib scipy`）。
+[entry-and-realdata.md §3.7](../../references/entry-and-realdata.md)「実データの図」の 6 種を、同じ色・同じ書体・出典の帯つきで描く。matplotlib と scipy を使う（無ければ `pip install matplotlib scipy`）。
 
 ```
  材料の生データ ─┐

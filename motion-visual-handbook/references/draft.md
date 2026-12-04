@@ -1,5 +1,9 @@
 # 下書き（本番の前に必ず提示する）
 
+**このファイルを読むとき**：本番の前に下書き（draft.md）を作って了承を取るとき。スライドの下書きの枠もここ。
+
+**関連**：[interview.md](interview.md)／[visuals.md](visuals.md)／[slides-mode.md](slides-mode.md)／[../feedback/INDEX.md](../feedback/INDEX.md)／[../SKILL.md](../SKILL.md)
+
 聞き取り（`references/interview.md`）が済んだら、本番の本文・図を作る前に、**Markdown の下書き**を作ってユーザーに見せる。図を指定する前に `feedback/INDEX.md` を読み、良い例に倣い、悪い例の教訓を避ける（`references/feedback.md`）。
 
 - ユーザーが了承するまで、本番の `source.md`・`figs.js`・外部の図（diagram-design・anatomy）は作らない。
@@ -12,7 +16,7 @@
 2. **見出しの全体**：## と ### をすべて。項目には概要表の欄の中身を箇条書きで（文章は完成させなくてよい。数値と事実は確定させる）。
 3. **図の指定**：図を入れる場所ごとに、下の「図の指定」の枠を置く。
 4. **材料と出典**：数値の出どころ（文書・コード・計測）。計測が要るなら、その方法と所要時間。
-5. **見積もり**：図の枚数（スキル別）と、全体の所要時間。anatomy を含むときは §11.2 の見積もり。
+5. **見積もり**：図の枚数（スキル別）と、全体の所要時間。anatomy を含むときは [external-skills.md §11.2](external-skills.md) の見積もり。
 
 ## 図の指定の書き方
 

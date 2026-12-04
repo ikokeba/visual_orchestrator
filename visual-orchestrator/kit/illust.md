@@ -13,7 +13,7 @@
  kit/slides（image・fig・link）／handbook（画像の図）に貼る。点は「結ぶ線」の端に使える
 ```
 
-**先に部品庫を見る**：挿絵を作る前に `../parts/INDEX.md`（ka が good を付けた部品。とくに「4. 3D・生体の図」）と `../parts/AVOID.md` を見て、似た部品があればそれをベースにする（SKILL.md §3.8）。
+**先に部品庫を見る**：挿絵を作る前に `../parts/INDEX.md`（ka が good を付けた部品。とくに「4. 3D・生体の図」）と `../parts/AVOID.md` を見て、似た部品があればそれをベースにする（[parts-library.md §3.8](../references/parts-library.md)）。
 
 ## 型の決まり
 
@@ -86,7 +86,7 @@ node kit/illust.mjs site/index.html --out illust/body --set '{"view":"front"}' -
 
 ## 入口の図（全体 → 部位 → 中身）
 
-`SKILL.md` §3.7 の入口の図を撮る手順。v5 の試作（座位・こめかみのセンサー・顔のカメラ・上腕のカフ）で確かめた形。
+[entry-and-realdata.md §3.7](../references/entry-and-realdata.md) の入口の図を撮る手順。v5 の試作（座位・こめかみのセンサー・顔のカメラ・上腕のカフ）で確かめた形。
 
 ```
  ① 全体  scene3d の定義（person＋机・いす・機器）──▶ illust.mjs view 3d（az・el で斜めから）

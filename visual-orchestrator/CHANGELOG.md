@@ -1,5 +1,13 @@
 # 変更履歴
 
+## 2026.12.04（ka「論文紹介と実験結果解説の方針を明記・skills ファイルの整理・README・サンプル」）
+
+- **方針を明記**：`references/policy-paper-intro.md`（方針 A：論文・概念の紹介。入口は NHK 風・ブルーム 0.25 前後、核の図は白地の技術文書型、plot は kit/dataplots 共通スタイル、グラフを立体にしない、3D のチープさ対策、自作部品は列挙して確認、スマホ用の縦構図）と `references/policy-experiment-report.md`＋`references/experiment-plot-checklist.md`（方針 B：実験結果解説の型。要約版＋全量版の 2 層、個別→分布→統計→条件別→良い例／悪い例→失敗例、plot の網羅チェックリスト 18 種、1 実験あたりの枚数の目安、主役と付録、型の割り当て）を新設。
+- **全 md を 300 行以下に**：SKILL.md（315 行＋追記）を分割。§2→`references/recipes.md`、§3・§3.5→`references/common-rules.md`、§3.6→`references/math-graphs.md`、§3.7→`references/entry-and-realdata.md`、§3.8→`references/parts-library.md`、§4→`references/capture-and-kit.md`、§5・§6→`references/dimensions-fallbacks.md`。内容は削らず、節番号は各ファイルの見出しに残した。SKILL.md は「必読」の表と「いつ何を読むか」の表を持つ入口（315 行 → 約 100 行）。
+- 各 references の先頭に「このファイルを読むとき」と「関連」を付け、全 md の索引 `references/INDEX.md` を新設。検査 `tools/check_skill_docs.py`（行数・リンク切れ・索引・到達・先頭の案内）を追加。
+- 他のスキルの md が参照していた節番号（§3.7・§3.8・handbook §2b・§11.2・§12・§9）を、分割後のファイルへのリンクに直した。
+- `README.md`（スキルの 1 画面の説明）を新設。リポジトリ直下 README と `samples/` を整備。
+
 ## 2026.12.03（追記 5：編集機能の一本化。VERSION は変えない）
 
 - スライドは `kit/slides/editor.js`、レポート・資料は motion-visual-handbook の hbedit に分けた。二重に見える簡易編集 `kit/dbsave/report_editor.js`・`.css`・`add_report_editor.py` を削除した（git の履歴に残る）。`kit/dbsave` は「保存の層」（dbsave.js・deck_share.js）として残す。make.py・build.py の呼び出しは dbsave.js・deck_share.js だけを読むので変わらない。

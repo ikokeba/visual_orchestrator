@@ -1,5 +1,9 @@
 # 図の種類の一覧（figkit・diagram-design・anatomy）
 
+**このファイルを読むとき**：下書きの図の指定で、figkit・diagram-design・anatomy のどの部品を使うか選ぶとき。
+
+**関連**：[figures-and-motion.md](figures-and-motion.md)（figkit の関数）／[external-skills.md](external-skills.md)／[draft.md](draft.md)／[../SKILL.md](../SKILL.md)
+
 下書き（`references/draft.md`）で図を指定するときは、この一覧から「スキル・種類」を選んで書く。
 
 ## 使い分けの原則
@@ -127,7 +131,7 @@ diagram-design の図は動かない（静止）のが既定。動きが意味�
 
 ## anatomy（触れる模型）
 
-anatomy は、概念を「本物の機械・道具・砂盤」に見立てた模型で見せる。大きさは3段階で、作る前に §11.2 の3パターンで枚数を聞く。
+anatomy は、概念を「本物の機械・道具・砂盤」に見立てた模型で見せる。大きさは3段階で、作る前に [external-skills.md §11.2](external-skills.md) の3パターンで枚数を聞く。
 
 | 大きさ | 中身 | 目安 |
 |---|---|---|

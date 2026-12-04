@@ -12,7 +12,7 @@
 
 ## 生成元
 
-生成元は見つからない。画像 `/mnt/project-files/design-direction/guide/img/MAP.jpg` だけがある。作り方の決まりは motion-visual-handbook §2b「前提の地図」（結論から逆にたどって前提を 4〜8 個並べ、段ごとに説明の要否を付ける）
+生成元は見つからない。画像 `/mnt/project-files/design-direction/guide/img/MAP.jpg` だけがある。作り方の決まりは motion-visual-handbook [design-defaults.md §2b](../../../motion-visual-handbook/references/design-defaults.md)「前提の地図」（結論から逆にたどって前提を 4〜8 個並べ、段ごとに説明の要否を付ける）
 
 ## このフォルダのファイル
 

@@ -1,0 +1,52 @@
+# 撮影と録画の手順・kit の部品・配布（§4）
+
+**このファイルを読むとき**：動画・GIF・静止画の撮影、書体の準備、kit の各部品（stage・props3d・simready・scene3d・illust・glyphs・biosig・textlint・dbsave・slides・fit）の役目を確かめるとき、スキルを直して配るとき。
+
+**関連**：[recipes.md](recipes.md)（R3 の録画）／[dimensions-fallbacks.md](dimensions-fallbacks.md)（寸法）／[../kit/slides/README.md](../kit/slides/README.md)／[../kit/scene3d/README.md](../kit/scene3d/README.md)／[../kit/simready/README.md](../kit/simready/README.md)／[../kit/dbsave/README.md](../kit/dbsave/README.md)
+
+## 4. 撮影と録画の手順（実績のある方法）
+
+### 書体を手元で効かせる（撮影前に一度だけ）
+この作業環境からは Google Fonts に届かないことがある。撮影の見た目を本番に近づけるため：
+```bash
+mkdir -p ~/.fonts ~/.config/fontconfig && cd $(mktemp -d) && npm pack geist@1.3.1 --silent && tar xzf geist-*.tgz
+cp package/dist/fonts/geist-sans/Geist-{Regular,Medium,SemiBold,Bold}.ttf package/dist/fonts/geist-mono/GeistMono-{Regular,Medium}.ttf ~/.fonts/
+cat > ~/.config/fontconfig/fonts.conf <<'EOF'
+<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig><alias><family>Noto Sans JP</family><prefer><family>Noto Sans CJK JP</family></prefer></alias></fontconfig>
+EOF
+fc-cache -f
+```
+報告には「Web フォントの実読み込みは未確認」と書く。
+
+### ページの採点用スクショ
+スクロールで現れる部品があるページは、全画面撮影だと空白になる。半画面ずつスクロールしてから全画面を撮る。PC 1440×900 とスマホ 390×844 の両方。見せ場の操作（ボタンを押した状態）も1枚撮る。
+
+### 動画の決定論的な録画
+- 録画専用ページ（capture.html）を作る：対象部分だけを固定サイズ（例 1440×900）で置き、CSS の transition と animation を全部止め、**すべての動きを JS の時刻関数 draw(t) で描く**。`window.__start()` と `window.__tick(dt)`（非同期可）と `window.__lt` を用意する。
+- 背景の video は再生させず、各コマで `currentTime` を目的の時刻に合わせ、`seeked` を待つ。区間を切り替える見せ場は、切り替え時刻の前後 0.2 秒だけ映像を暗くしてつなぐ。
+- 録画ループ：1コマごとに `dt = round((i+1)*1000/60) - round(i*1000/60)` ミリ秒進め、`__tick` → screenshot。開始前に 15 コマ空の状態を撮る。deviceScaleFactor は `min(1920/W, 1200/H)`。
+- 速度の目安：1920×1200 で 1 秒あたり約 3 コマ。20 秒超の動画は数分かかるので、バックグラウンドで走らせてユーザーに目安時間を伝える。
+- 先に要所の時刻だけ撮って1枚に並べ（コンタクトシート）、動きを確かめてから本番を録る。
+- 検証：開始フレームと1周後のフレーム、空の間と開始前のフレームの PSNR が inf であること。
+- `kit/stage/stage.css`・`stage.js`：操作できる 3D・可視化のページに共通の決まり（触る的は 32px 以上、文字は 11px 以上、説明を畳んで図と操作を 1 画面に収める、印刷では操作を隠す）。nn-arch・anatomy-bio・bio-micro・scene3d が読み込む。
+- `kit/props3d/props3d.js`：3D の図に置く部品集（抽象 12 種・具体 20 種・カメラと視野・寸法・3 面図と一覧表）。nn-arch・anatomy-bio は `scripts/props3d.js` に同じものを持つ（配布のときに配る）。直すのは kit の側。
+- `kit/simready/`：NVIDIA SimReady の 3D モデル（座席・机・モニター・作業台など）を、形だけの軽い GLB にして取り込む。**3D の配置を作るときは、小道具を置く前に必ず `plan` で候補を探し、使えるものは積極的に使う**（人に頼むのは、許可が別・不明のときと通信が届かないときだけ）。許可を確かめ、出典の文をページに出す。3D モデルはスキルの zip に入れず、その都度取り込む（`kit/simready/README.md`）。
+- `kit/scene3d/`：部品を自由に置く 3D の図のページ（R6d）。`build_page.py`・`export.mjs`・小道具の一覧（`--catalog`）・見本（`examples/cabin_dms.json`・`cabin_simready.json`・`bench_no_person.json`）。
+- `kit/illust.mjs`・`kit/illust.md`：挿絵の共通の型（背景なし・名札なし・点つき）。scene3d（人体・機器）・bio-micro（皮膚と光）のページから撮り、nn-arch は `export.mjs … illust`。スライドと資料で、文字の代わりに絵で語るときに使う。
+- `kit/glyphs.js`：概要を伝える代表的な構造の模式図（機械学習 14 種・脈波と心電図の各部）。内部構造は nn-arch、概要はこちら（`references/writing.md` §5）。スライドの図と handbook の figs.js の両方で使える。
+- `kit/biosig.js`：心電図・脈波・rPPG の模式の波形（SVG と点）。スライドの図 `ecg`・`ppg`・`rppg`・`pat`。
+- `kit/textlint.mjs`：文章の共通ルールの検査（略語の初出・強い言葉・説明の説明・スライドの結論の表題と文字量）。handbook の make.mjs とスライドの check.mjs が使う。
+- `kit/dbsave/`：公開ページの db に保存する「保存の層」（編集の本体ではない）。`dbsave.js`（db・文のハッシュ id・消毒）、`deck_share.js`（スライドの「公開に保存」）。build.py が入れる。レポート・資料の編集は motion-visual-handbook の hbedit。
+- `kit/slides/`：編集できる HTML スライド（R4b）。`deck.js`（描画・発表・保存）・`editor.js`（PowerPoint 型の編集）・`md2deck.py`（原稿→deck.json）・`build.py`・`check.mjs`（入りきらない文字・はみ出しの検査と撮影）。
+- `kit/fit.js`：操作できるページの図の高さを、画面に収まるように決める部品（§3「画面に収める」）。anatomy-bio・bio-micro・nn-arch のテンプレートに入っている。
+- anatomy-bio・bio-micro・nn-arch のページと §3.6 の作例は、同梱の `kit/record_page.js`（時刻を進める式を渡す）と `kit/still.js`（2 倍の解像度の静止画）で撮れる。three.js を手元から読ませるときは、環境変数 `THREE_DIR` に置き場所を渡す。
+
+### GIF の現実
+背景の映像が動き続ける 20 秒超のループは、色数とフレームレートを下げても 6〜9MB になる。先に伝え、サイトでは `<video muted loop playsinline>` の MP4 を勧める。GIF は 8fps・64色・bayer_scale 5 が見た目とサイズの釣り合いがよかった。
+
+### 配布と自己検査（スキルを直したとき）
+
+- **共通の部品は kit が唯一の元。** `fit.js`・`stage/`・`props3d/`・`svgzoom.js`・`record_page.js`・`still.js` は、各スキルの `scripts/` に写しがあるが、直すのは kit の側だけ。写しは `release.py` が配る。
+- `node scripts/selftest.mjs --root <スキルの並ぶフォルダ>`：配下のスキルの見本を全部組み立て、3 つの画面幅で検査する（エラー・横スクロール・操作と図の収まり・10px 未満の文字・小さい触る的。handbook は verify.js）。**問題 0 件を確かめてから配る。**
+- `python3 scripts/release.py --root <同じフォルダ> --version 2026.11.14 --note "変更の要約" --out dist`：kit を配り、`VERSION` と `CHANGELOG.md` を書き、スキルごとの zip とフルセットの zip を作る。

@@ -1,0 +1,22 @@
+# landing-page-design：コンバージョンを狙う LP の構成とコピー
+
+聞き取り→構成→ヒーローのコピー→ベネフィット→手順→FAQ→SEO と、書体・余白・角丸・動きの厳格な規則で LP を設計する。
+
+- **いつ使うか**：ランディングページの構成とコピーを作るとき。
+- **入口**：[SKILL.md](SKILL.md)（本体は upstream/ に同梱）
+
+## 主なファイル
+
+- `upstream/`：本体（ded7efc）
+
+## 使い方（最小）
+
+SKILL.md の聞き取りから始める。実装は motionsites-web-builder。
+
+## 関連スキル
+
+[motionsites-web-builder](../motionsites-web-builder/README.md)、[visual-orchestrator](../visual-orchestrator/README.md)（R1）
+
+## 出典・ライセンス
+
+本体の LICENSE は upstream/LICENSE。

@@ -1,5 +1,10 @@
 # nn-arch の 3D の拡張（2026-12-02、ka の決定「全部取り込む」）
 
+## 2026.12.04（説明文の整備。動作は変えない）
+
+- `README.md`（1 画面の説明）を新設。VERSION を 2026.12.04 に。SKILL.md・scripts は変えていない。
+
+
 元：synced の nn-arch（VERSION 2026.11.23-2）の写し。この版は 2026.12.02-1。SKILL.md は変えていない（追記の文は SKILL_ADDITIONS.md）。node_modules・大きな素材は入れていない。
 
 ## 変えたファイル

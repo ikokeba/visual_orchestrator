@@ -1,5 +1,9 @@
 # 文書の型（プロファイル）
 
+**このファイルを読むとき**：型（learning・explainer・research など 10）を選ぶとき、題と欄と枠を決めるとき、型を足すとき。
+
+**関連**：[interview.md](interview.md)／[style.md](style.md)／[design-defaults.md](design-defaults.md)／[figures-and-motion.md](figures-and-motion.md)／[../SKILL.md](../SKILL.md)
+
 型は `assets/profiles.json` に定義する。front matter の `profile:` で選ぶ（`--profile` で上書きできる）。見た目（配色・書体・カード・モーション）は全部の型で同じで、型が変えるのは次の点。
 
 - 項目の呼び名とタグ

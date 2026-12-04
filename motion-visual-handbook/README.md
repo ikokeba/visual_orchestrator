@@ -1,5 +1,7 @@
 # motion-visual-handbook
 
+> **1 画面で分かる要約**：材料（Markdown・Docs・メモ）から、図解とモーション入りの社内向け HTML 資料と、PowerPoint 型で編集できる HTML スライドを作るスキル。入口は [SKILL.md](SKILL.md)（必読の表つき）。型 10 種（学習・解説・調査・提案・Runbook・振り返り・ハンズオン・会議・進捗）。組み立ては `node scripts/make.mjs 作業フォルダ`（`--draft` で試し）。細部は `references/` に分けてあり、全ファイルの索引は [../visual-orchestrator/references/INDEX.md](../visual-orchestrator/references/INDEX.md)。
+
 文書・メモ・Markdown などの材料から、**図解とモーションをふんだんに使った社内向けのリッチな HTML 資料**を Claude に作らせるためのスキルです。
 
 - 上からなぞれば手順がわかる（「やること」「確認」「手計算」「コラム」の枠）
@@ -35,7 +37,12 @@ motion-visual-handbook/
 │   ├── profiles.md                  10 の型の書き方・題の付け方・型の足し方
 │   ├── interview.md                 起動時の聞き取り
 │   ├── feedback.md                  図ごとのフィードバックの受け取り方と保存の仕方
-│   └── style.md                     常体・敬体の約束
+│   ├── style.md                     常体・敬体の約束
+│   ├── design-defaults.md           既定のデザイン・トーン・前提の地図（§2・§2a・§2b）
+│   ├── figures-and-motion.md        枠・図の種類・figkit・モーション（§3〜§7）
+│   ├── verify-publish.md            検証・公開・編集モード（§8〜§10）
+│   ├── external-skills.md           外部スキルとの連携（§11）
+│   └── slides-mode.md               スライド形式（§12）
 ├── assets/
 │   ├── handbook.template.html       型で切り替わる汎用テンプレート
 │   └── profiles.json                型の定義
@@ -70,7 +77,7 @@ motion-visual-handbook/
 - 元に戻す・やり直し（Ctrl+Z／Ctrl+Y）、操作の一覧（?）
 - 保存：「HTML で保存」（直した見た目のまま開ける）と「変更の記録（JSON）」。JSON を Claude に渡すと、source.md・figs.js に反映できる
 - 公開ページへの保存（任意）：公開の `capabilities` に `{"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}` を付けると、Editor 以上の人に「公開に保存」が出て、開いた人全員に直した見た目で出る
-- 外すとき：`build.mjs --no-edit`。build.mjs を通らない 1 本の HTML には `scripts/add_hbedit.py`（SKILL.md §9）
+- 外すとき：`build.mjs --no-edit`。build.mjs を通らない 1 本の HTML には `scripts/add_hbedit.py`（[verify-publish.md](references/verify-publish.md) §9）
 
 ## ほかのスキルとの連携
 

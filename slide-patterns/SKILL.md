@@ -5,7 +5,7 @@ description: "kit/slides のスライドに、根拠を主にした配置の型�
 
 # slide-patterns：根拠を主にしたスライドの配置の型
 
-研究開発・日本企業向けのスライドで、**データと根拠が読み取りやすい配置**にするための型。motion-visual-handbook §12 と visual-orchestrator R4b の `kit/slides` の流れに 1 段足して使う。
+研究開発・日本企業向けのスライドで、**データと根拠が読み取りやすい配置**にするための型。motion-visual-handbook [slides-mode.md §12](../motion-visual-handbook/references/slides-mode.md) と visual-orchestrator R4b の `kit/slides` の流れに 1 段足して使う。
 
 ```
  slides.md ─ md2deck.py ─▶ deck.json ─ patterns.py ─▶ deck.json ─ build.py --figs figs_patterns.js ─▶ slides.html ─ check.mjs
@@ -37,7 +37,7 @@ description: "kit/slides のスライドに、根拠を主にした配置の型�
 8. 2 つの図を比べるときは、**目盛りをそろえた図**を使い、そろえたことを出典の帯に書く（`pair`）。
 9. 図の一部を拡大するときは、全体の図に枠を描き、どこを拡大したかを見せる（`zoom`）。
 10. **指標は論文で使う名前か物理量で書く**（MAE・ME・SD・相関係数 r・mmHg など）。「外れ」「読み」のような独自の言い方にしない。初めて出るところで開く（例：MAE（平均絶対誤差））。独自に定義した指標は、数式で定義するスライドを 1 枚入れる。
-11. **具体から入り、統計の前に個別の例を見せる**（visual-orchestrator §3.7）：対象が生体・ロボット・実空間・物体・物理現象なら、表紙の次に入口の図（`scene`）を 1〜3 枚置く。結果の統計（`table`・`figures`）の前に、1 例の生データや良い例・中央・悪い例（`case`）を置く。図は `kit/dataplots` で作れる。
+11. **具体から入り、統計の前に個別の例を見せる**（visual-orchestrator [entry-and-realdata.md §3.7](../visual-orchestrator/references/entry-and-realdata.md)）：対象が生体・ロボット・実空間・物体・物理現象なら、表紙の次に入口の図（`scene`）を 1〜3 枚置く。結果の統計（`table`・`figures`）の前に、1 例の生データや良い例・中央・悪い例（`case`）を置く。図は `kit/dataplots` で作れる。
 12. **図と表は論文の図表の作法に合わせる**（visual-orchestrator `kit/dataplots/FIGURE_RULES.md`）：図の題は図の画像の下に「図 N　体言止め」で入れ、出てくる順に番号を振る。読み取りでは「図 2」のように番号で指す（「上の図」と書かない）。スライドの上の行は結論の 1 文のまま（図の題とは別）。色は役目で固定（真値＝墨・推定＝橙）、白黒でも見分けられること。
 
 ## 2. 型の選び方

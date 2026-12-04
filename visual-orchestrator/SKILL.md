@@ -1,11 +1,27 @@
 ---
 name: "visual-orchestrator"
-description: "LP、静止・動くサムネイル、動画、解説資料とそのインタラクティブ版、技術図版・ストア画像・告知素材、生体センシングの人体図と組織の図、AI モデルの構造図、数式とグラフを使う解説を、配下のビジュアル系スキルを順に指揮して作るときに使う。日本語の文章は必ず yomiyasu で推敲する。"
+description: "LP、静止・動くサムネイル、動画、解説資料とそのインタラクティブ版、技術図版・ストア画像・告知素材、生体センシングの人体図と組織の図、AI モデルの構造図、数式とグラフを使う解説、論文・概念の紹介、実験結果の説明（プロットを多数付けた要約版と全量版）を、配下のビジュアル系スキルを順に指揮して作るときに使う。日本語の文章は必ず yomiyasu で推敲する。"
 ---
 
 # visual-orchestrator
 
-配下のビジュアル系スキル（§1 の表）を、用途に合わせて**どれを・どの順で・どこで止めて確認するか**を決めて動かす指揮役。自分では絵を描かず、各スキルの手順を呼び出してつなぐ。各スキルの見た目と決まりはそのまま尊重する。作った日本語の文章は、見せる前に必ず yomiyasu で推敲する（§3.5）。
+配下のビジュアル系スキル（§1 の表）を、用途に合わせて**どれを・どの順で・どこで止めて確認するか**を決めて動かす指揮役。自分では絵を描かず、各スキルの手順を呼び出してつなぐ。各スキルの見た目と決まりはそのまま尊重する。作った日本語の文章は、見せる前に必ず yomiyasu で推敲する（[common-rules.md](references/common-rules.md) §3.5）。
+
+## 必読（読みこぼし防止。作り始める前に、該当する行のファイルを開く）
+
+このファイルは入口で、細部は `references/` に分けてある（全ファイルの索引は [references/INDEX.md](references/INDEX.md)）。**「いつ何を読むか」の表のうち、いまの作業の行は必ず開いてから作る。** 節番号（§3.7 など）は分割後も同じ番号で各ファイルの見出しに残してある。
+
+| 手順 | 必読ファイル |
+|---|---|
+| どの成果物でも最初 | このファイルの「基本の考え方」「0. 最初にやること」、[references/common-rules.md](references/common-rules.md)（§3・§3.5）、[references/writing.md](references/writing.md)（文章）、[parts/INDEX.md](parts/INDEX.md)・[parts/AVOID.md](parts/AVOID.md)（部品庫） |
+| 論文・概念・手法の紹介 | [references/policy-paper-intro.md](references/policy-paper-intro.md)（方針 A：入口は NHK 風、核の図は白地の技術文書型） |
+| 実験結果の説明・解説 | [references/policy-experiment-report.md](references/policy-experiment-report.md)（方針 B）と [references/experiment-plot-checklist.md](references/experiment-plot-checklist.md) |
+| 資料・スライド・解説ページ（対象が物理的／結果を扱う） | [references/entry-and-realdata.md](references/entry-and-realdata.md)（§3.7）、[kit/illust.md](kit/illust.md)、[kit/dataplots/FIGURE_RULES.md](kit/dataplots/FIGURE_RULES.md) |
+| 用途の工程を決める | [references/recipes.md](references/recipes.md)（R1〜R10） |
+| 式・グラフがある | [references/math-graphs.md](references/math-graphs.md)（§3.6） |
+| 録画・書き出し・kit の部品・配布 | [references/capture-and-kit.md](references/capture-and-kit.md)（§4） |
+| 寸法の確認・スキルが無いとき | [references/dimensions-fallbacks.md](references/dimensions-fallbacks.md)（§5・§6） |
+| 最後（報告） | このファイルの「報告の形」 |
 
 ## 基本の考え方（すべての成果物に当てはめる）
 
@@ -28,16 +44,17 @@ description: "LP、静止・動くサムネイル、動画、解説資料とそ�
   - スライドは、上に結論の 1 文を置き、本文は絵（スキル群で作った挿絵・図・波形）で語る。
 - **ベース資料の図を尊重する**：材料（レポート・論文・仕様書・README）に図やグラフがあれば、その図を流用するか、同じデータで描き直して載せる。図には意味があり、出どころの分かる図が信ぴょう性を支える。スキルの部品で作る図は、概念や読み方の説明に回し、材料の図を置き換えない。材料の図を使わないときは、その理由を報告に書く。
 - **入口の絵は手描きの SVG にせず、3D のスキルで作る**（2026-12-02 ka の決定。人体＝anatomy-bio、脳＝brain-bio（人体に脳は無い）、機器・部屋・車の配置＝scene3d、AI モデル＝nn-arch、皮膚と光＝bio-micro、そのほかの現象・装置＝scene3d の小道具。見本・選び方は `kit/illust.md`）。**SimReady・カタログ・小道具に無い、または取り込めない部品は、自作で黙って埋めず、選択肢つきで利用者に確認する**（候補・推奨を示し、自作したら報告と出典の帯に書く）。
-- **具体から入る（入口の図）**：扱う対象が生体・ロボット・実空間・物体・物理現象なら、抽象の説明や統計より先に、**対象そのものの絵**を見せる。全体（人と場所）→ 部位（付ける場所・動く部品）→ 中身（信号や力が生まれる仕組み）の順に寄る。小中学生向けの解説の入口のように、文字は少なく、絵の上の名札は 3 つまで。読み手が専門家でも省かず、量だけを減らす（§3.7）。
-- **実データを見せる（個別 → 分布 → 統計）**：論文や教科書と同じく、統計の表やグラフの前に、**1 例の生のデータ・1 単位（1 拍・1 回の動作）の拡大・推定と真値の重ね・良い例と悪い例・全員分の分布**を見せる。材料にその図が無くても、材料の生データか、材料の仕組み（シミュレータ・学習済みモデル）で自分で作って載せる。例は誤差の順位で機械的に選び、選び方を出典の帯に書く（§3.7）。
+- **具体から入る（入口の図）**：扱う対象が生体・ロボット・実空間・物体・物理現象なら、抽象の説明や統計より先に、**対象そのものの絵**を見せる。全体（人と場所）→ 部位（付ける場所・動く部品）→ 中身（信号や力が生まれる仕組み）の順に寄る。小中学生向けの解説の入口のように、文字は少なく、絵の上の名札は 3 つまで。読み手が専門家でも省かず、量だけを減らす（[entry-and-realdata.md](references/entry-and-realdata.md) §3.7）。
+- **実データを見せる（個別 → 分布 → 統計）**：論文や教科書と同じく、統計の表やグラフの前に、**1 例の生のデータ・1 単位（1 拍・1 回の動作）の拡大・推定と真値の重ね・良い例と悪い例・全員分の分布**を見せる。材料にその図が無くても、材料の生データか、材料の仕組み（シミュレータ・学習済みモデル）で自分で作って載せる。例は誤差の順位で機械的に選び、選び方を出典の帯に書く（[entry-and-realdata.md](references/entry-and-realdata.md) §3.7）。
 - **誇張しない**：根拠のない強い言葉（大幅に、最高、革新的、圧倒的 など）を使わない。良さは数値と条件で書く。文章は yomiyasu で確かめる。動きや色などの見た目の演出は認めるが、意味を伝えるために使い、飾りのためには使わない。トーン（書体・色・罫）や、人形グラフ・路線図・拡大鏡などの表現の技も同じで、伝わり方が良くなるときに使う。
 
 ## 0. 最初にやること
 
-1. **用途を決める**（§2 の表から1つ。複合なら主となる1つ＋後工程）。依頼から明らかなら聞かない。迷うときだけ AskUserQuestion で選択肢を出し、推奨を先頭に「(推奨)」と付ける。
-1b. **事前ヒアリング（必須・毎回）**：作り始める前に、**読み手の専門度と踏み込みの深さ**を 1 問で聞く（初学者向け・やさしく／業務の担当者向け・要点と根拠 (推奨)／専門家向け・式と数値まで。`references/writing.md` §0）。ほかの質問と同じ呼び出しにまとめてよいが、省かない。答えは `audience:` として配下のスキルに渡す。答えから前提の地図（motion-visual-handbook §2b）を作り、前置きの量・図の中身・細かさを読み手の段に合わせる。
-2. **使えるスキルを確かめる**：Skill の一覧に §1 の表のスキルがあるか見る。無いものがあれば、その工程は代わりの方法（§6）で進め、報告に書く。
-2b. **部品庫（`parts/`）を先に引く**：ゼロから作る前に、必ず `parts/INDEX.md` と `parts/AVOID.md` を見る。似た部品があればそれをベースに組む（§3.8）。
+1. **用途を決める**（[recipes.md](references/recipes.md) の R1〜R10 から1つ。複合なら主となる1つ＋後工程）。依頼から明らかなら聞かない。迷うときだけ AskUserQuestion で選択肢を出し、推奨を先頭に「(推奨)」と付ける。
+1b. **事前ヒアリング（必須・毎回）**：作り始める前に、**読み手の専門度と踏み込みの深さ**を 1 問で聞く（初学者向け・やさしく／業務の担当者向け・要点と根拠 (推奨)／専門家向け・式と数値まで。`references/writing.md` §0）。ほかの質問と同じ呼び出しにまとめてよいが、省かない。答えは `audience:` として配下のスキルに渡す。答えから前提の地図（[motion-visual-handbook design-defaults.md §2b](../motion-visual-handbook/references/design-defaults.md)）を作り、前置きの量・図の中身・細かさを読み手の段に合わせる。
+2. **使えるスキルを確かめる**：Skill の一覧に §1 の表のスキルがあるか見る。無いものがあれば、その工程は代わりの方法（[dimensions-fallbacks.md](references/dimensions-fallbacks.md) §6）で進め、報告に書く。
+2b. **部品庫（`parts/`）を先に引く**：ゼロから作る前に、必ず `parts/INDEX.md` と `parts/AVOID.md` を見る。似た部品があればそれをベースに組む（[references/parts-library.md](references/parts-library.md)、§3.8）。
+2c. **方針を選ぶ**：論文・概念・手法の紹介なら [方針 A](references/policy-paper-intro.md)、自分たちの実験結果の説明・解説なら [方針 B](references/policy-experiment-report.md)（2 層＝要約版＋全量版、plot を多数付ける）。両方なら、紹介の部は A、結果の部は B。
 3. **素材を先に集める**：ユーザーの実物（リポジトリの画面・GIF・動画・仕様書・README・告知文）を最優先。材料に図・グラフがあれば全部を一覧にし、どれをどこに使うかを図の案に入れる（使わない図には理由を付ける）。リポジトリが関係するなら読みに行く。架空の利用者の声・ロゴ・数字は作らない。
 4. **工程表を TaskCreate で作る**（工程ごとに1タスク。文章がある成果物には「yomiyasu で推敲」の工程を入れ、最後は必ず検証）。
 5. **ユーザーへの返答は日本語**。質問は選択肢つき。結果はできるだけ図や表で見せる。
@@ -61,255 +78,23 @@ description: "LP、静止・動くサムネイル、動画、解説資料とそ�
 | dataviz | グラフの作法（組み込みのスキル。同梱しない）。形の選び方・色の検査・線の太さ・ホバー。色と題の位置は `kit/dataplots/FIGURE_RULES.md` を優先 | グラフの規則と色の検査 |
 | yomiyasu | AIが書いた日本語の推敲（主述・比喩・装飾・文長）。検査スクリプト付き | 推敲した文章と検査の記録 |
 
-**使い分けの原則**：構造（何がどうつながり、どの順か）は diagram-design、現象（どこで・どう見え・動くと何が起きるか）は anatomy、売る・惹きつけるページは landing-page-design → motionsites-web-builder、動かして見せるのは design-to-motion。生体センシングの全身（体・血管・センサーの位置・場所）は anatomy-bio、脳（部位・働き・病変の広がり）は brain-bio、組織と光（皮膚の層・血色素・光子）は bio-micro。AI モデルの層の構成は nn-arch。数値のグラフは dataviz の作法で、同梱の `kit/mathplot.js` を使って描く（§3.6）。1 例の生データ・個別の例・誤差の分布の図（論文の図）は `kit/dataplots` で描く（§3.7）。対象の入口の図は anatomy-bio・brain-bio・scene3d・bio-micro・anatomy の挿絵（`kit/illust.md`）。文章の読みやすさは yomiyasu。見た目の顔（トーン）と表現の技は visual-tones。
+**使い分けの原則**：構造（何がどうつながり、どの順か）は diagram-design、現象（どこで・どう見え・動くと何が起きるか）は anatomy、売る・惹きつけるページは landing-page-design → motionsites-web-builder、動かして見せるのは design-to-motion。生体センシングの全身（体・血管・センサーの位置・場所）は anatomy-bio、脳（部位・働き・病変の広がり）は brain-bio、組織と光（皮膚の層・血色素・光子）は bio-micro。AI モデルの層の構成は nn-arch。数値のグラフは dataviz の作法で、同梱の `kit/mathplot.js` を使って描く（[§3.6](references/math-graphs.md)）。1 例の生データ・個別の例・誤差の分布の図（論文の図）は `kit/dataplots` で描く（[§3.7](references/entry-and-realdata.md)）。対象の入口の図は anatomy-bio・brain-bio・scene3d・bio-micro・anatomy の挿絵（`kit/illust.md`）。文章の読みやすさは yomiyasu。見た目の顔（トーン）と表現の技は visual-tones。
 
-## 2. 用途ごとの工程（レシピ）
+## いつ何を読むか（全ファイルへの入口）
 
-各工程の終わりの【確認】では、作った物を見せてユーザーの了承を取ってから次へ進む。ユーザーが「任せる」と言ったら確認を省き、最後にまとめて報告する。文章を含む【確認】の前には、§3.5 の推敲を済ませておく。
-
-### R1. ランディングページ
-1. landing-page-design：聞き取り（主行動・ターゲット・不安・流入元・証拠・言語と調子・端末）→ 構成・ヒーローのコピー・ベネフィット・手順・FAQ・SEO・レイアウト案。→ コピー全体を yomiyasu で推敲（見出しの短さと語の強さは landing-page-design の規則を保つ）。【確認：コピーと構成】
-2. motionsites-web-builder：近い例を2〜3読み、実素材でビルド仕様書を書く（シグネチャーを1つ決める）。【確認：仕様の要点と図解の配置図】→ 実装 → 撮影・採点・修正を平均8以上か3回まで → Artifact で公開。宣伝ブロックは入れない。
-3. （任意）design-to-motion：ヒーローを告知動画に（R3）。
-- 端末の矛盾を必ず確かめる（例：流入はスマホ、製品は PC 専用）。CTA の扱いを選択肢で聞く。
-- 規則がぶつかったら：ユーザーの明示 > いま動いているスキル > 先に動いたスキル。例外にした点は仕様書と報告に書く。
-
-### R2. 静止サムネイル（OGP・YouTube・X・itch・ブログ）
-1. 用途と寸法を決める（§5）。主張は1つ、文字は7〜12字の太い見出し＋小さな補足まで。補足の文は yomiyasu で推敲する（見出しは短さを優先）。
-2. 見た目の担当を選ぶ：写真・映像が主役なら motionsites-web-builder の作法、仕組みを見せるなら diagram-design、モノを見せるなら anatomy。
-3. 寸法ちょうどの HTML を作り、Playwright で deviceScaleFactor 2 で撮影 → PNG（文字が多い）か JPG（写真が多い、品質85）。縮小版（実際の表示サイズ、例：OGP は 600×315）も撮って、小さくても読めるか確かめる。【確認：2〜3案の縮小版を並べて選んでもらう】
-4. 文字が安全域に収まっているか（端から 5% 以上内側、YouTube は右下の再生時間の欄を避ける）を確かめる。
-
-### R3. 動くサムネイル・動画
-1. 動かす元を用意する：既存のページ・R2 の静止版・実画面。
-2. design-to-motion：作業計画（空の状態・登場の順・各要素の物語・周期）を数行で示す。画面に出る文と告知文は yomiyasu で推敲する。【確認】
-3. 録画は §4 の決定論的な方法で。つなぎ目と空の間が始まりと一致することを PSNR で確かめる（inf が合格）。
-4. 書き出し：X 用 MP4（1920×1200 か 1920×1080、60fps、CRF 15）、サイト用 GIF（幅960）、800×500 GIF。縦長が要るなら 1080×1920 も。向きは最初に聞く（既定は横）。
-
-### R4. システム・モノの解説資料
-1. motion-visual-handbook の手順どおり：型（解説・調査・提案・Runbook など）→ 読み手と前提 → ページの幅（16:9 に広げるか、読み物の幅か）→ **図の案を一覧にして一度に確かめる**（全部の図を、示すこと・形・見取り図・動き・中身の範囲・置き方まで推奨で埋めた一覧にして見せ、直したい図と迷う図だけ深く聞く。可視化系のスキルに何を入れるかと、配置の数値を出すかは必ず聞く。図が決まるまで作らない）→ 下書き（図ごとに担当スキルと種類を明記）。→ 下書きの本文を yomiyasu で推敲。【確認：下書き】
-2. 構造図は diagram-design、体感させたい最重要の概念は anatomy（枚数は handbook の決まりどおり3パターンで質問）。人体・組織・AI モデルの図は anatomy-bio・bio-micro・nn-arch を、**依頼の対象だけを入れる成果物用のオプション**で作る（§3「見本を混ぜない」）。
-3. ページ冒頭に数値を並べない（handbook の front matter の meta は使わない）。
-3b. **入口の図と実データの図**（§3.7）を図の一覧に必ず入れる。入口の図は前提の節（読み手が専門家なら冒頭）、実データの図は結果の統計より前に置く。
-4. 本番の原稿（source.md・図の題と説明文・画像の枠の説明）を yomiyasu で推敲してから組み立てる。組み立て・検証・公開・図ごとのフィードバック保存は handbook に従う。
-
-### R4b. 発表用のスライド
-1. 「スライド」「発表」「プレゼン」と言われたら、motion-visual-handbook の手順で作る（別のスキルにしない。聞き取りの「形」でスライドか両方を選ぶ）。資料と同じ下書きと図から作れる。
-2. 部品は `kit/slides`（`README.md`）。組み立ては **`kit/slides/make.py` の 1 本**（md2deck → patterns → build → トーン → check。build が公開ページの db に保存する層 `kit/dbsave` を入れる）。データ・根拠を載せるスライドは slide-patterns の型（図＋読み取り（中身で 8 つの書き方を自動で使い分ける）・数値と条件・結果の表・同じ目盛りの 2 図・図の一部の拡大・分かっていること）で組み、出典の帯（出典 ／ n ／ 条件）を付ける。表紙の次に入口の図（型 `scene`）、結果の統計の前に個別の例（型 `case`、出典の帯に選び方）を置く（§3.7）。開くと発表、E で PowerPoint 型の編集（自由配置・吸着ガイド・取り消し・レイアウト・段階表示・ノート）、HTML・JSON に保存できる。公開したページでは「公開に保存」で、他の人にも見える形で db に保存できる。
-3. Claude の Slides の型（Artifact の型）を使うのは、ユーザーがそれを名指ししたとき、または PowerPoint のファイルで渡したいと言われたとき。このスキル群の図（3D・段階表示）を載せるなら `kit/slides` を使う。
-4. スライドの原稿も yomiyasu で推敲してから組み立てる。
-5. 処理の流れ・構造図・親子関係の図は、1 枚の SVG の図にまとめず、箱・線（矢印）・挿絵を別々の要素として置く。編集画面で 1 つずつ動かして直せるようにするため。処理の流れの各段には、文字の箱だけでなく挿絵（`kit/glyphs.js` の模式図、`kit/biosig.js` の波形、`kit/illust.md` の挿絵）を付ける。
-6. 材料の図（matplotlib などの PNG・SVG）は `image` で載せ、上に結論の 1 文、下に読み方（軸・色・線の意味）を 1〜2 行添える。
-7. 検査は `check.mjs` に加えて、図の中の文字どうしの重なりと、舞台の外へのはみ出し（SVG の text の外接矩形）を確かめ、撮影を目で見る。
-
-### R5. インタラクティブな解説ページ
-- 1つの概念を触って分からせたい → anatomy 単体で1ページ（操作できる模型＋読み値）。
-- 複数の概念をつなげて読ませたい → R4 の資料に anatomy の模型を iframe で埋め込む。
-- 数値を動かして比べたい → handbook の figkit の小図か、スライダー付きの単体ページ。値は必ずページ内で計算する。
-- 式とグラフで仕組みを見せる（物理・生理のモデルなど）→ 模式図＋回路図＋式＋スライダー＋グラフの 1 ページ。§3.6 に従う。作例は `examples/windkessel/`（ウィンドケッセルの 2・3・4 要素モデル）。
-- 見出し・説明・操作のヒント・読み値の説明文は yomiyasu で推敲する。
-
-### R6. 特許・技術発表の図版（提案）
-- diagram-design（ブロック図・フロー・状態遷移）＋ anatomy（装置の見取り図）。白黒でも読めるか、線の太さと文字の大きさを印刷寸法で確かめる。出力は SVG・PNG（300dpi 相当）・A4 PDF（anatomy の印刷機能）。社外秘の内容は Artifact に公開せずファイルで渡す。図の説明文は yomiyasu で推敲する（請求項の文言は変えない）。
-
-### R6b. 生体センシングの図・ページ・動画
-1. 大きさの段で担当を決める：全身・場所・センサーの配置は anatomy-bio、組織の中の光は bio-micro。資料やスライドの入口の図（§3.7）に使うときは、全体・部位・中身の 3 カットを挿絵（`kit/illust.md`）で撮る。両方なら anatomy-bio の拡大の窓から bio-micro へつなぐ（心拍数と SpO2 を引き継ぐ）。
-2. 値は各スキルの代表値で始め、評価結果やデータに合わせて設定ファイルで変える。誇張した大きさ・速さは説明文に書く。
-3. 出力：回せるページ（Artifact）、論文（IEEE 両段）・特許（JPO の図面、符号つき）の SVG・PDF・PNG、ページを1コマずつ撮った MP4。BodyParts3D の出典の文を必ず入れる。
-4. 見出し・説明・注記・ツアーの文は yomiyasu で推敲する。【確認：ページと静止画】
-
-### R6c. AI モデルの構造図
-1. nn-arch の定義（JSON）を書く。近い雛形（simple_cnn・resnet_block・unet・transformer・transformer_ed・diffusion_unet・dit・ppg_bp・rppg_stmap）から始め、層の形はユーザーの資料に合わせる。入力と出力の中身（画像・波形・2 次元配列・語の列）を `data` で添え、層が多いモデルはまとまりを畳んだ形から見せる。
-2. 出力：回せるページ（画面用・図版用・映像用。順伝播の光が層を順に進む）、論文（paper）・特許（patent、符号の説明つき）・図版（plate）の SVG・PDF・PNG、MP4。
-3. 引数の数はページ内で計算した値を出す。資料の値と違えば資料を優先し、差を報告に書く。
-4. 層の名前・説明・ツアーの文は yomiyasu で推敲する。【確認：ページと静止画】
-
-### R6d. 機器・カメラの配置の図（データ収集計画など）
-人体の血管やモデルが主役ではなく、**機器・カメラ・人の位置関係、距離、角度**を見せる図。`kit/scene3d` で作る（書き方は `kit/scene3d/README.md`）。
-1. 聞く：置く部品（小道具の一覧 `build_page.py --catalog` を見せて選ぶ）、人を置くか（置くなら姿勢。人は必ず anatomy-bio の人体で描く。scene3d でも `kind:"person"` で置ける）、**血管を見せるか**（既定は肌だけ。生体センシングを一緒に説明するときだけ見せる）、**色を付けて強調する物・点**（周りの物は灰色のまま。強調は `emph`）、**SimReady で置き換える物**（置く前に必ず `python3 kit/simready/simready.py plan 配置.json` で、置く物ごとの候補を探して一覧で見せる。許可が CC BY 4.0・Apache-2.0・BSD-3-Clause なら私が自動で落として使う（索引の 4,003 件のうち 4,002 件）。候補が無い物だけ組み込みの小道具。`kit/simready/README.md` の「聞き取りで確かめること」）、カメラの台数と狙う対象、**距離や角度の数値を出すか**（出さない＝位置関係だけ／図に寸法を書く／さらに 3 面図と一覧表。`measure` の none・dims・full）。数値を出すときだけ、書く寸法（距離・上下の角度・正面からの角度・高さ）、位置の数値の出どころ（設計値・実測・仮の値）、原点と軸の向きを聞く。
-2. 定義（JSON）を書き、`python3 kit/scene3d/build_page.py --def 配置.json --out site` でページを作る。人がいれば、体のデータ `site/data/body.glb.txt` も出るので、公開のときに一緒に載せる。3D の図は立体・上面・側面・正面に切り替えられる。`measure` が dims なら図に寸法と右の欄の値、full ならさらに下に 3 面図と一覧表が付く。**数値の表示は既定で出ない。頼まれたときだけ付ける。**
-3. 資料に静止画で貼るなら `node kit/scene3d/export.mjs site/test.html out`（3 面図の SVG・PNG と各視点の PNG）。
-4. 脈の到着の動きまで見せるなら anatomy-bio の pulse を使い、カメラや小道具は `--scene` で足す（同じ書き方。数値は `--measure dims|full`、配置だけのページは `--mode layout`、血管は `--vessels on|off`、組み込みのカメラは `cams:["dms"]` で選ぶ）。モデルの前後の機器は、nn-arch の定義の `props` に書く。
-5. 資料にするなら motion-visual-handbook の `collection`（データ収集計画）の型を使う。【確認：配置の図と一覧表の数値】
-- 仮の値は、図と本文に「仮の値」と書く。数値を作らない。置くのは依頼の配置に要る部品だけ。
-- **外から取り込んだ素材の許可**：人体の模型（BodyParts3D、CC BY 4.0）と SimReady のモデルは、出典の文がページの下に自動で出る。消さない。静止画を資料に貼るときは `export.mjs` の `-credits.txt` の文を載せる。許可が CC BY 4.0・Apache-2.0・BSD-3-Clause 以外の素材は、公開するページ・資料・zip に入れない（手元で見るだけ）。社外に出す資料では、知財の担当への確認を勧める。
-
-### R7. アプリ・ゲームのストア画像（提案）
-- 実画面のスクショ ＋ 上部に1行の見出し。寸法はストアの規定（§5）。5枚組なら1枚ごとに主張を1つ、並べて物語になる順に。
-
-### R8. 開発記録・リリース告知（提案）
-- devlog 用の見出し画像（R2）＋ 変更点の図（diagram-design の timeline や architecture-delta）＋ 短い動画（R3）＋ X 投稿文（日本語と英語を別に、文字数を数えて上限内）。日本語の投稿文と devlog の本文は yomiyasu で推敲してから文字数を数える。
-
-### R9. README のヒーロー GIF（提案）
-- 実画面を R3 の方法で短く（6〜10秒）録る。幅800、8〜12fps、5MB 以内を目安。重ければ MP4 を併記。
-
-### R10. チュートリアル・操作ガイド（提案）
-- motion-visual-handbook の tutorial／runbook 型 ＋ 操作の要所だけ design-to-motion で短いアニメ。手順の文は yomiyasu で推敲する。
-
-## 3. 共通の決まり
-
-- **順番を明示して1つずつ動かす**。複数のスキルを同時に効かせない。
-- **副題を付けない**：資料・スライド・ページの題に、どんな場合も副題（題の下の小さな一行。handbook の `arch`・`archAccent`、スライド表紙の `sub:`）を付けない。言いたいことは、資料ならリード（`lead`）、スライドなら各スライドの上の行（結論の 1 文）に書く。日付・会の名前は題の上の小さな行（`label`・`kicker`）に書く。配下のスキルや references に副題の記述があっても、この決まりを優先する。
-- **書体**：landing-page-design の規則（Geist 等）を使う場合、日本語は Noto Sans JP で補う（1つのスタックとして扱う）。製品にそろえたいときはユーザーに選択肢で聞く。
-- **Artifact で公開するページ**：`<!doctype>` `<html>` `<head>` `<body>` を書かず、先頭に `<title>` と `<style>`。タイトルは2〜4語の名前（説明を付けない）。ダーク専用なら `:root{color-scheme:dark}` と背景色を明示。動画・画像は `files` で同梱し、相対パスで参照（外部ホストは不可）。スクロールで現れる部品は、最初の画面より下にあるものだけ隠す。公開前に artifact-design スキルを読む。
-- **見本を混ぜない**：配下のスキルが持つ見本（nn-arch の雛形、anatomy-bio の 9 つの場所、bio-micro の 3 つの題材、各スキルの作例）を成果物に入れない。何を入れるかは作る前に利用者に聞き、成果物用のオプションで作る（nn-arch `build_page.py --def`、anatomy-bio `build_page.py --places`、bio-micro `build_page.py --modes`）。`--samples` は試すときと見本帳のためだけに使う。公開・埋め込みの前に、ページの選択肢を開いて依頼に無いものが無いかを確かめる。
-- **画面に収める**：操作できるページは、16:9 の画面で見出し・操作・図・右の欄が 1 画面に収まるようにする（`kit/fit.js`。iframe の中では親の画面の高さで決める）。資料（handbook）は既定で 16:9 に広げ、本文の右に図を置く。
-- **図は聞いてから作る**：資料やページの図は、作る前に、全部の図の案（何を示すか・形・見取り図・動き・中身の範囲・置き方）を推奨で埋めた一覧にして利用者に見せ、直したい図と迷う図だけ深く聞く。往復は少なくし、毎回同じ答え（文体・幅・図の側）は覚えた既定を使う。見る人が誰かは毎回聞く。
-- **配置の数値は頼まれたときだけ**：距離・角度・高さ・3 面図・一覧表は、既定では出さない。要るかどうかを聞き取りで確かめ、要るときだけ付ける。
-- **編集機能は 2 つの道に分ける（二重に付けない）**：スライドは `kit/slides/editor.js`（PowerPoint 型、E キー、自由配置・吸着・回転・元に戻す・やり直し・ノート、保存。公開ページでは「公開に保存」を足してある）。レポート・資料（長い 1 本の HTML）は motion-visual-handbook の **hbedit**（`build.mjs` が埋め込む編集モード。公開に保存は任意）。どちらも作る人が何もしなくてよい（make.py／build.mjs が入れる）。`kit/dbsave` は編集機能ではなく、公開ページの db に保存する「保存の層」（editor.js が使う）。簡易編集の report_editor は廃止した。公開のとき、スライドは capabilities に `{"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}` と `"downloads":true` を渡す（hbedit 側は motion-visual-handbook の手順）。ページ全体を再公開する方式にはしない（動く図・数式を壊すため）。
-- **資料の手本**：運転中の意識障害解説（https://claude.ai/artifact/8EhmmCLLaGz3j9QjMQfBBP、回せる 3D・動くグラフ・hbedit）。部品は `parts/` の reference。
-- **宣伝・クレジットは入れない**（MotionSites のアップグレード案内を含む）。
-- **ファイルで渡すもの**（MP4・GIF・PNG・PDF）は SendUserFile で送る。
-
-## 3.5 文章の推敲（yomiyasu、必須）
-
-このスキルで作る成果物の日本語の文章は、ユーザーに見せる前と、ページや資料に組み込む前に、必ず yomiyasu を通す。
-
-- **対象**：LP のコピー、資料の本文（source.md など）、図と画像の枠の題と説明文、操作のヒント、読み値の説明、動画や画像に入る文、告知文と devlog。
-- **対象外**：コード・設定・ファイル名・UI の短いラベル（ボタン名など1〜3語）・数値と単位・引用・固有名詞・ユーザーが書いた原文（ユーザーが推敲を頼んだときを除く）。
-- **手順**：
-  1. 文章を1つのファイル（例 `copy.md`・`source.md`）にまとめる。図の説明文などがコードの中にあるときは、抜き出して1つの `.md` にまとめ、推敲後に戻す。
-  2. Skill ツールで `yomiyasu` を呼び（名前を出して呼ぶ）、本体の手順どおりに推敲する。原文があれば推敲として、聞き取りの答えや資料から書いた文章は資料を `--material` に渡す。
-  3. 本体の検査を回す：`yomiyasu_check.py run --final <最終稿> --source <原文>`（または `--material`）。warn 以上が残ったら直すか、残す理由を報告に書く。
-  4. 推敲した文章を成果物に戻し、意味・数値・条件・固有名詞が変わっていないかを読み比べる。
-- **他のスキルの決まりとの関係**：見出しの字数・語の強さ・CTA の言い回し（landing-page-design）、常体・敬体と型の約束（motion-visual-handbook）は、それぞれのスキルの決まりを優先し、yomiyasu はそれ以外の読みやすさを整える。食い違ったら、例外にした点を報告に書く。
-- yomiyasu が無いときは §6 に従う。
-
-## 3.6 数式とグラフ
-
-式やグラフを含むページは、題材によらず次の決まりで作る。部品は同梱の `kit/` にある。
-
-- **数式**：KaTeX 0.16.9 を cdnjs から読み、`output:"mathml"` で描く（CSS と Web フォントが要らない）。読めなかったときは TeX の原文を等幅で見せる。`kit/mathplot.js` の `renderMath(root)` が `.tex[data-tex]` を描く（`data-display` で別行立て）。
-- **図表の作法**：どの図表も、論文の図表の決まり `kit/dataplots/FIGURE_RULES.md`（荒瀬「科学論文での図表作成のルール」2024 から作った確かめる項目）に合わせる。要点：図の題は**図の下**に「図 N　体言止め」（ピリオドなし。表の題は表の上）、色は役目で固定（真値・主＝墨、推定＝橙、2 番目の系列・補助＝青、当てはめ＝緑、基準線＝灰の点線。資料は黒一色が原則だが、ka の決定で色を残し、白黒で刷っても見分けられることを確かめる。色の文字なし）、軸のラベルと単位、凡例はグラフの上、折れ線は 4 本まで・縦の範囲の約 2/3、棒は 0 から、複数の枠は A・B・C、表は横の罫 3 本。スライドの上の行（結論の 1 文）は図の題とは別に残す。
-- **グラフ**：dataviz の作法に従う（色は上の作法を優先）。`kit/mathplot.js` の `lineChart(host, opt)` を使う。
-  - 縦軸は 1 本だけ。単位の違う量は別のグラフに分け、`group` を同じにして十字線を共有する。
-  - 色は系列の役目で決める（真値・主＝墨、推定＝橙、補助＝青、基準＝灰の点線。順位では変えない）。色の組は dataviz の `validate_palette.js` で、ページの背景色に対して検査してから使う。kit の色は明・暗の両方で検査済み。
-  - 系列が 2 つ以上なら凡例を出し、線の端にも名前を書く。色だけに頼らないよう「表で見る」の表を必ず付ける。
-  - 線は 2px、十字線とツールチップを付ける。値は必ずページ内で計算する（数値積分なら刻みと周期数を説明文に書く）。
-- **静止画に書き出す**：`kit/export_svg.js <URL> <出力名>` で、`svg[data-export]` を SVG・PDF・PNG に書き出す。CSS 変数を実際の色に直し、十字線などの操作用の部品は外す。cairosvg は書体の先頭の 1 つしか見ないため、書体は "Noto Sans CJK JP" にする。
-- 式の前後の説明と、グラフの題・軸の名前は yomiyasu の対象（§3.5）。式そのものと単位は対象外。
-
-## 3.7 入口の図と実データの図
-
-基本の考え方の「具体から入る」「実データを見せる」を、どの成果物（資料・スライド・解説ページ）でも同じ手順で守る。下書きの図の一覧（handbook `references/interview.md` 3-1）に、次の 2 種の行を必ず入れる。
-
-**入口の図**（対象が生体・ロボット・実空間・物体・物理現象のとき）
-
-| カット | 見せること | 生体 | ロボット・機械 | 実空間 | 物体・物理現象 |
-|---|---|---|---|---|---|
-| ① 全体 | 誰が・どこで・どんな姿勢で・何を付けて | anatomy-bio の人体を scene3d に置く | scene3d（置き方） | scene3d・anatomy-bio の場所 | anatomy（アイソメの模型） |
-| ② 部位 | 付ける場所・測る部位・動く部品 | anatomy-bio（血管つき、側面の拡大） | anatomy（関節・部品） | scene3d（カメラの視野） | anatomy（拡大） |
-| ③ 中身 | 信号や力が生まれる仕組み | bio-micro（皮膚と光） | anatomy（力・動きの読み値） | — | R5 の式とグラフ |
-
-- 量は読み手で変える：初学者 3 カット、業務の担当者 ①＋②、専門家 ① と ② を 1 枚に。どの読み手でも 0 にしない。
-- 置き場所：資料は前提の節の最初（専門家向けは冒頭）、スライドは表紙の次（型 `scene`）。各部の頭に ① の小さい版を再掲して「いまどこの話か」を示してよい。
-- 入口の絵は手描きの SVG にせず 3D のスキルで作る（2026-12-02 ka の決定。選び方と 13 枚の見本は `kit/illust.md`）。計画と組み立ての途中で、SimReady・カタログ・小道具に無い／取り込めない物が見つかったら、自作で黙って埋めず、選択肢（SimReady の別の物・小道具で代用・自作で設計・絵から外す）と推奨を示して利用者に確認する。
-- 撮り方は `kit/illust.md`「入口の図」。絵の上に名札を 3 つまで置く（書き方 A。読み取りを毎枚同じ帯に並べず、中身で 8 つの書き方を使い分ける。番号の丸は結論を支える key の枚だけ。slide-patterns 決まり 3）。人体と取り込んだモデルの出典の文を帯に出す。脳を扱う専用のスキルが加わったら、生体の列に同じ扱いで入れる。
-
-**実データの図**（測定・推定・シミュレーションの結果を扱うとき）
-
-| 図 | 生体信号の推定の例 | 選び方・書くこと | `kit/dataplots` |
-|---|---|---|---|
-| ① 1 例の生データ | 1 人の数秒の脈波（入力そのもの） | MAE が中央値に最も近い人。拍の印 | `fig_raw`・`beat_feet` |
-| ② 1 例の時系列 | 課題中の血圧（拍ごと）とカフ測定値 | ① と同じ人。課題の区間を帯で | `fig_course` |
-| ③ 1 単位の拡大 | 1 拍の取り出しと当てはめ | 当てはめの式・RMSE・R² | `fig_beat_fit` |
-| ④ 推定と真値の重ね | 推定した圧脈波と真値 | 被験者 ID・部位・区間 | `fig_overlay` |
-| ⑤ 良い例・中央・悪い例 | 真値と推定の時系列 | 誤差の 5・50・95 パーセンタイル（`pick_cases`） | `fig_cases` |
-| ⑥ 分布 | 誤差のヒストグラムと Bland–Altman | n・ME・SD・±1.96 SD の外の数 | `fig_error_dist` |
-
-- ほかの分野は読み替える：ロボットは関節角の時系列・1 回の軌跡・目標と実際・到達誤差の分布、物理現象は実測の時系列・1 周期・実測とモデル・残差の分布、画像の AI は入力の実例・注目した領域・成功例と失敗例・条件ごとの精度。
-- **データの出どころ**は上から順に探す：(1) 材料の生データ（リポジトリの csv・npz・ログ）→ (2) 材料の仕組み（シミュレータ・学習済みモデル）を回して作る（設定・乱数の種を出典の帯に）→ (3) どちらも無ければ合成データで形だけを見せ、図と帯に「合成」と書く（`synthetic=True`）。合成の図で数値の主張をしない。公開データセットは利用者が頼んだときだけ使う（利用条件を確かめる）。
-- 材料に同じ種類の図があれば、§「ベース資料の図を尊重する」どおりその図を使い、足りない種類だけを作る。
-- 置き場所：結果の統計（表・棒・相関）より前。スライドは型 `case`（個別の例）と `evidence`。資料は結果の章の頭。
-- 値は必ず計算して描く。例の ID・条件・n・選び方を、図の題（図の下）・枠の名前（A・B・C）か出典の帯に残す。
-- `dataplots.save()` は毎回 `check(fig)` で `kit/dataplots/FIGURE_RULES.md` の自動の項目（題の位置と形・単位・色の数・白黒での見分け・線の本数・2/3・凡例の位置・文字の傾き）を確かめ、「注意」を出す。0 にしてから使う。
-
-## 3.8 部品庫（parts/）を先に引く
-
-**部品庫（`parts/`）を先に引く。3D・生体の図は parts の good 部品をベースに組む。ゼロから作る前に必ず確認する。**
-
-- `parts/` には、ka が既存のアーティファクトに good の印を付けた部品だけがある（2026-12-03、38 件）。Claude が自分で選んだ物は入れていない。
-- `parts/INDEX.md`：部品名・種類・印の場所（URL）・生成元・作り直すコマンド・変えられる所の表。各部品のフォルダに定義ファイル（JSON・md・py・js）と README.md がある。
-- 使い方：依頼に似た部品を表で探す → README の「生成元」と「作り直す手順」で組み直す → 「変えてよい所」だけを変え、「印が付いた所」は崩さない。
-- 3D・生体の図（脳・人体・組織と光・AI モデル・車室・入口の挿絵）は、INDEX の「4. 3D・生体の図」の部品から始める。
-- 3D の場面と式のつながりを 1 枚で見せるときは `parts/k8-kalman-entry`（README の「汎用の型」）、語の列の注意を見せる入口は `parts/k7-attention-entry`（弧は nn-arch の `kind:"attention_arcs"`）から始める。
-- 作る前に `parts/AVOID.md`（ka の bad と直してほしいというコメント、原文のまま）を読み、同じことをしない。
-- 重い画像・glb・base64 は parts に入れていない。生成元のスキルのアセットを使う。
-- 新しく good の印が付いたら、同じ形で部品を足す。印の無い物は足さない。
-
-## 4. 撮影と録画の手順（実績のある方法）
-
-### 書体を手元で効かせる（撮影前に一度だけ）
-この作業環境からは Google Fonts に届かないことがある。撮影の見た目を本番に近づけるため：
-```bash
-mkdir -p ~/.fonts ~/.config/fontconfig && cd $(mktemp -d) && npm pack geist@1.3.1 --silent && tar xzf geist-*.tgz
-cp package/dist/fonts/geist-sans/Geist-{Regular,Medium,SemiBold,Bold}.ttf package/dist/fonts/geist-mono/GeistMono-{Regular,Medium}.ttf ~/.fonts/
-cat > ~/.config/fontconfig/fonts.conf <<'EOF'
-<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd">
-<fontconfig><alias><family>Noto Sans JP</family><prefer><family>Noto Sans CJK JP</family></prefer></alias></fontconfig>
-EOF
-fc-cache -f
-```
-報告には「Web フォントの実読み込みは未確認」と書く。
-
-### ページの採点用スクショ
-スクロールで現れる部品があるページは、全画面撮影だと空白になる。半画面ずつスクロールしてから全画面を撮る。PC 1440×900 とスマホ 390×844 の両方。見せ場の操作（ボタンを押した状態）も1枚撮る。
-
-### 動画の決定論的な録画
-- 録画専用ページ（capture.html）を作る：対象部分だけを固定サイズ（例 1440×900）で置き、CSS の transition と animation を全部止め、**すべての動きを JS の時刻関数 draw(t) で描く**。`window.__start()` と `window.__tick(dt)`（非同期可）と `window.__lt` を用意する。
-- 背景の video は再生させず、各コマで `currentTime` を目的の時刻に合わせ、`seeked` を待つ。区間を切り替える見せ場は、切り替え時刻の前後 0.2 秒だけ映像を暗くしてつなぐ。
-- 録画ループ：1コマごとに `dt = round((i+1)*1000/60) - round(i*1000/60)` ミリ秒進め、`__tick` → screenshot。開始前に 15 コマ空の状態を撮る。deviceScaleFactor は `min(1920/W, 1200/H)`。
-- 速度の目安：1920×1200 で 1 秒あたり約 3 コマ。20 秒超の動画は数分かかるので、バックグラウンドで走らせてユーザーに目安時間を伝える。
-- 先に要所の時刻だけ撮って1枚に並べ（コンタクトシート）、動きを確かめてから本番を録る。
-- 検証：開始フレームと1周後のフレーム、空の間と開始前のフレームの PSNR が inf であること。
-- `kit/stage/stage.css`・`stage.js`：操作できる 3D・可視化のページに共通の決まり（触る的は 32px 以上、文字は 11px 以上、説明を畳んで図と操作を 1 画面に収める、印刷では操作を隠す）。nn-arch・anatomy-bio・bio-micro・scene3d が読み込む。
-- `kit/props3d/props3d.js`：3D の図に置く部品集（抽象 12 種・具体 20 種・カメラと視野・寸法・3 面図と一覧表）。nn-arch・anatomy-bio は `scripts/props3d.js` に同じものを持つ（配布のときに配る）。直すのは kit の側。
-- `kit/simready/`：NVIDIA SimReady の 3D モデル（座席・机・モニター・作業台など）を、形だけの軽い GLB にして取り込む。**3D の配置を作るときは、小道具を置く前に必ず `plan` で候補を探し、使えるものは積極的に使う**（人に頼むのは、許可が別・不明のときと通信が届かないときだけ）。許可を確かめ、出典の文をページに出す。3D モデルはスキルの zip に入れず、その都度取り込む（`kit/simready/README.md`）。
-- `kit/scene3d/`：部品を自由に置く 3D の図のページ（R6d）。`build_page.py`・`export.mjs`・小道具の一覧（`--catalog`）・見本（`examples/cabin_dms.json`・`cabin_simready.json`・`bench_no_person.json`）。
-- `kit/illust.mjs`・`kit/illust.md`：挿絵の共通の型（背景なし・名札なし・点つき）。scene3d（人体・機器）・bio-micro（皮膚と光）のページから撮り、nn-arch は `export.mjs … illust`。スライドと資料で、文字の代わりに絵で語るときに使う。
-- `kit/glyphs.js`：概要を伝える代表的な構造の模式図（機械学習 14 種・脈波と心電図の各部）。内部構造は nn-arch、概要はこちら（`references/writing.md` §5）。スライドの図と handbook の figs.js の両方で使える。
-- `kit/biosig.js`：心電図・脈波・rPPG の模式の波形（SVG と点）。スライドの図 `ecg`・`ppg`・`rppg`・`pat`。
-- `kit/textlint.mjs`：文章の共通ルールの検査（略語の初出・強い言葉・説明の説明・スライドの結論の表題と文字量）。handbook の make.mjs とスライドの check.mjs が使う。
-- `kit/dbsave/`：公開ページの db に保存する「保存の層」（編集の本体ではない）。`dbsave.js`（db・文のハッシュ id・消毒）、`deck_share.js`（スライドの「公開に保存」）。build.py が入れる。レポート・資料の編集は motion-visual-handbook の hbedit。
-- `kit/slides/`：編集できる HTML スライド（R4b）。`deck.js`（描画・発表・保存）・`editor.js`（PowerPoint 型の編集）・`md2deck.py`（原稿→deck.json）・`build.py`・`check.mjs`（入りきらない文字・はみ出しの検査と撮影）。
-- `kit/fit.js`：操作できるページの図の高さを、画面に収まるように決める部品（§3「画面に収める」）。anatomy-bio・bio-micro・nn-arch のテンプレートに入っている。
-- anatomy-bio・bio-micro・nn-arch のページと §3.6 の作例は、同梱の `kit/record_page.js`（時刻を進める式を渡す）と `kit/still.js`（2 倍の解像度の静止画）で撮れる。three.js を手元から読ませるときは、環境変数 `THREE_DIR` に置き場所を渡す。
-
-### GIF の現実
-背景の映像が動き続ける 20 秒超のループは、色数とフレームレートを下げても 6〜9MB になる。先に伝え、サイトでは `<video muted loop playsinline>` の MP4 を勧める。GIF は 8fps・64色・bayer_scale 5 が見た目とサイズの釣り合いがよかった。
-
-### 配布と自己検査（スキルを直したとき）
-
-- **共通の部品は kit が唯一の元。** `fit.js`・`stage/`・`props3d/`・`svgzoom.js`・`record_page.js`・`still.js` は、各スキルの `scripts/` に写しがあるが、直すのは kit の側だけ。写しは `release.py` が配る。
-- `node scripts/selftest.mjs --root <スキルの並ぶフォルダ>`：配下のスキルの見本を全部組み立て、3 つの画面幅で検査する（エラー・横スクロール・操作と図の収まり・10px 未満の文字・小さい触る的。handbook は verify.js）。**問題 0 件を確かめてから配る。**
-- `python3 scripts/release.py --root <同じフォルダ> --version 2026.11.14 --note "変更の要約" --out dist`：kit を配り、`VERSION` と `CHANGELOG.md` を書き、スキルごとの zip とフルセットの zip を作る。
-
-## 5. 寸法の早見表
-
-| 用途 | 寸法 | 備考 |
+| 作業 | 読むファイル | 元の節 |
 |---|---|---|
-| OGP（汎用） | 1200×630 | 中央 1000×520 に文字 |
-| X 画像 | 1600×900（16:9） | タイムラインでは中央が切り抜かれることがある |
-| X 動画 | 1920×1080 / 1920×1200 / 1080×1920 | 140 秒以内、MP4 H.264 |
-| YouTube サムネ | 1280×720 | 2MB 以内、右下を避ける |
-| itch.io カバー | 630×500 | |
-| itch.io スクショ | 1600×900 など | |
-| ブログ見出し | 1600×840 | |
-| A4 ポスター・配布 | 210×297mm | anatomy の印刷機能 |
-| 論文の図（IEEE） | 片段 3.5 in・両段 7.16 in | anatomy-bio・bio-micro の paper の型 |
-| 特許の図面（JPO） | A4 縦、図は 170×255 mm 以内 | anatomy-bio・bio-micro の patent の型 |
-
-## 6. スキルが無いときの代わり
-
-- diagram-design が無い → Artifact の作図（SVG）で、構造図の決まり（矢印は直交、ラベルは線に重ねない）を守って描く。
-- anatomy が無い → 2D の SVG＋スライダーの小さな操作図にとどめる。
-- anatomy-bio・bio-micro が無い → 体や組織は 2D の模式図（diagram-design か SVG）にとどめ、値は文献の代表値を表で添える。
-- nn-arch が無い → diagram-design の layer stack か、平面の SVG のブロック図で描き、形と引数の数を表で添える。
-- dataviz が無い → §3.6 の決まりだけで描く（kit の色は検査済み）。
-- matplotlib・scipy が無い（`kit/dataplots` が動かない）→ `pip install matplotlib scipy` を試す。入れられなければ `kit/mathplot.js` の `lineChart` で同じ 6 種を描き、例の選び方と出典の帯は §3.7 のまま。日本語の書体が無い環境では、npm の `@fontsource/noto-sans-jp` の woff を fontTools で ttf に直して `dp.setup([…])` に渡す。
-- design-to-motion が無い → §4 の録画手順だけで書き出す。
-- motion-visual-handbook が無い → 解説資料は Docs の型で作り、図は別に公開して貼る。
-- yomiyasu が無い、または検査を回せない → yomiyasu の §2b（textlint と 5 つの観点で見直し、回せなかったことを報告に書く）。yomiyasu は本体と検査を同梱しているので、取ってこない。
+| 用途の工程（LP・サムネイル・動画・資料・スライド・生体・AI モデル・機器配置・ストア画像・README・チュートリアル） | [references/recipes.md](references/recipes.md) | §2（R1〜R10） |
+| 副題・書体・Artifact・見本を混ぜない・画面に収める・編集機能・宣伝なし／日本語の推敲 | [references/common-rules.md](references/common-rules.md) | §3・§3.5 |
+| 式・グラフ・図表の作法・静止画への書き出し | [references/math-graphs.md](references/math-graphs.md) | §3.6 |
+| 入口の図と実データの図（表・データの出どころ） | [references/entry-and-realdata.md](references/entry-and-realdata.md) | §3.7 |
+| 部品庫を先に引く | [references/parts-library.md](references/parts-library.md) | §3.8 |
+| 撮影・録画・kit の部品・配布と自己検査 | [references/capture-and-kit.md](references/capture-and-kit.md) | §4 |
+| 寸法・スキルが無いときの代わり | [references/dimensions-fallbacks.md](references/dimensions-fallbacks.md) | §5・§6 |
+| 論文・概念の紹介 | [references/policy-paper-intro.md](references/policy-paper-intro.md) | 方針 A（新） |
+| 実験結果の説明・解説 | [references/policy-experiment-report.md](references/policy-experiment-report.md)・[references/experiment-plot-checklist.md](references/experiment-plot-checklist.md) | 方針 B（新） |
+| 文章の書き方（読み手の段・用語・絵の深さ） | [references/writing.md](references/writing.md) | ― |
+| 全ファイルの索引 | [references/INDEX.md](references/INDEX.md) | ― |
 
 ## 7. 報告の形
 
