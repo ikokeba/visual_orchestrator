@@ -31,4 +31,19 @@ body.hb-editing .reveal{opacity:1!important;transform:none!important}
 .hb-menu{position:fixed;z-index:85;background:var(--hb-surface);border:1px solid var(--hb-rule);border-radius:8px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:flex;flex-direction:column;min-width:200px}
 .hb-menu button{text-align:left;border:0;background:none;padding:7px 10px;border-radius:6px;cursor:pointer;font:inherit;color:var(--hb-ink)}.hb-menu button:hover,.hb-menu button:focus-visible{background:var(--hb-navy-soft)}
 .hb-menu .lb{color:var(--hb-muted);font-size:11px;padding:4px 10px}
+/* 幅の 3 段切替（狭・標準・広）。html[data-hb-width]＋JS が付ける data-hb-wt（幅を変える要素）・data-hb-wc（その中の本文。上限を外す）。
+   標準は何も当てない（ページの今の幅）。印刷と 480px 以下は標準のまま（画面だけ・481px 以上だけに当てる） */
+.hb-wbtn[aria-pressed="true"]{background:var(--hb-navy-soft);border-color:var(--hb-navy);color:var(--hb-navy)}
+.hb-wgrp{display:contents}
+@media screen and (max-width:480px){.hb-wgrp{display:none!important}}
+@media screen and (min-width:481px){
+html[data-hb-width="narrow"]{--hb-doc-w:var(--hb-narrow,760px)}
+html[data-hb-width="wide"]{--hb-doc-w:calc(100vw - 48px - var(--hb-sbw,0px) - var(--hb-side,0px))}
+html[data-hb-width="narrow"] [data-hb-wt],html[data-hb-width="wide"] [data-hb-wt]{box-sizing:border-box;max-width:calc(var(--hb-doc-w) + var(--hb-side,0px));margin-left:auto;margin-right:auto}
+html[data-hb-width="narrow"] [data-hb-wc],html[data-hb-width="wide"] [data-hb-wc]{max-width:none!important}
+html[data-hb-width="narrow"] [data-hb-wt] :is(img,video,iframe,canvas),html[data-hb-width="wide"] [data-hb-wt] :is(img,video,iframe,canvas){max-width:100%}
+html[data-hb-width="narrow"] [data-hb-wt] img,html[data-hb-width="wide"] [data-hb-wt] img{height:auto}
+html[data-hb-width="narrow"] [data-hb-wt] table,html[data-hb-width="wide"] [data-hb-wt] table{max-width:100%}
+}
+html[data-hb-m] [data-hb-wc]{max-width:none!important}
 @media print{.hb-ui,.hb-go,.hb-bar,.hb-float,.hb-sel{display:none!important}body.hb-editing{padding-top:0}}

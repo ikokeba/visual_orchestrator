@@ -82,7 +82,7 @@ description: "材料（Markdown・Docs・メモ・添付）から、図解とモ
 - `assets/handbook.template.html` — 型で切り替わる汎用テンプレート（`__TITLE__ __META__ __PROFILE__ __MD__ __LAYOUT__ /*__FIGS__*/`）
 - `assets/profiles.json` — 型の定義
 - `scripts/build.mjs` — front matter 付きの本文・図・外部の図から1枚の HTML を組み立てる
-- `scripts/hbedit.js`・`scripts/hbedit.css` — 編集モードの本体と見た目（build.mjs が埋め込む。`--no-edit` で外す）
+- `scripts/hbedit.js`・`scripts/hbedit.css` — 編集モードの本体と見た目（build.mjs が埋め込む。`--no-edit` で外す）。幅の 3 段切替（狭・標準・広。`widthTarget`）も持つ（README「幅の 3 段切替」）
 - `scripts/add_hbedit.py` — build.mjs を通らない 1 本の HTML（レポートなど）に編集モードを差し込む（[verify-publish.md](references/verify-publish.md) §9）
 - `examples/echelon-explainer/` — 解説の型の実例（diagram-design 2枚・anatomy 2枚・figkit 2枚、敬体）
 - `scripts/make.mjs` — 差し込み・組み立て・検査を 1 コマンドで（`handbook.json` を読む）

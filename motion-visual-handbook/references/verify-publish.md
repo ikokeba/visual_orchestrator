@@ -24,6 +24,7 @@ node scripts/make.mjs 作業フォルダ --draft    # 試し（台帳に登録�
 - 報告は 1〜2 文：何ができたか、未確認の点（フォント・数式）、次の一手。
 - **編集モード（hbedit）**：build.mjs が出すページには、PowerPoint 型の編集モードが付く（左下の「編集」、または入力欄の外で E キー）。文章（見出し・段落・箇条書き・表のマス・図の題と説明）をその場で直し、節・段落・図・表を ↑↓・複製・削除で並べ替え、図（SVG）の箱・文字・線を選んで動かす・大きさ・文字・色・重ね順・複製・削除・足す。保存は「HTML で保存」（直した見た目のまま開ける）と「変更の記録（JSON）」。ページは source.md と figs.js から毎回描き直すので、直したことは操作の記録（`#hb-edits`）として持ち、描いたあとに順に当て直す。JSON を受け取ったら、`changes` を source.md・figs.js に反映して作り直す。外すときは `--no-edit`。
   - **公開ページに保存（任意）**：公開のとき `capabilities` に `{"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}` を付けると、Editor 以上の人の保存メニューに「公開に保存」が出る。記録を db の `edits`（ドキュメント `hb.<文書ID>`、1 件）に書き、開いた人全員に直した見た目で出る。元のページが変わったら適用せず知らせる。「公開の保存を消して元に戻す」で消せる。db が無い公開・ローカルでは何も出ない（HTML・JSON の保存は変わらない）。1 件 256 KiB まで（画像を足した記録は HTML で保存する）。Claude が読むには `ArtifactData`（action list・get、collection `edits`）。
+  - **幅の 3 段切替**：道具帯の「幅：狭／標準／広」（Alt+1／2／3）。固定幅（`.wrap` の max-width など）を持つページは、`HB_CONFIG.widthTarget`（と、中に自前の上限があれば `widthInner`）で対象を指す。仕様は README「幅の 3 段切替」
   - **handbook 以外の 1 本の HTML（レポートなど）に付ける**：`python3 scripts/add_hbedit.py page.html --out page-edit.html --config 場所の決まり.js [--css 色.css] --docid ID`。ページの構造に合わせた `window.HB_CONFIG`（直せる文・並べ替えの塊・直さない所・スクリプトが書き換える入れ物・数式など動かさない部品）をレポート側で書く（例：famous-papers の `report/hbedit_report.js`）。元の HTML まるごとを `<template id="hb-orig">` に持つので、ファイルは倍近くになる。
 
 ## 10. コツ

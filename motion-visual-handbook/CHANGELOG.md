@@ -1,5 +1,13 @@
 # 変更履歴
 
+## 2026.12.04（hbedit：幅の 3 段切替）
+
+- 編集の道具帯に「幅：狭／標準／広」を足した（Alt+1／2／3。編集の外でも使える）。狭は約 760px、標準はそのページの今の幅（既定）、広はほぼ全幅（余白 24px）。
+- `html[data-hb-width]` と `--hb-doc-w` で本文の幅を変える。`HB_CONFIG.widthTarget`（幅を変える要素。既定は content の親）・`widthInner`（自前の max-width を持つ要素の上限を外す）・`widthNarrow` を足した。目次の列は標準の状態で測って、本文の幅だけを変える。
+- 画像・iframe・canvas・表は幅に追従。幅を変えたあと `resize` を知らせて、canvas の図を描き直させる。
+- 選んだ幅は localStorage（使えなければ記憶しない）と、「HTML で保存」の `data-hb-width` に残す。編集の外でも反映。印刷と 480px 以下は標準のまま（ボタンも隠す）。
+- 適用：レポート（famous-papers）の `hbedit_report.js` に widthTarget・widthInner を設定し、index-e6.html を作った。
+
 ## 2026.12.04（説明文の分割。動作は変えない）
 
 - SKILL.md（342 行）を、入口（必読の表つき、約 95 行）と `references/` に分割：`design-defaults.md`（§2・§2a・§2b）、`figures-and-motion.md`（§3〜§7）、`verify-publish.md`（§8〜§10）、`external-skills.md`（§11）、`slides-mode.md`（§12）。内容は削らず、節番号は各ファイルの見出しに残した。

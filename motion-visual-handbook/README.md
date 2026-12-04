@@ -77,7 +77,30 @@ motion-visual-handbook/
 - 元に戻す・やり直し（Ctrl+Z／Ctrl+Y）、操作の一覧（?）
 - 保存：「HTML で保存」（直した見た目のまま開ける）と「変更の記録（JSON）」。JSON を Claude に渡すと、source.md・figs.js に反映できる
 - 公開ページへの保存（任意）：公開の `capabilities` に `{"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}` を付けると、Editor 以上の人に「公開に保存」が出て、開いた人全員に直した見た目で出る
+- 幅の 3 段切替：道具帯の「幅：狭／標準／広」（Alt+1／2／3。編集の外でも使える）。仕様は下の「幅の 3 段切替」
 - 外すとき：`build.mjs --no-edit`。build.mjs を通らない 1 本の HTML には `scripts/add_hbedit.py`（[verify-publish.md](references/verify-publish.md) §9）
+
+### 幅の 3 段切替（hbedit）
+
+読む画面の幅に合わせて、本文の幅を 3 段で切り替えます。
+
+| 段 | 幅 |
+|---|---|
+| 狭 | 読み物向け。約 760px（本文がもともと狭い資料では、標準より 64px 狭い幅。下限 480px） |
+| 標準（既定） | そのページの今の幅。何も当てない |
+| 広 | ほぼ全幅（左右の余白 24px） |
+
+- 仕組み：`<html data-hb-width="narrow|wide">`（標準は属性なし）と CSS 変数 `--hb-doc-w`。`hbedit.css` が、幅を変える要素（`data-hb-wt`）の `max-width` に `--hb-doc-w` を当てる。
+- 目次の列がある資料（handbook の `.shell`）では、目次と余白（`--hb-side`）を標準の状態で測り、本文の幅だけを変える。
+- 画像・iframe・動画・canvas は `max-width:100%`、画像は `height:auto`、表は `max-width:100%`。canvas は幅を変えたあとに `resize` を知らせるので、`resize` で描き直す図はそのまま追従する。
+- 記憶：選んだ幅は `localStorage`（キー `hb-width:文書ID`。使えなければ記憶しない）に残す。「HTML で保存」は `data-hb-width` を残すので、開いたとき同じ幅になる。決まりは「保存 HTML の属性、無ければ localStorage、無ければ標準」。編集モードの外でも反映する。
+- 当てない場面：印刷（標準に戻る）と 480px 以下（ボタンも隠す。属性は残る）。
+- `HB_CONFIG` の設定（handbook は既定のまま動く）：
+  - `widthTarget`：幅を変える要素のセレクタ。既定は content の親（親が body なら content 自身）。ページが `.wrap{max-width}` のような固定幅を持つなら、そのセレクタを書く。
+  - `widthInner`：本文の中で自前の `max-width` を持つ要素（論文のカードなど）。幅を切り替えている間は上限を外す。
+  - `widthNarrow`：「狭」の幅 px（既定 760）。
+- 例（レポート）：`widthTarget:'header.top>.wrap,nav.toc>.wrap,main.wrap', widthInner:'article.paper,h2.field-title'`
+- 確かめ方：1280・1920・400px で、3 段の幅・はみ出し（横スクロール）・画像の縦横比・表・数式・canvas・保存 HTML の再読み込みを見る。
 
 ## ほかのスキルとの連携
 

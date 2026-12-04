@@ -8,6 +8,7 @@
  * - 保存：直した HTML（記録を埋め込む。開くと同じ見た目になる）と、変更の記録（JSON。Claude に渡すと source.md・figs.js に反映できる）
  * - 公開に保存（任意）：公開した Artifact の db（コレクション edits、ドキュメント hb.<docId>）に記録を 1 件書く。開いた人全員に直した見た目で出る。
  *   使えるのは db・user を宣言して公開したときの Editor 以上だけ。無ければ何も出ない（HTML・JSON の保存は変わらない）
+ * - 幅の 3 段切替（狭・標準・広）：道具帯のボタン、Alt+1／2／3。本文の幅を --hb-doc-w で切り替える（widthTarget）。選んだ幅は localStorage と、保存 HTML の data-hb-width に残す
  * - E キーで編集に入る（入力欄の外で）。#edit を付けて開いても入る
  */
 (function(){
@@ -16,12 +17,14 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 /* 場所の決まり。handbook は既定のまま。page＝編集の対象の範囲、content＝並べ替えの対象にする範囲（節・段落…）、
    text＝その場で直す文の要素、unit＝並べ替え・複製・削除の塊、notext＝直さない所、big＝節のような大きな塊（複製しない・＋は最後に足す）、
    dyn＝スクリプトが中身を書き換える入れ物（その中は直さない）、atoms＝文の中の動かせない部品（数式など）、nodup＝複製できない塊、
-   kinds＝塊の呼び名 [[selector,名]…]、figs＝図（SVG の部品）の編集を出すか、img＝画像を足すときの図の HTML を返す関数、docId＝公開に保存の文書 ID */
+   kinds＝塊の呼び名 [[selector,名]…]、figs＝図（SVG の部品）の編集を出すか、img＝画像を足すときの図の HTML を返す関数、docId＝公開に保存の文書 ID、
+   widthTarget＝幅の 3 段切替で max-width を変える要素（セレクタ。既定は content の親。親が body なら content 自身）、widthNarrow＝「狭」の幅 px（既定 760）、
+   widthInner＝本文の中で自前の max-width を持つ要素（セレクタ。幅を切り替えている間は上限を外して、本文に追従させる）。handbook の #content は自動 */
 const CFG=Object.assign({page:'#page',content:'#content',
  text:'h1,h2,h3,h4,h5,p,li,td,th,figcaption,dt,dd,.viz-title,.box-title,.lead,.pre,.fields .val',
  unit:'section.sec,article.phase,figure,.table-wrap,p,ul,ol,li,blockquote,h3,h4,aside.box,.quiz,details',
  notext:'svg,pre,.code-bar,button,.toc,.phase-no,.viz-no,.math,.hb-ui,script,style,template,iframe,.ext-fig .viz-body',
- big:'section.sec,article.phase',dyn:'',atoms:'',nodup:'',kinds:[],figs:true,img:null,docId:'',db:true},window.HB_CONFIG||{});
+ big:'section.sec,article.phase',dyn:'',atoms:'',nodup:'',kinds:[],figs:true,img:null,docId:'',db:true,widthTarget:'',widthNarrow:760,widthInner:''},window.HB_CONFIG||{});
 const pick=x=>typeof x==='string'?$(x):x;
 const page=pick(CFG.page),content=pick(CFG.content);if(!page||!content||window.__hbEdit)return;window.__hbEdit=true;
 const inContent=n=>!!n.closest(CFG.content);
@@ -119,6 +122,40 @@ async function dbInit(){const cl=window.claude;if(!CFG.db||!cl||!cl.use)return n
  try{const d=await r.coll.doc(DB.doc).get();if(d.exists){const x=d.data()||{};if(x.base===SIG)return JSON.parse(x.ops);DB.stale=true}}catch(e){}return null}
 if(CFG.db&&window.claude&&window.claude.use){const embedded=LOG.slice();LOG=[];let t0=setTimeout(()=>boot(embedded),3000);dbInit().then(ops=>{clearTimeout(t0);boot(ops||embedded,ops?'db':'')},()=>{clearTimeout(t0);boot(embedded)})}else{const embedded=LOG.slice();LOG=[];boot(embedded)}
 
+/* ── 幅の 3 段切替（狭・標準・広）：html の data-hb-width="narrow|wide"（標準は無し）。CSS（hbedit.css）が --hb-doc-w を読んで、
+   widthTarget の要素（data-hb-wt）の max-width を変える。目次などの横の列（side）は、標準の状態で測って足す。選んだ幅は localStorage、保存 HTML には属性で残す ── */
+const WID=(()=>{const AT='data-hb-width',root=document.documentElement,KEY='hb-width:'+(CFG.docId||page.dataset.docid||'doc');
+ const ok=v=>v==='narrow'||v==='wide'?v:'standard';
+ const cEls=typeof CFG.content==='string'?$$(CFG.content):[content];
+ let tg=[];if(CFG.widthTarget){try{tg=$$(CFG.widthTarget)}catch(e){}}
+ /* 既定：content の親。親が grid・flex の子（目次の列と並ぶ本文の列）なら、その外側（列を持つ入れ物）を対象にして、本文の列（親）を側の列の測りに使う */
+ const colOf=new Map(),dsp=e=>getComputedStyle(e).display;
+ if(!tg.length)tg=[...new Set(cEls.map(c=>{const p=c.parentElement;if(!p||/^(BODY|HTML)$/.test(p.tagName))return c;
+  const g=p.parentElement;if(g&&!/^(BODY|HTML)$/.test(g.tagName)&&/grid|flex/.test(dsp(g))){colOf.set(g,p);return g}return p}))];
+ const pairs=tg.map(t=>[t,colOf.get(t)||(t.contains(content)&&t!==content?content:cEls.find(c=>c!==t&&t.contains(c))||null)]);
+ pairs.forEach(([t,c])=>{t.setAttribute('data-hb-wt','');if(c){c.setAttribute('data-hb-wc','');if(colOf.has(t))cEls.forEach(x=>{if(c.contains(x))x.setAttribute('data-hb-wc','')})}});
+ if(CFG.widthInner){try{$$(CFG.widthInner).forEach(e=>e.setAttribute('data-hb-wc',''))}catch(e){}}
+ const w=n=>n.getBoundingClientRect().width;
+ let cur=ok(root.getAttribute(AT));
+ if(!root.hasAttribute(AT)){try{cur=ok(localStorage.getItem(KEY))}catch(e){}}
+ const meas=()=>{const keep=root.getAttribute(AT);root.removeAttribute(AT);const sb=Math.max(0,window.innerWidth-root.clientWidth);
+  const p=pairs[0],std=p?w(p[1]||p[0]):760;root.setAttribute('data-hb-m','');const side=p&&p[1]?Math.max(0,w(p[0])-w(p[1])):0;root.removeAttribute('data-hb-m');
+  if(keep)root.setAttribute(AT,keep);
+  const nw=Math.max(480,Math.min(CFG.widthNarrow||760,Math.round(std)-64));
+  root.style.setProperty('--hb-side',Math.round(side)+'px');root.style.setProperty('--hb-narrow',nw+'px');root.style.setProperty('--hb-sbw',sb+'px')};
+ const btns=[];
+ const sync=()=>btns.forEach(([b,v])=>b.setAttribute('aria-pressed',String(v===cur)));
+ /* 計算して描く図（canvas）は、resize で描き直すものが多い。幅を変えたら、レイアウトが決まってから resize を知らせる */
+ const redraw=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))));
+ const set=(v,user)=>{v=ok(v);cur=v;if(v==='standard')root.removeAttribute(AT);else{root.setAttribute(AT,v);meas()}
+  if(user){try{localStorage.setItem(KEY,v)}catch(e){}}sync();redraw()};
+ let raf=0;const again=()=>{if(cur==='standard'||raf)return;raf=requestAnimationFrame(()=>{raf=0;meas()})};
+ window.addEventListener('resize',again);window.addEventListener('load',again);document.addEventListener('click',again);
+ set(cur,false);window.addEventListener('load',()=>{if(cur!=='standard')redraw()});
+ return{get:()=>cur,set:v=>set(v,true),btns,sync}})();
+document.addEventListener('keydown',ev=>{if(!ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.isComposing)return;const v={Digit1:'narrow',Digit2:'standard',Digit3:'wide'}[ev.code];if(!v)return;
+ const q=ev.target;if(q&&(q.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(q.tagName)))return;ev.preventDefault();WID.set(v)});
+
 /* ── 画面：編集ボタン・道具の帯・浮かぶ帯 ── */
 const go=h('button','hb-go hb-ui','編集');go.type='button';go.title='この資料をその場で直す（文章・図の部品・並べ替え）';document.body.append(go);
 const bar=h('div','hb-bar hb-ui');bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','資料の編集');bar.hidden=true;
@@ -134,6 +171,8 @@ const fA=B_('箱','図に箱を足す',()=>addPart('box')),fT=B_('文字','図�
 const fC=B_('色 ▾','塗り・線・文字の色',ev=>colorMenu(ev.currentTarget)),fO=B_('重ね ▾','前面・背面',ev=>menu(ev.currentTarget,[{t:'最前面へ',f:()=>order('front')},{t:'最背面へ',f:()=>order('back')}])),
  fD=B_('複製','部品を複製（'+CTRL+'+D）',()=>dupPart()),fX=B_('削除','部品を削除（Delete）',()=>delPart());
 if(CFG.figs)SEP();else[fA,fT,fW,fC,fO,fD,fX].forEach(b=>b.remove());
+{const g=h('span','hb-wgrp');g.append(h('span','lbl','幅：'));bar.append(g);
+ [['narrow','狭','読み物向けの幅（約 760px）'],['standard','標準','このページの今の幅'],['wide','広','ほぼ全幅（余白 24px）']].forEach((x,i)=>{const b=B_(x[1],'幅：'+x[1]+'（'+x[2]+'。Alt+'+(i+1)+'）',()=>{WID.set(x[0]);say('幅：'+x[1])},'hb-wbtn');b.setAttribute('aria-label','幅：'+x[1]);g.append(b);WID.btns.push([b,x[0]])});WID.sync();SEP()}
 B_('保存 ▾','保存（'+CTRL+'+S で HTML）',ev=>menu(ev.currentTarget,[{lb:'直した内容：'+LOG.length+' 件'+(DB.from==='db'?'（公開の保存を読み込み済み）':'')},{t:'HTML で保存（直した見た目のまま開ける）',f:()=>save('html')},{t:'変更の記録（JSON）を保存',f:()=>save('json')},{t:'変更の記録をコピー（チャットに貼る）',f:()=>save('copy')},
  ...(DB.r&&DB.r.can?[{lb:'公開ページ（開いた人全員に見える）'},{t:'公開に保存',f:()=>dbSave()},{t:'公開の保存を消して元に戻す',f:()=>dbClear()}]:[])]));
 B_('?','操作の一覧（?）',()=>help());
@@ -317,7 +356,7 @@ function closeDlg(){if(dlg){dlg.remove();dlg=null}}
 function dialog(title,html){closeDlg();dlg=h('div','hb-dlg hb-ui');dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-label',title);const b=h('div','','<h2>'+esc(title)+'</h2>'+html);const c=h('button','hb-btn','閉じる');c.type='button';c.style.marginTop='12px';c.onclick=closeDlg;b.append(c);dlg.append(b);dlg.onclick=e=>{if(e.target===dlg)closeDlg()};document.body.append(dlg);c.focus()}
 function help(){const rows=[['文字をクリック','その場で直す（見出し・段落・箇条書き・表のマス・図の題と説明）'],['Enter／Shift+Enter','段落を分ける／段落の中で改行'],['空の段落で Backspace','段落を消す'],['塊の上に出る帯','↑↓ で並べ替え・複製・削除・＋（後ろに段落）'],['Alt+Shift+↑↓','文字を直しているその塊を並べ替える'],
  ['図の部品をクリック','まとまりを選ぶ。もう一度クリックで 1 つ内側の部品（Esc で外側へ）'],['ドラッグ／□ をドラッグ','動かす（Shift で縦横だけ）／大きさ（Shift で比率を保つ。文字は常に保つ）'],['線の ○ をドラッグ','線・矢印の端を動かす'],['矢印キー','1 ずつ動かす（Shift で 10）'],['ダブルクリック／Enter','図の文字を直す'],
- [CTRL+'+D／Delete','部品の複製／削除'],[CTRL+'+Z／'+CTRL+'+Y','元に戻す／やり直し'],[CTRL+'+S','HTML で保存'],['Esc を 2 回','編集を終える']];
+ [CTRL+'+D／Delete','部品の複製／削除'],[CTRL+'+Z／'+CTRL+'+Y','元に戻す／やり直し'],[CTRL+'+S','HTML で保存'],['Alt+1／2／3','幅を 狭／標準／広 に切り替える（編集の外でも。印刷と 480px 以下は標準）'],['Esc を 2 回','編集を終える']];
  dialog('操作の一覧','<table>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table><p style="font-size:12px;color:var(--muted)">直したことは「変更の記録」として残ります。HTML で保存すると、開いたときに同じ見た目になります。記録（JSON）を Claude に渡すと、元の原稿（source.md・figs.js）に反映できます。3D の模型・外から取り込んだ図・計算して描く図は、部品を直せません。</p>')}
 
 /* ── 保存 ── */
@@ -339,7 +378,8 @@ function report(){const out=[];const seen={};
 function snapshotHTML(){const S=window.__hbSnap;if(!S)return null;const json=JSON.stringify(LOG).replace(/</g,'\\u003c');
  const body=S.body.map((x,i)=>i===S.logAt?'<script type="application/json" id="hb-edits">'+json+'<\/script>':x).join('');
  const snapEl=document.getElementById('hb-snap');const after=[];let on=false;[...document.body.children].forEach(n=>{if(n===snapEl){on=true;return}if(on&&/^(SCRIPT|TEMPLATE)$/.test(n.tagName)&&n.id!=='hb-edits')after.push(n.outerHTML)});
- return '<!doctype html>\n<html'+S.html+'><head>'+S.head+'</head><body>'+body+'\n'+after.join('\n')+'\n</body></html>\n'}
+ const wv=WID.get(),hh=S.html.replace(/ data-hb-width="[^"]*"/,'')+(wv==='standard'?'':' data-hb-width="'+wv+'"');
+ return '<!doctype html>\n<html'+hh+'><head>'+S.head+'</head><body>'+body+'\n'+after.join('\n')+'\n</body></html>\n'}
 async function download(name,data,type){let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
  if(d){try{await d.save({filename:name,data});say('保存しました：'+name);return true}catch(e){say(e&&e.code==='declined'?'保存をやめました':'保存できませんでした（'+(e&&e.code||'不明')+'）');return false}}
  if(window.claude&&window.claude.use){say('この画面では保存できません。「変更の記録をコピー」でチャットに貼ってください');return false}
@@ -355,5 +395,5 @@ async function dbSave(){flush();const r=DB.r;if(!r||!r.can){say('公開に保存
  try{await r.coll.doc(DB.doc).set({base:SIG,ops,n:LOG.length,by:r.uid,at:new Date().toISOString()});dirty=false;DB.from='db';say('公開に保存しました（開いた人全員に、この見た目で出ます）')}catch(e){say('公開に保存できませんでした（'+((e&&e.code)||'不明')+'）')}}
 async function dbClear(){const r=DB.r;if(!r||!r.can)return;if(!confirm('公開の保存を消します。次に開いたとき、元のページに戻ります。よろしいですか？'))return;
  try{await r.coll.doc(DB.doc).delete();DB.from='';say('公開の保存を消しました')}catch(e){say('消せませんでした（'+((e&&e.code)||'不明')+'）')}}
-window.HBEDIT={start,stop,log:()=>LOG,report,snapshotHTML,sig:SIG,db:DB,dbSave};
+window.HBEDIT={width:WID,start,stop,log:()=>LOG,report,snapshotHTML,sig:SIG,db:DB,dbSave};
 })();
