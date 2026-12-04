@@ -25,6 +25,7 @@
 | [slide-patterns](slide-patterns/README.md) | 根拠を主にしたスライドの配置の型と出典の帯 |
 | [visual-tones](visual-tones/README.md) | 見た目のトーン 4 種と表現の技 |
 | [yomiyasu](yomiyasu/README.md) | AI が書いた日本語の推敲（検査つき） |
+| [feedback-store](feedback-store/README.md) | 利用者の直しから学んだ「決まり」の保管庫。作る前に必ず読む |
 | [anatomy-bio](anatomy-bio/README.md) | 人体マネキンと血管網で生体センシングを見せる |
 | [bio-micro](bio-micro/README.md) | 組織と光（PPG・SpO2・rPPG） |
 | [brain-bio](brain-bio/README.md) | 141 部位の回せる 3D の脳 |

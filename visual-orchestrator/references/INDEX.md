@@ -18,6 +18,7 @@
 | 3D・生体・AI モデルの図 | [../../anatomy-bio/SKILL.md](../../anatomy-bio/SKILL.md)、[../../bio-micro/SKILL.md](../../bio-micro/SKILL.md)、[../../brain-bio/SKILL.md](../../brain-bio/SKILL.md)、[../../nn-arch/SKILL.md](../../nn-arch/SKILL.md)、[../kit/scene3d/README.md](../kit/scene3d/README.md)、[../kit/simready/README.md](../kit/simready/README.md) |
 | 式・グラフ | [math-graphs.md](math-graphs.md)、[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) |
 | 録画・書き出し・配布 | [capture-and-kit.md](capture-and-kit.md)、[dimensions-fallbacks.md](dimensions-fallbacks.md) |
+| 作る前（利用者の直しから学んだ決まり） | [../../feedback-store/SKILL.md](../../feedback-store/SKILL.md) |
 | 日本語の推敲 | [common-rules.md](common-rules.md)（§3.5）、[../../yomiyasu/SKILL.md](../../yomiyasu/SKILL.md) |
 
 ## 節番号の対応（旧 visual-orchestrator/SKILL.md の節）
@@ -173,6 +174,14 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 | [motion-visual-handbook/references/style.md](../../motion-visual-handbook/references/style.md) | 文体（常体・敬体） |
 | [motion-visual-handbook/references/verify-publish.md](../../motion-visual-handbook/references/verify-publish.md) | 検証・公開・コツ（§8〜§10） |
 | [motion-visual-handbook/references/visuals.md](../../motion-visual-handbook/references/visuals.md) | 図の種類の一覧（figkit・diagram-design・anatomy） |
+
+### feedback-store
+
+| ファイル | 内容 |
+|---|---|
+| [feedback-store/README.md](../../feedback-store/README.md) | feedback-store：利用者の直しから学んだ決まりの保管庫 |
+| [feedback-store/SKILL.md](../../feedback-store/SKILL.md) | feedback-store の入口（作る前に読む・決まりを足す手順） |
+| [feedback-store/RULES.md](../../feedback-store/RULES.md) | 決まりの全部（理由・例・出どころつき） |
 
 ### yomiyasu
 

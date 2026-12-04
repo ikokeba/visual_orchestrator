@@ -13,7 +13,7 @@ description: "LP、静止・動くサムネイル、動画、解説資料とそ�
 
 | 手順 | 必読ファイル |
 |---|---|
-| どの成果物でも最初 | このファイルの「基本の考え方」「0. 最初にやること」、[references/common-rules.md](references/common-rules.md)（§3・§3.5）、[references/writing.md](references/writing.md)（文章）、[parts/INDEX.md](parts/INDEX.md)・[parts/AVOID.md](parts/AVOID.md)（部品庫） |
+| どの成果物でも最初 | [../feedback-store/SKILL.md](../feedback-store/SKILL.md)（利用者の直しから学んだ決まり。範囲の合う「必ず」は守る）、このファイルの「基本の考え方」「0. 最初にやること」、[references/common-rules.md](references/common-rules.md)（§3・§3.5）、[references/writing.md](references/writing.md)（文章）、[parts/INDEX.md](parts/INDEX.md)・[parts/AVOID.md](parts/AVOID.md)（部品庫） |
 | 論文・概念・手法の紹介 | [references/policy-paper-intro.md](references/policy-paper-intro.md)（方針 A：入口は NHK 風、核の図は白地の技術文書型） |
 | 実験結果の説明・解説 | [references/policy-experiment-report.md](references/policy-experiment-report.md)（方針 B）と [references/experiment-plot-checklist.md](references/experiment-plot-checklist.md) |
 | 資料・スライド・解説ページ（対象が物理的／結果を扱う） | [references/entry-and-realdata.md](references/entry-and-realdata.md)（§3.7）、[kit/illust.md](kit/illust.md)、[kit/dataplots/FIGURE_RULES.md](kit/dataplots/FIGURE_RULES.md) |
