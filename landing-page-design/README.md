@@ -7,7 +7,7 @@
 
 ## 主なファイル
 
-- `upstream/`：本体（ded7efc）
+- `upstream/`：本体（版は upstreams.json）
 
 ## 使い方（最小）
 

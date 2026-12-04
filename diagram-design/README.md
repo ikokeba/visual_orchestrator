@@ -7,7 +7,7 @@
 
 ## 主なファイル
 
-- `upstream/`：本体（0b9b10c）と検査 `scripts/self_check.py`
+- `upstream/`：本体（版は upstreams.json）と検査 `scripts/self_check.py`
 
 ## 使い方（最小）
 

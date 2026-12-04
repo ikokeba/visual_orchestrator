@@ -8,12 +8,12 @@
 | slide-patterns | あり | スライドの配置の型（コードは kit/slides） |
 | visual-tones | あり | トーン（CSS は kit/tones） |
 | motion-visual-handbook | あり（12/4：SKILL.md を入口と references/ に分割） | 資料と HTML スライド |
-| yomiyasu | あり | 日本語の推敲（台帳の版 29d67cc） |
-| anatomy | 台帳で取る | 立体の模型の図（本体 1482e84。作例の PDF と明るい版の HTML は除く。build.mjs で組める） |
-| diagram-design | 台帳で取る | 構造図 30 種以上（本体 0b9b10c） |
-| design-to-motion | 台帳で取る | 静止デザインを動かして MP4・GIF に（本体 5e57840） |
-| landing-page-design | 台帳で取る | LP の構成とコピー（本体 ded7efc） |
-| motionsites-web-builder | 台帳で取る | 映像つきの LP（本体 faa30d5。examples と media は © MotionSites。リポジトリには入れない） |
+| yomiyasu | あり | 日本語の推敲 |
+| anatomy | 台帳で取る | 立体の模型の図（作例の PDF と明るい版の HTML は除く。build.mjs で組める） |
+| diagram-design | 台帳で取る | 構造図 50 種以上（Mermaid・draw.io・Excalidraw・PlantUML の取り込みつき） |
+| design-to-motion | 台帳で取る | 静止デザインを動かして MP4・GIF に |
+| landing-page-design | 台帳で取る | LP の構成とコピー |
+| motionsites-web-builder | 台帳で取る | 映像つきの LP（examples と media は © MotionSites。リポジトリには入れない） |
 | anatomy-bio | あり（12/4：設計書の分割・README） | 人体・血管の図 |
 | bio-micro | あり（12/4：README） | 組織と光の図 |
 | brain-bio | 追加（12/3） | 脳の部位と働き・病変の広がり（141 部位の 3D の脳、HuBMAP／Allen、CC BY 4.0） |

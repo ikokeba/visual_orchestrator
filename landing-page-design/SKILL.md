@@ -3,9 +3,9 @@ name: "landing-page-design"
 description: "Design a conversion-focused landing page from scratch: intake questions, page structure, conversion copy, and a strict visual system for type, spacing, radius and motion."
 ---
 
-# landing-page-design（同梱版の入口）
+# landing-page-design（入口）
 
-このスキルは、Elaya の landing-page-design（MIT、https://github.com/elayadesign/ai-design-skills、コミット ded7efc、2026-10-27）の本体を `upstream/` に同梱し、その手順に従うための入口です。本体は取ってこない。
+このスキルは、Elaya の landing-page-design（MIT、https://github.com/elayadesign/ai-design-skills。版は台帳 `upstreams.json`）の本体（`upstream/`）に従うための入口です。
 
 > **本体の置き場**：`upstream/` はリポジトリに入れず、台帳 `upstreams.json` の版を元の GitHub から取って置く。`upstream/` が無いときは、リポジトリのルートで `python3 tools/setup.py --only landing-page-design` を回す（版は固定。版の上げ方は `tools/UPSTREAMS.md`）。
 
@@ -16,7 +16,7 @@ upstream/SKILL.md   本体の手順（これ 1 枚）
 upstream/LICENSE
 ```
 
-版を上げるのは利用者が頼んだときだけ。upstream/ を入れ替え、スクリプトを読み直して確かめてから、この節の版の番号を直す。
+版は台帳 `upstreams.json` で固定する。上げるのは、台帳の更新（Actions の自動取り込み、または `--latest --update-lock`）だけで、使うときに最新を取りに行かない。この入口は版の番号を持たない。
 
 ## 2. 本体の手順に従う
 

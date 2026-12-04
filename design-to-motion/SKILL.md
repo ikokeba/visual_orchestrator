@@ -3,9 +3,9 @@ name: "design-to-motion"
 description: "Turn a static design (Figma frame, screenshot, dashboard, cards, hero) into a pixel-exact animated HTML showcase that loads in and loops, exported as an MP4 for X and website/800x500 GIFs."
 ---
 
-# design-to-motion（同梱版の入口）
+# design-to-motion（入口）
 
-このスキルは、Elaya の design-to-motion（MIT）。作者は 2026-10-27 に別のリポジトリへ移したが、まだ公開されていないので、https://github.com/elayadesign/ai-design-skills の履歴にある最後の版（コミット 5e57840）を使うの本体を `upstream/` に同梱し、その手順に従うための入口です。本体は取ってこない。
+このスキルは、Elaya の design-to-motion（MIT）。作者は 2026-10-27 に別のリポジトリへ移したが、まだ公開されていないので、https://github.com/elayadesign/ai-design-skills の履歴にある最後の版（コミット 5e57840）を使うの本体（`upstream/`）に従うための入口です。
 
 > **本体の置き場**：`upstream/` はリポジトリに入れず、台帳 `upstreams.json` の版を元の GitHub から取って置く。`upstream/` が無いときは、リポジトリのルートで `python3 tools/setup.py --only design-to-motion` を回す（版は固定。版の上げ方は `tools/UPSTREAMS.md`）。
 
@@ -16,7 +16,7 @@ upstream/SKILL.md   本体の手順（これ 1 枚）
 upstream/LICENSE
 ```
 
-版を上げるのは利用者が頼んだときだけ。upstream/ を入れ替え、スクリプトを読み直して確かめてから、この節の版の番号を直す。
+版は台帳 `upstreams.json` で固定する。上げるのは、台帳の更新（Actions の自動取り込み、または `--latest --update-lock`）だけで、使うときに最新を取りに行かない。この入口は版の番号を持たない。
 
 ## 2. 本体の手順に従う
 
