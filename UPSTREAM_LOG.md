@@ -4,6 +4,7 @@
 
 | 日付 | スキル | 版 | ファイル | 結果 | 元の最新の題 |
 |---|---|---|---|---|---|
+| 2026-12-07 | diagram-design | 8a6398c → bba73a8 | +0 ~3 -0 | 自動で取り込み（検査 6 項目すべて通過） | 2026-12-06 chore(release): bump plugin manifests t |
 | 2026-12-04 | yomiyasu | 29d67cc → 3979c75 | +0 ~23 -1 | 手で取り込み（v2.5.0 → v3.4.1。中身を読んで確認：通信なし。子プロセスは自前の lint・diff だけ。入口に hook 用スクリプトの注意を追記） | v3.4.1 |
 | 2026-12-04 | diagram-design | 0b9b10c → 8a6398c | +49 ~33 -0 | 手で取り込み（report_issue.py が gh で元のリポジトリに issue を作るため、入口で「利用者が頼んだときだけ」に制限。mcp_server.py は起動しない） | chore(release) 2.6.192 |
 | 2026-12-04 | motionsites-web-builder | faa30d5 → a57e6d2 | +15 ~12 -38 | 手で取り込み（2.0：作例を 1 つ選んで作る手順に。納品の Credit line と MCP は入口で使わない決まり） | README: animated preview |

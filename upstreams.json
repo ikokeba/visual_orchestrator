@@ -23,8 +23,8 @@
       "skill": "diagram-design",
       "repo": "https://github.com/cathrynlavery/diagram-design.git",
       "subdir": "skills/diagram-design",
-      "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6",
-      "pinned_on": "2026-12-04",
+      "commit": "bba73a8115d619bf7b48256b1bf81d5351f26463",
+      "pinned_on": "2026-12-07",
       "license": "MIT",
       "root_files": [
         "LICENSE",
@@ -32,7 +32,7 @@
       ],
       "exclude": [],
       "note": "THIRD_PARTY_LICENSES.md は同梱のアイコン（Tabler・Simple Icons・log-z/logos・Devicon）の帰属。必ず一緒に取る。ブランドロゴは各社の商標。2.6 の scripts/report_issue.py は元のリポジトリへ issue を作る（gh）。入口で使わない決まりにしてある。",
-      "tree_sha256": "0a865e75e820f9e4ccc972d371dc5a40eca0e6a9dd737e7c0a2ef10c21828707"
+      "tree_sha256": "d235739120e92ad04877ab48ad5ddea76e5a66006e95f0a46def5b630248487a"
     },
     {
       "skill": "design-to-motion",
