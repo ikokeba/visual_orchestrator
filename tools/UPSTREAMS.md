@@ -72,3 +72,7 @@ clone 直後         python3 tools/setup.py             できあがり
 | `redistribute: false`・`restricted_paths` | 再配布できない物を含む印。リポジトリにも zip にも入れない（zip は `zip_rules.json` の drop で除く） |
 | `tree_sha256` | 置くファイル全体の指紋（初回は `--lock` で入る） |
 | `status: "moved-pending"`・`moved_to` | 元の置き場から消え、移動先が未公開の物。固定した版は取り続け、Actions は黙って飛ばす。移動先が公開されると Actions が Issue で知らせる（差し替えたら `status` を消す） |
+
+## feedback-store の共有
+
+feedback-store（利用者の直しから学んだ決まり）は他者作ではなく自作。リポジトリが正で、`fbstore.py` の sync・push・import で共有する。`setup.py` の導入は、導入先にだけある決まりを上書きで消さない。手順は [feedback-store/SKILL.md](../feedback-store/SKILL.md)。

@@ -29,7 +29,7 @@ description: 利用者が直した結果（資料・スライド・図の直し�
    python3 scripts/fbstore.py work                 # 入っている最新の保管庫を /home/claude/fb-work に写す（ここに足す）
    python3 scripts/fbstore.py add --root /home/claude/fb-work --json new_rules.json
    python3 scripts/fbstore.py retire --root /home/claude/fb-work --id F-0003 --by F-0007   # 置き換えたとき
-   python3 scripts/fbstore.py pack --root /home/claude/fb-work --out /home/claude/dist      # 版を上げて feedback-store.zip
+   python3 scripts/fbstore.py pack --root /home/claude/fb-work --out /home/claude/dist      # feedback-store.zip（版は決まりの中身から決まる）
    ```
    `new_rules.json` の形は `scripts/fbstore.py` の先頭。撮影などを残すときは `attach` に書く。
 6. **渡す**：feedback-store.zip を送り、「Claude の設定のスキルで、feedback-store をこの zip に入れ替えてください。次の会話から効きます」と伝える。今の会話では、足した決まりをすぐに使う。
@@ -40,11 +40,33 @@ description: 利用者が直した結果（資料・スライド・図の直し�
 - 決まりが 60 件を超えたら、似た決まりをまとめる案を出し、了承を得て `retire` と `add` で整理する。
 - zip は、visual-orchestrator のリリース（フルセット）に入れない。入れると、溜めた決まりを空の版で上書きしてしまう。
 
+## ローカル（Claude Code）で足す・共有する・取り込む
+
+リポジトリの `feedback-store/` が正。`~/.claude/skills/feedback-store` は、そこから配られる写し（直接は足さない）。
+
+```bash
+python3 feedback-store/scripts/fbstore.py sync            # 先に最新を取り込む（衝突は自動で解く）
+python3 feedback-store/scripts/fbstore.py add --json new_rules.json   # 「足す」の手順 5 と同じ。作業の場所は feedback-store/ そのもの（work は要らない）
+python3 feedback-store/scripts/fbstore.py check           # 形・重複・生成物の検査
+python3 feedback-store/scripts/fbstore.py push            # ブランチを切って push し、PR を作る（main には入れない）
+python3 feedback-store/scripts/fbstore.py sync --install  # PR のマージ後。取り込んで ~/.claude/skills に導入する
+python3 feedback-store/scripts/fbstore.py import <zip か フォルダ>   # claude.ai で足した zip や、導入先の決まりを、本文で重複を除いて足す
+```
+
+競合を避ける仕組み
+- 決まり 1 件 = `rules/<id>.json` の 1 ファイル。別の端末で同時に足しても、別のファイルなので衝突しない。
+- id は `F-<日付>-<本文のハッシュ 6 桁>`。連番にしないので、別の端末で同じ番号がぶつからない。同じ本文は、足すときも取り込むときも重複として飛ばす。
+- 版（`VERSION`）は決まりの中身から決まる。`SKILL.md` の「決まり」・`RULES.md`・`VERSION` は作り直せる生成物で、衝突したら `sync` が作り直しで解く。
+- `push` は `feedback-store/` だけをコミットする。自動マージはしない。PR 上で `check` が走る。
+- `setup.py` の導入は、導入先にだけある決まりがあると feedback-store を上書きしない（先に `import` する。捨てるなら `--force-feedback`）。
+
+claude.ai 側との往復：claude.ai で足して受け取った zip は `import` で取り込み、`push` で共有する。claude.ai に渡すときは `pack` の zip。
+
 ## 決まり
 
 <!-- RULES:BEGIN（fbstore.py render が書く。手で直さない） -->
 
-有効な決まり：1 件（版 2026.11.27-1）。範囲が合うものだけを使う。「必ず」は守る。「できれば」は、依頼や資料の都合と合わないときは外してよい（外したら報告で一言）。
+有効な決まり：1 件（版 2026.11.27-e91289）。範囲が合うものだけを使う。「必ず」は守る。「できれば」は、依頼や資料の都合と合わないときは外してよい（外したら報告で一言）。
 
 
 ### 図・グラフ

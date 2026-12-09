@@ -14,6 +14,7 @@ clone した直後に 1 回：  python3 tools/setup.py          （Windows は p
   --no-install   取るだけで、標準のスキル置き場（~/.claude/skills）への導入はしない
   --yes          導入の確認（y/N）を省く
   --skills-dir   導入先を変える（既定 ~/.claude/skills）
+  --install-only 取得せずに、導入だけする（feedback-store の sync が使う）
 
 取ったあと、既定では ~/.claude/skills に導入するか聞く（一覧と差分を見せて y/N）。
   - 対象は、このリポジトリの <スキル>/SKILL.md があるフォルダ全部（自作＋他者作）
@@ -266,6 +267,38 @@ def plan_install(skill_dirs, dest_root):
     return plan
 
 
+def rule_texts(d):
+    """保管庫（feedback-store）の決まりの本文の集合。昔の rules.json も読む。"""
+    out = set()
+    files = list((d / "rules").glob("F-*.json")) if (d / "rules").is_dir() else []
+    leg = d / "rules" / "rules.json"
+    try:
+        for f in files:
+            out.add("".join(json.loads(f.read_text(encoding="utf-8")).get("rule", "").split()))
+        if leg.exists():
+            for r in json.loads(leg.read_text(encoding="utf-8")).get("rules", []):
+                out.add("".join(r.get("rule", "").split()))
+    except Exception:
+        pass
+    return out
+
+
+def feedback_safe(name, dest_root, args):
+    """導入先にだけある決まりを、上書きで消さない。"""
+    if name != "feedback-store" or args.force_feedback:
+        return True
+    cur = dest_root / name
+    if not cur.exists():
+        return True
+    lost = rule_texts(cur) - rule_texts(ROOT / name)
+    if not lost:
+        return True
+    print(f"  ⚠ feedback-store：導入先にだけある決まりが {len(lost)} 件ある。上書きすると消えるので、導入しない。\n"
+          f"    先に取り込む：python3 feedback-store/scripts/fbstore.py import \"{cur}\"\n"
+          f"    捨ててよいときは --force-feedback")
+    return False
+
+
 def install_skills(args):
     dest_root = Path(args.skills_dir).expanduser() if args.skills_dir else Path.home() / ".claude" / "skills"
     skill_dirs = sorted(p.parent for p in ROOT.glob("*/SKILL.md")
@@ -281,8 +314,11 @@ def install_skills(args):
         detail = "" if state == "変更なし" else f"（+{a} ~{c} -{r} ファイル）" if state == "更新" else f"（{a} ファイル）"
         print(f"  {state:6} {name}{detail}")
     todo = [x for x in plan if x[1] != "変更なし"]
+    blocked = len(todo)
+    todo = [x for x in todo if feedback_safe(x[0], dest_root, args)]
+    blocked -= len(todo)
     if not todo:
-        print("導入するものはない（すべて同じ）。")
+        print("導入するものはない（すべて同じ）。" if not blocked else "導入するものは、上の警告のため止めた。")
         return
     if args.dry_run:
         print("--dry-run のため導入しない。")
@@ -328,9 +364,14 @@ def main():
     ap.add_argument("--no-install", action="store_true")
     ap.add_argument("--yes", action="store_true")
     ap.add_argument("--skills-dir")
+    ap.add_argument("--install-only", action="store_true")
+    ap.add_argument("--force-feedback", action="store_true")
     args = ap.parse_args()
     if shutil.which("git") is None:
         die("git が見つからない。git を入れてからもう一度")
+    if args.install_only:
+        install_skills(args)
+        return
     data = load()
     entries = [e for e in data["skills"] if not args.only or e["skill"] in args.only]
     if args.only and len(entries) != len(args.only):

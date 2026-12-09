@@ -1,0 +1,17 @@
+name: feedback-check
+# feedback-store の決まりを足す PR で、形・重複・生成物が最新かを検査する。マージはしない。
+on:
+  pull_request:
+    paths:
+      - "feedback-store/**"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 決まりを検査する
+        run: python3 feedback-store/scripts/fbstore.py check
