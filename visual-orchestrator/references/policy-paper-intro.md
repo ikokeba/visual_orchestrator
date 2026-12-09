@@ -72,7 +72,8 @@
 3. 入口の絵を作る（§2）。自作部品の一覧を作り、ka に確認する。
 4. 核の図を作る（§3・§4）。plot は本物のデータか、材料の仕組みで作る。
 5. 画像を見て、潰れ・暗すぎ・白飛び・文字の重なりを直す。スマホ用（幅 600px）も見る。
-6. スライドなら型 `scene`（入口）と `evidence`（核の図）に載せる（[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)）。
+5b. **リッチな組を作る**（[rich-defaults.md](rich-defaults.md)）：入口の絵は撮影（静止）だけで終えず、回せる 3D のページ（暗い背景・NHK 風）も作って資料の冒頭のヒーロー（front matter の `hero`）とスライドの `embed` に使う。撮影は poster と印刷用にする。核の図は、流れ・段のある図を動かし（なぞり・順次点灯）、主要な結果の plot は操作版（dataplots の `interactive=True`・mathplot）も作る。
+6. スライドなら型 `scene`（入口。3D を `embed`）と `evidence`（核の図。段階表示）に載せる（[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)）。
 7. 文章は yomiyasu で推敲する（[common-rules.md](common-rules.md) §3.5）。
 
 ## 6. 公開済みの手本

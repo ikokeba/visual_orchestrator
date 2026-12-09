@@ -1,13 +1,13 @@
 ---
 name: "motion-visual-handbook"
-description: "材料（Markdown・Docs・メモ・添付）から、図解とモーション入りの社内向けHTML資料と、PowerPoint型で編集できるHTMLスライドを作りArtifactで公開する。学習ロードマップ・解説・Runbook・提案・振り返り・ハンズオン・調査比較・会議資料・進捗報告の9型、常体／敬体、16:9に広げる配置と読み物の幅。聞き取り（図は1枚ずつ推奨案付きで）→下書きの了承→本番→図ごとのフィードバック保存。構造図はdiagram-design、模型はanatomy、人体・組織・AIモデルはanatomy-bio・bio-micro・nn-archと連携。"
+description: "材料（Markdown・Docs・メモ・添付）から、図解とモーション入りの社内向けHTML資料と、PowerPoint型で編集できるHTMLスライドを作りArtifactで公開する。学習ロードマップ・解説・Runbook・提案・振り返り・ハンズオン・調査比較・会議資料・進捗報告・データ収集計画の10型、常体／敬体、16:9に広げる配置と読み物の幅。聞き取り（図は1枚ずつ推奨案付きで）→下書きの了承→本番→図ごとのフィードバック保存。構造図はdiagram-design、模型はanatomy、人体・組織・AIモデルはanatomy-bio・bio-micro・nn-archと連携。"
 ---
 
 # motion-visual-handbook
 
 与えられた材料（Markdown、Docs、メモ、添付ファイル）を、**上からなぞれば手順がわかり、ざっと眺めれば図で流れがわかる**、落ち着いた社内向け HTML 資料に変換する。図は実際の計算値で描き、モーションは「データが流れる・順に処理される」意味を持たせて付ける。
 
-作れる文書は10 の型（`references/profiles.md`）。見た目は共通で、型が変えるのは項目の呼び名・強調する欄・枠のラベル・特別な節・教示用の部品の有無。
+作れる文書は 10 の型（`references/profiles.md`）。どの型も、**最初からリッチな組**（冒頭のヒーロー・各節の動く図・データの節の操作できるグラフ・対象に物があれば 3D・印刷用の静止の代替）で作る（[rich-defaults.md](../visual-orchestrator/references/rich-defaults.md)。聞かずに入れ、利用者が言った物だけ外す）。物のない題材（status・proposal・meeting・postmortem など）の冒頭は、概念の模型か動く表紙かを推奨付きで聞く。見た目は共通で、型が変えるのは項目の呼び名・強調する欄・枠のラベル・特別な節・教示用の部品の有無。
 
 | 型 | 用途 | 教示用 |
 |---|---|---|
@@ -20,6 +20,7 @@ description: "材料（Markdown・Docs・メモ・添付）から、図解とモ
 | `postmortem` | 振り返り（事実・原因・対策） | — |
 | `meeting` | 会議資料（事前に読み、会議で決める） | — |
 | `status` | 進捗報告（計画に対する現在地・状態の信号・相談） | — |
+| `collection` | データ収集計画（何を・どの配置で・どの順で集めるか） | — |
 
 **教示用でない型に、教科書の部品を入れない。** 手計算（答えを隠す枠）・確認問題・「確かめ方」「つまずきポイント」の欄・読む目安時間・完了ボタンは、教示用の型だけで使う。報告や解説では、計算は答えを見せて書き、概要表は「要点→詳細」「結論→根拠→条件」のように情報を渡す欄にする。
 
@@ -29,7 +30,7 @@ description: "材料（Markdown・Docs・メモ・添付）から、図解とモ
 
 | 手順 | 必読ファイル |
 |---|---|
-| 0 最初・聞き取り | [references/interview.md](references/interview.md)（聞き取りの順番と選択肢）、[references/profiles.md](references/profiles.md)（10 の型） |
+| 0 最初・聞き取り | [../visual-orchestrator/references/rich-defaults.md](../visual-orchestrator/references/rich-defaults.md)（リッチな既定の組）、[references/interview.md](references/interview.md)（聞き取りの順番と選択肢）、[references/profiles.md](references/profiles.md)（10 の型） |
 | 下書き | [references/draft.md](references/draft.md)、[feedback/INDEX.md](feedback/INDEX.md)（良い例・悪い例を先に読む） |
 | 本文を書く | [references/style.md](references/style.md)（常体・敬体）、[../visual-orchestrator/references/writing.md](../visual-orchestrator/references/writing.md) |
 | 見た目・トーン・前提の地図 | [references/design-defaults.md](references/design-defaults.md)（§2・§2a・§2b） |

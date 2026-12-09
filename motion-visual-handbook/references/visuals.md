@@ -127,7 +127,7 @@ loop は段の数を4〜6にする。最後の段から最初の段へ戻る矢�
 | exploded | 1つの物を軸に沿って分解した図 | explainer |
 | axonometric-plan | 床・敷地を斜め上から見た平面図 | explainer・proposal |
 
-diagram-design の図は動かない（静止）のが既定。動きが意味を持つときだけ、そのスキルの animation の約束で付ける。
+diagram-design の図は、そのスキルの animation の約束（線のなぞり・段の順次点灯）で**動かすのが既定**（2026-12-09。[rich-defaults.md](../../visual-orchestrator/references/rich-defaults.md)）。動きは順序・因果・変化を運ぶ所に付け、`prefers-reduced-motion` と印刷では最後の姿で止める。静止にするのは、利用者が言ったときと、動きが意味を持たない図（一覧の表・凡例だけの図）だけ。
 
 ## anatomy（触れる模型）
 
