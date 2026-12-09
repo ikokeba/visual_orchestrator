@@ -5,4 +5,6 @@ node_modules/
 
 # 他者作スキルの本体は setup.py が台帳（upstreams.json）から取る。リポジトリには入れない
 */upstream/
+# 例外：design-to-motion は元が削除されたため、MIT の条件で固定版を同梱する（upstreams.json の vendored）
+!design-to-motion/upstream/
 dist/

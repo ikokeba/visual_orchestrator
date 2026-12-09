@@ -15,6 +15,7 @@ clone 直後         python3 tools/setup.py             できあがり
 | やりたいこと | コマンド（Windows は `py -3` を使う） |
 |---|---|
 | 初めて clone した直後に、全部そろえる | `python3 tools/setup.py` |
+| 取ったあとの導入（既定で聞く） | 一覧と差分を見せて y/N → `~/.claude/skills` に置く。退避は `~/.claude/skills-backup/<日時>/`。`--yes` で確認なし、`--no-install` で導入しない、`--skills-dir` で先を変える |
 | 1 つだけ取る | `python3 tools/setup.py --only yomiyasu` |
 | 取って、claude.ai に上げる zip も作る | `python3 tools/setup.py --zip`（`dist/` に出る。SKILL.md 1 個・200 ファイル以下を自動検査。規則は `tools/zip_rules.json`） |
 | zip だけ検査し直す | `python3 tools/build_zips.py --check-only` |

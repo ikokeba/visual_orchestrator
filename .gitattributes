@@ -1,0 +1,2 @@
+# 同梱した他者作の本体は、指紋を保つため改行を変換しない
+design-to-motion/upstream/** -text

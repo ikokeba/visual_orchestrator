@@ -11,3 +11,4 @@
 | 2026-12-04 | landing-page-design | ded7efc → 456d9e0 | +0 ~1 -0 | 手で取り込み（文字の型の名前・事実を作らない・390px の確認が加わった。問題なし） | README: SlopScan banner |
 | 2026-12-04 | anatomy | 1482e84 | — | 最新のまま | — |
 | 2026-12-04 | design-to-motion | 5e57840 | — | 移動待ちにした（status: moved-pending。固定版を取り続け、Actions は黙って飛ばす。移動先が公開されたら Issue） | — |
+| 2026-12-09 | design-to-motion | 5e57840 | 同梱 | 元が削除済みで移動先も未公開のため、MIT の条件で固定版（SKILL.md・LICENSE）を design-to-motion/upstream/ に同梱。.gitignore に除外、.gitattributes で改行を固定。Actions は引き続き移動先の公開を見る | — |

@@ -10,7 +10,7 @@
 |---|---|---|---|
 | anatomy | Ryan（wheresryan22/anatomy） | MIT | 著作権表示と許可文を残す（取得時に LICENSE も置かれる） |
 | diagram-design | Cathryn Lavery（cathrynlavery/diagram-design） | MIT | 同梱アイコンの帰属 THIRD_PARTY_LICENSES.md（Tabler・Simple Icons・log-z/logos・Devicon・Instrument Serif）を一緒に配る。ブランドロゴは各社の商標で、説明用 |
-| design-to-motion | Elaya（elayadesign） | MIT | 元の置き場（ai-design-skills）からは削除済みで、移動先は未公開。台帳に注記 |
+| design-to-motion | Elaya（elayadesign） | MIT | 元の置き場（ai-design-skills）からは削除済みで、移動先は未公開。**例外：固定版（5e57840）の SKILL.md と LICENSE を design-to-motion/upstream/ に同梱している**（MIT の条件。Copyright (c) 2026 Elaya の表示は LICENSE に残してある） |
 | landing-page-design | Elaya（elayadesign/ai-design-skills） | MIT | 元の README に taste-skill（Leonxlnx）を参考にしたと書かれている |
 | motionsites-web-builder | MotionSites（Motionsites-AI/claude-skill） | 本文は MIT／**examples と media は © MotionSites** | **examples と media は再配布禁止**（自分のサイトを作るための利用は可）。公開リポジトリ・公開 zip に入れない |
 | yomiyasu | nanaism（nanaism/yomiyasu） | MIT＋Unicode License V3 | UNICODE-LICENSE.txt を一緒に配る |

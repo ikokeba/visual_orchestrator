@@ -12,7 +12,7 @@
 | feedback-store | 追加（12/4。別スレッドの zip だったものをリポジトリに入れた） | 利用者の直しから学んだ決まりの保管庫。作る前に必ず読む |
 | anatomy | 台帳で取る | 立体の模型の図（作例の PDF と明るい版の HTML は除く。build.mjs で組める） |
 | diagram-design | 台帳で取る | 構造図 50 種以上（Mermaid・draw.io・Excalidraw・PlantUML の取り込みつき） |
-| design-to-motion | 台帳で取る | 静止デザインを動かして MP4・GIF に |
+| design-to-motion | 同梱（元が削除済みのため） | 静止デザインを動かして MP4・GIF に |
 | landing-page-design | 台帳で取る | LP の構成とコピー |
 | motionsites-web-builder | 台帳で取る | 映像つきの LP（examples と media は © MotionSites。リポジトリには入れない） |
 | anatomy-bio | あり（12/4：設計書の分割・README） | 人体・血管の図 |

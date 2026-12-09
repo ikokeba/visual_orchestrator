@@ -45,9 +45,10 @@
         "LICENSE"
       ],
       "exclude": [],
-      "note": "元の置き場からは削除済み（履歴には残る）。移動先 elayadesign/Design-to-motion は 2026-12-04 時点で未公開。移動待ちの間は、固定した版（5e57840）を取り続け、Actions は黙って飛ばす。移動先が公開されたら Actions が Issue で知らせるので、repo・subdir・commit を差し替えて status を消す。年末まで公開されなければ、MIT の条件で最後の版を同梱する案がある。",
+      "note": "元の置き場からは削除済み（履歴には残る）。移動先 elayadesign/Design-to-motion は 2026-12-04 時点で未公開。2026-12-09 に、固定した版（5e57840）の SKILL.md と LICENSE をこのリポジトリの design-to-motion/upstream/ に同梱した（MIT）。setup.py は取らず、指紋だけ確かめる。Actions は黙って飛ばす。移動先が公開されたら Actions が Issue で知らせるので、repo・subdir・commit を差し替え、status と vendored を消し、.gitignore の除外と design-to-motion/upstream/ を外す。",
       "tree_sha256": "4d3cd605213404aba7aa15ddb22f76e2698995a9e1a9c7a4170e8c5e8c896f6f",
       "status": "moved-pending",
+      "vendored": true,
       "moved_to": "https://github.com/elayadesign/Design-to-motion.git"
     },
     {

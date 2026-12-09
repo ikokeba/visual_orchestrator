@@ -11,6 +11,14 @@ clone した直後に 1 回：  python3 tools/setup.py          （Windows は p
   --zip          できたスキルを dist/<スキル>.zip にし、登録できる形か検査する（tools/build_zips.py）
   --only 名前    指定したスキルだけ（複数可）
   --dry-run      何をするかだけ表示する
+  --no-install   取るだけで、標準のスキル置き場（~/.claude/skills）への導入はしない
+  --yes          導入の確認（y/N）を省く
+  --skills-dir   導入先を変える（既定 ~/.claude/skills）
+
+取ったあと、既定では ~/.claude/skills に導入するか聞く（一覧と差分を見せて y/N）。
+  - 対象は、このリポジトリの <スキル>/SKILL.md があるフォルダ全部（自作＋他者作）
+  - 置き換える前に、今ある物を ~/.claude/skills-backup/<日時>/ に退避する
+  - 導入先にあるほかのスキルには触らない
 
 安全のための決まり：
   - 取得元は https://github.com/ だけ。ほかの URL・ssh・file は台帳にあっても拒否する
@@ -18,13 +26,19 @@ clone した直後に 1 回：  python3 tools/setup.py          （Windows は p
   - 置き先は <リポジトリ>/<スキル>/upstream/ に限る（外へ出る道は拒否する）
   - Python 3.8 以上の標準ライブラリと git だけで動く（pip install は要らない）
 """
-import argparse, fnmatch, hashlib, json, os, shutil, subprocess, sys, tempfile, zipfile
+import argparse, fnmatch, hashlib, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
+
+# Windows の cp932 の出力でも「▶」などで落ちないようにする
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "upstreams.json"
 ALLOWED_PREFIX = "https://github.com/"
-ZIP_SKIP = {".git", "node_modules", "__pycache__", ".DS_Store"}
 
 
 def die(msg):
@@ -34,8 +48,9 @@ def die(msg):
 
 def git(args, cwd, check=True, capture=True):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1")
+    # 改行は変換しない（Windows の autocrlf=true で指紋が変わるのを防ぐ）
     cmd = ["git", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
-           "-c", "core.symlinks=false"] + args
+           "-c", "core.symlinks=false", "-c", "core.autocrlf=false", "-c", "core.eol=lf"] + args
     r = subprocess.run(cmd, cwd=cwd, env=env, text=True,
                        stdout=subprocess.PIPE if capture else None,
                        stderr=subprocess.PIPE if capture else None)
@@ -128,7 +143,22 @@ def install(entry, files, dest):
         shutil.copy2(src, out)
 
 
+def run_vendored(entry, args):
+    """リポジトリに同梱した物（元が削除済み）。取らずに、指紋だけ確かめる。"""
+    name, dest = entry["skill"], ROOT / entry["skill"] / "upstream"
+    print(f"▶ {name}：同梱版（{entry['commit'][:7]}）。元からは取らない")
+    if not dest.is_dir():
+        die(f"{name}：同梱の {dest.relative_to(ROOT)} が無い。git checkout で戻す")
+    files = {p.relative_to(dest).as_posix(): p for p in sorted(dest.rglob("*")) if p.is_file()}
+    digest = tree_hash(files)
+    if entry.get("tree_sha256") and digest != entry["tree_sha256"]:
+        die(f"{name}：同梱の指紋が台帳と合わない。改行の変換（autocrlf）か書き換えの可能性。\n  台帳 {entry['tree_sha256']}\n  実際 {digest}")
+    print(f"  同梱を確認：{dest.relative_to(ROOT)}（{len(files)} ファイル、指紋 {digest[:12]}…）")
+
+
 def run_get(entry, args, ledger_dirty):
+    if entry.get("vendored"):
+        return run_vendored(entry, args)
     name, dest = entry["skill"], ROOT / entry["skill"] / "upstream"
     ref = "HEAD" if args.latest else entry["commit"]
     print(f"▶ {name}：{entry['repo']} の {'最新' if args.latest else entry['commit'][:7]}")
@@ -200,6 +230,91 @@ def run_check(entry):
             "skill_changed": changed, "head_subject": subj, "repo": entry["repo"]}
 
 
+INSTALL_SKIP = {".git", "node_modules", "__pycache__", ".DS_Store"}
+
+
+def skill_files(d):
+    """導入するファイル {相対パス: パス}。シンボリックリンクと不要物は入れない。"""
+    out = {}
+    for p in sorted(d.rglob("*")):
+        rel = p.relative_to(d)
+        if any(part in INSTALL_SKIP for part in rel.parts) or p.is_symlink() or not p.is_file():
+            continue
+        out[rel.as_posix()] = p
+    return out
+
+
+def file_digest(p):
+    return hashlib.sha256(p.read_bytes()).digest()
+
+
+def plan_install(skill_dirs, dest_root):
+    """各スキルの導入計画：(名前, 状態, 追加, 変更, 削除, ファイル)。"""
+    plan = []
+    for d in skill_dirs:
+        src = skill_files(d)
+        target = dest_root / d.name
+        if not target.exists():
+            plan.append((d.name, "新規", len(src), 0, 0, src))
+            continue
+        cur = skill_files(target)
+        add = [r for r in src if r not in cur]
+        rm = [r for r in cur if r not in src]
+        chg = [r for r in src if r in cur and file_digest(src[r]) != file_digest(cur[r])]
+        state = "変更なし" if not (add or rm or chg) else "更新"
+        plan.append((d.name, state, len(add), len(chg), len(rm), src))
+    return plan
+
+
+def install_skills(args):
+    dest_root = Path(args.skills_dir).expanduser() if args.skills_dir else Path.home() / ".claude" / "skills"
+    skill_dirs = sorted(p.parent for p in ROOT.glob("*/SKILL.md")
+                        if not args.only or p.parent.name in args.only)
+    missing = [d.name for d in skill_dirs
+               if (ROOT / d.name / "upstream").exists() is False
+               and d.name in {e["skill"] for e in load()["skills"]}]
+    if missing:
+        die(f"他者作スキルがまだ取れていない：{', '.join(missing)}。先に取得を成功させる")
+    plan = plan_install(skill_dirs, dest_root)
+    print(f"\n導入先：{dest_root}")
+    for name, state, a, c, r, _ in plan:
+        detail = "" if state == "変更なし" else f"（+{a} ~{c} -{r} ファイル）" if state == "更新" else f"（{a} ファイル）"
+        print(f"  {state:6} {name}{detail}")
+    todo = [x for x in plan if x[1] != "変更なし"]
+    if not todo:
+        print("導入するものはない（すべて同じ）。")
+        return
+    if args.dry_run:
+        print("--dry-run のため導入しない。")
+        return
+    if not args.yes:
+        if not sys.stdin.isatty():
+            print("対話できない環境なので導入しない。入れるときは --yes を付けて、もう一度実行する。")
+            return
+        ans = input(f"{len(todo)} スキルを導入先に置く。今ある物は退避してから置き換える。進めますか？ [y/N] ")
+        if ans.strip().lower() not in ("y", "yes"):
+            print("導入しなかった。")
+            return
+    backup = dest_root.parent / "skills-backup" / time.strftime("%Y%m%d-%H%M%S")
+    dest_root.mkdir(parents=True, exist_ok=True)
+    for name, state, _, _, _, src in todo:
+        target = dest_root / name
+        if "/" in name or name in ("", ".", ".."):
+            die(f"スキル名が不正：{name}")
+        if target.exists():
+            backup.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(target, backup / name, symlinks=True)
+            shutil.rmtree(target)
+        for rel, p in src.items():
+            out = target / rel
+            out.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, out)
+        print(f"  置いた：{name}")
+    if backup.exists():
+        print(f"退避先：{backup}")
+    print("導入した。Claude Code を開き直すと反映される。")
+
+
 def main():
     ap = argparse.ArgumentParser(description="台帳から他者作スキルを取り、スキルセットを組む")
     ap.add_argument("--latest", action="store_true")
@@ -210,6 +325,9 @@ def main():
     ap.add_argument("--zip", action="store_true")
     ap.add_argument("--only", nargs="+")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--no-install", action="store_true")
+    ap.add_argument("--yes", action="store_true")
+    ap.add_argument("--skills-dir")
     args = ap.parse_args()
     if shutil.which("git") is None:
         die("git が見つからない。git を入れてからもう一度")
@@ -243,7 +361,9 @@ def main():
         print("zip を作る（claude.ai に登録できる形。規則は tools/zip_rules.json）")
         sys.exit(build_zips.main(args.only))
     if not args.dry_run:
-        print("完了。")
+        print("取得は完了。")
+    if not args.no_install:
+        install_skills(args)
 
 
 if __name__ == "__main__":
