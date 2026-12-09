@@ -21,11 +21,47 @@
     },
     "visual-orchestrator": {
       "bundle": [
-        {"dirs": "parts/*", "min_files": 5},
-        {"dirs": "kit/scene3d", "min_files": 5},
-        {"dirs": "kit/slides/examples", "min_files": 5}
+        {
+          "dirs": "parts/*",
+          "min_files": 5
+        },
+        {
+          "dirs": "kit/scene3d",
+          "min_files": 5
+        },
+        {
+          "dirs": "kit/slides/examples",
+          "min_files": 5
+        }
       ],
       "note": "ファイルが多い部品のフォルダは、README だけ残して、残りを 1 つの _bundle.tar.gz にまとめる。使うときは、そのフォルダで tar xzf _bundle.tar.gz。"
+    },
+    "plot-atlas": {
+      "bundle": [
+        {
+          "dirs": "upstream/data/papers",
+          "min_files": 5
+        }
+      ],
+      "note": "論文ごとの注釈（data/papers/*.json、約 100 個）を 1 つの _bundle.tar.gz にまとめる。使うときは upstream/data/papers で tar xzf _bundle.tar.gz。"
+    },
+    "experiment-atlas": {
+      "bundle": [
+        {
+          "dirs": "upstream/data/papers",
+          "min_files": 5
+        }
+      ],
+      "note": "論文ごとの注釈（data/papers/*.json、約 100 個）を 1 つの _bundle.tar.gz にまとめる。使うときは upstream/data/papers で tar xzf _bundle.tar.gz。"
+    },
+    "story-atlas": {
+      "bundle": [
+        {
+          "dirs": "upstream/data/papers",
+          "min_files": 5
+        }
+      ],
+      "note": "論文ごとの注釈（data/papers/*.json、約 100 個）を 1 つの _bundle.tar.gz にまとめる。使うときは upstream/data/papers で tar xzf _bundle.tar.gz。"
     }
   }
 }

@@ -1,6 +1,6 @@
 # 他者の著作物と許可の一覧
 
-最終更新：2026-12-04。リポジトリ全体の許可は [LICENSE](LICENSE)（MIT、自作の部分）。この表の物は、それぞれの許可に従う。
+最終更新：2026-12-09。リポジトリ全体の許可は [LICENSE](LICENSE)（MIT、自作の部分）。この表の物は、それぞれの許可に従う。
 
 ## 1. 他者作スキル（リポジトリに入れない。`python3 tools/setup.py` が元から取る）
 
@@ -14,6 +14,8 @@
 | landing-page-design | Elaya（elayadesign/ai-design-skills） | MIT | 元の README に taste-skill（Leonxlnx）を参考にしたと書かれている |
 | motionsites-web-builder | MotionSites（Motionsites-AI/claude-skill） | 本文は MIT／**examples と media は © MotionSites** | **examples と media は再配布禁止**（自分のサイトを作るための利用は可）。公開リポジトリ・公開 zip に入れない |
 | yomiyasu | nanaism（nanaism/yomiyasu） | MIT＋Unicode License V3 | UNICODE-LICENSE.txt を一緒に配る |
+| scipilot-figure | Haojae（Haojae/scipilot-figure-skill） | MIT | 著作権表示と許可文を残す。誌の規格（journal_specs.md）の値を kit/dataplots の JOURNALS に写した（出典を書いてある） |
+| plot-atlas・experiment-atlas・story-atlas | pengzhangzhi（PlotAtlas・ExperimentAtlas・StoryAtlas） | MIT（コードと注釈） | **論文の図・要旨・引用は各論文の著作物**。図の画像（Hugging Face）は取らず、注釈（テキスト）だけを使う。要旨・引用は構造だけ借り、文を成果物に写さない。サイト用のファイルと埋め込みのベクトルは取らない |
 
 ## 2. リポジトリに入っている他者の素材
 

@@ -35,12 +35,16 @@
 | [design-to-motion](design-to-motion/README.md) | 静止デザインを MP4・GIF に（他者作・元が削除済みのため固定版を同梱） |
 | [landing-page-design](landing-page-design/README.md) | LP の構成とコピー（他者作・台帳で取る） |
 | [motionsites-web-builder](motionsites-web-builder/README.md) | 映像つきの LP（他者作・台帳で取る） |
+| [scipilot-figure](scipilot-figure/README.md) | データ図の選び方・論文の規格・描いた後の検査（他者作・台帳で取る） |
+| [plot-atlas](plot-atlas/README.md) | 言いたいことから結果の図の型を選ぶ（他者作・台帳で取る） |
+| [experiment-atlas](experiment-atlas/README.md) | 主張ごとの反証条件と対照（他者作・台帳で取る） |
+| [story-atlas](story-atlas/README.md) | 語りの型（一見こう見える → 実はこうだ）（他者作・台帳で取る） |
 
 スキルの一覧と、他者作スキルの取得元・版は [SKILLS.md](SKILLS.md)・[upstreams.json](upstreams.json)。
 
 ## 使い方
 
-**最初に 1 回**：他者作の 6 スキルのうち 5 つは、リポジトリに入っていない（design-to-motion だけは元が削除済みのため同梱）。clone のあと、`python3 tools/setup.py`（Windows は `py -3 tools\setup.py`）で元の GitHub から取る。取ったあと、一覧と差分を見せて y/N を聞き、`~/.claude/skills` に導入する（置き換える前に `~/.claude/skills-backup/` へ退避。確認を省くなら `--yes`、導入しないなら `--no-install`）。版は台帳で固定（仕組みは [tools/UPSTREAMS.md](tools/UPSTREAMS.md)）。zip が要るときは `python3 tools/setup.py --zip`（`dist/` に出る。claude.ai の決まり＝SKILL.md が 1 個・200 ファイル以下を自動で検査。規則は `tools/zip_rules.json`。MotionSites の見本・素材は入れない）。
+**最初に 1 回**：他者作の 10 スキルのうち 9 つは、リポジトリに入っていない（design-to-motion だけは元が削除済みのため同梱）。clone のあと、`python3 tools/setup.py`（Windows は `py -3 tools\setup.py`）で元の GitHub から取る。取ったあと、一覧と差分を見せて y/N を聞き、`~/.claude/skills` に導入する（置き換える前に `~/.claude/skills-backup/` へ退避。確認を省くなら `--yes`、導入しないなら `--no-install`）。版は台帳で固定（仕組みは [tools/UPSTREAMS.md](tools/UPSTREAMS.md)）。zip が要るときは `python3 tools/setup.py --zip`（`dist/` に出る。claude.ai の決まり＝SKILL.md が 1 個・200 ファイル以下を自動で検査。規則は `tools/zip_rules.json`。MotionSites の見本・素材は入れない）。
 
 **スキルとして入れる**：各フォルダがスキル 1 つ（`SKILL.md` が入口）。Claude の設定画面にアップロードするときは、フォルダごと zip にする。`visual-orchestrator` は他のスキルが同じ場所に並んでいる前提で動く（`kit/` と `parts/` は visual-orchestrator の中）。Claude Code では、このフォルダ全体を `~/.claude/skills/` に置く。
 
@@ -71,7 +75,7 @@ cd motion-visual-handbook && node scripts/make.mjs 作業フォルダ
 ## ライセンス・出典
 
 - このリポジトリの自作の部分は MIT（[LICENSE](LICENSE)）。他者の素材と許可の一覧は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-- 他者作の 6 スキル（`upstream/`）は、各 `upstream/LICENSE` に従う。motionsites-web-builder の examples と media は © MotionSites で再配布しない（リポジトリにも入れていない）。
+- 他者作の 10 スキル（`upstream/`）は、各 `upstream/LICENSE` に従う。motionsites-web-builder の examples と media は © MotionSites で再配布しない（リポジトリにも入れていない）。
 - 人体の 3D モデル：BodyParts3D 4.0（DBCLS、CC BY 4.0）。成果物には出典の文を入れる（[anatomy-bio/LICENSES.md](anatomy-bio/LICENSES.md)）。
 - 脳の 3D モデル：HuBMAP・Allen（CC BY 4.0）（[brain-bio/LICENSES.md](brain-bio/LICENSES.md)）。
 - 3D 描画：three.js（MIT）。

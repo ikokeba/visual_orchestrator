@@ -1,10 +1,10 @@
 # visual-orchestrator が指揮するスキル一式（2026-12-04）
 
-自作 9 スキルはこのリポジトリに入っている。他者作 6 スキル（anatomy・diagram-design・design-to-motion・landing-page-design・motionsites-web-builder・yomiyasu）は、台帳 [upstreams.json](upstreams.json) の版を `python3 tools/setup.py` で元の GitHub から取る（使うときに最新を取りに行くことはない）。許可の一覧は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+自作 9 スキルはこのリポジトリに入っている。他者作 10 スキル（anatomy・diagram-design・design-to-motion・landing-page-design・motionsites-web-builder・yomiyasu・scipilot-figure・plot-atlas・experiment-atlas・story-atlas）は、台帳 [upstreams.json](upstreams.json) の版を `python3 tools/setup.py` で元の GitHub から取る（使うときに最新を取りに行くことはない）。許可の一覧は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 | スキル | 今回の変更 | 中身 |
 |---|---|---|
-| visual-orchestrator | あり（12/4：方針 A・B〔論文紹介・実験結果解説〕、説明文を references/ に分割、索引と検査、README。12/3：3D 小道具 42 種・高画質描画・不足部品は確認・図表の決まり・brain-bio の指揮・部品庫 38 件〔k7・k8 の入口の絵を追加〕） | 指揮役。kit（slides・tones・textlint・terms.json など） |
+| visual-orchestrator | あり（12/9：リッチな既定の組〔rich-defaults.md〕、操作できるグラフ 4 種と dataplots の操作版、論文投稿用の図〔profile="paper"〕、図を選ぶ・統計の示し方の決まり。12/4：方針 A・B〔論文紹介・実験結果解説〕、説明文を references/ に分割、索引と検査、README。12/3：3D 小道具 42 種・高画質描画・不足部品は確認・図表の決まり・brain-bio の指揮・部品庫 38 件〔k7・k8 の入口の絵を追加〕） | 指揮役。kit（slides・tones・textlint・terms.json など） |
 | slide-patterns | あり | スライドの配置の型（コードは kit/slides） |
 | visual-tones | あり | トーン（CSS は kit/tones） |
 | motion-visual-handbook | あり（12/4：SKILL.md を入口と references/ に分割） | 資料と HTML スライド |
@@ -15,6 +15,10 @@
 | design-to-motion | 同梱（元が削除済みのため） | 静止デザインを動かして MP4・GIF に |
 | landing-page-design | 台帳で取る | LP の構成とコピー |
 | motionsites-web-builder | 台帳で取る | 映像つきの LP（examples と media は © MotionSites。リポジトリには入れない） |
+| scipilot-figure | 追加（12/9）・台帳で取る | データ図の選び方・論文誌の規格・描いた後の 3 層の検査（kit/dataplots の audit() が visual_qa を呼ぶ） |
+| plot-atlas | 追加（12/9）・台帳で取る | 結果の図を言いたいこと（message）で選ぶ型の辞書（図の画像とサイト用のファイルは取らない） |
+| experiment-atlas | 追加（12/9）・台帳で取る | 主張ごとの反証条件と対照 |
+| story-atlas | 追加（12/9）・台帳で取る | 語りの型（seems → really） |
 | anatomy-bio | あり（12/4：設計書の分割・README） | 人体・血管の図 |
 | bio-micro | あり（12/4：README） | 組織と光の図 |
 | brain-bio | 追加（12/3） | 脳の部位と働き・病変の広がり（141 部位の 3D の脳、HuBMAP／Allen、CC BY 4.0） |

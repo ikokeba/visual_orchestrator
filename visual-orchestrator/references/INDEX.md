@@ -10,13 +10,14 @@
 
 | 作業 | 読むファイル |
 |---|---|
-| 最初に（どの成果物でも） | [../SKILL.md](../SKILL.md)、[common-rules.md](common-rules.md)、[writing.md](writing.md)、[../parts/INDEX.md](../parts/INDEX.md)、[../parts/AVOID.md](../parts/AVOID.md) |
+| 最初に（どの成果物でも） | [../SKILL.md](../SKILL.md)、[rich-defaults.md](rich-defaults.md)、[common-rules.md](common-rules.md)、[writing.md](writing.md)、[../parts/INDEX.md](../parts/INDEX.md)、[../parts/AVOID.md](../parts/AVOID.md) |
 | 論文・概念・手法の紹介 | [policy-paper-intro.md](policy-paper-intro.md)、[../parts/nhk-entry-scene/README.md](../parts/nhk-entry-scene/README.md)、[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) |
 | 実験結果の説明・解説 | [policy-experiment-report.md](policy-experiment-report.md)、[experiment-plot-checklist.md](experiment-plot-checklist.md)、[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)、[../kit/dataplots/README.md](../kit/dataplots/README.md) |
 | 入口の図・実データの図 | [entry-and-realdata.md](entry-and-realdata.md)、[../kit/illust.md](../kit/illust.md) |
 | 資料（HTML）・スライドを作る | [../../motion-visual-handbook/SKILL.md](../../motion-visual-handbook/SKILL.md)、[../kit/slides/README.md](../kit/slides/README.md)、[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)、[../../visual-tones/SKILL.md](../../visual-tones/SKILL.md) |
 | 3D・生体・AI モデルの図 | [../../anatomy-bio/SKILL.md](../../anatomy-bio/SKILL.md)、[../../bio-micro/SKILL.md](../../bio-micro/SKILL.md)、[../../brain-bio/SKILL.md](../../brain-bio/SKILL.md)、[../../nn-arch/SKILL.md](../../nn-arch/SKILL.md)、[../kit/scene3d/README.md](../kit/scene3d/README.md)、[../kit/simready/README.md](../kit/simready/README.md) |
 | 式・グラフ | [math-graphs.md](math-graphs.md)、[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) |
+| 図を選ぶ・論文投稿用の図・描いた後の検査・主張と反証条件・語りの型 | [../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md)（§8〜§10）、[../../plot-atlas/SKILL.md](../../plot-atlas/SKILL.md)、[../../scipilot-figure/SKILL.md](../../scipilot-figure/SKILL.md)、[../../experiment-atlas/SKILL.md](../../experiment-atlas/SKILL.md)、[../../story-atlas/SKILL.md](../../story-atlas/SKILL.md) |
 | 録画・書き出し・配布 | [capture-and-kit.md](capture-and-kit.md)、[dimensions-fallbacks.md](dimensions-fallbacks.md) |
 | 作る前（利用者の直しから学んだ決まり） | [../../feedback-store/SKILL.md](../../feedback-store/SKILL.md) |
 | 日本語の推敲 | [common-rules.md](common-rules.md)（§3.5）、[../../yomiyasu/SKILL.md](../../yomiyasu/SKILL.md) |
@@ -133,6 +134,7 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 | [visual-orchestrator/references/common-rules.md](common-rules.md) | 共通の決まり・文章の推敲（§3・§3.5） |
 | [visual-orchestrator/references/dimensions-fallbacks.md](dimensions-fallbacks.md) | 寸法の早見表・スキルが無いときの代わり（§5・§6） |
 | [visual-orchestrator/references/entry-and-realdata.md](entry-and-realdata.md) | 入口の図と実データの図（§3.7） |
+| [visual-orchestrator/references/rich-defaults.md](rich-defaults.md) | リッチな既定の組（入口・動く図・操作できる図・3D・静止の代替）、物のない題材の入口、採点 |
 | [visual-orchestrator/references/experiment-plot-checklist.md](experiment-plot-checklist.md) | 実験結果解説の plot の網羅チェックリストと枚数の目安 |
 | [visual-orchestrator/references/math-graphs.md](math-graphs.md) | 数式とグラフ（§3.6） |
 | [visual-orchestrator/references/parts-library.md](parts-library.md) | 部品庫を先に引く（§3.8） |
@@ -250,6 +252,34 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 |---|---|
 | [design-to-motion/README.md](../../design-to-motion/README.md) | design-to-motion：静止デザインを動かして MP4・GIF に |
 | [design-to-motion/SKILL.md](../../design-to-motion/SKILL.md) | design-to-motion（同梱版の入口） |
+
+### scipilot-figure
+
+| ファイル | 内容 |
+|---|---|
+| [scipilot-figure/README.md](../../scipilot-figure/README.md) | scipilot-figure：データ図の選び方・論文の規格・描いた後の検査 |
+| [scipilot-figure/SKILL.md](../../scipilot-figure/SKILL.md) | scipilot-figure（他者作の入口） |
+
+### plot-atlas
+
+| ファイル | 内容 |
+|---|---|
+| [plot-atlas/README.md](../../plot-atlas/README.md) | plot-atlas：言いたいことから結果の図の型を選ぶ |
+| [plot-atlas/SKILL.md](../../plot-atlas/SKILL.md) | plot-atlas（他者作の入口） |
+
+### experiment-atlas
+
+| ファイル | 内容 |
+|---|---|
+| [experiment-atlas/README.md](../../experiment-atlas/README.md) | experiment-atlas：主張ごとの反証条件と対照を決める |
+| [experiment-atlas/SKILL.md](../../experiment-atlas/SKILL.md) | experiment-atlas（他者作の入口） |
+
+### story-atlas
+
+| ファイル | 内容 |
+|---|---|
+| [story-atlas/README.md](../../story-atlas/README.md) | story-atlas：語りの型（seems → really）を選ぶ |
+| [story-atlas/SKILL.md](../../story-atlas/SKILL.md) | story-atlas（他者作の入口） |
 
 ### landing-page-design
 

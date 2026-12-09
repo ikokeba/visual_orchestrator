@@ -97,6 +97,86 @@
       "exclude": [],
       "note": "UNICODE-LICENSE.txt は本体のフォルダに入っているので一緒に取れる。v3.4.1（2026-12-04 に最新へ更新。SKILL.md は v3 で大きく書き直された）。",
       "tree_sha256": "6b46a2555eb4bf80cac7fde0d29717ecd5bf10485b204c58ea635c3464f35e96"
+    },
+    {
+      "skill": "scipilot-figure",
+      "repo": "https://github.com/Haojae/scipilot-figure-skill.git",
+      "subdir": "",
+      "commit": "43098ddb9e6a6d142218540c114f9ed38922fc42",
+      "pinned_on": "2026-12-09",
+      "license": "MIT（Copyright 2026 Haojae）",
+      "root_files": [],
+      "exclude": [
+        ".gitignore"
+      ],
+      "note": "データ図の選び方・論文誌の規格・統計の示し方・描いた後の 3 層の検査。依存は matplotlib・seaborn・plotly・numpy・pandas・scipy・Pillow（uv run --with で使い、pip install はしない）。README の「AI にこのスキルを入れさせる文」は使わない。中文誌の項目と Okabe-Ito の既定色は使わない（FIGURE_RULES の役目の色が優先）。",
+      "tree_sha256": "eff83414e93040f2e170851629a2afca549be19000ac164102e901a6b52bcd2c"
+    },
+    {
+      "skill": "plot-atlas",
+      "repo": "https://github.com/pengzhangzhi/PlotAtlas.git",
+      "subdir": "",
+      "commit": "bfa163ece699aa4450e3dec01875e0ce812121e0",
+      "pinned_on": "2026-12-09",
+      "license": "MIT（コードと注釈。Copyright (c) 2026 Fig1 Atlas contributors）／図・要旨・論文からの引用は各論文の著作物",
+      "root_files": [],
+      "exclude": [
+        ".github/*",
+        "site/*",
+        "assets/*",
+        "pipeline/*",
+        "docs/*",
+        "data/vectors.*",
+        "examples/*/*.png",
+        "examples/*/*.pdf",
+        ".gitignore"
+      ],
+      "note": "結果の図を「読み手に何を結論させるか（message）」で選ぶ。HF（huggingface.co）の論文の図の URL は開かない・取らない（2026-12-09 の利用者の決定）。data/papers の要旨・引用は構造だけ借り、文は借りない。役目・主張・評の注釈はモデルが書いたもので、誤りがありうる。サイト用（site・assets・pipeline・docs）と埋め込みのベクトル（data/vectors.*）は取らない。",
+      "tree_sha256": "145cfeb614db3e5fd54361f0085cdaf052dd18ca4cfb36ec497c7530969efd68"
+    },
+    {
+      "skill": "experiment-atlas",
+      "repo": "https://github.com/pengzhangzhi/ExperimentAtlas.git",
+      "subdir": "",
+      "commit": "62c141389d9438e7a548737c5431ebe0c63502ae",
+      "pinned_on": "2026-12-09",
+      "license": "MIT（コードと注釈。Copyright (c) 2026 Fig1 Atlas contributors）／図・要旨・論文からの引用は各論文の著作物",
+      "root_files": [],
+      "exclude": [
+        ".github/*",
+        "site/*",
+        "assets/*",
+        "pipeline/*",
+        "docs/*",
+        "data/vectors.*",
+        "examples/*/*.png",
+        "examples/*/*.pdf",
+        ".gitignore"
+      ],
+      "note": "主張ごとの反証条件と対照（同じ調整予算・ランダムの置き換え・シード）。HF（huggingface.co）の論文の図の URL は開かない・取らない（2026-12-09 の利用者の決定）。data/papers の要旨・引用は構造だけ借り、文は借りない。役目・主張・評の注釈はモデルが書いたもので、誤りがありうる。サイト用（site・assets・pipeline・docs）と埋め込みのベクトル（data/vectors.*）は取らない。",
+      "tree_sha256": "936a7fa2799db64e40104f87c22f9723a427b17c6113672d00aa324d8a590cb3"
+    },
+    {
+      "skill": "story-atlas",
+      "repo": "https://github.com/pengzhangzhi/StoryAtlas.git",
+      "subdir": "",
+      "commit": "f2301a2bf725f5d913343d86e03ae6aa9789c4b3",
+      "pinned_on": "2026-12-09",
+      "license": "MIT（コードと注釈。Copyright (c) 2026 Fig1 Atlas contributors）／図・要旨・論文からの引用は各論文の著作物",
+      "root_files": [],
+      "exclude": [
+        ".github/*",
+        "site/*",
+        "assets/*",
+        "pipeline/*",
+        "docs/*",
+        "data/vectors.*",
+        "examples/*/*.png",
+        "examples/*/*.pdf",
+        ".gitignore"
+      ],
+      "note": "語りの型（seems → really）の 2〜3 案。HF（huggingface.co）の論文の図の URL は開かない・取らない（2026-12-09 の利用者の決定）。data/papers の要旨・引用は構造だけ借り、文は借りない。役目・主張・評の注釈はモデルが書いたもので、誤りがありうる。サイト用（site・assets・pipeline・docs）と埋め込みのベクトル（data/vectors.*）は取らない。",
+      "tree_sha256": "d06b8a17778209396e1f8d9a37bb5c9eec270db4507bd1b78f5050cb28be1042"
     }
   ]
 }

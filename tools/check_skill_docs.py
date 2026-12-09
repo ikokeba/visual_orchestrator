@@ -75,7 +75,7 @@ def main():
         graph[p] = outs
 
     # 3 索引が全 md へ直接リンク
-    index = os.path.join(root, INDEX_REL)
+    index = os.path.normpath(os.path.join(root, INDEX_REL))   # Windows でも一覧の道（\ 区切り）と同じ形に
     if not os.path.exists(index):
         problems.append(("索引", INDEX_REL, "索引が無い"))
     else:
@@ -85,7 +85,7 @@ def main():
                 problems.append(("索引に無い", rel(p), f"{INDEX_REL} からリンクされていない"))
 
     # 4 到達
-    seen, stack = set(), [os.path.join(root, r) for r in ROOTS_REL if os.path.exists(os.path.join(root, r))]
+    seen, stack = set(), [os.path.normpath(os.path.join(root, r)) for r in ROOTS_REL if os.path.exists(os.path.join(root, r))]
     while stack:
         x = stack.pop()
         if x in seen:

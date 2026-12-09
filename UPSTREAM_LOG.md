@@ -12,3 +12,8 @@
 | 2026-12-04 | anatomy | 1482e84 | — | 最新のまま | — |
 | 2026-12-04 | design-to-motion | 5e57840 | — | 移動待ちにした（status: moved-pending。固定版を取り続け、Actions は黙って飛ばす。移動先が公開されたら Issue） | — |
 | 2026-12-09 | design-to-motion | 5e57840 | 同梱 | 元が削除済みで移動先も未公開のため、MIT の条件で固定版（SKILL.md・LICENSE）を design-to-motion/upstream/ に同梱。.gitignore に除外、.gitattributes で改行を固定。Actions は引き続き移動先の公開を見る | — |
+| 2026-12-09 | design-to-motion | 5e57840 | 名前だけ | 同梱の本体を upstream/PROCEDURE.md に改名（zip の SKILL.md を 1 個にするため。指紋は元の名前で数えるので台帳は同じ） | — |
+| 2026-12-09 | scipilot-figure | 43098dd | +17 | 手で取り込み（中身を読んで確認：scripts は通信なし。依存は uv run --with で入れる。README の「AI に導入させる文」と中文誌の項目は使わない） | — |
+| 2026-12-09 | plot-atlas | bfa163e | +120 | 手で取り込み（scripts/_data.py は手元の data/ が無いときだけサイトから取る。data/ を取るので通信しない。図の画像・site・assets・pipeline・docs・data/vectors.* は除外） | — |
+| 2026-12-09 | experiment-atlas | 62c1413 | +116 | 同上 | — |
+| 2026-12-09 | story-atlas | f2301a2 | +115 | 同上 | — |

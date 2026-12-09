@@ -53,7 +53,7 @@ def plan(skill_dir, rules):
         files = [f for f in files if f not in hit]
     extra = {}
     for b in rules.get("bundle", []):
-        dirs = sorted({str(p.relative_to(skill_dir)) for p in skill_dir.glob(b["dirs"]) if p.is_dir()})
+        dirs = sorted({p.relative_to(skill_dir).as_posix() for p in skill_dir.glob(b["dirs"]) if p.is_dir()})
         for d in dirs:
             members = [f for f in files if f.startswith(d + "/") and not (Path(f).parent.as_posix() == d and KEEP_PLAIN(Path(f).name))]
             total = sum(1 for f in files if f.startswith(d + "/"))

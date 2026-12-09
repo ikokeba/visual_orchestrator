@@ -150,7 +150,9 @@ def run_vendored(entry, args):
     print(f"▶ {name}：同梱版（{entry['commit'][:7]}）。元からは取らない")
     if not dest.is_dir():
         die(f"{name}：同梱の {dest.relative_to(ROOT)} が無い。git checkout で戻す")
-    files = {p.relative_to(dest).as_posix(): p for p in sorted(dest.rglob("*")) if p.is_file()}
+    # 同梱も置いたときの名前（本体の SKILL.md は PROCEDURE.md）。指紋は元の名前で数える
+    files = {Path(p.relative_to(dest).as_posix()).with_name("SKILL.md").as_posix() if p.name == "PROCEDURE.md" else p.relative_to(dest).as_posix(): p
+             for p in sorted(dest.rglob("*")) if p.is_file()}
     digest = tree_hash(files)
     if entry.get("tree_sha256") and digest != entry["tree_sha256"]:
         die(f"{name}：同梱の指紋が台帳と合わない。改行の変換（autocrlf）か書き換えの可能性。\n  台帳 {entry['tree_sha256']}\n  実際 {digest}")

@@ -8,3 +8,7 @@ node_modules/
 # 例外：design-to-motion は元が削除されたため、MIT の条件で固定版を同梱する（upstreams.json の vendored）
 !design-to-motion/upstream/
 dist/
+
+# スライドの作例の 3D の人体データ（anatomy-bio の写し・8.9 MB）。scene3d の build_page.py で作り直す
+visual-orchestrator/kit/slides/examples/figs/*/data/
+visual-orchestrator/kit/slides/examples/figs/*/test.html
