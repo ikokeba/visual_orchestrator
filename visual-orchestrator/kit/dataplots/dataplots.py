@@ -34,7 +34,11 @@ visual-orchestrator の「実データの図」の決まり（SKILL.md 基本の
   dp.setup()                                   # 書体（Noto Sans JP / Noto Sans CJK JP）と線の太さ
   fig = dp.fig_raw(t, ppg, marks=dp.beat_feet(t, ppg), caption="s01654 のこめかみの動脈の断面積（安静の 10 秒）", no=1,
                    ylabel="断面積 [mm²]")
-  dp.save(fig, "out/f1_raw")                   # 注意を出してから out/f1_raw.svg と .png（200 dpi）
+  dp.save(fig, "out/f1_raw")                   # 注意を出してから out/f1_raw.svg・.png と、操作版 .html・.json
+
+用途（FIGURE_RULES §10。作る前に利用者に聞く）
+  dp.setup()                                            # 画面・スライド（既定）
+  dp.setup(profile="paper", journal="nature", width="single")   # 論文投稿用：段の幅・誌の字の大きさ・PDF（書体埋め込み）
 """
 from __future__ import annotations
 
@@ -60,9 +64,24 @@ STYLE = {  # 系列の役目
 }
 CAP_H = .42  # 図の下の題の高さ（インチ）
 
+# 用途（FIGURE_RULES §10）。既定は画面・スライド（screen）。論文投稿用は setup(profile="paper", journal=…, width=…)。
+# 誌の規格は scipilot-figure（MIT）の references/journal_specs.md から写した。投稿の前に、その誌の最新の投稿規定で確かめる。
+JOURNALS = {  # 幅はインチ、字は pt（最小, 既定）、dpi は写真・色の図、line_dpi は線の図
+    "nature":   dict(name="Nature 系列", single=3.5, onehalf=4.7, double=7.2, font=(5, 7), dpi=300, line_dpi=600, panel="a"),
+    "science":  dict(name="Science", single=2.2, onehalf=4.7, double=7.2, font=(5, 7), dpi=300, line_dpi=600, panel="A"),
+    "ieee":     dict(name="IEEE", single=3.5, onehalf=None, double=7.16, font=(8, 9), dpi=600, line_dpi=600, panel="(a)"),
+    "elsevier": dict(name="Elsevier（Cell 系を含む）", single=3.54, onehalf=5.5, double=7.48, font=(7, 8), dpi=300, line_dpi=1000, panel="(A)"),
+    "pnas":     dict(name="PNAS", single=3.42, onehalf=4.5, double=7.0, font=(6, 7), dpi=300, line_dpi=600, panel="(A)"),
+}
+PROFILE = {"name": "screen"}
+PAPER_FONTS = ["Arial", "Helvetica", "Liberation Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", "Meiryo", "DejaVu Sans"]
 
-def setup(font_files: list[str] | None = None):
-    """matplotlib の書体と線を決める。font_files に .ttf/.otf を渡すと登録する（クラウドで日本語の書体が無いとき）。"""
+
+def setup(font_files: list[str] | None = None, profile: str = "screen", journal: str = "nature", width: str | float = "single"):
+    """matplotlib の書体と線を決める。font_files に .ttf/.otf を渡すと登録する（クラウドで日本語の書体が無いとき）。
+    profile="screen"（既定）：資料・スライド用。幅 1400 px の PNG と SVG、字は 14 px 相当以上、操作版の HTML も書く。
+    profile="paper"：論文投稿用（FIGURE_RULES §10）。journal は JOURNALS のキー、width は "single"・"onehalf"・"double" か
+    インチの数。save() は図をその幅に縮め、字を誌の範囲に収め、線を細くし、PDF（書体を埋め込む fonttype 42）・SVG・PNG（誌の DPI）を書く。"""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.font_manager as fm
@@ -79,7 +98,26 @@ def setup(font_files: list[str] | None = None):
         "xtick.color": INK, "ytick.color": INK, "axes.linewidth": LW_AXIS, "xtick.major.width": LW_AXIS, "ytick.major.width": LW_AXIS,
         "lines.linewidth": LW_DATA, "legend.frameon": False, "svg.fonttype": "none", "figure.dpi": 100, "axes.unicode_minus": True,
         "figure.facecolor": "white", "axes.facecolor": "white", "font.weight": "normal",
+        "pdf.fonttype": 42, "ps.fonttype": 42,
     })
+    PROFILE.clear(); PROFILE["name"] = "screen"
+    if profile == "paper":
+        if journal not in JOURNALS:
+            raise ValueError(f"journal は {', '.join(JOURNALS)} のどれか（ほかの誌は JOURNALS に足す）：{journal}")
+        j = JOURNALS[journal]; w = j.get(width) if isinstance(width, str) else float(width)
+        if not w:
+            raise ValueError(f"{j['name']} に {width} の幅はありません")
+        lo, hi = j["font"]
+        PROFILE.update(name="paper", journal=journal, width=float(w), font_min=lo, font=hi, dpi=j["line_dpi"], panel=j["panel"])
+        pf = [n for n in PAPER_FONTS if n in names]
+        plt.rcParams.update({
+            "font.family": pf or fam or ["DejaVu Sans"], "font.size": hi, "axes.labelsize": hi, "axes.titlesize": hi, "xtick.labelsize": max(lo, hi - 1),
+            "ytick.labelsize": max(lo, hi - 1), "legend.fontsize": max(lo, hi - 1), "axes.linewidth": .6, "xtick.major.width": .6, "ytick.major.width": .6,
+            "xtick.major.size": 3, "ytick.major.size": 3, "lines.linewidth": 1.2, "lines.markersize": 3.5, "lines.markeredgewidth": .8,
+            "grid.linewidth": .4, "axes.grid": False,
+        })
+    elif profile != "screen":
+        raise ValueError(f"profile は screen か paper：{profile}")
     return plt
 
 
@@ -107,6 +145,9 @@ def ylabel_top(ax, text):
 def panel_label(ax, letter, text=""):
     """複数の枠の名前 A・B・C（FIGURE_RULES A8）。縦軸のラベルがあればその上に置く（高さは style_pass が字の大きさに合わせる）。"""
     dy = 5 + (21 if getattr(ax, "_ytop", None) else 0)
+    if PROFILE["name"] == "paper" and letter:   # 誌の書き方（a・A・(a)・(A)）に合わせる
+        pat = PROFILE["panel"]; L = letter.lower() if pat.strip("()").islower() else letter.upper()
+        letter = f"({L})" if pat.startswith("(") else L
     a = ax.annotate(letter, xy=(0, 1), xycoords="axes fraction", xytext=(0, dy), textcoords="offset points", ha="left", va="bottom", fontsize=12, fontweight="bold", color=INK)
     a._top = True; ax._panel_letter = a
     if text:
@@ -160,6 +201,7 @@ def finish(fig, caption="", no=None, synthetic=False):
     else:
         fig.tight_layout()
     if synthetic:
+        fig._vo_synthetic = True
         fig.text(.995, .995, "合成", ha="right", va="top", fontsize=9, color=INK, bbox=dict(boxstyle="square,pad=.25", fc="white", ec=INK, lw=.8))
     return fig
 
@@ -236,6 +278,13 @@ def check(fig, name=""):
             bb = lg.get_window_extent(rend); ab = ax.get_window_extent(rend)
             if bb.y0 < ab.y1 - 2: w.append(tag + "A6 凡例がグラフの中にあります（legend_top で上に）")
             if any("：" in t.get_text() for t in lg.get_texts()): w.append(tag + "A7 凡例に「：」があります")
+    if PROFILE["name"] == "paper":   # 論文投稿用（FIGURE_RULES §10）
+        from matplotlib.text import Text
+        fw = fig.get_size_inches()[0]
+        fw = max(fw, fig.get_tightbbox(rend).width)
+        if fw > PROFILE["width"] + .02: w.append(f"P1 図の幅 {fw:.2f} in が誌の段の幅 {PROFILE['width']:.2f} in を超えます")
+        small = [t.get_text()[:10] for t in fig.findobj(Text) if t.get_visible() and t.get_text().strip() and t.get_fontsize() < PROFILE["font_min"] - .01]
+        if small: w.append(f"P2 {PROFILE['font_min']} pt 未満の字があります：{small[0]}")
     if name:
         for x in w: print(f"注意: {name}：{x}")
     return w
@@ -278,6 +327,8 @@ def style_pass(fig, target_px=None, min_px=None):
     本線 2.2〜2.8 pt、基準・補助は 1.4〜1.8 pt。字は書き出し幅 target_px で min_px 以上。"""
     from matplotlib.text import Text
     from matplotlib.image import AxesImage
+    if PROFILE["name"] == "paper":
+        return _paper_pass(fig)
     target_px = target_px or TARGET_PX; min_px = min_px or MIN_TEXT_PX
     w_in = fig.get_size_inches()[0]; dpi = target_px / w_in; min_pt = min_px * 72 / dpi
     for ax in fig.axes:
@@ -325,15 +376,146 @@ def style_pass(fig, target_px=None, min_px=None):
     return dpi
 
 
-def save(fig, stem: str | Path, dpi: int | None = None, strict=True):
+def audit(fig, name=""):
+    """描いた後の検査の 2 層目（FIGURE_RULES「描いた後の検査」）：scipilot-figure の visual_qa.audit_layout で、
+    字の欠け・はみ出し・目盛りの重なりを見る。scipilot-figure/upstream が無ければ何もしない（取得は tools/setup.py --only scipilot-figure）。"""
+    import sys
+    d = Path(__file__).resolve().parents[3] / "scipilot-figure" / "upstream" / "scripts"
+    if not (d / "visual_qa.py").exists():
+        return []
+    sys.path.insert(0, str(d))
+    try:
+        import visual_qa
+        out = [f"{sev} {msg}" for sev, msg in visual_qa.audit_layout(fig)
+               if sev != "OK" and not ("Failed to find font weight" in msg and "missing from" not in msg)]   # 太さの置き換えは字の欠けではない
+    except Exception as e:   # 検査が動かないときは止めずに知らせる
+        out = [f"検査を回せませんでした：{e}"]
+    finally:
+        sys.path.remove(str(d))
+    if name:
+        for x in out: print(f"注意: {name}：版面 {x}")
+    return out
+
+
+def _paper_pass(fig):
+    """論文投稿用（FIGURE_RULES §10）：誌の段の幅に縮め、字を誌の範囲（最小〜既定）に収め、線を細くする。戻り値は書き出しの dpi。"""
+    from matplotlib.text import Text
+    w0, h0 = fig.get_size_inches(); W = PROFILE["width"]
+    if w0 > W:
+        fig.set_size_inches(W, h0 * W / w0)
+    lo, hi = PROFILE["font_min"], PROFILE["font"] + 1   # 枠の名前（A・B）だけ 1 pt 大きくてよい
+    for t in fig.findobj(Text):
+        if t.get_visible() and t.get_text().strip():
+            t.set_fontsize(min(hi, max(lo, t.get_fontsize() * .7)))
+    for ax in fig.axes:   # 枠の中の統計の文（_stat）は最小の字に（狭い段で目盛りに重ねない）
+        for t in ax.texts:
+            if t.get_bbox_patch() is not None and t.get_zorder() == 5:
+                t.set_fontsize(lo)
+    for ax in fig.axes:
+        ax.tick_params(labelsize=max(lo, PROFILE["font"] - 1), width=.6, length=3)
+        for sp in ax.spines.values():
+            sp.set_linewidth(.6)
+        for l in ax.lines:
+            if l.get_linestyle() in ("None", "", " "):
+                l.set_markersize(min(l.get_markersize(), 3.5)); l.set_markeredgewidth(min(l.get_markeredgewidth(), .8)); continue
+            ref = len(l.get_xdata()) <= 2   # 0 の線・平均の線などの基準線
+            main = _rgb(l.get_color()) == _rgb(INK) and l.get_linestyle() in ("-", "solid") and not ref
+            l.set_linewidth(1.5 if main else (.8 if ref or l.get_gid() == "aux" or l.get_linestyle() not in ("-", "solid") else 1.2))
+            l.set_markersize(min(l.get_markersize(), 3.5))
+        if ax.get_xgridlines() and ax.xaxis._major_tick_kw.get("gridOn", False):
+            ax.grid(True, color=GRID, lw=.4)
+    for ax in fig.axes:   # 縦軸ラベルと枠の名前の高さを、縮めた字に合わせる
+        yt = getattr(ax, "_ytop_text", None); pl = getattr(ax, "_panel_letter", None); pd = getattr(ax, "_panel_desc", None)
+        if yt is not None: yt.xyann = (0, 3)
+        if pl is not None:
+            dy = 3 + (1.45 * yt.get_fontsize() if yt is not None else 0); pl.xyann = (0, dy)
+            if pd is not None: pd.xyann = (pl.get_fontsize() * 1.6 if pl.get_text() else 0, dy)
+    for ax in fig.axes:   # 凡例の線も細く
+        lg = ax.get_legend()
+        if lg:
+            for h in lg.legend_handles:
+                if hasattr(h, "set_linewidth") and h.get_linewidth() > 1.5: h.set_linewidth(1.5)
+    for t in fig.texts:   # 「合成」の札は右下へ（狭い段で凡例と重ねない）
+        if t.get_text() == "合成":
+            t.set_position((.995, .005)); t.set_va("bottom")
+    for ax in fig.axes:
+        _legend_up(ax)
+    for _ in range(6):   # 軸の外の字（縦軸ラベル・凡例）も含めた幅を、段の幅に収める
+        try:
+            fig.tight_layout(pad=.3)
+        except Exception:
+            pass
+        fig.canvas.draw(); bw = fig.get_tightbbox(fig.canvas.get_renderer()).width
+        if bw <= W - .08:
+            break
+        w, h = fig.get_size_inches(); fig.set_size_inches(w - (bw - W) - .1, h)
+    return PROFILE["dpi"]
+
+
+# ── 操作版（rich-defaults.md：データの図は操作できる版も作る） ─────────────
+# 各 fig_* は、描いたデータを fig._vo_spec に残す（kit/mathplot.js の chartFromSpec が読む形）。save(interactive=True) が
+# <stem>.json と <stem>.html（kit/dataplots/interactive.html に mathplot.js を埋め込んだ 1 本の HTML）を書く。
+_ROLE = {"main": "true", "main2": "aux", "est": "est", "base": "ref", "aux": "aux"}
+MAX_PTS = 1500                         # 操作版に書く 1 系列の点の上限（多ければ間引く）
+
+
+def _pts(x, y):
+    x = np.asarray(x, float); y = np.asarray(y, float); k = max(1, int(math.ceil(len(x) / MAX_PTS)))
+    return [[round(float(a), 6), round(float(b), 6)] for a, b in zip(x[::k], y[::k]) if np.isfinite(a) and np.isfinite(b)]
+
+
+def _axis(label):
+    """「量 [単位]」を {label, unit} に分ける（「[mmHg]」だけなら量は空）。"""
+    m = re.match(r"^\s*(.*?)\s*\[(.+?)\]\s*$", label or "")
+    return {"label": m.group(1), "unit": m.group(2)} if m else {"label": label or "", "unit": ""}
+
+
+def _spec(fig, spec):
+    fig._vo_spec = spec
+    return fig
+
+
+def interactive_spec(fig):
+    """fig_* が残した操作版の定義（無ければ None）。"""
+    return getattr(fig, "_vo_spec", None)
+
+
+def write_interactive(spec, stem: str | Path, title=""):
+    """操作版の定義を <stem>.json と <stem>.html に書く。HTML は mathplot.js を埋め込んだ 1 本（外の読み込みなし）。"""
+    import json
+    stem = Path(stem); here = Path(__file__).resolve().parent
+    js = (here.parent / "mathplot.js").read_text(encoding="utf-8")
+    tpl = (here / "interactive.html").read_text(encoding="utf-8")
+    data = json.dumps(spec, ensure_ascii=False)
+    stem.with_suffix(".json").write_text(data, encoding="utf-8")
+    html = tpl.replace("__TITLE__", (title or spec.get("title") or stem.name).replace("<", "&lt;")).replace("__SPEC__", data.replace("</", "<\\/")).replace("__MATHPLOT__", js)
+    stem.with_suffix(".html").write_text(html, encoding="utf-8")
+    return stem.with_suffix(".html")
+
+
+def save(fig, stem: str | Path, dpi: int | None = None, strict=True, interactive=None):
     """style_pass で共通の見た目に整え、check(fig) で注意を出してから、SVG（文字は文字のまま）と PNG（幅 TARGET_PX 前後）を書く。
-    dpi を渡すと書き出しの解像度を決める（既定は幅 TARGET_PX になる値）。戻り値は 2 つのパス。"""
+    dpi を渡すと書き出しの解像度を決める（既定は幅 TARGET_PX になる値）。
+    interactive は既定で screen なら True：fig_* が残した定義から操作版 <stem>.html・<stem>.json も書く（rich-defaults.md）。
+    paper（論文投稿用）では既定で書かず、PDF（書体の埋め込み）も書く。
+    戻り値は SVG と PNG のパス（操作版は stem.with_suffix(".html")、PDF は stem.with_suffix(".pdf")）。"""
+    paper = PROFILE["name"] == "paper"
+    if interactive is None:
+        interactive = not paper
     stem = Path(stem); stem.parent.mkdir(parents=True, exist_ok=True)
+    spec = interactive_spec(fig)
+    if interactive and spec:
+        if getattr(fig, "_vo_synthetic", False):
+            spec = {**spec, "note": "合成データ（形の説明用。数値の主張には使わない）" + ("　" + spec["note"] if spec.get("note") else "")}
+        write_interactive(spec, stem)
     auto = style_pass(fig)
     if strict:
-        check(fig, stem.name)
-    fig.savefig(stem.with_suffix(".svg"), bbox_inches="tight", facecolor="white")
-    fig.savefig(stem.with_suffix(".png"), dpi=dpi or auto, bbox_inches="tight", facecolor="white", pil_kwargs={"optimize": True})
+        check(fig, stem.name); audit(fig, stem.name)
+    pad = {"pad_inches": .02} if paper else {}   # 論文用は段の幅を超えないよう余白を詰める
+    fig.savefig(stem.with_suffix(".svg"), bbox_inches="tight", facecolor="white", **pad)
+    fig.savefig(stem.with_suffix(".png"), dpi=dpi or auto, bbox_inches="tight", facecolor="white", pil_kwargs={"optimize": True}, **pad)
+    if paper:
+        fig.savefig(stem.with_suffix(".pdf"), bbox_inches="tight", facecolor="white", **pad)
     _plt().close(fig)
     return stem.with_suffix(".svg"), stem.with_suffix(".png")
 
@@ -403,6 +585,7 @@ def fig_raw(t, y, *, marks=None, caption="", no=None, title="", ylabel="", xlabe
         ax.plot(t[marks], y[marks], "o", ms=4.5, mfc="white", mec=INK, mew=1.2, ls="None", label=mark_label)
         legend_top(ax)
     ax.set(xlabel=xlabel, xlim=(t[0], t[-1])); ylabel_top(ax, ylabel); fit23(ax, y)
+    _spec(fig, {"kind": "line", "title": caption or title, "x": _axis(xlabel), "y": _axis(ylabel), "series": [{"name": "信号", "role": "true", "data": _pts(t, y)}]})
     return finish(fig, caption or title, no, synthetic)
 
 
@@ -422,6 +605,8 @@ def fig_course(series: dict, *, bands=(), points=None, caption="", no=None, titl
     if points:
         ax.legend(loc="lower right", bbox_to_anchor=(1, 1.1), fontsize=9, borderaxespad=0)
     ax.set(xlabel=xlabel, xlim=(0, tmax * 1.07)); ylabel_top(ax, ylabel); fit23(ax, np.concatenate(ys))
+    _spec(fig, {"kind": "line", "title": caption or title, "x": _axis(xlabel), "y": _axis(ylabel), "band": [[a, b, lab] for a, b, lab in bands],
+                "series": [{"name": nm, "role": _ROLE.get(st, "aux") if isinstance(st, str) else "aux", "data": _pts(tt, yy)} for nm, (tt, yy, st) in series.items()]})
     return finish(fig, caption or title, no, synthetic)
 
 
@@ -477,6 +662,8 @@ def fig_overlay(t, true, est, *, base=None, stats=True, caption="", no=None, tit
         e = est - true; _stat(ax, f"MAE {fmt(np.mean(np.abs(e)))} {unit}・ME {fmt(np.mean(e), sign=True)} {unit}", "tl")
     ax.set(xlabel=xlabel, xlim=(t[0], t[-1])); ylabel_top(ax, ylabel)
     fit23(ax, np.concatenate([true, est] + ([np.asarray(base, float)] if base is not None else [])))
+    _spec(fig, {"kind": "line", "title": caption or title, "x": _axis(xlabel), "y": {**_axis(ylabel), "unit": _axis(ylabel)["unit"] or unit},
+                "series": [{"name": lab, "role": _ROLE.get(st, "aux"), "data": _pts(t, yy)} for yy, lab, st in zip((true, est, base), labels, styles) if yy is not None]})
     return finish(fig, caption or title, no, synthetic)
 
 
@@ -509,6 +696,12 @@ def fig_cases(cases: list, *, est_label="推定", bands=(), caption="", no=None,
     fig.legend(h, l, loc="upper right", bbox_to_anchor=(.99, 1.0), ncol=len(h), fontsize=9, handlelength=2.6, frameon=False)
     fig.text(axs[0].get_position().x0, 1 - .1 / H, ylabel, ha="left", va="top", fontsize=9.5, color=INK)
     axs[-1].set_xlabel(xlabel)
+    _spec(fig, {"kind": "multi", "group": "cases", "title": caption, "charts": [
+        {"kind": "line", "title": f"{'ABCDEFG'[k]}　{c['title']}", "height": 170, "x": _axis(xlabel), "y": {**_axis(ylabel), "unit": _axis(ylabel)["unit"] or unit},
+         "band": [[a, b, lab] for a, b, lab in bands],
+         "series": [{"name": "真値", "role": "true", "data": _pts(c["t"], c["true"])}, {"name": est_label, "role": "est", "data": _pts(c["t"], c["est"])}]
+                   + ([{"name": c.get("base_label", "基準線"), "role": "ref", "data": _pts(c["t"], c["base"])}] if c.get("base") is not None else [])}
+        for k, c in enumerate(cases)]})
     return fig
 
 
@@ -547,6 +740,15 @@ def fig_error_dist(err, mean_ref=None, *, unit="mmHg", what="推定 − 真値",
         ax.set(xlabel=f"真値と推定の平均 [{unit}]"); ylabel_top(ax, f"差（{what}） [{unit}]")
         panel_label(ax, "B", "Bland–Altman")
         _stat(ax, f"±1.96 SD の外 {st['outside']:,} 件（{fmt(st['outside'] / st['n'] * 100)} %）")
+    k = max(1, int(math.ceil(len(err) / MAX_PTS)))
+    charts = [{"kind": "hist", "title": "A　ヒストグラム" if two else (caption or title), "x": {"label": f"誤差（{what}）", "unit": unit, "dec": 1},
+               "y": {"label": count_label}, "binWidth": float(bins[1] - bins[0]) if len(bins) > 1 else None,
+               "series": [{"name": "誤差", "role": "aux", "values": [round(float(v), 4) for v in err]}], "ref": [{"x": 0, "label": "0"}]}]
+    if two:
+        m = np.asarray(mean_ref, float)
+        charts.append({"kind": "ba", "title": "B　Bland–Altman", "x": {"label": "真値と推定の平均", "unit": unit, "dec": 1}, "y": {"label": f"差（{what}）", "unit": unit, "dec": 1},
+                       "series": [{"name": "窓", "role": "aux", "data": [[round(float(a - d / 2), 4), round(float(a + d / 2), 4)] for a, d in zip(m[::k], err[::k])]}]})
+    _spec(fig, {"kind": "multi", "title": caption or title, "charts": charts, "note": f"n {st['n']:,}・ME {fmt(st['ME'], 2, True)}・SD {fmt(st['SD'], 2)} {unit}（静止版と同じ計算）"})
     return finish(fig, caption or title, no, synthetic), st
 
 
@@ -566,6 +768,10 @@ def fig_metric_dist(panels: list, *, marks=None, caption="", no=None, title="", 
             ax.axvline(x, color=INK, lw=1.2, ls=("-", "--", ":")[j % 3])
             ax.text(x, .8 - .11 * j, " " + m["label"], transform=ax.get_xaxis_transform(), fontsize=8, color=INK, va="top", ha="left",
                     bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none", alpha=.85))
+    _spec(fig, {"kind": "multi", "title": caption or title, "charts": [
+        {"kind": "hist", "title": f"{'ABCDEFG'[i] if len(panels) > 1 else ''}　{p.get('title', '')}".strip(), "x": {**_axis(p["xlabel"]), "dec": 2}, "y": {"label": count_label},
+         "bins": p.get("bins", 30) if isinstance(p.get("bins", 30), int) else 30, "series": [{"name": p.get("title", "値"), "role": "aux", "values": [round(float(v), 4) for v in np.asarray(p["values"], float) if np.isfinite(v)]}],
+         "ref": [{"x": m["values"][i], "label": m["label"]} for m in (marks or [])]} for i, p in enumerate(panels)]})
     return finish(fig, caption or title, no, synthetic)
 
 
@@ -581,4 +787,5 @@ def fig_hbar(labels, values, *, unit="", caption="", no=None, order="desc", othe
         ax.text(v, yy, f" {fmt(v, nd)}{(' ' + unit) if unit else ''}", va="center", fontsize=9, color=INK)
     ax.set_yticks(y, L); ax.set_xticks([]); ax.spines["bottom"].set_visible(False); ax.set_xlim(0, max(V) * 1.2)
     ax.tick_params(axis="y", length=0)
+    _spec(fig, {"kind": "barh", "title": caption, "x": {"label": "値", "unit": unit, "dec": nd}, "items": [{"name": l, "value": v, "role": "aux"} for l, v in zip(L[::-1], V[::-1])]})
     return finish(fig, caption, no, synthetic)

@@ -1,11 +1,12 @@
 # kit/dataplots：実データの図（論文の図）
 
-[entry-and-realdata.md §3.7](../../references/entry-and-realdata.md)「実データの図」の 6 種を、同じ色・同じ書体・出典の帯つきで描く。matplotlib と scipy を使う（無ければ `pip install matplotlib scipy`）。
+[entry-and-realdata.md §3.7](../../references/entry-and-realdata.md)「実データの図」の 6 種を、同じ色・同じ書体・出典の帯つきで描く。matplotlib と scipy を使う（pip install はせず、`uv run --with matplotlib --with scipy --with numpy python …` で回す）。
 
 ```
  材料の生データ ─┐
- シミュレータ・モデル ─┼─▶ dataplots の関数 ─▶ 名前.svg ＋ 名前.png ─▶ スライド（型 evidence・case）／資料の図
- （無ければ合成）─┘                    └─ source_band() の文 ─▶ <!-- source: … -->
+ シミュレータ・モデル ─┼─▶ dataplots の関数 ─▶ 名前.svg ＋ 名前.png ─▶ 印刷・PDF・スライドの静止（poster）
+ （無ければ合成）─┘          ├─▶ 名前.html ＋ 名前.json（操作版）─▶ 資料の図（iframe）・スライドの embed
+                             └─ source_band() の文 ─▶ <!-- source: … -->
 ```
 
 | 図 | 関数 | 返すもの |
@@ -19,6 +20,21 @@
 | 横棒（項目名が長い比較） | `fig_hbar(labels, values, unit=…)`（大きさ順・「その他」は最後・値を棒の右に） | fig |
 | ⑥ 人ごとの分布 | `fig_metric_dist([{values, xlabel, title}], marks=[{label, values}])`（人ごとの MAE・ME のヒストグラムに ⑤ の人を縦線で） | fig |
 
+## 操作版（既定で作る。[rich-defaults.md](../../references/rich-defaults.md)）
+
+`save()` は、静止版（SVG・PNG）と一緒に**操作版**の `名前.html`（1 本で開ける。`kit/mathplot.js` を埋め込む）と `名前.json` を書く。
+操作版は十字線かツールチップで値を読め、「表で見る」で数の表に切り替えられ、画面に入ると線や棒が描き込まれる（動きを減らす設定と印刷では最後の姿）。
+
+- 資料（handbook）：HTML では操作版を主にする（iframe か `ext`）。figcaption と読み取りは静止版と同じ文。印刷用には静止版の PNG を代わりに置く。
+- スライド：`<!-- embed: 名前.html | 名前.png -->`（3 つ目が静止の代替。PDF には PNG が残る）。
+- 作らないとき：`save(fig, stem, interactive=False)`。
+- 形：線（fig_raw・fig_course・fig_overlay）、縦に並べた線（fig_cases。十字線がそろう）、ヒストグラムと BA 図（fig_error_dist）、ヒストグラム（fig_metric_dist）、横棒（fig_hbar）。fig_beat_fit は静止だけ。
+
+## 用途：画面・スライド（既定）と論文投稿
+
+作る前に用途を聞く。論文投稿用は `dp.setup(profile="paper", journal="nature", width="single")`（journal は nature・science・ieee・elsevier・pnas、width は single・onehalf・double かインチの数）。
+段の幅に縮め、字を誌の範囲に収め、線を細くし、PDF（書体を埋め込む）・SVG・PNG（誌の DPI）を書く。操作版は既定で作らない。決まりは [FIGURE_RULES.md §10](FIGURE_RULES.md)。2 枠以上の図はふつう `width="double"`。
+
 ## 使い方
 
 ```python
@@ -26,7 +42,7 @@ import sys; sys.path.insert(0, "kit/dataplots")
 import dataplots as dp
 dp.setup(["NotoSansJP-400.ttf", "NotoSansJP-700.ttf"])   # 日本語の書体（無ければ既定の書体で描く）
 fig = dp.fig_raw(t, y, marks=dp.beat_feet(t, y), caption="s01654 のこめかみの動脈の断面積（安静の 10 秒）", no=1, ylabel="断面積 [mm²]")
-dp.save(fig, "figs/f1_raw")                                # 注意を出してから f1_raw.svg と f1_raw.png
+dp.save(fig, "figs/f1_raw")                                # 注意を出してから f1_raw.svg・.png と操作版 f1_raw.html・.json
 band = dp.source_band("bp-simulator 0.6.0 で s01654 を作り直した値", "1 人・10 s", "雑音の前", sim=True)
 ```
 
@@ -41,4 +57,6 @@ band = dp.source_band("bp-simulator 0.6.0 で s01654 を作り直した値", "1 
 - シミュレーションの値は `source_band(…, sim=True)`。版・ID・乱数の種を `src` に書く。
 - ⑤ は `pick_cases` の選び方（誤差の何パーセンタイルか）を枠の名前と帯に書く（slide-patterns の型 `case` の lint が確かめる）。
 - 副題は付けない。
+- **描く前に言いたいことの 1 文を決め、形を選ぶ**（FIGURE_RULES §8。plot-atlas・scipilot-figure）。誤差の棒・帯は SD・SEM・95% CI のどれかと n を書く（§9）。
+- **描いた後の検査は 3 層**：意味（§8・§9）→ 形式（`check()`）→ 見た目（`audit()`＝scipilot-figure の `visual_qa`、取ってあれば `save()` が自動で呼ぶ。撮影を読んで 8 項目）。
 - **共通の見た目は `setup()` と `style_pass()`（`save()` が毎回呼ぶ）の 1 か所**（FIGURE_RULES §7）：本線 2.2〜2.8 pt・薄い格子・字は書き出し幅 1400 px で 24 px 以上（印刷で 14 px 相当）・凡例は図の上・題は画像に入れない（`CAPTION_IN_IMAGE`）。書き出しの幅は `TARGET_PX`。個別の図のスクリプトでは `dpi=` を渡さない。

@@ -350,6 +350,8 @@ def table(d, fig, els):
 INFORMAL = json.loads((pathlib.Path(__file__).resolve().parent.parent / 'terms.json').read_text(encoding='utf-8'))['terms']  # kit/terms.json
 N_RE = re.compile(r'(n\s*[=＝]\s*\d|\d[\d,]*\s*(人|件|本|枚|回|例|名|台|試行|拍|区間|日)|シミュレーション)')
 SEL_RE = re.compile(r'(パーセンタイル|順位|中央値|無作為|ランダム|最も近い|上位|下位|全員|全例)')
+ERRBAR_RE = re.compile(r'(±|エラーバー|誤差の棒|誤差の帯|信頼の帯|ひげ)')   # 誤差の棒・帯を示す枚（FIGURE_RULES §9）
+ERRKIND_RE = re.compile(r'(SD|SEM|標準偏差|標準誤差|CI|信頼区間|四分位|IQR|範囲|最小.*最大)')
 def lint(no, d, chunk):
     w = []
     if d['pattern'] in ('evidence', 'zoom', 'pair', 'scene', 'case'):
@@ -375,6 +377,8 @@ def lint(no, d, chunk):
     if d['pattern'] == 'case' and not SEL_RE.search(d['source']): w.append('case の出典の帯に例の選び方（パーセンタイル・順位・中央値など）がありません')
     if d['source'] and d['pattern'] != 'scene' and not N_RE.search(d['source']): w.append('出典の帯に n（人数・件数など）がありません。シミュレーションならそう書く')
     text = re.sub(r'<!--.*?-->', '', chunk.split('Note:')[0], flags=re.S)
+    if d['pattern'] in ('evidence', 'pair', 'zoom', 'case', 'table') and d['source'] and (ERRBAR_RE.search(text) or ERRBAR_RE.search(d['source'])) and not ERRKIND_RE.search(d['source']):
+        w.append('誤差の棒・帯（±）がありますが、出典の帯に誤差の種類（SD・SEM・95% CI など）がありません（FIGURE_RULES E1）')
     for word, alt in INFORMAL.items():
         if word in text and not any(l != word and word in l and l in text for l in INFORMAL): w.append(f'「{word}」は指標の正式な名前で書く（{alt}）。独自の指標なら数式で定義するスライドを入れる')
     for x in w: print(f'注意: {no} 枚目：{x}')

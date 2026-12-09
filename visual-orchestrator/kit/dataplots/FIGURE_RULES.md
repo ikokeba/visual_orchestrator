@@ -101,3 +101,52 @@ visual-orchestrator のすべての図（kit/dataplots・handbook の図・ス�
 | S5 | 縦軸ラベル・枠の名前の高さは点単位（軸の高さに依らず重ならない） | `ylabel_top`・`panel_label`（`style_pass` が字の大きさに合わせる） |
 | S6 | **題は画像に入れない**。「図 N　体言止め」は本文の figcaption に書く（`CAPTION_IN_IMAGE = False`。`caption=`・`no=` は check() が書き方を確かめるためだけに残す） | `finish` |
 | S7 | 書き出しは幅 1400 px 前後の PNG（最適化つき）と SVG | `save` |
+
+## 8. 図を選ぶ（描く前に。2026-12-09 に scipilot-figure・plot-atlas から書き写した）
+
+描く前に、その図で**読み手に何を結論させるか**を 1 文で書く（plot-atlas の message）。同じデータでも、言いたいことが違えば図が変わる。1 枚の図には 1 つの主張にする。主張が 2 つあれば図を分ける。
+
+| ID | 決まり | 自動 | 実装 |
+|---|---|---|---|
+| K1 | 言いたいことの 1 文を、下書きの図の一覧と figcaption の読み取りに書く | ― | plot-atlas の message（比べて勝つ・順位・同等・傾き・頭打ち・入れ替わり・真値への近さ・取引など） |
+| K2 | 比べる相手が 4 つ以下なら差を見せる形（棒＋誤差、点＋区間）、5 つ以上なら大きさ順の横棒 | ― | `fig_hbar`・mathplot の `barHChart` |
+| K3 | 群の数 n が 10 未満なら平均の棒にしない。点をすべて描く（3 未満なら箱ひげも使わない）。10〜30 なら箱ひげか点を重ねる | ― | scipilot `chart_selection.md` 軸 3 |
+| K4 | 推定と真値は、散布（x = y の線つき）か Bland–Altman で示す。精度の棒だけにしない | ◯ | `fig_error_dist`・`scatterChart` |
+| K5 | 二重の縦軸・円・3 次元のグラフ・虹色の色の段階（jet）は使わない | △ | B2・B5。色の段階は感覚が均等なもの（viridis など）と色の目盛り |
+| K6 | 順番のない項目の点を線で結ばない | ― | |
+| K7 | 主役の系列だけを目立たせる（役目の色の墨・太線）。ほかは補助の色か灰 | ◯ | C3 |
+| K8 | 主張を運ぶ印を 1 つ入れる：良くなる向きの矢印・参照線・当てはめの線・誤差の帯 | ― | plot-atlas の設計の段 |
+
+## 9. 統計の示し方
+
+| ID | 決まり | 自動 | 実装 |
+|---|---|---|---|
+| E1 | 誤差の棒・帯が **SD・SEM・95% CI** のどれかを、題か注に必ず書く。n も書く | △ | slide-patterns の出典の帯の「誤差の種類」の欄（無ければ patterns.py が注意） |
+| E2 | 箱ひげは、箱・ひげ・外れ値の定義を書く（「箱は四分位、ひげは 1.5 IQR」） | ― | |
+| E3 | 有意の印（* など）は、主張に関わる比べだけに付ける。検定の名前・多重比較の補正・印の意味を書く | ― | |
+| E4 | n が 10 未満の「有意」は控えめに書く。効果量（差と区間）も示す | ― | 誇張しない（visual-orchestrator の基本の考え方） |
+| E5 | 図の数値と本文の数値は同じ計算から出す | ◯ | R2。`error_stats` の戻り値を本文に写す |
+
+## 10. 用途：画面・スライド（screen、既定）と論文投稿（paper）
+
+作る前に用途を聞く（visual-orchestrator SKILL.md の聞き取り）。既定は screen。
+
+| | screen（既定） | paper（論文投稿用） |
+|---|---|---|
+| 呼び方 | `dp.setup()` | `dp.setup(profile="paper", journal="nature", width="single")` |
+| 幅 | 書き出し 1400 px（本文幅 860 px に載せる） | 誌の段の幅（`JOURNALS`。single・onehalf・double かインチの数）。軸の外の字も含めて超えない |
+| 字 | 14 px 相当以上（S2） | 誌の範囲（Nature・Science 5〜7 pt、IEEE 8〜9、Elsevier 7〜8、PNAS 6〜7） |
+| 線 | 本線 2.2〜2.8 pt（S1） | 主 1.5 pt・ほか 1.2 pt・基準と補助 0.8 pt・軸 0.6 pt |
+| 枠の名前 | A・B・C | 誌の書き方（Nature は a、Science は A、IEEE は (a)、Elsevier と PNAS は (A)） |
+| 書き出し | SVG・PNG・操作版（HTML・JSON） | PDF（書体の埋め込み fonttype 42）・SVG・PNG（誌の線の図の DPI） |
+| 確かめ | check() | check() に加えて P1（段の幅を超えない）・P2（誌の最小の字より小さい字がない） |
+
+- 2 枠以上の図はふつう double（段 2 つ分）にする。single に詰めると、統計の文と目盛りが重なりやすい。
+- 誌の規格は scipilot-figure の `references/journal_specs.md` から写した。投稿の前に、その誌の最新の投稿規定で確かめる。
+- 中文誌の規格は写していない（使わない）。
+
+## 描いた後の検査（3 層）
+
+1. **意味**：§8・§9 と、scipilot の `viz_pitfalls.md`（P1〜P18）に当てはまる誤りがないか。言いたいことの 1 文と図が合っているか。
+2. **形式**：`check(fig)` の注意が 0（paper では P1・P2 も）。論文用は scipilot の `publication_checklist.md`・`check_figure.py`。
+3. **見た目**：書き出した PNG を目で読む。scipilot の `visual_qa.py`（字の欠け・はみ出し・目盛りの重なり）と、`visual_review.md` の 8 項目（字化け・切れ・重なり・枠の名前のそろい・枠どうしの食い込み・白黒での区別・データの切れ・枠をまたいだ色と目盛りのそろい）。直して描き直すのは 3 周まで。
