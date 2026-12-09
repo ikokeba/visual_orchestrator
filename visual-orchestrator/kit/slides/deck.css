@@ -40,6 +40,13 @@ body.vk-on{overflow:hidden}
 .vk-s .step-on{opacity:1;visibility:visible;transition:opacity .35s}
 .vk-s .fs.step-pre{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.vk-s .step-on{transition:none}}
+/* ページの切り替え（発表のときだけ。rich-defaults.md）：少しの移動とフェードで、前後の向きが分かるように */
+.vk-s.vk-in{animation:vkIn .42s cubic-bezier(.2,.7,.2,1) both}
+.vk-s.vk-in.vk-back{animation-name:vkBack}
+@keyframes vkIn{from{opacity:0;translate:28px 0}to{opacity:1;translate:0 0}}
+@keyframes vkBack{from{opacity:0;translate:-28px 0}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.vk-s.vk-in{animation:none}}
+@media print{.vk-s.vk-in{animation:none}}
 
 /* ── 発表 ── */
 .vk-play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ui-bg)}

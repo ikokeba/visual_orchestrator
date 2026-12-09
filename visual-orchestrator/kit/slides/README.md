@@ -50,6 +50,8 @@ title: 脈波の到着時間から血圧を考える      ← 保存するファ
 footer: 生体センシング勉強会               ← 下の帯の文字
 file: pat-slides
 library: 運転席の乗員と DMS カメラ | figs/cabin/index.html   ← 編集画面の「3D ▾」の候補
+transition: fade                           ← ページ間の動き（既定 fade。none で止める）
+plain: 社外のメールに添付する               ← 豊かさの注意を止めるときだけ、理由を書く
 ---
 # 脈波の到着時間から、\n血圧を考える        ← # は表紙（\n で改行）
 kicker: 生体センシング勉強会
@@ -65,7 +67,7 @@ Note: 発表者ノート（次のスライドまで）
 ```
 
 - レイアウトは中身から決まる（`#`→表紙、図あり→説明＋図、図だけ→大きな図、表だけ→表題だけ、`<!-- col -->` あり→左右 2 段、ほか→表題＋本文）。決めたいときは `<!-- layout: content -->`。
-- 図：`<!-- fig: 名前 {値} -->`（`VK.figs` に登録した SVG の図）、`<!-- embed: 場所 | 名前 -->`（anatomy・anatomy-bio・bio-micro・nn-arch・scene3d・diagram-design のページを iframe で）、`<!-- image: path.png | 代わりの文 -->`（handbook の図の撮影や静止画。ファイルを埋め込む）。
+- 図：`<!-- fig: 名前 {値} -->`（`VK.figs` に登録した SVG の図）、`<!-- embed: 場所 | 名前 | 静止画 -->`（anatomy・anatomy-bio・bio-micro・nn-arch・scene3d・diagram-design・dataplots の操作版のページを iframe で。3 つ目は PDF と印刷に出す静止画。省くと make.py の poster の段が撮って入れる）、`<!-- image: path.png | 代わりの文 -->`（handbook の図の撮影や静止画。ファイルを埋め込む）。
 - 表は Markdown の表。1 行目が見出しになる。
 
 ## 絵で語る：挿絵・流れ・並べて比べる・結ぶ線
@@ -144,7 +146,23 @@ Note: 発表者ノート（次のスライドまで）
 - **HTML**：編集画面の「保存 ▾」か Ctrl+S。開けばそのまま発表・編集できる。Artifact の中では、ブラウザの保存の確認が出る（`downloads` の機能を宣言しておく）。
 - **JSON**：データだけ。Claude に渡して直してもらうとき、版を管理するときに使う。
 - **PDF**：保存した HTML をブラウザで開き、印刷で「PDF に保存」。1 枚 1 ページ（16:9）で、段階表示の要素もすべて出る。Artifact の中からは印刷の画面を開けない。
-- 3D・動く図（iframe）は PDF には写らない。必要なら `poster`（静止画）を入れる。
+- 3D・動く図（iframe）は PDF では `poster`（静止画）に替わる。`make.py` は poster の無い embed を `poster.mjs` で撮って `posters/` に置く（`--no-poster` で飛ばす）。
+
+## リッチな既定（[rich-defaults.md](../../references/rich-defaults.md)）
+
+- **ページ間の動き**：front matter の `transition`（既定 `fade`。`none` で止める）。進むと右から、戻ると左から 0.4 秒で入る。動きを減らす設定・印刷・編集中は動かない。
+- **表紙の次に 3D の `scene`**：題材の対象（人・機器・場所）を `embed` で回せる 3D にし、静止画を 3 つ目に。物の無い題材は rich-defaults.md §3 の 2 案から。
+- **図の枚は段階表示**（`{step}`・`flow: step`）、データの図は dataplots の操作版を `embed`。
+- `check.mjs` は、3D・embed と静止画・段階表示・ページ間の動きの数を「豊かさ」として出し、足りなければ注意を出す。減らす理由があるときは front matter に `plain: 理由` と書くと注意を止める。
+
+### 作例の 3D（`examples/figs/cabin`）
+
+`sample.slides.md` が embed する運転席の 3D。ページは scene3d の `cabin_dms.json` から作ってある。人体のデータ（`data/body.glb.txt`、anatomy-bio の写し 8.9 MB）はリポジトリに入れていないので、使う前に作り直す：
+
+```bash
+python3 visual-orchestrator/kit/scene3d/build_page.py --def visual-orchestrator/kit/scene3d/examples/cabin_dms.json --out visual-orchestrator/kit/slides/examples/figs/cabin
+cp visual-orchestrator/kit/slides/examples/figs/cabin/test.html visual-orchestrator/kit/slides/examples/figs/cabin/index.html   # embed は単体で開ける test.html を使う
+```
 
 ## まだ無いもの
 

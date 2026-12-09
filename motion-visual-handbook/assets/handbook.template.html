@@ -330,6 +330,7 @@ blockquote{margin:1.4em 0;padding:4px 18px;border-left:2px solid var(--rule);col
   .reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
   @keyframes rise{from{opacity:.3;transform:translateY(18px)}}
 }
+@media print{.reveal{animation:none!important;opacity:1!important;transform:none!important}}   /* 印刷では現れる演出を外す（薄く刷れないように） */
 
 /* figures */
 .viz{margin:1.8em 0;border:1px solid var(--rule);border-radius:16px;background:var(--surface);overflow:hidden}
@@ -413,8 +414,21 @@ li.on>.step-btn{animation:stepPop .55s cubic-bezier(.2,1.6,.4,1)}
 .box{transition:transform .3s,box-shadow .3s}
 .box.steps:hover,.box.calc:hover,.box.ts:hover,.box.check:hover{transform:translateY(-2px);box-shadow:0 12px 28px -22px rgba(20,30,50,.45)}
 
+/* ---------- hero の絵（front matter の hero。rich-defaults.md：冒頭のヒーローを既定で置く） ---------- */
+.hero.has-visual{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"title vis" "text vis";align-items:center}
+.hero-visual{grid-area:vis;margin:0;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--rule);background:#05070d;min-width:0;box-shadow:0 18px 40px -28px rgba(20,30,50,.45)}
+.hero-visual>iframe,.hero-visual>video,.hero-visual>img,.hero-visual .hv-live>*{display:block;width:100%;aspect-ratio:16/10;height:auto;border:0;object-fit:cover}
+.hero-visual .hv-live iframe{aspect-ratio:16/10;height:auto}
+.hero-visual figcaption{position:absolute;left:12px;bottom:10px;right:12px;font-size:.78rem;color:#e8edf5;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
+.hero-visual .hv-poster{display:none}
+.hero-visual.hv-light{background:var(--surface)}.hero-visual.hv-light figcaption{color:var(--muted);text-shadow:none}
+@media print{.hero-visual .hv-live,.hero-visual>video,.hero-visual>iframe{display:none!important}.hero-visual .hv-poster{display:block!important}}
+/* 本文の図の静止の代替（figs.js の poster）：画面では隠し、印刷では iframe の代わりに出す */
+.viz .viz-poster{display:none;width:100%;height:auto}
+@media print{.viz.has-poster .viz-body>:not(.viz-poster){display:none!important}.viz.has-poster .viz-poster{display:block!important}}
 @media (max-width:1080px){
   .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "text" "mon"}
+  .hero.has-visual{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "vis" "text"}
   .shell{grid-template-columns:minmax(0,1fr);gap:0}
   .toc{position:fixed;z-index:60;left:0;right:0;bottom:0;top:auto;max-height:72vh;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));
     background:var(--surface);border-top:1px solid var(--rule);border-radius:18px 18px 0 0;box-shadow:0 -16px 40px rgba(0,0,0,.18)}
@@ -557,9 +571,20 @@ const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className
 const META=__META__, PROFILE=__PROFILE__;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 (function hero(){const h=$("#hero");if(!h)return;
-  h.style.gridTemplateColumns="minmax(0,1fr)";h.style.gridTemplateAreas='"title" "text"';
+  if(!META.hero){h.style.gridTemplateColumns="minmax(0,1fr)";h.style.gridTemplateAreas='"title" "text"';}
   h.innerHTML=`<div class="hero-title">${META.label?`<div class="label">${esc(META.label)}</div>`:""}<h1>${META.pre?`<span class="pre">${esc(META.pre)}</span>`:""}<span class="main">${esc(META.title)}</span>${META.arch?`<span class="arch">${esc(META.arch)}${META.archAccent?` ／ <span>${esc(META.archAccent)}</span>`:""}</span>`:""}</h1></div>
   <div class="hero-text">${META.lead?`<p class="lead">${esc(META.lead)}</p>`:""}</div>`;})();
+/* hero の絵：kind = ext（embed.mjs の 3D・模型。<template id="ext-…">）／video（ループ動画。poster 必須）／iframe（同じ Artifact の別ページ）／image。
+   印刷では poster を出す。動きを減らす設定では動画を自動再生しない（poster のまま。再生ボタンで動かせる）。 */
+(function heroVisual(){const H=META.hero,h=$("#hero");if(!H||!h)return;
+  const fig=el("figure","hero-visual"+(H.light?" hv-light":""));const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const poster=H.poster?`<img class="hv-poster" src="${esc(H.poster)}" alt="${esc(H.alt||"")}">`:"";
+  if(H.kind==="video"){fig.innerHTML=`<video src="${esc(H.src)}" ${H.poster?`poster="${esc(H.poster)}"`:""} muted loop playsinline ${red?"controls":"autoplay"} aria-label="${esc(H.alt||"")}"></video>${poster}`}
+  else if(H.kind==="iframe"){fig.innerHTML=`<iframe src="${esc(H.src)}" title="${esc(H.alt||META.title)}" loading="eager"></iframe>${poster}`}
+  else if(H.kind==="ext"){const live=el("div","hv-live");const x=(typeof extFig==="function")?extFig(H.id):null;if(x)live.append(x);fig.append(live);if(poster)fig.insertAdjacentHTML("beforeend",poster)}
+  else{fig.innerHTML=`<img src="${esc(H.src||H.poster)}" alt="${esc(H.alt||"")}">`}
+  if(H.cap)fig.append(el("figcaption","",esc(H.cap)));
+  h.classList.add("has-visual");h.append(fig);})();
 
 /* ===== hero monitor: reverse diffusion restoring an rppg_v1-like pulse ===== */
 (function monitor(){
@@ -1030,6 +1055,7 @@ const place=(key,list)=>{const host=document.getElementById(key);if(!host)return
   list.forEach((f,fi)=>{n++;const fig=document.createElement("figure");fig.className="viz reveal"+(f.ext?" ext-fig":"")+(f.img?" shot":"");if(f.lab)fig.dataset.lab=f.lab;if(f.full)fig.dataset.full="1";if(f.side)fig.dataset.side=f.side;if(f.verifyOk)fig.dataset.vok=f.verifyOk;fig.dataset.key=key+"#"+(fi+1);fig.dataset.made=f.ext?"ext:"+f.ext:f.img?"img:"+f.img:"figkit";const anchor=f.at?f.at(host):null;
     fig.innerHTML=`<div class="viz-head"><span class="viz-no">図 ${n}</span><span class="viz-title">${f.t}</span><button type="button" class="fb-copy" title="この図へのフィードバックをコピーして、チャットに貼る" aria-label="この図へのフィードバックをコピー">フィードバック</button></div><div class="viz-body"></div><figcaption>${f.cap}</figcaption>`;
     const body=fig.querySelector(".viz-body");if(f.svg)body.innerHTML=f.svg;else if(f.img)body.innerHTML=`<img src="${f.img}" alt="${(f.alt||f.t).replace(/"/g,"&quot;")}" loading="lazy">`;else body.appendChild(f.html());
+    if(f.poster){fig.classList.add("has-poster");body.insertAdjacentHTML("beforeend",`<img class="viz-poster" src="${f.poster}" alt="${(f.alt||f.t).replace(/"/g,"&quot;")}">`);}   // 印刷で iframe の代わりに出す静止画
     if(anchor)anchor.after(fig);else{after.after(fig);after=fig;}});};
 Object.entries(F).forEach(([k,v])=>place(k,v));
 document.querySelectorAll(".viz.ext-fig").forEach(f=>{if(!f.querySelector(".ext-anatomy"))return;const c=f.querySelector("figcaption");if(!c||c.textContent.length<70)return;c.classList.add("clamp");

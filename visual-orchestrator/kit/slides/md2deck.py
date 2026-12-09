@@ -3,7 +3,7 @@
 使い方: python3 md2deck.py slides.md --out deck.json [--html page.html [--standalone] [--figs 図.js …]]
 
 原稿の書き方（README.md に例）
-- 先頭の front matter: title / footer / file / library（3D の候補。「名前 | 場所」を , で区切る）
+- 先頭の front matter: title / footer / file / library（3D の候補。「名前 | 場所」を , で区切る）/ transition（ページの切り替えの動き。既定は fade、外すなら none）/ plain（リッチな既定の組を減らした理由。check.mjs の豊かさの指摘を問題に数えない）
 - スライドは 1 行だけの `---` で区切る
 - `# 題` は表紙、`## 題` はふつうのスライドの表題
 - `<!-- layout: content -->` でレイアウトを指定（title section content two figtext full titleonly blank）。
@@ -11,7 +11,7 @@
 - 箇条書き `- `（下の階層は行頭に空白 2 つ）→ 本文の枠
 - 2 段：`<!-- col -->` の行で左右に分ける
 - 図：`<!-- fig: 名前 {"値":1} -->`（VK.figs に登録した図）
-  3D・動く図：`<!-- embed: figs/cabin/index.html | 名前 -->`
+  3D・動く図：`<!-- embed: figs/cabin/index.html | 名前 [| poster.png] -->`（poster を省くと make.py が撮って入れる。PDF と一覧に出る静止画）
   画像：`<!-- image: path/to.png | 代わりの文 -->`（ファイルを読んで埋め込む）
 - 表：Markdown の表（| a | b |）
 - 表紙では `kicker: …`（上の小さな文字）と `sub: …`（副題）
@@ -129,7 +129,7 @@ def slide(chunk, base_dir, assets, warn, credits):
                 mm = re.match(r'(\S+)\s*(\{.*\})?$', parts[0]); d['fig'] = {'type': 'fig', 'name': mm.group(1), 'params': json.loads(mm.group(2)) if mm.group(2) else {}}
                 if nm: d['fig']['name_'] = nm
             elif k == 'embed':
-                p = [s.strip() for s in v.split('|')]; d['fig'] = {'type': 'embed', 'src': p[0], 'title': p[1] if len(p) > 1 else ''}
+                p = [s.strip() for s in v.split('|')]; d['fig'] = {'type': 'embed', 'src': p[0], 'title': p[1] if len(p) > 1 else '', 'poster': p[2] if len(p) > 2 else ''}
             elif k == 'image':
                 im = load_image(base_dir, parts[0], assets, warn)
                 if not im: continue
@@ -219,6 +219,8 @@ def main():
     warns = []; assets = {}
     chunks = [c for c in re.split(r'\n-{3,}\s*\n', '\n' + body) if c.strip()]
     deck = {'title': meta.get('title', 'スライド'), 'footer': meta.get('footer', ''), 'file': meta.get('file', p.stem), 'slides': [], 'assets': assets}
+    deck['transition'] = meta.get('transition', 'fade')
+    if meta.get('plain'): deck['plain'] = meta['plain']
     if meta.get('library'):
         deck['library'] = [dict(zip(('title', 'src'), [s.strip() for s in it.split('|')])) for it in meta['library'].split(',') if '|' in it]
     credits = set()

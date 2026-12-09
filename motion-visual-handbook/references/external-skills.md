@@ -78,4 +78,7 @@
   - scene3d に人を置く：`{"kind":"person","pose":"seat","pos":[…]}`。anatomy-bio の人体が入り、体のデータ `data/body.glb.txt` が出力先に出る（公開のときに一緒に載せる）。血管は `"vessels":true` のときだけ
   - nn-arch に小道具を足す：定義に `"props":[{"kind":"camera","at":"層の id","side":"left","label_ja":"…"}]`
 - 埋め込みは §11.3 の anatomy と同じ（`embed.mjs anatomy`、iframe で隔離）。layout が wide なら全幅に置く。中のページは親から画面の高さを受け取り（external.js が送る）、操作部品が画面に収まる高さにする（fit.js）。
+- **ヒーローに 3D だけを出す**：scene3d のページは URL の末尾に `#stage` を付けると、見出し・操作の帯・横の表を隠して 3D だけを枠いっぱいに出す（ドラッグで回せる）。front matter の `hero: {"kind":"ext","id":"…","poster":"…","light":true}` の ext の iframe に `src="figs/…/index.html#stage"` と書く。
+- **データの図は操作版を主に**：visual-orchestrator の `kit/dataplots` の `save()` が書く `名前.html`（操作版）を `embed.mjs anatomy` か `<template id="ext-…">` の iframe で置く。
+- **iframe の図には静止の代替を必ず付ける**：figs.js の図に `poster:"名前.png"`（dataplots なら同じ名前の PNG、3D なら kit/still.js・kit/slides/poster.mjs の撮影）。印刷では iframe の代わりにこれが出る。無いと verify.js が「豊かさ」の注意を出す。
 - 埋め込む前に、ページの中の選択肢（モデル・場所・題材）を開いて、依頼に無いものが残っていないかを確かめる。

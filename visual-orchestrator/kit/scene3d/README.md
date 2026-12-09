@@ -19,6 +19,7 @@
 ```bash
 python3 build_page.py --def examples/cabin_dms.json --out site        # ページ（site/index.html が Artifact 用、test.html が単体。人がいれば site/data/body.glb.txt も）
 python3 build_page.py --catalog --out site-catalog                    # 小道具の一覧
+# スライドの embed・資料のヒーローには、URL の末尾に #stage を付ける（site/test.html#stage）。見出し・操作の帯・横の表を隠して 3D だけを枠いっぱいに出す（ドラッグで回せる）
 node export.mjs site/test.html out                                    # 資料に貼る静止画
 python3 build_page.py --def examples/room_robot.json --out site --three ./package   # ネットが閉じた環境：npm pack three@0.160.0 を展開した package/ を three/ に置く（撮影用）
 node ../illust.mjs site/index.html --out room --set '{"az":-32,"el":30}' --width 2400 --anchors-uv   # 入口の絵（高解像度・名札の点つき）

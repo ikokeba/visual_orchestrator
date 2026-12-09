@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<!-- dataplots の操作版（save(..., interactive=True) が書く）。静止版（SVG・PNG）と同じデータを、kit/mathplot.js で描く。
+     資料には iframe（handbook の ext）、スライドには embed で置く。印刷・PDF には静止版を使う。 -->
+<style>
+:root{color-scheme:light dark}
+html,body{margin:0;background:#fcfcfb}
+body{padding:14px 16px 10px;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif}
+.dp-grid{display:grid;gap:14px;max-width:960px;margin:0 auto}
+.dp-note{margin:6px 0 0;font-size:11px;color:#898781}
+@media (prefers-color-scheme:dark){html,body{background:#0a1420}.dp-note{color:#7e8a97}}
+</style>
+</head>
+<body>
+<div class="dp-grid" id="dp"></div>
+<p class="dp-note" id="dp-note"></p>
+<script type="module">
+__MATHPLOT__
+const SPEC = __SPEC__;
+const st = document.createElement("style"); st.textContent = VIZ_CSS; document.head.append(st);
+if (matchMedia("(prefers-color-scheme: dark)").matches) document.body.classList.add("vz-dark");
+const host = document.getElementById("dp");
+const list = SPEC.kind === "multi" ? SPEC.charts : [SPEC];
+for (const s of list) { const d = document.createElement("div"); host.append(d); if (SPEC.group && s.kind === "line") s.group = SPEC.group; chartFromSpec(d, s); }
+document.getElementById("dp-note").textContent = SPEC.note || "";
+/* 親（資料の iframe）に高さを知らせる（handbook の external.js が受け取る） */
+const tell = () => parent !== window && parent.postMessage({ type: "ext-height", h: document.documentElement.scrollHeight }, "*");
+new ResizeObserver(tell).observe(document.body); tell();
+</script>
+</body>
+</html>

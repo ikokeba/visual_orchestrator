@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""スライドを組む道はこれ 1 本：md2deck → patterns（型と検査） → build → トーン → check（撮影・はみ出し・文章）。
+"""スライドを組む道はこれ 1 本：md2deck → patterns（型と検査） → poster（3D の静止画） → build → トーン → check（撮影・はみ出し・文章・豊かさ）。
 使い方:
   python3 <kit>/slides/make.py slides.md [--out slides.html] [--tone standard|editorial|blueprint|sketch]
                                [--figs figs.js …] [--dark] [--no-check]
@@ -8,7 +8,7 @@
 - 編集は editor.js（PowerPoint 型）に一本化。公開ページの db に保存する層（kit/dbsave）は build.py が入れる。公開の capabilities は {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。
 - 最後に「注意」の件数をまとめて出す。0 にしてから仕上げる（止めはしない）。
 """
-import argparse, pathlib, subprocess, sys
+import argparse, os, pathlib, subprocess, sys
 
 K = pathlib.Path(__file__).resolve().parent          # kit/slides
 KIT = K.parent
@@ -16,7 +16,8 @@ TONES = ('standard', 'editorial', 'blueprint', 'sketch')
 
 def run(step, cmd):
     print(f'── {step}', flush=True)
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8')
+    env = {**os.environ, 'PYTHONUTF8': '1', 'PYTHONIOENCODING': 'utf-8'}   # Windows の子の Python も UTF-8 で出す
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
     out = (r.stdout or '') + (r.stderr or '')
     print(out.rstrip())
     return r.returncode, out
@@ -26,6 +27,7 @@ def main():
     ap.add_argument('md'); ap.add_argument('--out'); ap.add_argument('--tone', default='standard', choices=TONES)
     ap.add_argument('--figs', nargs='*', default=[]); ap.add_argument('--dark', action='store_true')
     ap.add_argument('--no-check', action='store_true', help='撮影の検査を飛ばす（途中の確認だけのとき）')
+    ap.add_argument('--no-poster', action='store_true', help='embed の poster を撮らない（途中の確認だけのとき）')
     a = ap.parse_args()
     md = pathlib.Path(a.md).resolve(); out = pathlib.Path(a.out or md.with_suffix('.html')).resolve()
     deck = out.with_suffix('.deck.json'); py = sys.executable
@@ -35,6 +37,9 @@ def main():
     c, o = run('2 patterns（型と検査）', [py, str(K / 'patterns.py'), str(md), str(deck)])
     if c: sys.exit('patterns で止まりました')
     notes += o.count('注意:')
+    if not a.no_poster:  # embed（3D・動く図）に poster が無ければ撮る。一覧・PDF・動きを減らす設定で出る（rich-defaults.md）
+        c, o = run('2b poster（3D の静止画）', ['node', str(K / 'poster.mjs'), str(deck), '--base', str(out.parent)])
+        notes += o.count('注意:')
     c, o = run('3 build', [py, str(K / 'build.py'), str(deck), '--out', str(out), '--figs', str(K / 'figs_patterns.js'), *a.figs, '--standalone'])
     if c: sys.exit('build で止まりました')
     css = [] if a.tone == 'standard' else [str(KIT / 'tones' / f'{a.tone}.css')]

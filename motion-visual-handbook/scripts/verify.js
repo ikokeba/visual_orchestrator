@@ -13,14 +13,17 @@
  *   説明    説明文が道具の名前（diagram-design・anatomy・figkit・nn-arch など）から始まる
  *   数式    数式が組めず、元の文字のまま出ている
  *   エラー  ページのエラー
+ *   豊かさ  rich-defaults.md の既定の組がそろっているか（1 つ目の幅で数える）：冒頭のヒーローの絵・その poster、動く図、操作できる図、
+ *           最初の画面に結論の文（lead・arch）があるか、動きを減らす設定（prefers-reduced-motion）で動きが止まるか。
+ *           利用者が減らすと言ったときは --plain-ok "理由" を付ける（豊かさの指摘を問題に数えず、理由を verify.json に残す）。
  * 確かめたうえで残す指摘は、figs.js の図に verifyOk:"凡例,色だけ" のように書くと外れる。
  * 外部の図（iframe）の中身は調べない（それぞれのスキルの検査で調べる）。
  * CDN に届かない環境では、marked だけ手元のファイルに差し替える（http で開く）。
  */
 const { chromium } = require("playwright"); const fs = require("fs"); const path = require("path"); const http = require("http");
 const args = process.argv.slice(2); const flag = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
-const pos = args.filter((a, i) => !a.startsWith("--") && !(i && args[i - 1] === "--widths"));
-const page = pos[0], out = pos[1] || "shots", noShot = args.includes("--no-shot");
+const pos = args.filter((a, i) => !a.startsWith("--") && !(i && ["--widths", "--plain-ok"].includes(args[i - 1])));
+const page = pos[0], out = pos[1] || "shots", noShot = args.includes("--no-shot"), plainOk = flag("--plain-ok");
 if (!page) { console.error("usage: node verify.js page.html [outdir] [--widths 1920x1080,1366x768,390x844] [--no-shot]"); process.exit(2); }
 const VP = (flag("--widths") || "1920x1080,1366x768,390x844").split(",").map(s => s.split("x").map(Number));
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".css": "text/css; charset=utf-8" };
@@ -87,12 +90,41 @@ const inFig = i => {
     if (g.rawMath) add("ページ", "数式", `数式 ${g.rawMath} 個が組めず、元の文字のまま出ている`);
     { const last = {}; let bad = false; g.nos.forEach(([lab, k]) => { if (last[lab] && k !== last[lab] + 1) bad = true; last[lab] = k; }); if (bad) add("ページ", "番号", "図の番号が読む順に並んでいない：" + g.nos.map(x => x[1]).join(" ")); }
     errs.forEach(e => add("ページ", "エラー", e)); W.motion = g.motion; titles = g.titles; rep.widths.push(W);
+    if (w === VP[0][0]) {   /* 豊かさ（rich-defaults.md）：1 つ目の幅でだけ数える */
+      /* iframe の図（dataplots の操作版・3D）は遅延読み込みなので、先に読ませてから中も数える */
+      await p.evaluate(() => document.querySelectorAll("figure.viz iframe[loading=lazy]").forEach(f => { f.loading = "eager"; })).catch(() => {});
+      await p.waitForTimeout(2500);
+      const R = await p.evaluate(() => { const figs = [...document.querySelectorAll("figure.viz")];
+        const inner = f => { const fr = f.querySelector("iframe"); try { const d = fr && fr.contentDocument; return !!(d && d.querySelector(".vz-in,.vz-grow,.vz-growy,.vz-pop,[data-anim],.anim")); } catch (_) { return false; } };   // 操作版のグラフの描き込みなど
+        const moving = figs.filter(f => f.querySelector(".pkt,.tracer,svg.lit-seq,[data-anim],.anim,video") || (f.classList.contains("ext-fig") && f.querySelector("svg animate,svg animateMotion,[class*=anim]")) || inner(f)).length;
+        const interactive = figs.filter(f => f.querySelector("iframe,input,select,button,svg[data-export],[data-interactive]")).length;
+        const three = figs.filter(f => f.querySelector("iframe")).length;
+        const noPoster = figs.filter(f => f.querySelector("iframe") && !f.classList.contains("has-poster")).length;   // 印刷で空になる iframe の図
+        const hv = document.querySelector(".hero-visual"), lead = document.querySelector(".hero .lead,.hero .arch");
+        const leadTop = lead ? lead.getBoundingClientRect().top + scrollY : 1e9;
+        return { figures: figs.length, moving, interactive, three, hero: !!hv, heroPoster: !!(hv && (hv.querySelector(".hv-poster") || hv.querySelector("video[poster]") || (hv.querySelector("img") && !hv.querySelector("iframe,video,.hv-live")))), leadInFirstScreen: leadTop < innerHeight, noPoster }; });
+      const rm = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: "reduce" });
+      await rm.route("**/*", r => { const u = r.request().url(); if (u.startsWith(`http://localhost:${port}/`) || u.startsWith("https://cdnjs.cloudflare.com/")) return r.continue(); if (marked && u.includes("marked.min.js")) return r.fulfill({ path: marked, contentType: "text/javascript" }); return r.abort(); });
+      await rm.goto(url); await rm.waitForTimeout(1500);
+      R.reducedRunning = await rm.evaluate(() => document.getAnimations().filter(a => a.playState === "running" && !(a.effect && a.effect.getTiming && a.effect.getTiming().duration === 0)).length + [...document.querySelectorAll("video")].filter(v => !v.paused).length);
+      await rm.close();
+      rep.richness = R; if (plainOk) rep.plainOk = plainOk;
+      const rich = (m) => plainOk ? (rep.richNotes = rep.richNotes || []).push(m) : add("ページ", "豊かさ", m);
+      if (!R.hero) rich("冒頭のヒーローの絵が無い（front matter の hero。3D・模型・動く表紙）");
+      else if (!R.heroPoster) rich("ヒーローに poster（印刷・動きを減らす設定の静止画）が無い");
+      if (R.figures && !R.moving) rich(`動く図が 0 枚（図 ${R.figures} 枚）。流れ・段・変化のある図を動かす`);
+      if (R.figures >= 3 && !R.interactive) rich(`操作できる図が 0 枚（図 ${R.figures} 枚）。データは操作版のグラフ、仕組みは模型や 3D を`);
+      if (!R.leadInFirstScreen) rich("最初の画面に結論の文（lead・arch）が無い");
+      if (R.noPoster) rich(`iframe の図 ${R.noPoster} 枚に静止の代替が無い（印刷で空になる）。figs.js の図に poster:"静止画.png" を書く（dataplots の操作版なら同じ名前の .png）`);
+      if (R.reducedRunning) add("ページ", "豊かさ", `動きを減らす設定でも ${R.reducedRunning} 個の動きが止まらない`);
+    }
     if (!noShot && w === VP[0][0]) { const hero = p.locator("header").first(); if (await hero.count()) await hero.screenshot({ path: `${out}/00_hero.png` }).catch(() => {}); }
     await p.close(); }
   fs.writeFileSync(`${out}/titles.txt`, titles.map((t, i) => `${i + 1} ${t}`).join("\n")); fs.writeFileSync(`${out}/verify.json`, JSON.stringify(rep, null, 1));
   await b.close(); srv.close();
   const by = {}; rep.issues.forEach(i => { const k = i.kind + "｜" + i.fig + "｜" + i.msg.replace(/[\d.]+px/g, "#px").replace(/\d+\/\d+/g, "#"); (by[k] = by[k] || { ...i, ws: [] }).ws.push(i.w); });
   const rows = Object.values(by); console.log(`図 ${rep.widths[0].figures} 枚 ・ 幅 ${VP.map(v => v[0]).join("/")} ・ 問題 ${rows.length} 件`);
+  if (rep.richness) { const R = rep.richness; console.log(`  豊かさ：ヒーロー ${R.hero ? "あり" : "なし"}${R.hero ? (R.heroPoster ? "（poster あり）" : "（poster なし）") : ""} ・ 動く図 ${R.moving} ・ 操作できる図 ${R.interactive}（うち iframe ${R.three}）・ 最初の画面に結論 ${R.leadInFirstScreen ? "あり" : "なし"} ・ 動きを減らす設定で止まらない動き ${R.reducedRunning}${rep.plainOk ? `（減らした理由：${rep.plainOk}）` : ""}`); (rep.richNotes || []).forEach(m => console.log("    （認めた）" + m)); }
   rows.forEach(r => console.log(`  [${r.kind}] ${r.fig}（幅 ${r.ws.join("・")}）${r.msg}`));
   if (!rows.length) console.log("  問題なし"); process.exit(rows.length ? 1 : 0);
 })();

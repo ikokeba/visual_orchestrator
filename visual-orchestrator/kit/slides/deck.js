@@ -98,7 +98,7 @@ VK.renderEl=function(e,deck,o){
  else if(e.type==='image'){const a=deck&&deck.assets&&deck.assets[e.asset];const i=el('img');i.alt=e.alt||'';i.src=a||'';i.style.objectFit=e.fit;i.draggable=false;d.append(i)}
  else if(e.type==='fig'){d.innerHTML=figSVG(e);$$('.step',d).forEach(s=>{s.classList.add('fs');s.classList.remove('step')})}
  else if(e.type==='embed'){
-  if(o.mode==='thumb'||!e.src){const p=el('div','poster');if(e.poster){const i=el('img');i.src=e.poster;i.alt='';p.append(i)}else p.textContent=e.src?('3D・動く図：'+(e.title||'')):'3D・動く図（右のパネルで場所を指定）';d.append(p)}
+  if(o.mode==='thumb'||o.mode==='print'||!e.src){const p=el('div','poster');if(e.poster){const i=el('img');i.src=e.poster;i.alt='';p.append(i)}else p.textContent=e.src?('3D・動く図：'+(e.title||'')):'3D・動く図（右のパネルで場所を指定）';d.append(p)}
   else{const f=el('iframe');f.title=e.title||'3D・動く図';f.loading='lazy';f.src=e.src;f.setAttribute('allow','fullscreen');d.append(f)}
  }else if(e.type==='table'){
   const tb=el('table','tb');tb.style.fontSize=(SIZES[e.size]||20)+'px';tb.style.color=col('fg');
@@ -212,14 +212,16 @@ VK.Player=function(app){
  function draw(){
   const D=app.deck;cur=Math.max(0,Math.min(cur,D.slides.length-1));const s=D.slides[cur];
   const r=VK.renderSlide(s,D,{mode:'show',page:cur+1});box.replaceChildren(r);VK.fit(r);
+  /* ページの切り替えの動き（rich-defaults.md）。front matter の transition: none で外す。動きを減らす設定では出さない */
+  if(D.transition!=='none'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('vk-in',P.dir<0?'vk-back':'vk-fwd')}
   units=VK.units(r,s);n=Math.min(n,units.length);VK.showUnits(units,n);
   pos.textContent=(cur+1)+' / '+D.slides.length;nv.textContent=s.notes||'（ノートはありません）';
   bP.disabled=cur===0&&n===0;bN.disabled=cur===D.slides.length-1&&n>=units.length;
   live.textContent=(cur+1)+'枚目';
  }
- function next(){if(n<units.length){n++;VK.showUnits(units,n);bN.disabled=cur===app.deck.slides.length-1&&n>=units.length;bP.disabled=false;return}if(cur<app.deck.slides.length-1){cur++;n=0;draw()}}
- function prev(){if(n>0){n--;VK.showUnits(units,n);bP.disabled=cur===0&&n===0;bN.disabled=false;return}if(cur>0){cur--;draw();n=units.length;VK.showUnits(units,n)}}
- function go(i,all){cur=i;n=0;draw();if(all){n=units.length;VK.showUnits(units,n)}}
+ function next(){if(n<units.length){n++;VK.showUnits(units,n);bN.disabled=cur===app.deck.slides.length-1&&n>=units.length;bP.disabled=false;return}if(cur<app.deck.slides.length-1){cur++;n=0;P.dir=1;draw()}}
+ function prev(){if(n>0){n--;VK.showUnits(units,n);bP.disabled=cur===0&&n===0;bN.disabled=false;return}if(cur>0){cur--;P.dir=-1;draw();n=units.length;VK.showUnits(units,n)}}
+ function go(i,all){P.dir=i<cur?-1:1;cur=i;n=0;draw();if(all){n=units.length;VK.showUnits(units,n)}}
  function fs(){try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>P.say('この画面では全画面にできません'))}catch(e){P.say('この画面では全画面にできません')}}
  function toggleOver(f){over=f===undefined?!over:f;ov.hidden=!over;bO.setAttribute('aria-pressed',over);if(over){ov.replaceChildren(...app.deck.slides.map((s,i)=>{const c=el('div','vk-cell');const b=VK.thumb(s,app.deck,i);b.classList.toggle('cur',i===cur);b.onclick=()=>{go(i);toggleOver(false)};c.append(b,el('div','vk-cap','<span>'+(i+1)+'</span>'));return c}));requestAnimationFrame(()=>VK.thumbScale(ov));const c=$('.cur',ov);c&&c.focus()}}
  function key(e){
