@@ -352,8 +352,24 @@ N_RE = re.compile(r'(n\s*[=＝]\s*\d|\d[\d,]*\s*(人|件|本|枚|回|例|名|台
 SEL_RE = re.compile(r'(パーセンタイル|順位|中央値|無作為|ランダム|最も近い|上位|下位|全員|全例)')
 ERRBAR_RE = re.compile(r'(±|エラーバー|誤差の棒|誤差の帯|信頼の帯|ひげ)')   # 誤差の棒・帯を示す枚（FIGURE_RULES §9）
 ERRKIND_RE = re.compile(r'(SD|SEM|標準偏差|標準誤差|CI|信頼区間|四分位|IQR|範囲|最小.*最大)')
+_T = json.loads((pathlib.Path(__file__).resolve().parent.parent / 'terms.json').read_text(encoding='utf-8'))
+def _has(words, t): return any(re.search(rf'(?<![A-Za-z]){re.escape(x)}(?![A-Za-z])' if x[0].isascii() else re.escape(x), t) for x in words)
+UNITLESS_RE = re.compile(r'相関|(?<![A-Za-z])(r|R²|AUC|ICC|F1|κ|p)(?![A-Za-z])|番号|順位')
+def table_rows(chunk):  # Markdown の表の行（区切りの行は除く。推す行の印の列は落とす）
+    rows = [[c.strip() for c in r.strip().strip('|').split('|')] for r in chunk.split('\n') if r.strip().startswith('|') and not re.match(r'^\s*\|[\s|:-]+\|\s*$', r)]
+    if rows and rows[0] and rows[0][-1] == '': rows = [r[:len(rows[0]) - 1] for r in rows]
+    return rows
+def lint_bignum(d):  # 大きな数字は、値・単位・指標の名前をそろえる（writing.md §1b）。項目は `数値 | 単位 | 何の値か | 条件`
+    w = []
+    for it in d['items']:
+        if not NUMV.match(g(it, 0)): continue
+        unit, what = g(it, 1), f'{g(it, 2)} {g(it, 3)}'
+        if not unit and not UNITLESS_RE.search(what): w.append(f'大きな数字「{g(it, 0)}」に単位がありません')
+        if _has(_T['quantities'], what) and not _has(_T['eval_metrics'] + _T['other_metrics'], what): w.append(f'大きな数字「{g(it, 0)}」の「何の値か」に指標の名前（MAE・ME・測定値など）がありません')
+    return w
 def lint(no, d, chunk):
     w = []
+    if d['pattern'] == 'figures' or d.get('_style') in ('bignum', 'contrast', 'kpis'): w += lint_bignum(d)
     if d['pattern'] in ('evidence', 'zoom', 'pair', 'scene', 'case'):
         k = 1 if d['pattern'] == 'pair' else 0          # 読み取りの欄
         its = d['items']
@@ -411,6 +427,7 @@ def main():
             if not d.get('style') and len(run) >= 2 and run[-1] == run[-2] == st and st in ALT: st = convert(d, fig0, st)
             d['_style'] = st; run.append(st); seq.append(f'{no}{LETTER.get(st, "?")}')
         elif d['pattern']: run = []
+        if d['pattern'] == 'table': s['table'] = table_rows(c)   # textlint が表の単位と指標を見る
         nw += lint(no, d, c); pats.append(d['pattern']); keys.append(bool(d.get('key')))
         s['els'] = [e for e in s['els'] if not (e.get('ph') == 'sub' and not str(e.get('text', '')).strip())]  # 副題は置かない
         if d['pattern']:

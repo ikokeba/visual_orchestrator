@@ -2,7 +2,7 @@
 // textlint.mjs — 文章の共通ルール（references/writing.md）を機械で確かめる。yomiyasu の推敲のあとに回す。
 //   node kit/textlint.mjs <source.md | slides.md | deck.json> [--slides] [--json]
 //   import { lintTexts } from "./textlint.mjs"  // [{where, text, kind}] → [{rule, where, msg}]
-// 見るもの：略語の初出の展開／根拠のない強い言葉／指標の独自の言い方／説明の説明・副次的なラベル／（スライド）結論の表題・本文の文字量
+// 見るもの：数値の単位・指標の名前・条件／略語の初出の展開／根拠のない強い言葉／指標の独自の言い方／説明の説明・副次的なラベル／（スライド）結論の表題・本文の文字量
 // 機械の目安なので、指摘は「直すか、意図どおりか」を人が決める。誤りの指摘は KNOWN に足して減らす。
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -36,10 +36,83 @@ function firstUse(items, out) {
     }
   }
 }
+/* ── 数値の文（references/writing.md §1b）：単位・指標の名前・条件 ── */
+const TERMS = JSON.parse(readFileSync(new URL("./terms.json", import.meta.url), "utf8"));
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+const alt = list => [...list].sort((a, b) => b.length - a.length).map(w => /^[A-Za-z]/.test(w) ? `(?<![A-Za-z])${reEsc(w)}(?![A-Za-z])` : reEsc(w)).join("|");
+const UNIT = [...TERMS.units].sort((a, b) => b.length - a.length).map(u => /[A-Za-z]$/.test(u) ? `${reEsc(u)}(?![A-Za-z])` : reEsc(u)).join("|");
+const UNIT_HEAD = new RegExp(`^\\s*(?:${UNIT})`);
+const UNIT_BRACKET = new RegExp(`[\\[［(（/／]\\s*(?:${UNIT})`);
+const QUANT = new RegExp(alt(TERMS.quantities));
+const EVAL = new RegExp(alt(TERMS.eval_metrics));
+const METRIC = new RegExp(`${alt(TERMS.eval_metrics)}|${alt(TERMS.other_metrics)}|(?<![A-Za-z])r\\s*[=＝]`);
+const COND = /における|条件|試行|データ|校正|被験者|実験|評価セット|テスト|検証|の場合|のとき/;
+/* 単位を求めるのは、量や指標の話をしている文と、値の増減を言う文の小数だけ（手順の番号や式の定数まで指摘しない） */
+const CHANGE = /下が|下げ|上が|上げ|改善|悪化|増え|減っ|減り|縮|精度|ばらつき|外れ|ずれ/;
+const NUM = /\d[\d,]*(?:\.\d+)?/g;
+/* 単位が要らない数字（日付・版・ID・番号・n・単位のない統計量）は、先に伏せる */
+const MASKS = [
+  /`[^`]*`/g, /https?:\/\/\S+/g,
+  /\d{4}\s*[-/.年]\s*\d{1,2}(?:\s*[-/.月]\s*\d{1,2}\s*日?)?/g, /\d{1,2}:\d{2}(?::\d{2})?/g,
+  /(?<![A-Za-z])v\d+(?:\.\d+)*/gi, /\d+\.\d+\.\d+/g,
+  /[A-Za-zΔ_][A-Za-z_\-.]*\d[A-Za-z0-9_\-.]*/g, /(?<![\d.])[234]\s*[DK](?![A-Za-z])/g,
+  new RegExp(`(?:図|表|式|§|Phase|Step|試行|データ|実験|条件|手順|ステップ|第|型|案|版|方針|レベル|No\\.?|ID|#)\\s*\\d+(?:[.\\-〜]\\d+)*(?!\\d|\\.\\d|\\s*(?:${UNIT}))`, "g"),
+  /(?<![A-Za-z])n\s*[=＝]\s*\d[\d,]*/g,
+  /(?:(?<![A-Za-z])(?:r|R²|ρ|p|κ|AUC|ICC|F1)|相関係数(?:\s*r)?|正解率|一致率|感度|特異度|適合率|再現率|スコア)\s*(?:[=＝<>＜＞≤≥]|は|が)?\s*[−\-]?(?:0|1)?\.\d+/g,
+  /\d+(?:\.\d+)?\s*(?:SD|σ)/g, /^[>\s*]*\d+[.)．）]\s/g, /[(（]\d{1,2}[)）]/g, /[①-⑳]/g,
+];
+const mask = s => MASKS.reduce((t, r) => t.replace(r, m => " ".repeat(m.length)), s);
+const sentences = t => (t || "").replace(/\\n/g, "\n").split(/(?<=[。！？!?])|\n/).map(s => s.trim()).filter(Boolean);
+function bareNumbers(s) {
+  const m = mask(s), out = []; NUM.lastIndex = 0; let x;
+  while ((x = NUM.exec(m))) {
+    const after = m.slice(x.index + x[0].length);
+    if (UNIT_HEAD.test(after) || /^\s*(?:[〜～–×:：\/]|対|-\s*\d|から\s*\d)/.test(after) || /[×:：\/]\s*$/.test(m.slice(0, x.index))) continue;
+    out.push(x[0]);
+  }
+  return out;
+}
+const short = s => s.length > 28 ? s.slice(0, 28) + "…" : s;
+function checkTable(it, pageText, out) {
+  const [head = [], ...rows] = it.rows;
+  head.forEach((h, k) => {
+    if (k === 0) return;
+    const values = rows.filter(r => /^[−\-+±]?\d[\d,]*(?:\.\d+)?(?:\s*±\s*\d[\d.]*)?$/.test((r[k] || "").replace(/\*/g, "").trim()));
+    if (!values.length) return;
+    const unitless = /^(?:n|No\.?|ID|番号|順位|年|版)$|相関|(?<![A-Za-z])(?:r|R²|ρ|p|κ|AUC|ICC|F1)(?![A-Za-z])|番号/.test(h.trim());
+    const needsUnit = QUANT.test(h) || EVAL.test(h) || /時間|長さ|周波数|速度|距離|温度/.test(h);      // 量や指標の列だけ（バッチ番号などは問わない）
+    if (needsUnit && !unitless && !UNIT_BRACKET.test(h) && !values.every(r => UNIT_BRACKET.test(r[0] || ""))) out.push({ rule: "単位", where: it.where, msg: `列「${h}」：見出しに単位を書く（例：${h} [単位]）` });
+    if (QUANT.test(h) && !METRIC.test(h) && !METRIC.test(pageText)) out.push({ rule: "指標", where: it.where, msg: `列「${h}」：何の値か（MAE・ME・測定値など）を見出しに書く` });
+  });
+}
+function checkNumbers(items, opt, out) {
+  const pages = {};
+  for (const it of items) if (it.page) pages[it.page] = (pages[it.page] || "") + " " + (it.rows ? it.rows.flat().join(" ") : it.text || "");
+  const noCond = new Set();
+  for (const it of items) {
+    const pageText = pages[it.page] || "";
+    if (it.kind === "table") { checkTable(it, pageText, out); continue; }
+    if (["code", "slide-body", "source", "cover"].includes(it.kind)) continue;
+    for (const s of sentences(it.text)) {
+      if (/^[−\-+±]?\d[\d,.]*$/.test(s)) continue;                       // 数字だけの部品（表のマス・大きな数字）は別に見る
+      const m = mask(s), hasNum = /\d/.test(m), topic = QUANT.test(s) || EVAL.test(s);
+      const bare = bareNumbers(s).filter(x => topic || (x.includes(".") && CHANGE.test(s)));
+      if (bare.length) out.push({ rule: "単位", where: it.where, msg: `「${bare.join("・")}」に単位がありません：${short(s)}` });
+      const measured = bare.length > 0 || /\d\s*(?:mmHg|kPa|bpm|回\/分|拍\/分|ms(?![A-Za-z])|秒|dB)/.test(m);
+      if (measured && QUANT.test(s) && !METRIC.test(s)) out.push({ rule: "指標", where: it.where, msg: `何の値か（MAE・ME・測定値など）がありません：${short(s)}` });
+      if (hasNum && EVAL.test(s) && /\d\s*(?:mmHg|kPa|bpm|ms(?![A-Za-z])|%|％|dB)/.test(s)) {
+        if (!opt.slides && !COND.test(s)) out.push({ rule: "条件", where: it.where, msg: `どの条件（試行・データ・校正の有無）の値かを、文に書く：${short(s)}` });
+        if (opt.slides && it.page && !COND.test(pageText) && !noCond.has(it.page)) { noCond.add(it.page); out.push({ rule: "条件", where: `${it.page} 枚目`, msg: "指標の値があるのに、ページに条件がありません（表題・表の見出し・出典の帯のどれかに 1 回書く）" }); }
+      }
+    }
+  }
+}
 export function lintTexts(items, opt = {}) {
   const out = [];
-  firstUse(items.filter(i => i.kind !== "code"), out);
+  firstUse(items.filter(i => !["code", "table", "source", "note"].includes(i.kind)), out);
+  checkNumbers(items, opt, out);
   for (const it of items) {
+    if (it.kind === "table" || it.kind === "source") continue;
     const t = it.text || "";
     for (const w of STRONG) if (w === "最高" ? STRONG_TOP.test(t) : t.includes(w)) out.push({ rule: "強い言葉", where: it.where, msg: `「${w}」：良さは数値と条件で書く` });
     for (const [w, alt] of Object.entries(INFORMAL)) if (t.includes(w) && !Object.keys(INFORMAL).some(l => l !== w && l.includes(w) && t.includes(l))) out.push({ rule: "指標の名前", where: it.where, msg: `「${w}」：指標は正式な名前で（${alt}）。独自の指標なら数式で定義する` });
@@ -55,25 +128,44 @@ export function lintTexts(items, opt = {}) {
 
 /* ファイルから文章を取り出す */
 export function itemsFromMarkdown(src, slides) {
-  const items = []; let n = 0, body = [], inCode = false;
+  const items = []; let n = 0, body = [], inCode = false, inNote = false, table = null;
   const flush = () => { if (slides && body.length) items.push({ where: `${n} 枚目`, kind: "slide-body", text: body.join("") }); body = []; };
+  const endTable = () => { if (table && table.rows.length > 1) items.push(table); table = null; };
   src.replace(/^---\n[\s\S]*?\n---\n/, "").split("\n").forEach((ln, i) => {
     if (/^```/.test(ln)) { inCode = !inCode; return; } if (inCode) return;
-    if (/^-{3,}\s*$/.test(ln)) { flush(); n++; return; }
-    if (/^\s*<!--/.test(ln) || /^Note:/.test(ln)) return;
-    const h = ln.match(/^(#{1,3})\s+(.*)$/);
-    if (h) { if (slides && n === 0) n = 1; items.push({ where: slides ? `${n} 枚目の表題` : `${i + 1} 行`, kind: h[1] === "#" && slides ? "cover" : "title", text: h[2] }); return; }
+    if (!/^\s*\|/.test(ln)) endTable();
+    if (/^-{3,}\s*$/.test(ln)) { flush(); n++; inNote = false; return; }
+    const src1 = ln.match(/^\s*<!--\s*source\s*:\s*(.*?)\s*-->/);
+    if (src1) { if (slides && n === 0) n = 1; items.push({ where: `${n} 枚目の出典`, page: n, kind: "source", text: src1[1] }); return; }
+    if (/^\s*<!--/.test(ln)) return;
+    if (slides && /^Note:/.test(ln)) inNote = true;
     if (!ln.trim()) return; if (slides && n === 0) n = 1;
-    const t = ln.replace(/^\s*[-*]\s+/, "").replace(/\s\|\s.*$/, "").replace(/\{step\}/g, "").replace(/^(kicker|sub|num):\s*/, "");
-    items.push({ where: slides ? `${n} 枚目` : `${i + 1} 行`, kind: "text", text: t }); if (slides && !/^\s*\|/.test(ln)) body.push(t);
-  }); flush();
+    const page = slides ? n : 0, where = slides ? `${n} 枚目${inNote ? "のノート" : ""}` : `${i + 1} 行`;
+    if (inNote) { items.push({ where, page, kind: "note", text: ln.replace(/^Note:\s*/, "") }); return; }
+    if (/^\s*\|/.test(ln)) {
+      if (/^\s*\|[\s|:-]+\|\s*$/.test(ln)) return;
+      const cells = ln.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      if (!table) table = { where: slides ? `${n} 枚目の表` : `${i + 1} 行の表`, page, kind: "table", rows: [] };
+      table.rows.push(cells); if (slides) items.push({ where, page, kind: "cell", text: "" }); return;
+    }
+    const h = ln.match(/^(#{1,3})\s+(.*)$/);
+    if (h) { items.push({ where: slides ? `${n} 枚目の表題` : `${i + 1} 行`, page, kind: h[1] === "#" && slides ? "cover" : "title", text: h[2] }); return; }
+    let t = ln.replace(/^\s*[-*]\s+/, "").replace(/\{step\}/g, "").replace(/^(kicker|sub|num):\s*/, "");
+    const big = t.match(/^((?:約\s*)?[−\-+±]?\d[\d.,]*)\s*\|\s*([^|]*)\|\s*([^|]*)(?:\|\s*(.*))?$/);   // 大きな数字：数値 | 単位 | 何の値か | 条件
+    t = big ? `${big[3].trim()} ${big[1]} ${big[2].trim()} ${(big[4] || "").trim()}` : t.replace(/\s\|\s.*$/, "");
+    items.push({ where, page, kind: "text", text: t }); if (slides) body.push(t);
+  }); endTable(); flush();
   return items;
 }
 export function itemsFromDeck(deck) {
   const items = [];
-  deck.slides.forEach((s, i) => { const w = `${i + 1} 枚目`; let body = "";
-    s.els.forEach(e => { if (e.type === "box" && e.text) { const title = e.ph === "title" && s.layout !== "title" && s.layout !== "section"; items.push({ where: title ? w + "の表題" : w, kind: title ? "title" : "text", text: e.text }); if (!title && !["kicker", "sub", "source"].includes(e.ph)) body += e.text; }
-      if (e.type === "table") e.rows.forEach(r => items.push({ where: w + "の表", kind: "text", text: r.join(" ") })); });
+  deck.slides.forEach((s, i) => { const w = `${i + 1} 枚目`, page = i + 1; let body = "";
+    s.els.forEach(e => { if (e.type === "box" && e.text) { const title = e.ph === "title" && s.layout !== "title" && s.layout !== "section", source = e.ph === "source";
+        items.push({ where: title ? w + "の表題" : source ? w + "の出典" : w, page, kind: title ? "title" : source ? "source" : "text", text: e.text }); if (!title && !["kicker", "sub", "source"].includes(e.ph)) body += e.text; }
+      if (e.type === "table") items.push({ where: w + "の表", page, kind: "table", rows: e.rows });
+      if (e.type === "fig" && e.name === "num") items.push({ where: w, page, kind: "source", text: `${e.params.text} ${e.params.unit || ""}` }); });
+    if (s.table) items.push({ where: w + "の表", page, kind: "table", rows: s.table });   // 型 table は箱に分けて置くので、元の表を patterns.py が残す
+    if (s.notes) items.push({ where: w + "のノート", page, kind: "note", text: s.notes });
     items.push({ where: w, kind: "slide-body", text: body }); });
   return items;
 }

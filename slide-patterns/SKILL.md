@@ -40,6 +40,8 @@ description: "kit/slides のスライドに、根拠を主にした配置の型�
 11. **具体から入り、統計の前に個別の例を見せる**（visual-orchestrator [entry-and-realdata.md §3.7](../visual-orchestrator/references/entry-and-realdata.md)）：**表紙の次に入口の図（`scene`）を 1〜3 枚置くのが既定**（[rich-defaults.md](../visual-orchestrator/references/rich-defaults.md)）。対象が生体・ロボット・実空間・物体・物理現象なら、その 3D を `<!-- embed: … -->` で置き（暗い場面は NHK 風、発表中に回せる）、名札は撮影の上に置く。物のない題材は、概念の模型（anatomy）か動く表紙（design-to-motion の手法）から推奨して聞く。図の型（`evidence`・`case`・`figures`・`pair`・`zoom`・`flow`）は段階表示（`{step}`・`class="step"`）を既定にし、主張の順に出す。データの枚は、操作版のグラフ（mathplot のページ）を `embed` か `library:` で添える。結果の統計（`table`・`figures`）の前に、1 例の生データや良い例・中央・悪い例（`case`）を置く。図は `kit/dataplots` で作れる。
 12. **図と表は論文の図表の作法に合わせる**（visual-orchestrator `kit/dataplots/FIGURE_RULES.md`）：図の題は図の画像の下に「図 N　体言止め」で入れ、出てくる順に番号を振る。読み取りでは「図 2」のように番号で指す（「上の図」と書かない）。スライドの上の行は結論の 1 文のまま（図の題とは別）。色は役目で固定（真値＝墨・推定＝橙）、白黒でも見分けられること。
 
+**数値の書き方**（visual-orchestrator の references/writing.md §1b）：数値には指標の名前（MAE・ME・測定値など）と単位を必ず付ける。大きな数字の項目 `数値 | 単位 | 何の値か | 条件` は、単位を空けず、「何の値か」に指標の名前を入れる。ページの条件は、出典の帯の「条件」の欄に 1 回書く。表は列の見出しに「SBP の MAE [mmHg]」のように指標と単位を書く。
+
 ## 2. 型の選び方
 
 | 言いたいこと | 型 | 項目の書き方（`- 欄 \| 欄`） |
