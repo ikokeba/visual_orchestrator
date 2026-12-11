@@ -19,7 +19,12 @@
   {"rule": "1 文の決まり", "why": "なぜ（利用者の直しから）", "strength": "必ず|できれば",
    "scope": {"skills": ["*"] か ["motion-visual-handbook", "kit/slides"], "outputs": ["*"] か ["slides","doc","figure","3d","illust","plot"], "profiles": ["*"] か ["report"]},
    "examples": [{"where": "どの資料のどこ", "before": "直す前", "after": "直した後"}], "source": {"doc": "資料の題", "date": "2026-11-27", "how": "編集モードで直した版"},
-   "attach": ["写しておくファイル（撮影など）"]}
+   "examples": は「場所の型」と「直し方の型」だけを書く（具体値・固有名詞は書かない）。
+   撮影などの証拠は保存しない（attach は無視して捨てる）。
+
+社外秘の検査：共有する文字（rule・why・source.doc・examples）に、小数・測定の単位つきの数値があれば入れない。
+禁止語は、利用者の端末の ~/.claude/feedback-denylist.txt（git の外。1 行 1 語、# で始まる行は注釈）に書いたものを見る。
+add・import は検出した決まりを足さず、check と push は検出があれば失敗させる。
 """
 import argparse, datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 for _s in (sys.stdout, sys.stderr):
@@ -31,6 +36,22 @@ GENERATED = ("SKILL.md", "RULES.md", "VERSION")
 def rdir(root): return os.path.join(root, "rules")
 def dump(o): return json.dumps(o, ensure_ascii=False, indent=1) + "\n"
 def tkey(r): return hashlib.sha256(re.sub(r"\s+", "", r.get("rule", "")).encode("utf-8")).hexdigest()
+# 社外秘の検査：共有する文字だけを見る。小数、または測定の単位つきの数値は、実験の値とみなす。
+SENS_NUM = re.compile(r"\d+\.\d+|\d+\s*(?:%|％|mmHg|mm|cm|kg|Hz|ms|秒)")
+DENY = os.path.expanduser("~/.claude/feedback-denylist.txt")
+def shared_text(r):
+    """共有ファイルに入る文字の一覧 [(場所, 文字)]。"""
+    out = [("rule", r.get("rule", "")), ("why", r.get("why", "")), ("source.doc", (r.get("source") or {}).get("doc", ""))]
+    for e in r.get("examples", []) or []: out += [("examples.where", e.get("where", "")), ("examples.before", e.get("before", "")), ("examples.after", e.get("after", ""))]
+    return out
+def leaks(r):
+    """共有してはいけない文字（数値・禁止語）を見つけて、場所つきの説明の一覧で返す。空なら安全。"""
+    words = [l.strip() for l in open(DENY, encoding="utf-8") if l.strip() and not l.startswith("#")] if os.path.exists(DENY) else []
+    out = []
+    for where, t in shared_text(r):
+        out += [f"{where}：数値「{m.group()}」" for m in SENS_NUM.finditer(t)]
+        out += [f"{where}：禁止語「{w}」" for w in words if w in t]
+    return out
 def read_rules(root):
     """rules/F-*.json と、昔の rules/rules.json（配列）から決まりを読む。"""
     out = []; d = rdir(root)
@@ -83,12 +104,11 @@ def cmd_add(a):
         if tkey(r) in have: print("同じ決まりが既にある（足さない）：", r["rule"][:40]); continue
         if r.get("strength") not in ("必ず", "できれば"): r["strength"] = "できれば"
         r.setdefault("scope", {}).setdefault("skills", ["*"]); r["scope"].setdefault("outputs", ["*"]); r["scope"].setdefault("profiles", ["*"])
+        if r.pop("attach", None): print("添付は保存しない（証拠は残さない方針）：", r["rule"][:40])
+        hit = leaks(r)
+        if hit: raise SystemExit("社外秘のおそれがあるので足さない。決まりを一般化して直す：\n  " + "\n  ".join(hit))
         r["id"] = new_id(r); r["added"] = datetime.date.today().isoformat(); r["status"] = "active"; have.add(tkey(r))
-        att = r.pop("attach", []) or []; saved = []
-        for f in att:
-            if not os.path.exists(f): print("写せないファイル：", f, file=sys.stderr); continue
-            dst = os.path.join(a.root, "examples", r["id"]); os.makedirs(dst, exist_ok=True); shutil.copy(f, dst); saved.append(f"examples/{r['id']}/{os.path.basename(f)}")
-        if saved: r["files"] = saved
+        r.pop("files", None)
         d["rules"].append(r); print("足した：", r["id"], r["rule"])
     save(a.root, d); cmd_render(a)
 def cmd_retire(a):
@@ -139,6 +159,7 @@ def problems(root):
         if r.get("status") == "active":
             if tkey(r) in texts: ps.append(f"{r.get('id')}：{texts[tkey(r)]} と同じ決まり")
             texts[tkey(r)] = r.get("id")
+        ps += [f"{r.get('id')}：社外秘のおそれ（{h}）。決まりを一般化して直す" for h in leaks(r)]
     if os.path.exists(os.path.join(d, "rules.json")): ps.append("昔の rules/rules.json が残っている（render か add で 1 件 1 ファイルに移る）")
     out, _, _ = build(root)
     for name, txt in out.items():
@@ -175,13 +196,10 @@ def cmd_import(a):
             skip += 1
             if r.get("status") != have[tkey(r)].get("status"): print(f"  状態が違う（{r['id']}：相手 {r.get('status')}／こちら {have[tkey(r)].get('status')}）。こちらを残す")
             continue
-        old = r["id"]
+        hit = leaks(r)
+        if hit: print("  飛ばす（社外秘のおそれ）：", r["id"], "／".join(hit)); skip += 1; continue
         if r["id"] in ids or not re.match(r"F-\d{8}-[0-9a-f]{6}$", r["id"]): r["id"] = "F-" + (r.get("added", "") or datetime.date.today().isoformat()).replace("-", "") + "-" + tkey(r)[:6]
-        for f in r.get("files", []):
-            sp = os.path.join(src, f)
-            if os.path.exists(sp):
-                nf = f.replace(f"examples/{old}/", f"examples/{r['id']}/"); dp = os.path.join(a.root, nf); os.makedirs(os.path.dirname(dp), exist_ok=True); shutil.copy(sp, dp)
-        r["files"] = [f.replace(f"examples/{old}/", f"examples/{r['id']}/") for f in r.get("files", [])]
+        r.pop("files", None)  # 証拠（撮影・HTML）は取り込まない
         d["rules"].append(r); ids.add(r["id"]); have[tkey(r)] = r; add += 1; print("  取り込む：", r["id"], r["rule"][:40])
     save(a.root, d); cmd_render(a); print(f"取り込み {add} 件、同じ本文のため飛ばした {skip} 件")
     if tmp: shutil.rmtree(tmp, ignore_errors=True)
