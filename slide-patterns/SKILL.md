@@ -109,6 +109,7 @@ description: "kit/slides のスライドに、根拠を主にした配置の型�
    ```bash
    python3 <visual-orchestrator>/kit/slides/make.py slides.md --out slides.html [--tone editorial] [--figs figs.js …]
    ```
+   - 同じ場所に、PowerPoint で直せる `slides.pptx` も出る（kit/slides/README.md の「PPTX に書き出す」）。
 3. patterns.py の「注意」を 0 にする。注意は枚の番号つきで出て、組み立ては止めない。見るもの：知らない型・出典がない・出典に n がない（`scene` は除く）・誤差の棒・帯があるのに誤差の種類がない・`case` の出典に選び方がない・入口の図や個別の例が無い（資料全体の注意）・読み取りが 4 つ以上・40 字（名札は 20 字）を超える・key の枚に `@u,v` がない・key の枚が 2 割を超える／続く／1 枚もない（資料全体）・表の空欄・カンマの無い 5 桁以上の数・列で小数の桁がそろわない・独自の言い方（外れ・ぶれ など、§1 の 10）・読み取りの行が狭い。check.mjs の入りきらない文字・はみ出しを 0 にする。patterns.py は最後に「読み取りの書き方：2A 3A 4B …」と枚ごとの書き方を出すので、同じ形が並んでいないかをそこで見る。撮影を目で見て、番号の丸・名札・注記の引き出し線が値を隠していないかを確かめる。
 4. Artifact に載せるときは `capabilities: {downloads: true}`。
 

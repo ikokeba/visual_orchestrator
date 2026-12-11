@@ -37,7 +37,7 @@
 
 ### R4b. 発表用のスライド
 1. 「スライド」「発表」「プレゼン」と言われたら、motion-visual-handbook の手順で作る（別のスキルにしない。聞き取りの「形」でスライドか両方を選ぶ）。資料と同じ下書きと図から作れる。
-2. 部品は `kit/slides`（`README.md`）。組み立ては **`kit/slides/make.py` の 1 本**（md2deck → patterns → build → トーン → check。build が公開ページの db に保存する層 `kit/dbsave` を入れる）。データ・根拠を載せるスライドは slide-patterns の型（図＋読み取り（中身で 8 つの書き方を自動で使い分ける）・数値と条件・結果の表・同じ目盛りの 2 図・図の一部の拡大・分かっていること）で組み、出典の帯（出典 ／ n ／ 条件）を付ける。表紙の次に入口の図（型 `scene`）、結果の統計の前に個別の例（型 `case`、出典の帯に選び方）を置く（§3.7）。開くと発表、E で PowerPoint 型の編集（自由配置・吸着ガイド・取り消し・レイアウト・段階表示・ノート）、HTML・JSON に保存できる。公開したページでは「公開に保存」で、他の人にも見える形で db に保存できる。
+2. 部品は `kit/slides`（`README.md`）。組み立ては **`kit/slides/make.py` の 1 本**（md2deck → patterns → build → トーン → check → PPTX。PowerPoint で直せる `.pptx` も一緒に出るので、HTML と両方を渡す。build が公開ページの db に保存する層 `kit/dbsave` を入れる）。データ・根拠を載せるスライドは slide-patterns の型（図＋読み取り（中身で 8 つの書き方を自動で使い分ける）・数値と条件・結果の表・同じ目盛りの 2 図・図の一部の拡大・分かっていること）で組み、出典の帯（出典 ／ n ／ 条件）を付ける。表紙の次に入口の図（型 `scene`）、結果の統計の前に個別の例（型 `case`、出典の帯に選び方）を置く（§3.7）。開くと発表、E で PowerPoint 型の編集（自由配置・吸着ガイド・取り消し・レイアウト・段階表示・ノート）、HTML・JSON に保存できる。公開したページでは「公開に保存」で、他の人にも見える形で db に保存できる。
 2b. **リッチな既定の組**（[rich-defaults.md](rich-defaults.md) §2）：表紙の次に `scene`（入口の 3D を `embed`。NHK 風の暗い場面）、仕組みの枚にも回せる 3D か動く図を `embed`、図のページは段階表示（`{step}`・`class="step"`）、ページの切り替えの動き（`deck.js` の既定。外すなら front matter に `transition: none`）。データの枚は、静止版（`image`）に加えて操作版（mathplot のページ）を `embed` で後ろに置くか、`library:` に入れて発表中に開けるようにする。`embed` の `poster` は build が自動で撮るので、PDF にも絵が残る。
 3. Claude の Slides の型（Artifact の型）を使うのは、ユーザーがそれを名指ししたとき、または PowerPoint のファイルで渡したいと言われたとき。このスキル群の図（3D・段階表示）を載せるなら `kit/slides` を使う。
 4. スライドの原稿も yomiyasu で推敲してから組み立てる。

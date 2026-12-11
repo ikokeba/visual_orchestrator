@@ -16,10 +16,11 @@
 | `deck.js` | 型（レイアウト・要素の既定値）、描画、文字の自動縮小、段階表示、発表、保存、印刷 |
 | `editor.js` | 編集（選択・移動・拡大縮小・回転・吸着・値のパネル・取り消し・整列・重ね順・文脈メニュー・帯・ノート） |
 | `deck.css` | 色と文字の変数（ライト／ダーク）、発表と編集の画面、印刷（1 枚 1 ページ） |
-| `make.py` | **組み立てはこれ 1 本**：md2deck → patterns → build → トーン → check を順に回し、注意をまとめて出す |
+| `make.py` | **組み立てはこれ 1 本**：md2deck → patterns → build → トーン → check → PPTX を順に回し、注意をまとめて出す |
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
 | `build.py` | deck.json と図の登録（js）から HTML を組み立てる |
+| `to_pptx.py`・`rasterize.mjs`・`pptx_check.ps1` | HTML を PowerPoint で直せる PPTX にする。PowerPoint で開いて確かめる（下の「PPTX に書き出す」） |
 | `../dbsave/` | 公開ページの db に保存する層（`dbsave.js`・`deck_share.js`）。build.py が入れる。editor.js の「公開に保存」が使う。README は kit/dbsave/README.md |
 | `check.mjs` | 全スライドを描いて、入りきらない文字・舞台の外・空の枠を数え、1 枚ずつ撮影する |
 | `figs_glyphs.js` | 概要の模式図（kit/glyphs.js）を図として登録する（`fig:mlp` など） |
@@ -149,6 +150,29 @@ Note: 発表者ノート（次のスライドまで）
 - **JSON**：データだけ。Claude に渡して直してもらうとき、版を管理するときに使う。
 - **PDF**：保存した HTML をブラウザで開き、印刷で「PDF に保存」。1 枚 1 ページ（16:9）で、段階表示の要素もすべて出る。Artifact の中からは印刷の画面を開けない。
 - 3D・動く図（iframe）は PDF では `poster`（静止画）に替わる。`make.py` は poster の無い embed を `poster.mjs` で撮って `posters/` に置く（`--no-poster` で飛ばす）。
+
+## PPTX に書き出す
+
+`make.py` は、HTML と一緒に PowerPoint で直せる `.pptx` も出す（要らないときは `--no-pptx`）。画面で編集して保存した HTML からも作れる。
+
+```
+uv run --no-project --with python-pptx python <kit>/slides/to_pptx.py slides.html [--out slides.pptx] [--font "Yu Gothic UI"]
+```
+
+| HTML の中身 | PPTX での形 |
+|---|---|
+| 表題・本文・出典の帯・表・線・四角 | PowerPoint の部品（そのまま直せる） |
+| 図（SVG）・挿絵・結ぶ線 | 3 倍の解像度の画像 |
+| 3D・動く図（embed） | 静止画（poster）。押すと HTML 版が開く |
+| 発表者ノート | ノート |
+| 段階表示 | 全部を出した 1 枚 |
+| アニメーション・ページの切り替え | 付けない |
+
+字の幅は画面と PowerPoint で少し違う。渡す前に、PowerPoint のある Windows なら次で確かめる。各ページを PNG に書き出し、文字のはみ出しと HTML の撮影との差を出す。
+
+```
+powershell -ExecutionPolicy Bypass -File <kit>/slides/pptx_check.ps1 slides.pptx -Html check
+```
 
 ## リッチな既定（[rich-defaults.md](../../references/rich-defaults.md)）
 

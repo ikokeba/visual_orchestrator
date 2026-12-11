@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""スライドを組む道はこれ 1 本：md2deck → patterns（型と検査） → poster（3D の静止画） → build → トーン → check（撮影・はみ出し・文章・豊かさ）。
+"""スライドを組む道はこれ 1 本：md2deck → patterns（型と検査） → poster（3D の静止画） → build → トーン → check（撮影・はみ出し・文章・豊かさ） → PPTX。
 使い方:
   python3 <kit>/slides/make.py slides.md [--out slides.html] [--tone standard|editorial|blueprint|sketch]
-                               [--figs figs.js …] [--dark] [--no-check]
+                               [--figs figs.js …] [--dark] [--no-check] [--no-pptx]
 - 型を使わない原稿でも同じ道を通す（patterns.py は型のないスライドに出典の帯だけ付ける）。
 - figs_patterns.js は必ず入る。自分の figs.js は --figs で足す。
 - 編集は editor.js（PowerPoint 型）に一本化。公開ページの db に保存する層（kit/dbsave）は build.py が入れる。公開の capabilities は {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。
 - 最後に「注意」の件数をまとめて出す。0 にしてから仕上げる（止めはしない）。
 """
-import argparse, os, pathlib, subprocess, sys
+import argparse, os, pathlib, shutil, subprocess, sys
 
 K = pathlib.Path(__file__).resolve().parent          # kit/slides
 KIT = K.parent
@@ -28,6 +28,8 @@ def main():
     ap.add_argument('--figs', nargs='*', default=[]); ap.add_argument('--dark', action='store_true')
     ap.add_argument('--no-check', action='store_true', help='撮影の検査を飛ばす（途中の確認だけのとき）')
     ap.add_argument('--no-poster', action='store_true', help='embed の poster を撮らない（途中の確認だけのとき）')
+    ap.add_argument('--pptx', action='store_true', help='PPTX を出す（既定でも出る）')
+    ap.add_argument('--no-pptx', action='store_true', help='PPTX を出さない')
     a = ap.parse_args()
     md = pathlib.Path(a.md).resolve(); out = pathlib.Path(a.out or md.with_suffix('.html')).resolve()
     deck = out.with_suffix('.deck.json'); py = sys.executable
@@ -51,6 +53,12 @@ def main():
     else:
         c, o = run('5 check（撮影・はみ出し・文章）', ['node', str(K / 'check.mjs'), str(out), '--out', str(out.parent / 'check')] + (['--dark'] if a.dark else []))
         if c: notes += 1
+    if not a.no_pptx:  # PowerPoint で直せる版も出す（文字・表・線は部品、図と 3D は画像）
+        cmd = [str(K / 'to_pptx.py'), str(out)] + (['--dark'] if a.dark else [])
+        uv = shutil.which('uv')
+        c, o = run('6 pptx（PowerPoint 版）', ([uv, 'run', '--no-project', '--with', 'python-pptx', 'python'] if uv else [py]) + cmd)
+        notes += o.count('注意:')
+        if c: print('注意: PPTX を作れなかった（HTML はできている）'); notes += 1
     print(f'\n{out}\n注意・指摘 {notes} 件' + ('（0 にしてから仕上げる）' if notes else ''))
 
 if __name__ == '__main__': main()
