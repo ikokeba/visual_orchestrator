@@ -4,14 +4,22 @@
  --standalone なし：Artifact に載せる形（<html> などを含まない中身だけ）
  --standalone あり：そのまま開ける 1 枚の HTML
 deck.json の形は README.md を参照。"""
-import argparse,json,pathlib,sys
+import argparse,base64,json,pathlib,sys
 here=pathlib.Path(__file__).resolve().parent
 ap=argparse.ArgumentParser();ap.add_argument('deck');ap.add_argument('--out',required=True);ap.add_argument('--figs',nargs='*',default=[]);ap.add_argument('--standalone',action='store_true')
 a=ap.parse_args()
 deck=json.loads(pathlib.Path(a.deck).read_text(encoding='utf-8'))
 css=(here/'deck.css').read_text(encoding='utf-8')
+# 3D・動く図の静止画（poster）は HTML に埋め込む。手元のファイルを直接開いても、PPTX の書き出しで読めるように
+base=pathlib.Path(a.out).resolve().parent
+for s in deck.get('slides',[]):
+    for e in s.get('els',[]):
+        p=e.get('poster') if e.get('type')=='embed' else None
+        if p and not p.startswith(('data:','http:','https:')) and (base/p).is_file():
+            kind={'.jpg':'jpeg','.jpeg':'jpeg','.svg':'svg+xml'}.get((base/p).suffix.lower(),'png')
+            e['poster']=f'data:image/{kind};base64,'+base64.b64encode((base/p).read_bytes()).decode()
 dbs=here.parent/'dbsave'
-srcs=[(dbs/'dbsave.js').read_text(encoding='utf-8'),(dbs/'deck_share.js').read_text(encoding='utf-8'),(here/'deck.js').read_text(encoding='utf-8'),(here/'editor.js').read_text(encoding='utf-8'),(here.parent/'biosig.js').read_text(encoding='utf-8'),(here/'figs_biosig.js').read_text(encoding='utf-8'),(here.parent/'glyphs.js').read_text(encoding='utf-8'),(here/'figs_glyphs.js').read_text(encoding='utf-8')]+[pathlib.Path(f).read_text(encoding='utf-8') for f in a.figs]+['VK.boot();']
+srcs=[(dbs/'dbsave.js').read_text(encoding='utf-8'),(dbs/'deck_share.js').read_text(encoding='utf-8'),(here/'deck.js').read_text(encoding='utf-8'),(here/'editor.js').read_text(encoding='utf-8'),(here/'vendor'/'pptxgen.bundle.js').read_text(encoding='utf-8'),(here/'pptx_export.js').read_text(encoding='utf-8'),(here.parent/'biosig.js').read_text(encoding='utf-8'),(here/'figs_biosig.js').read_text(encoding='utf-8'),(here.parent/'glyphs.js').read_text(encoding='utf-8'),(here/'figs_glyphs.js').read_text(encoding='utf-8')]+[pathlib.Path(f).read_text(encoding='utf-8') for f in a.figs]+['VK.boot();']
 for s in srcs:
     if '</script' in s.lower(): sys.exit('スクリプトに </script が含まれています')
 js=json.dumps(deck,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')

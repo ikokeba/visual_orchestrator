@@ -183,7 +183,7 @@ VK.download=async function(name,data,say){
  if(d){try{await d.save({filename:name,data});say&&say('保存しました：'+name);return true}
   catch(e){const c=e&&e.code;say&&say(c==='declined'?'保存をやめました':'保存できませんでした（'+(c||'不明')+'）');return false}}
  if(window.claude&&window.claude.use){say&&say('この画面では保存できません');return false}
- try{const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type:name.endsWith('.json')?'application/json':'text/html'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);say&&say('保存しました：'+name);return true}
+ try{const a=el('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:name.endsWith('.json')?'application/json':'text/html'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);say&&say('保存しました：'+name);return true}
  catch(e){say&&say('保存できませんでした');return false}
 };
 VK.size=function(deck){return new Blob([VK.serialize(deck)]).size};
@@ -205,6 +205,7 @@ VK.Player=function(app){
  const bO=B('一覧','一覧（O）',()=>toggleOver()),bNo=B('ノート','発表者ノート（N）',()=>{notes=!notes;nv.hidden=!notes;bNo.setAttribute('aria-pressed',notes);draw()});
  const bE=app.canEdit?B('編集','編集（E）',()=>app.edit()):null;
  B('全画面','全画面（F）',()=>fs());
+ if(VK.pptx)B('PPTX','PowerPoint で保存（文字・表は直せる）',()=>app.savePptx(P.say));
  const msg=el('span','vk-msg');bar.append(msg);const pos=el('span','pos');bar.append(pos);
  const live=el('div','vk-live');live.setAttribute('aria-live','polite');root.append(live);
  P.say=t=>{msg.textContent=t;clearTimeout(P.t);P.t=setTimeout(()=>msg.textContent='',4000)};
@@ -254,7 +255,16 @@ VK.boot=function(opt){
  app.editing=()=>!!(editor&&editor.root&&editor.root.isConnected);
  app.redraw=()=>{if(app.editing())return;player.redraw()};
  app.edit=function(){if(!VK.Editor)return;const at=player.index();player.unmount();editor=editor||VK.Editor(app);editor.mount(at)};
- app.save=(kind,say)=>{const base=(deck.file||'slides');return kind==='json'?VK.download(base+'.json',JSON.stringify(deck,null,1),say):VK.download(base+'.html',VK.htmlFile(deck),say)};
+ /* PPTX：画面の内容をそのまま PowerPoint で直せる形にする（pptx_export.js） */
+ let making=false;
+ app.savePptx=async function(say){
+  if(making)return false;making=true;
+  try{const r=await VK.pptx(deck,say);const ok=await VK.download((deck.file||'slides')+'.pptx',r.blob,say);
+   if(ok&&r.warnings.length){say&&say('保存しました（注意 '+r.warnings.length+' 件：'+r.warnings[0]+'）');console.warn(r.warnings.join('\n'))}return ok}
+  catch(e){console.error(e);say&&say('PPTX を作れませんでした（'+(e.message||e)+'）');return false}
+  finally{making=false}
+ };
+ app.save=(kind,say)=>{if(kind==='pptx')return app.savePptx(say);const base=(deck.file||'slides');return kind==='json'?VK.download(base+'.json',JSON.stringify(deck,null,1),say):VK.download(base+'.html',VK.htmlFile(deck),say)};
  addEventListener('beforeprint',()=>printAll(app));
  if(window.VKS&&VKS.attachDeck)VKS.attachDeck(app);   /* 公開ページの db に保存する層（kit/dbsave）。無ければ何もしない */
  const start=(location.hash==='#edit'&&VK.Editor)?'edit':'present';

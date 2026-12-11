@@ -8,7 +8,7 @@
 - 編集は editor.js（PowerPoint 型）に一本化。公開ページの db に保存する層（kit/dbsave）は build.py が入れる。公開の capabilities は {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。
 - 最後に「注意」の件数をまとめて出す。0 にしてから仕上げる（止めはしない）。
 """
-import argparse, os, pathlib, shutil, subprocess, sys
+import argparse, os, pathlib, subprocess, sys
 
 K = pathlib.Path(__file__).resolve().parent          # kit/slides
 KIT = K.parent
@@ -54,9 +54,7 @@ def main():
         c, o = run('5 check（撮影・はみ出し・文章）', ['node', str(K / 'check.mjs'), str(out), '--out', str(out.parent / 'check')] + (['--dark'] if a.dark else []))
         if c: notes += 1
     if not a.no_pptx:  # PowerPoint で直せる版も出す（文字・表・線は部品、図と 3D は画像）
-        cmd = [str(K / 'to_pptx.py'), str(out)] + (['--dark'] if a.dark else [])
-        uv = shutil.which('uv')
-        c, o = run('6 pptx（PowerPoint 版）', ([uv, 'run', '--no-project', '--with', 'python-pptx', 'python'] if uv else [py]) + cmd)
+        c, o = run('6 pptx（PowerPoint 版）', ['node', str(K / 'to_pptx.mjs'), str(out)] + (['--dark'] if a.dark else []))
         notes += o.count('注意:')
         if c: print('注意: PPTX を作れなかった（HTML はできている）'); notes += 1
     print(f'\n{out}\n注意・指摘 {notes} 件' + ('（0 にしてから仕上げる）' if notes else ''))

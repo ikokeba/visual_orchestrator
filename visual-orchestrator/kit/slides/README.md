@@ -20,7 +20,8 @@
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
 | `build.py` | deck.json と図の登録（js）から HTML を組み立てる |
-| `to_pptx.py`・`rasterize.mjs`・`pptx_check.ps1` | HTML を PowerPoint で直せる PPTX にする。PowerPoint で開いて確かめる（下の「PPTX に書き出す」） |
+| `pptx_export.js`・`vendor/` | 画面の「PPTX」ボタンの中身。同梱の PptxGenJS（MIT）で PPTX を組む（下の「PPTX に書き出す」） |
+| `to_pptx.mjs`・`pptx_check.ps1` | 同じ書き出しをコマンドで行う。PowerPoint で開いて確かめる |
 | `../dbsave/` | 公開ページの db に保存する層（`dbsave.js`・`deck_share.js`）。build.py が入れる。editor.js の「公開に保存」が使う。README は kit/dbsave/README.md |
 | `check.mjs` | 全スライドを描いて、入りきらない文字・舞台の外・空の枠を数え、1 枚ずつ撮影する |
 | `figs_glyphs.js` | 概要の模式図（kit/glyphs.js）を図として登録する（`fig:mlp` など） |
@@ -153,10 +154,12 @@ Note: 発表者ノート（次のスライドまで）
 
 ## PPTX に書き出す
 
-`make.py` は、HTML と一緒に PowerPoint で直せる `.pptx` も出す（要らないときは `--no-pptx`）。画面で編集して保存した HTML からも作れる。
+HTML のスライドの下の帯の **「PPTX」** ボタン（編集画面では「保存」→「PPTX で保存」）を押すと、そのときの内容が PowerPoint で直せる `.pptx` になる。ネットワークは使わない。
+
+`make.py` も、HTML と一緒に同じ `.pptx` を出す（要らないときは `--no-pptx`）。コマンドだけで作り直すとき：
 
 ```
-uv run --no-project --with python-pptx python <kit>/slides/to_pptx.py slides.html [--out slides.pptx] [--font "Yu Gothic UI"]
+node <kit>/slides/to_pptx.mjs slides.html [--out slides.pptx] [--dark]
 ```
 
 | HTML の中身 | PPTX での形 |
