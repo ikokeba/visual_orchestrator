@@ -27,5 +27,7 @@
  },
  "id": "F-20261209-34300d",
  "added": "2026-12-09",
- "status": "active"
+ "status": "retired",
+ "retired": "2026-12-13",
+ "replaced_by": "F-20261213-5438ea"
 }
