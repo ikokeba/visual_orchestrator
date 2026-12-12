@@ -15,7 +15,7 @@
         図は資料と共通：外部のページ → embed、figkit の図 → 撮影を image、段階で出す図 → fig
 ```
 
-1. 下書きに、スライドの 1 枚ごとの枠を書く（`references/draft.md`「スライドの下書き」）。割り付けの表には **「型」と「出典」の欄**を足す（型は slide-patterns の scene・case・evidence・figures・flow・matrix・table・pair・zoom・summary・limits、出典は「資料 ／ n ／ 条件」。scene は表紙の次の入口の図、case は統計の前の個別の例）。表紙は題と `kicker:`（会の名前・日付）だけにし、`sub:`（副題）は書かない。
+1. 下書きに、スライドの 1 枚ごとの枠を書く（`references/draft.md`「スライドの下書き」）。割り付けの表には **「型」と「出典」の欄**を足す（型は slide-patterns の scene・case・evidence・figures・flow・matrix・table・pair・zoom・summary・limits、出典は「資料 ／ n ／ 条件」。表紙の次は核の図（`<!-- core -->`）、scene は対象の絵、case は統計の前の個別の例）。表紙は題と `kicker:`（会の名前・日付）だけにし、`sub:`（副題）は書かない。
 2. 了承されたら `slides.md` を書き、yomiyasu で推敲してから組み立てる。組み立ては型を使っても使わなくても 1 本：`python3 <orchestrator>/kit/slides/make.py slides.md --out slides.html --tone <資料と同じトーン> --figs figs.js`（slide-patterns [figures-and-motion.md](figures-and-motion.md) §4）。
 3. `node <orchestrator>/kit/slides/check.mjs slides.html --out check` で、入りきらない文字・舞台の外・空の枠が 0 になるまで直す。撮影を目で見る。処理の流れ・構造図は、箱・線・挿絵を別々の要素で置き（1 枚の SVG にしない）、各段に挿絵を付ける。図の中の文字の重なりも確かめる。
 4. Artifact に載せるときは `capabilities: {downloads: true}` を付ける（編集した結果を HTML・JSON に保存するため）。3D・動く図のページは `files` で一緒に載せる。

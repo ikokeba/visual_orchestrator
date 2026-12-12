@@ -1,4 +1,4 @@
-# 方針 A：論文・概念の紹介（入口の絵は NHK 風、核の図は白地の技術文書型）
+# 方針 A：論文・概念の紹介（核の図は白地の技術文書型、対象の絵は NHK 風）
 
 **このファイルを読むとき**：論文・古典的な手法・概念（Pan–Tompkins、PTT、Bland–Altman、Hodgkin–Huxley、注意、Kalman、SLAM など）を、資料・スライド・動くレポートで紹介するとき。実験結果の説明は [policy-experiment-report.md](policy-experiment-report.md)。
 
@@ -6,7 +6,9 @@
 
 決定の日付：2026-12-03（ka「各 A はいい感じ。ただしブルームが強すぎる。入口はこれでよい」「グラフを立体にしない」）。
 
-## 1. 1 つの紹介は「入口の絵」と「核の図」の 2 枚でできている
+## 1. 1 つの紹介は「核の図」と「対象の絵」の 2 枚でできている
+
+冒頭（スライドは表紙の次）に置くのは核の図。対象の絵（NHK 風）は、その物を説明する節・枚に置く（[rich-defaults.md](rich-defaults.md) §0）。下の表の「入口の絵」は、この対象の絵を指す。
 
 | | 入口の絵（entry） | 核の図（core） |
 |---|---|---|
@@ -72,8 +74,8 @@
 3. 入口の絵を作る（§2）。自作部品の一覧を作り、ka に確認する。
 4. 核の図を作る（§3・§4）。plot は本物のデータか、材料の仕組みで作る。
 5. 画像を見て、潰れ・暗すぎ・白飛び・文字の重なりを直す。スマホ用（幅 600px）も見る。
-5b. **リッチな組を作る**（[rich-defaults.md](rich-defaults.md)）：入口の絵は撮影（静止）だけで終えず、回せる 3D のページ（暗い背景・NHK 風）も作って資料の冒頭のヒーロー（front matter の `hero`）とスライドの `embed` に使う。撮影は poster と印刷用にする。核の図は、流れ・段のある図を動かし（なぞり・順次点灯）、主要な結果の plot は操作版（dataplots の `interactive=True`・mathplot）も作る。
-6. スライドなら型 `scene`（入口。3D を `embed`）と `evidence`（核の図。段階表示）に載せる（[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)）。
+5b. **リッチな組を作る**（[rich-defaults.md](rich-defaults.md)）：対象の絵は撮影（静止）だけで終えず、回せる 3D のページ（暗い背景・NHK 風）も作って、対象を説明する節の iframe とスライドの `embed` に使う。撮影は poster と印刷用にする。核の図は、流れ・段のある図を動かし（なぞり・順次点灯）、主要な結果の plot は操作版（dataplots の `interactive=True`・mathplot）も作る。
+6. スライドなら、核の図を表紙の次の `evidence`（`<!-- core -->`、段階表示）に、対象の絵を型 `scene`（3D を `embed`）に載せる（[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)）。
 7. 文章は yomiyasu で推敲する（[common-rules.md](common-rules.md) §3.5）。
 
 ## 6. 公開済みの手本

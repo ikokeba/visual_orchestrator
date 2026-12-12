@@ -16,7 +16,7 @@
  *     lead: 指揮官が持つのは…
  *     layout: wide               # wide（16:9 の画面に広げ、本文と図を左右に並べる）か read（読み物の幅）。聞き取りで決める
  *     toc: right                 # 目次の位置。right（既定：右。畳むと細い帯になる）／left／off
- *     hero: {"kind":"ext","id":"cabin","poster":"hero.png","cap":"運転席と車内カメラ"}   # 冒頭のヒーロー（rich-defaults.md。既定で置く）。kind は ext（--ext の 3D・模型）／video（src と poster）／iframe／image。poster は印刷と動きを減らす設定で出す静止画（ファイルなら埋め込む）。暗い 3D は既定の黒地、白地の絵は "light":true
+ *     hero: {"kind":"ext","id":"cabin","poster":"hero.png","cap":"運転席と車内カメラ"}   # 冒頭の核の図（"core":true。rich-defaults.md §0）。kind は ext（--ext の 3D・模型）／video（src と poster）／iframe／image。poster は印刷と動きを減らす設定で出す静止画（ファイルなら埋め込む）。暗い 3D は既定の黒地、白地の絵は "light":true
  *     figside: auto              # wide のときの図の置き方。auto（既定：図を左・横に長い図は全幅）／left（図を左）／right（図を右）
  *     ---
  * - figs.js：図の登録だけを書く（add("節id",[{t,cap,svg|html,ext,poster}]) か F["節id"]=[…]）。poster は iframe の図（3D・dataplots の操作版）の静止の代替で、印刷で代わりに出る。部品（S・T・B・A・chain・lineChart など）はテンプレートにある。
@@ -73,8 +73,9 @@ if (profile.teaching === false) {
     [/（目安\s*[0-9０-９]+\s*分）/, "読む目安時間"], [/^>\s*\*\*(確認|やること)\*\*/m, "確認・やることの枠"], [/^\s*-\s*\[ \]/m, "チェックボックス"]];
   for (const [re, what] of TEACH) if (re.test(md)) warn.push(`教示用の部品がある: ${what}。${profile.name}は教示用の型ではない`);
 }
-if (!meta.hero) warn.push("front matter に hero（冒頭のヒーロー）が無い。rich-defaults.md の既定の組で、3D・模型・動く表紙のどれかを置く");
+if (!meta.hero) warn.push("front matter に hero が無い。冒頭には核の図（資料の全体像の 1 枚）を置き、\"core\":true を付ける（rich-defaults.md §0）");
 else {
+  if (!meta.hero.core) warn.push("hero が核の図になっていない。冒頭は全体像の 1 枚にして \"core\":true を付ける。3D の入口は本文の節に置く（rich-defaults.md §0）");
   // poster・image の src が手元のファイルなら、データ URI にして埋め込む（1 ファイルで配れるように）
   for (const k of ["poster", "src"]) {
     const v = meta.hero[k]; if (!v || /^(data:|https?:)/.test(v) || (k === "src" && meta.hero.kind !== "image")) continue;

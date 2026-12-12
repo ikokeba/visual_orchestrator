@@ -7,7 +7,7 @@ description: "材料（Markdown・Docs・メモ・添付）から、図解とモ
 
 与えられた材料（Markdown、Docs、メモ、添付ファイル）を、**上からなぞれば手順がわかり、ざっと眺めれば図で流れがわかる**、落ち着いた社内向け HTML 資料に変換する。図は実際の計算値で描き、モーションは「データが流れる・順に処理される」意味を持たせて付ける。
 
-作れる文書は 10 の型（`references/profiles.md`）。どの型も、**最初からリッチな組**（冒頭のヒーロー・各節の動く図・データの節の操作できるグラフ・対象に物があれば 3D・印刷用の静止の代替）で作る（[rich-defaults.md](../visual-orchestrator/references/rich-defaults.md)。聞かずに入れ、利用者が言った物だけ外す）。物のない題材（status・proposal・meeting・postmortem など）の冒頭は、概念の模型か動く表紙かを推奨付きで聞く。見た目は共通で、型が変えるのは項目の呼び名・強調する欄・枠のラベル・特別な節・教示用の部品の有無。
+作れる文書は 10 の型（`references/profiles.md`）。どの型も、**最初からリッチな組**（冒頭の核の図・各節の動く図・データの節の操作できるグラフ・対象に物があれば 3D・印刷用の静止の代替）で作る（[rich-defaults.md](../visual-orchestrator/references/rich-defaults.md)。聞かずに入れ、利用者が言った物だけ外す）。冒頭は、どの型も核の図（資料の全体像の 1 枚。front matter の `hero` に `"core":true`。rich-defaults.md §0）。見た目は共通で、型が変えるのは項目の呼び名・強調する欄・枠のラベル・特別な節・教示用の部品の有無。
 
 | 型 | 用途 | 教示用 |
 |---|---|---|
@@ -45,7 +45,7 @@ description: "材料（Markdown・Docs・メモ・添付）から、図解とモ
 
 1. Artifact ツールで公開するので、**artifact-design スキル（または quickstart）を先に読む**。ページ契約（cdnjs のみ、:root トークンとダークモード、16px ガター、ビューポートを超えるヒーロー禁止、静止状態で内容が見えること）を守る。
 2. 材料が Docs の場合は export（markdown）で本文を取り出す。タイトル行と署名は本文から外し、ヒーローに回す。
-3. **方向を詰める聞き取りをする**（`references/interview.md`）：型 → 読み手 → **読み手の前提**（対象を知っているか・用語の扱い・コードを読むか）→ 読み終えたときの状態 → 文体（常体／敬体）→ 題 → 構成案 → 分量 → **ページの幅**（16:9 に広げるか、読み物の幅か）→ **図の一覧の確認**（全部の図の案を、示すこと・形・見取り図・動き・中身の範囲・置き方まで推奨で埋めた一覧にして一度に見せ、直したい図と迷う図だけ深く聞く。可視化系のスキルに何を入れるか、配置の数値を出すかは必ず聞く。**入口の図と実データの図の行は必ず入れる**（[entry-and-realdata.md §3.7](../visual-orchestrator/references/entry-and-realdata.md)）。anatomy を使うなら §11.2 の3パターン）。選択肢で聞き、推奨を先頭に「(推奨)」と付け、勧める理由を 1 行添える。材料から明らかな問いと、覚えてある既定（文体・幅・図の側）は聞かないが、**図の一覧の確認は省かない**。読み手は毎回聞く。往復は少なくする。**どんな図にするかが聞き取りで決まるまで、図を作らない。** 読み手の専門度を聞いたら、**前提の地図**（[design-defaults.md](references/design-defaults.md) §2b）を作って、どの前提を説明し、どれを省くかを決める。見た目の**トーン**（[design-defaults.md](references/design-defaults.md) §2a）は、下書きで違う 3 案の表紙を見せて決める。
+3. **方向を詰める聞き取りをする**（`references/interview.md`）：型 → 読み手 → **読み手の前提**（対象を知っているか・用語の扱い・コードを読むか）→ 読み終えたときの状態 → 文体（常体／敬体）→ 題 → 構成案 → 分量 → **ページの幅**（16:9 に広げるか、読み物の幅か）→ **図の一覧の確認**（全部の図の案を、示すこと・形・見取り図・動き・中身の範囲・置き方まで推奨で埋めた一覧にして一度に見せ、直したい図と迷う図だけ深く聞く。可視化系のスキルに何を入れるか、配置の数値を出すかは必ず聞く。**核の図・対象の絵・実データの図の行は必ず入れる**（[entry-and-realdata.md §3.7](../visual-orchestrator/references/entry-and-realdata.md)）。anatomy を使うなら §11.2 の3パターン）。選択肢で聞き、推奨を先頭に「(推奨)」と付け、勧める理由を 1 行添える。材料から明らかな問いと、覚えてある既定（文体・幅・図の側）は聞かないが、**図の一覧の確認は省かない**。読み手は毎回聞く。往復は少なくする。**どんな図にするかが聞き取りで決まるまで、図を作らない。** 読み手の専門度を聞いたら、**前提の地図**（[design-defaults.md](references/design-defaults.md) §2b）を作って、どの前提を説明し、どれを省くかを決める。見た目の**トーン**（[design-defaults.md](references/design-defaults.md) §2a）は、下書きで違う 3 案の表紙を見せて決める。
 4. **下書きを作って提示する**（`references/draft.md`）：図を指定する前に `feedback/INDEX.md`（ユーザーが評価した良い例・悪い例）を読み、良い例に倣い、悪い例の教訓を避ける。本番の前に、見出しの全体・概要表の中身・図の指定を書いた Markdown の下書き（`draft.md`）を作り、返答に貼って了承を取る。図の指定には、図ごとに**使うスキルと種類**（`references/visuals.md` の名前。例「diagram-design・loop」「figkit・lineChart」「anatomy・砂盤（Figure）」）と、**どんなイメージになるか**（配置・強調・動き）を書く。**了承されるまで、本番の本文・図・外部の図は作らない。** 下書きには、前提の地図の表（[design-defaults.md](references/design-defaults.md) §2b）と、違うトーン 3 案の表紙を並べた画像（[design-defaults.md](references/design-defaults.md) §2a、visual-tones §4）も添える。
 5. 選んだ型に近い実例を開く：`examples/echelon-explainer/`（解説・本文と図と外部の図の分け方）、`examples/diffusion-roadmap.*`（学習ロードマップの完成形）。
 
@@ -53,7 +53,7 @@ description: "材料（Markdown・Docs・メモ・添付）から、図解とモ
 
 了承された下書きを元に、次の順で本番を作る。
 
-1. **本文を書く**（`source.md`）：文章は visual-orchestrator の `references/writing.md`（平易な文・指標は正式な名前・略語の初出展開・独自の指標の定義・話の流れ・引き算の設計）に従う。先頭の front matter に `profile`・`style`・`audience`（専門度と深さ）・`reader`（読み手と前提。ページには出さない）・`title`・`layout`（wide か read）・ヒーローの情報を書く。**冒頭に数値を並べない**（`meta` は使わない。数値は本文の中で、意味の分かる文と一緒に出す）。**題は「対象＋文書の種類」**（例「装甲車（IFV）設計概要」「迫撃砲の命中精度 調査報告」）にし、主張はリード（`lead`）に回す。**副題は付けない**（`arch`・`archAccent` は書かない。聞き取りでも下書きでも副題を案に出さない。`references/profiles.md`・`interview.md`・`draft.md` にある副題の記述より、この決まりを優先する）。読み手が対象を知らないときは `## 前提` の節を最初に置く。見出しは型の約束どおり（## 章・特別な節 / ### `<項目の語> N：題`）、各項目に概要表（`- **欄**：…`）と枠（[figures-and-motion.md](references/figures-and-motion.md) §3）を入れる。書き方は `references/profiles.md`、文末は `references/style.md` に従う。本文に `</script>` を含めない。
+1. **本文を書く**（`source.md`）：文章は visual-orchestrator の `references/writing.md`（平易な文・指標は正式な名前・略語の初出展開・独自の指標の定義・話の流れ・引き算の設計）に従う。先頭の front matter に `profile`・`style`・`audience`（専門度と深さ）・`reader`（読み手と前提。ページには出さない）・`title`・`layout`（wide か read）・冒頭の核の図（`hero`、`"core":true`）の情報を書く。**冒頭に数値を並べない**（`meta` は使わない。数値は本文の中で、意味の分かる文と一緒に出す）。**題は「対象＋文書の種類」**（例「装甲車（IFV）設計概要」「迫撃砲の命中精度 調査報告」）にし、主張はリード（`lead`）に回す。**副題は付けない**（`arch`・`archAccent` は書かない。聞き取りでも下書きでも副題を案に出さない。`references/profiles.md`・`interview.md`・`draft.md` にある副題の記述より、この決まりを優先する）。読み手が対象を知らないときは `## 前提` の節を最初に置く。見出しは型の約束どおり（## 章・特別な節 / ### `<項目の語> N：題`）、各項目に概要表（`- **欄**：…`）と枠（[figures-and-motion.md](references/figures-and-motion.md) §3）を入れる。書き方は `references/profiles.md`、文末は `references/style.md` に従う。本文に `</script>` を含めない。
 2. **図を作る**：下書きの図の指定どおりに作る（指定を変えるなら、先にユーザーに伝える）。`figs.js` に `add("phase-1",[…])` のように登録だけを書く（部品はテンプレートにある）。figkit で足りない図は diagram-design・anatomy に任せる（[external-skills.md](references/external-skills.md) §11）。**anatomy の模型を作る前に、必ず枚数を3パターンで質問する**（[external-skills.md](references/external-skills.md) §11.2）。
 3. **組み立てる**：
    ```bash

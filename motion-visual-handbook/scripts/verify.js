@@ -110,7 +110,7 @@ const inFig = i => {
       await rm.close();
       rep.richness = R; if (plainOk) rep.plainOk = plainOk;
       const rich = (m) => plainOk ? (rep.richNotes = rep.richNotes || []).push(m) : add("ページ", "豊かさ", m);
-      if (!R.hero) rich("冒頭のヒーローの絵が無い（front matter の hero。3D・模型・動く表紙）");
+      if (!R.hero) rich("冒頭の核の図が無い（front matter の hero に全体像の図を置く）");
       else if (!R.heroPoster) rich("ヒーローに poster（印刷・動きを減らす設定の静止画）が無い");
       if (R.figures && !R.moving) rich(`動く図が 0 枚（図 ${R.figures} 枚）。流れ・段・変化のある図を動かす`);
       if (R.figures >= 3 && !R.interactive) rich(`操作できる図が 0 枚（図 ${R.figures} 枚）。データは操作版のグラフ、仕組みは模型や 3D を`);

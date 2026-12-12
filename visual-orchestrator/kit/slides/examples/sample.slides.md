@@ -20,6 +20,7 @@ Note: 3D はドラッグで回せる。編集中は「3D を操作する」で�
 
 ---
 ## 脈が心臓から指先に届く時間 PAT（Pulse Arrival Time）は、血圧が高いほど短くなる
+<!-- core -->
 <!-- image#body: illust/body.png | 胸の電極と指先のセンサー | 64,160,380,500 -->
 <!-- fig#pat: pat {"pat":220} | 500,180,716,440 -->
 <!-- link: body.e2 -> pat.ecg -->

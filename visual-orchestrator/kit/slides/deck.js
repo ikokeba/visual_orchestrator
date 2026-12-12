@@ -4,8 +4,8 @@
 'use strict';
 const VK=window.VK=window.VK||{};VK.figs=VK.figs||{};
 const W=1280,H=720,SAFE={x:48,y:40};
-const SIZES={title:56,h:36,lead:30,body:26,small:20,note:16};
-const SIZE_NAMES={title:'表題',h:'見出し',lead:'大きめ',body:'本文',small:'小さめ',note:'注記'};
+const SIZES={title:56,h:36,lead:30,body:26,small:20,note:16,mini:14,tiny:12};
+const SIZE_NAMES={title:'表題',h:'見出し',lead:'大きめ',body:'本文',small:'小さめ',note:'注記',mini:'図の字',tiny:'図の細字'};
 const MIN_FONT=16;
 const COLORS=['fg','mute','acc','acc2','warn','ok','surface','acc-weak','line','bg'];
 const COLOR_NAMES={fg:'文字',mute:'薄い文字',acc:'強調（紺）',acc2:'第2の強調（緑）',warn:'注意（橙）',ok:'良い（緑）',surface:'面（薄灰）','acc-weak':'面（薄紺）',line:'線（灰）',bg:'背景',none:'なし'};
@@ -90,7 +90,7 @@ VK.renderEl=function(e,deck,o){
    s.style.borderRadius=e.shape==='ellipse'?'50%':e.shape==='round'?(e.radius||12)+'px':'0';d.append(s)}
   const empty=!e.text;const t=el('div','tx v-'+e.valign+(e.list?' list':''));
   const pad=(e.shape&&e.shape!=='none')?Math.max(12,Math.round(SIZES[e.size]*.6)):0;
-  t.style.cssText='padding:'+pad+'px;color:'+col(e.color)+';font-size:'+(SIZES[e.size]||26)+'px;font-weight:'+(e.bold?700:400)+';text-align:'+e.align+';line-height:'+(e.size==='title'?1.25:e.size==='h'?1.35:1.55)+';'+(e.align==='center'?'align-items:stretch;':'');
+  t.style.cssText='padding:'+pad+'px;color:'+col(e.color)+';font-size:'+(SIZES[e.size]||26)+'px;font-weight:'+(e.bold?700:400)+';text-align:'+e.align+';line-height:'+(e.size==='title'?1.25:e.size==='h'?1.35:(e.size==='mini'||e.size==='tiny')?1.3:1.55)+';'+(e.align==='center'?'align-items:stretch;':'');
   if(empty&&e.ph&&o.mode==='edit'){t.innerHTML='<span class="ln hint">'+esc(e.hint||'')+'</span>';d.classList.add('ph-empty')}
   else t.innerHTML=lines(e.text,e.list);
   d.append(t);
@@ -139,7 +139,7 @@ VK.renderSlide=function(s,deck,o){
 VK.fit=function(root){
  const bad=[];
  $$('.el.t-box,.el.t-table',root).forEach(d=>{
-  const t=$('.tx',d)||$('table',d);if(!t)return;
+  const t=$('.tx',d)||$('table',d);if(!t||!t.textContent.replace(/\u200b/g,'').trim())return;
   const base=parseFloat(t.dataset.base||t.style.fontSize)||26;t.dataset.base=base;
   let s=1;t.style.fontSize=base+'px';
   const over=()=>{if(d.classList.contains('t-table'))return t.offsetHeight>d.clientHeight+1;

@@ -19,6 +19,7 @@
 | `make.py` | **組み立てはこれ 1 本**：md2deck → patterns → build → トーン → check → PPTX を順に回し、注意をまとめて出す |
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
+| `diagrams.py` | 込んだ図の型（体制・指標の分解・事業の一覧・工程表・業務の流れ・階層の構成図・現状からあるべき姿）。patterns.py が読み込む |
 | `build.py` | deck.json と図の登録（js）から HTML を組み立てる |
 | `pptx_export.js`・`vendor/` | 画面の「PPTX」ボタンの中身。同梱の PptxGenJS（MIT）で PPTX を組む（下の「PPTX に書き出す」） |
 | `to_pptx.mjs`・`pptx_check.ps1` | 同じ書き出しをコマンドで行う。PowerPoint で開いて確かめる |

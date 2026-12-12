@@ -161,12 +161,12 @@ export function itemsFromDeck(deck) {
   const items = [];
   deck.slides.forEach((s, i) => { const w = `${i + 1} 枚目`, page = i + 1; let body = "";
     s.els.forEach(e => { if (e.type === "box" && e.text) { const title = e.ph === "title" && s.layout !== "title" && s.layout !== "section", source = e.ph === "source";
-        items.push({ where: title ? w + "の表題" : source ? w + "の出典" : w, page, kind: title ? "title" : source ? "source" : "text", text: e.text }); if (!title && !["kicker", "sub", "source"].includes(e.ph)) body += e.text; }
+        items.push({ where: title ? w + "の表題" : source ? w + "の出典" : w, page, kind: title ? "title" : source ? "source" : "text", text: e.text }); if (!title && !["kicker", "sub", "source"].includes(e.ph)) body += e.text + "\n"; }
       if (e.type === "table") items.push({ where: w + "の表", page, kind: "table", rows: e.rows });
       if (e.type === "fig" && e.name === "num") items.push({ where: w, page, kind: "source", text: `${e.params.text} ${e.params.unit || ""}` }); });
     if (s.table) items.push({ where: w + "の表", page, kind: "table", rows: s.table });   // 型 table は箱に分けて置くので、元の表を patterns.py が残す
     if (s.notes) items.push({ where: w + "のノート", page, kind: "note", text: s.notes });
-    items.push({ where: w, kind: "slide-body", text: body }); });
+    if (!/^p-(org|squads|kpitree|portfolio|roadmap|swimlane|layers|asistobe)$/.test(s.layout || "")) items.push({ where: w, kind: "slide-body", text: body }); });   // 込んだ図の型は文字量を数えない
   return items;
 }
 

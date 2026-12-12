@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""込んだ図の型（体制の全体構造・体制図・KPI ツリー・事業の一覧・工程表・業務の流れ・階層の構成図・現状からあるべき姿）。箱と線だけで組むので、PPTX でも直せる。
+patterns.py が読み込む。原稿の書き方は slide-patterns の SKILL.md「込んだ図の型」。
+- 項目は入れ子の箇条書き（行頭の空白 2 つで 1 段）。欄は | で区切る
+- `<!-- lead: … -->` は表題の下の 1 行
+- 字は 16（note）・14（mini）・12px（tiny）。12px はこの型の中だけで使う
+"""
+import re, uuid
+
+L, R = 64, 1216
+W = R - L
+
+
+def uid(): return 'd' + uuid.uuid4().hex[:7]
+
+
+def text(x, y, w, h, t, size='mini', color='fg', bold=False, align='center', valign='middle', lst=False):
+    return dict(id=uid(), type='box', x=round(x, 1), y=round(y, 1), w=round(w, 1), h=round(h, 1), text=t, size=size, color=color,
+                bold=bold, align=align, valign=valign, fill='none', shape='none', stroke='none', sw=2, list=lst, radius=0)
+
+
+def rect(x, y, w, h, fill, stroke='none', sw=1.5, radius=0):
+    return dict(id=uid(), type='box', x=round(x, 1), y=round(y, 1), w=round(w, 1), h=round(h, 1), text='', size='tiny', color='fg',
+                bold=False, align='left', valign='top', fill=fill, shape='round' if radius else 'rect', stroke=stroke, sw=sw,
+                list=False, radius=radius)
+
+
+def vline(x, y0, y1, color='mute', sw=1.5): return rect(x - sw / 2, y0, sw, y1 - y0, color)
+def hline(x0, x1, y, color='mute', sw=1.5): return rect(x0, y - sw / 2, x1 - x0, sw, color)
+
+
+def dash(x0, x1, y, color='acc'):
+    return dict(id=uid(), type='line', x=round(x0, 1), y=round(y - 6, 1), w=round(x1 - x0, 1), h=12, stroke=color, sw=1.5, arrow='none', dash=True)
+
+
+def down(x, y0, y1, color='acc', sw=4):  # 下向きの太い矢印（回転した線）
+    n = y1 - y0
+    return dict(id=uid(), type='line', x=round(x - n / 2, 1), y=round(y0 + n / 2 - 12, 1), w=round(n, 1), h=24, rot=90, stroke=color, sw=sw,
+                arrow='end', dash=False)
+
+
+def arrow(x0, x1, y, color='mute', sw=2):
+    return dict(id=uid(), type='line', x=x0, y=y - 12, w=x1 - x0, h=24, stroke=color, sw=sw, arrow='end', dash=False)
+
+
+def tree(chunk):
+    """入れ子の箇条書きを [{f: 欄の並び, c: 子}] にする"""
+    root = dict(f=[], c=[]); stack = [(-1, root)]
+    for ln in chunk.split('\n'):
+        if ln.startswith('Note:'): break
+        m = re.match(r'^(\s*)[-*]\s+(.*)$', ln)
+        if not m: continue
+        depth = len(m.group(1).replace('\t', '  ')) // 2
+        node = dict(f=[q.strip().replace('\\n', '\n') for q in m.group(2).split('|')], c=[])
+        while stack[-1][0] >= depth: stack.pop()
+        stack[-1][1]['c'].append(node); stack.append((depth, node))
+    return root['c']
+
+
+def g(f, i): return f[i] if len(f) > i else ''
+
+
+def key(node):
+    """「統括: GOVERNANCE」→（'統括', 'GOVERNANCE'）"""
+    m = re.match(r'^([^:：]+)[:：]\s*(.*)$', node['f'][0])
+    return (m.group(1).strip(), m.group(2).strip()) if m else ('', node['f'][0])
+
+
+def frame(d):
+    """表題の下の 1 行と、図に使える上端・下端"""
+    m = re.search(r'<!--\s*lead\s*:\s*(.*?)\s*-->', d['_chunk'])
+    e = [text(L, 130, W, 26, m.group(1), 'note', 'mute', align='left')] if m else []
+    return e, (166 if m else 144), (612 if d['source'] else 664)
+
+
+# ── 体制図：上から 1 本の段（`+` で始まる項目は横に点線でつなぐ）、最後の段の子がチームの札 ──
+def org(d):
+    e, top, bot = frame(d); nodes = tree(d['_chunk'])
+    spine = []
+    for n in nodes:
+        if n['f'][0].startswith('+') and spine: spine[-1]['side'] = n
+        else: spine.append(n)
+    if not spine: return e
+    cards = spine[-1]['c'] + spine[-1].get('side', {}).get('c', [])   # `+` の行の後ろに書いた札も拾う
+    nh, gap, nw = 54, 18, 420; y = top
+    for i, n in enumerate(spine):
+        first = i == 0; x = 640 - nw / 2
+        e.append(rect(x, y, nw, nh, 'acc' if first else 'acc-weak', 'acc', radius=4))
+        e.append(text(x + 8, y + 4, nw - 16, 24, n['f'][0], 'note', 'bg' if first else 'acc', True))
+        e.append(text(x + 8, y + 28, nw - 16, 22, g(n['f'], 1), 'mini', 'bg' if first else 'fg'))
+        if 'side' in n:
+            s = n['side']['f']; sx, sw_ = 920, R - 920
+            e += [dash(x + nw, sx, y + nh / 2), rect(sx, y, sw_, nh, 'bg', 'acc', radius=8),
+                  text(sx + 8, y + 4, sw_ - 16, 24, s[0].lstrip('+').strip(), 'mini', 'acc', True), text(sx + 8, y + 28, sw_ - 16, 22, g(s, 1), 'tiny')]
+        if i < len(spine) - 1: e.append(vline(640, y + nh, y + nh + gap, 'acc'))
+        y += nh + (gap if i < len(spine) - 1 else 0)
+    if not cards: return e
+    k = len(cards); cg = 16; cw = (W - cg * (k - 1)) / k; bus = y + 18; cy = bus + 18
+    centers = [L + i * (cw + cg) + cw / 2 for i in range(k)]
+    most = max(len([t for t in g(c['f'], 2).split('/') if t.strip()]) for c in cards)
+    ch = min(bot - cy, 140 + 24 * most)   # 札は中身の高さまで
+    e.append(vline(640, y, bus, 'acc'))
+    if k > 1: e.append(hline(centers[0], centers[-1], bus, 'acc'))
+    for i, (c, cx) in enumerate(zip(cards, centers)):
+        x = L + i * (cw + cg)
+        e += [vline(cx, bus, cy, 'acc'), rect(x, cy, cw, ch, 'bg', 'acc'),
+              text(x + 6, cy + 6, cw - 12, 46, c['f'][0], 'note', 'acc', True), text(x + 6, cy + 54, cw - 12, 40, g(c['f'], 1), 'mini', 'fg', True),
+              hline(x + 14, x + cw - 14, cy + 100, 'acc')]
+        items = [t.strip() for t in g(c['f'], 2).split('/') if t.strip()]
+        if items: e.append(text(x + 12, cy + 108, cw - 20, ch - 114, '\n'.join(items), 'mini', align='left', valign='top', lst=True))
+    return e
+
+
+# ── 体制の全体構造：統括の帯 → 展開の一言 → チームの列。左右に横断の機能 ──
+def squads(d):
+    e, top, bot = frame(d); parts = {}
+    teams = []
+    for n in tree(d['_chunk']):
+        k, v = key(n)
+        if k == 'チーム': teams.append((v, n))
+        else: parts[k] = (v, n)
+    lp, rp = parts.get('左'), parts.get('右')
+    x0 = L + (176 if lp else 0); x1 = R - (176 if rp else 0)
+    y = top
+    if '統括' in parts:
+        v, n = parts['統括']; bodies = n['c']
+        e += [rect(x0, y, x1 - x0, 96, 'acc'), text(x0 + 14, y + 6, x1 - x0 - 28, 28, '　｜　'.join(t for t in [v, g(n['f'], 1)] if t), 'note', 'bg', True, 'left')]
+        if bodies:
+            bw = (x1 - x0 - 28 - 10 * (len(bodies) - 1)) / len(bodies)
+            for i, b in enumerate(bodies):
+                bx = x0 + 14 + i * (bw + 10)
+                e += [rect(bx, y + 38, bw, 50, 'bg'), text(bx + 4, y + 40, bw - 8, 24, b['f'][0], 'mini', 'acc', True), text(bx + 4, y + 64, bw - 8, 20, g(b['f'], 1), 'tiny')]
+        y += 96
+    k = max(1, len(teams)); tg = 14; tw = (x1 - x0 - tg * (k - 1)) / k
+    centers = [x0 + i * (tw + tg) + tw / 2 for i in range(k)]
+    if '展開' in parts:
+        e += [rect(x0 + 40, y + 10, x1 - x0 - 80, 26, 'acc-weak'), text(x0 + 46, y + 11, x1 - x0 - 92, 24, parts['展開'][0], 'mini', 'acc', True)]
+        y += 36
+    e += [down(cx, y + 2, y + 24) for cx in centers]; y += 28
+    th = bot - y
+    for i, (name, n) in enumerate(teams):
+        x = x0 + i * (tw + tg); f = n['f']; yy = y
+        e += [rect(x, y, tw, th, 'bg', 'acc'), rect(x, y, tw, 44, 'acc'),
+              text(x + 4, yy + 2, tw - 8, 18, name, 'tiny', 'bg', True), text(x + 4, yy + 20, tw - 8, 22, g(f, 1), 'note', 'bg', True)]
+        yy += 46
+        e.append(text(x + 6, yy, tw - 12, 38, g(f, 2), 'tiny', bold=True)); yy += 40
+        if g(f, 3): e += [rect(x + 5, yy, tw - 10, 22, 'acc-weak'), text(x + 8, yy + 1, tw - 16, 20, g(f, 3), 'tiny', bold=True)]; yy += 26
+        roles = [r.strip() for r in g(f, 4).split(',') if r.strip()]
+        if roles:
+            rw = (tw - 10 - 4 * (len(roles) - 1)) / len(roles)
+            for j, r in enumerate(roles):
+                rx = x + 5 + j * (rw + 4); e += [rect(rx, yy, rw, 22, 'surface'), text(rx, yy + 1, rw, 20, r, 'tiny', 'acc', True)]
+            yy += 26
+        if g(f, 5): e += [rect(x + 5, yy, tw - 10, 40, 'acc-weak'), text(x + 8, yy + 2, tw - 16, 18, '目標', 'tiny', 'mute'), text(x + 8, yy + 20, tw - 16, 18, g(f, 5), 'tiny', bold=True)]; yy += 44
+        ms = n['c']
+        if ms:
+            mw = tw / len(ms); rest = y + th - yy
+            for j, m in enumerate(ms):
+                mx = x + j * mw
+                e += [text(mx + 2, yy + rest / 2 - 30, mw - 4, 20, m['f'][0], 'tiny', 'mute'), text(mx + 2, yy + rest / 2 - 8, mw - 4, 32, g(m['f'], 1), 'small', 'acc', True)]
+                if j: e.append(vline(mx, yy + 4, y + th - 6, 'line'))
+    for part, px, inner in ((lp, L, x0), (rp, R - 160, x1)):
+        if not part: continue
+        v, n = part; rows = n['c']
+        e += [rect(px, y, 160, th, 'acc-weak'), text(px + 4, y + 4, 152, 22, v, 'tiny', 'acc', True)]
+        rh = (th - 32) / max(1, len(rows))
+        for j, row in enumerate(rows):
+            ry = y + 30 + j * rh; mid = ry + (rh - 8) / 2
+            e += [rect(px + 8, ry, 144, rh - 8, 'bg'), text(px + 14, mid - 21, 134, 22, row['f'][0], 'mini', 'acc', True, 'left'),
+                  text(px + 14, mid + 1, 134, 20, g(row['f'], 1), 'tiny', 'mute', align='left')]
+            e.append(dash(px + 152, inner, mid) if px < inner else dash(inner, px + 8, mid))
+    return e
+
+
+# ── KPI ツリー：`指標 | 実績 | 目標 | 責任者` は大きい箱、`指標 | 現状 | 目標` は小さい箱 ──
+def kpitree(d):
+    e, top, bot = frame(d)
+    nodes = tree(d['_chunk']); note = next((n for n in nodes if key(n)[0] == '注'), None)
+    roots = [n for n in nodes if n is not note]
+    if not roots: return e
+    leaves = []; levels = {}
+
+    def walk(n, lv):
+        levels.setdefault(lv, []).append(n)
+        if not n['c']: n['x0'] = len(leaves); leaves.append(n); n['x1'] = len(leaves)
+        else:
+            for c in n['c']: walk(c, lv + 1)
+            n['x0'] = n['c'][0]['x0']; n['x1'] = n['c'][-1]['x1']
+    for r in roots: walk(r, 0)
+    slot = W / len(leaves); D = len(levels)
+    big = lambda n: len(n['f']) >= 4
+    hs = [max(76 if big(n) else 82 for n in levels[lv]) for lv in range(D)]
+    gap = max(14, (bot - top - sum(hs)) / max(1, D - 1)) if D > 1 else 0
+    ys = [top + sum(hs[:i]) + gap * i for i in range(D)]
+    for lv in range(D):
+        for n in levels[lv]:
+            cx = L + (n['x0'] + n['x1']) / 2 * slot; w = min(272, (n['x1'] - n['x0']) * slot - 10); x = cx - w / 2; y = ys[lv]; h = hs[lv]
+            n['cx'] = cx; f = n['f']
+            if big(n):
+                e += [rect(x, y, w, h, 'bg', 'acc'), rect(x, y, w, 24, 'acc'), text(x + 2, y + 1, w - 4, 22, f[0], 'mini', 'bg', True)]
+                if w >= 220:
+                    e += [text(x + 2, y + 27, w / 2 - 4, 24, f'実績　{g(f, 1)}', 'mini', 'fg', True), text(x + w / 2 + 2, y + 27, w / 2 - 4, 24, f'目標　{g(f, 2)}', 'mini', 'acc', True),
+                          vline(cx, y + 30, y + 48, 'line')]
+                else:
+                    e.append(text(x + 2, y + 27, w - 4, 24, f'{g(f, 1)} → {g(f, 2)}', 'mini', 'fg', True))
+                e += [rect(x + 2, y + h - 22, w - 4, 20, 'acc-weak'), text(x + 4, y + h - 22, w - 8, 20, g(f, 3), 'tiny', bold=True)]
+            else:
+                e += [rect(x, y, w, h, 'bg', 'acc'), rect(x + 2, y + 2, w - 4, 22, 'acc-weak'), text(x + 2, y + 3, w - 4, 20, f[0], 'tiny', bold=True),
+                      text(x + 2, y + 27, w - 4, 20, g(f, 1), 'mini', 'fg', True), text(x + 2, y + 46, w - 4, 14, '↓', 'tiny', 'mute'), text(x + 2, y + 60, w - 4, 20, g(f, 2), 'mini', 'acc', True)]
+    for lv in range(D):
+        for n in levels[lv]:
+            if not n['c']: continue
+            y0 = ys[lv] + hs[lv]; y1 = ys[lv + 1]; mid = (y0 + y1) / 2
+            e.append(vline(n['cx'], y0, mid))
+            xs = [c['cx'] for c in n['c']] + [n['cx']]
+            if max(xs) > min(xs): e.append(hline(min(xs), max(xs), mid))
+            e += [vline(c['cx'], mid, y1) for c in n['c']]
+    if note:
+        rx = next((n for n in roots), None); left = rx['cx'] - 136
+        if left - L > 190:
+            v = key(note)[1]
+            e += [rect(L, top, 232, 24, 'acc'), text(L + 4, top + 1, 224, 22, v, 'mini', 'bg', True), rect(L, top + 24, 232, 50, 'bg', 'acc'),
+                  text(L + 8, top + 26, 216, 46, g(note['f'], 1), 'tiny', bold=True, align='left'), dash(L + 232, left, top + 38)]
+    return e
+
+
+# ── 事業の一覧：方針 → 領域の列 → 事業の札（`事業 | 段階 | 説明 | 数値 | 主管`。段階の末尾の * は強調） ──
+def portfolio(d):
+    e, top, bot = frame(d); policy = None; areas = []; label = '目標'
+    for n in tree(d['_chunk']):
+        k, v = key(n)
+        if k == '方針': policy = (v, g(n['f'], 1))
+        elif k == '数値の名前': label = v
+        else: areas.append(n)
+    y = top
+    k = max(1, len(areas)); ag = 24; aw = (W - ag * (k - 1)) / k; centers = [L + i * (aw + ag) + aw / 2 for i in range(k)]
+    if policy:
+        e += [rect(240, y, 800, 56, 'acc'), text(250, y + 4, 780, 20, policy[0], 'tiny', 'bg', True), text(250, y + 26, 780, 26, policy[1], 'note', 'bg', True),
+              vline(640, y + 56, y + 70)]
+        if k > 1: e.append(hline(centers[0], centers[-1], y + 70))
+        e += [vline(cx, y + 70, y + 82) for cx in centers]; y += 82
+    for i, a in enumerate(areas):
+        x = L + i * (aw + ag); items = a['c']
+        e += [rect(x, y, aw, 32, 'acc'), text(x + 4, y + 3, aw - 8, 26, a['f'][0], 'note', 'bg', True),
+              rect(x, y + 32, aw, 28, 'acc-weak'), text(x + 4, y + 34, aw - 8, 24, g(a['f'], 1), 'mini', bold=True)]
+        if not items: continue
+        cy = y + 66; ig = 6; iw = (aw - ig * (len(items) - 1)) / len(items); ch = bot - cy
+        for j, it in enumerate(items):
+            f = it['f']; ix = x + j * (iw + ig); stage = g(f, 1); hot = stage.endswith('*'); stage = stage.rstrip('* ')
+            e += [rect(ix, cy, iw, ch, 'bg', 'line'), text(ix + 3, cy + 6, iw - 6, 40, f[0], 'mini', bold=True)]
+            e += [rect(ix + 8, cy + 50, iw - 16, 24, 'acc' if hot else 'acc-weak', radius=4), text(ix + 8, cy + 51, iw - 16, 22, stage, 'mini', 'bg' if hot else 'acc', True)]
+            e += [text(ix + 6, cy + 84, iw - 12, 80, g(f, 2), 'mini', 'fg', valign='top'), hline(ix + 10, ix + iw - 10, cy + ch - 100, 'line'),
+                  text(ix + 3, cy + ch - 94, iw - 6, 20, label, 'tiny', 'acc', True), text(ix + 3, cy + ch - 72, iw - 6, 34, g(f, 3), 'small', 'acc', True),
+                  rect(ix + 1, cy + ch - 30, iw - 2, 29, 'surface'), text(ix + 3, cy + ch - 27, iw - 6, 22, g(f, 4), 'tiny', bold=True)]
+    return e
+
+
+# ── 工程表：`月: …`、行は `担当` の下に `作業 | 開始-終了`、`◆節目 | 月` ──
+def roadmap(d):
+    e, top, bot = frame(d); months = []; lanes = []
+    for n in tree(d['_chunk']):
+        k, v = key(n)
+        if k == '月': months = [m.strip() for m in v.split(',')]
+        else: lanes.append(n)
+    lw = 200; cw = (W - lw) / max(1, len(months))
+    e.append(rect(L, top, W, 28, 'acc'))
+    for i, m in enumerate(months): e.append(text(L + lw + i * cw, top + 3, cw, 22, m, 'mini', 'bg', True))
+    y = top + 32; lh = (bot - y) / max(1, len(lanes))
+    for i in range(len(months) + 1): e.append(vline(L + lw + i * cw, y, bot, 'line', 1))
+    for n in lanes:
+        e += [rect(L, y + 3, lw - 10, lh - 6, 'acc-weak'), text(L + 8, y + 3, lw - 26, lh - 6, n['f'][0], 'mini', 'acc', True)]
+        bars = n['c']; step = (lh - 8) / max(1, len(bars))
+        for j, b in enumerate(bars):
+            name, span = b['f'][0], g(b['f'], 1); by = y + 4 + j * step
+            if name.startswith('◆'):
+                mx = L + lw + float(span) * cw
+                e.append(text(mx - 130, by, 260, min(24, step), name + ' ▲', 'mini', 'warn', True))
+            else:
+                a, z = (float(v) for v in span.split('-')); bx = L + lw + (a - 1) * cw
+                e += [rect(bx + 3, by + 2, (z - a + 1) * cw - 6, min(28, step - 4), 'acc', radius=4), text(bx + 8, by + 3, (z - a + 1) * cw - 16, min(26, step - 6), name, 'tiny', 'bg', True)]
+        y += lh; e.append(hline(L, R, y, 'line', 1))
+    return e
+
+
+# ── 業務の流れ（担当ごとの帯）：`段: …`、担当の下に `作業 | 段の番号`。番号の順につなぐ ──
+def swimlane(d):
+    e, top, bot = frame(d); steps = []; lanes = []
+    for n in tree(d['_chunk']):
+        k, v = key(n)
+        if k == '段': steps = [s.strip() for s in v.split(',')]
+        else: lanes.append(n)
+    lw = 150; cw = (W - lw) / max(1, len(steps)); y0 = top + 30; lh = (bot - y0) / max(1, len(lanes))
+    for i, s in enumerate(steps): e += [rect(L + lw + i * cw + 2, top, cw - 4, 26, 'acc'), text(L + lw + i * cw + 2, top + 2, cw - 4, 22, s, 'mini', 'bg', True)]
+    flow = []
+    for li, n in enumerate(lanes):
+        y = y0 + li * lh
+        e += [rect(L, y + 2, lw - 8, lh - 4, 'acc-weak'), text(L + 6, y + 2, lw - 20, lh - 4, n['f'][0], 'mini', 'acc', True), hline(L, R, y + lh, 'line', 1)]
+        for t in n['c']:
+            k = int(g(t['f'], 1)) - 1; bx = L + lw + k * cw + 16; by = y + lh / 2 - 27
+            e += [rect(bx, by, cw - 32, 54, 'bg', 'acc', radius=6), text(bx + 6, by + 6, cw - 44, 42, t['f'][0], 'mini', bold=True)]
+            flow.append((k, bx, bx + cw - 32, y + lh / 2))
+    flow.sort()
+    for (_, _, ax, ay), (_, bx, _, by) in zip(flow, flow[1:]):
+        if abs(ay - by) < 1: e.append(arrow(ax, bx, ay))
+        else:
+            mx = (ax + bx) / 2
+            e += [hline(ax, mx, ay), vline(mx, min(ay, by), max(ay, by)), arrow(mx, bx, by)]
+    return e
+
+
+# ── 階層の構成図：層の下に `部品 | 一言`。上の層から下へ ──
+def layers(d):
+    e, top, bot = frame(d); ls = tree(d['_chunk']); n = max(1, len(ls)); gap = 24; lh = (bot - top - gap * (n - 1)) / n; lw = 190
+    for i, layer in enumerate(ls):
+        y = top + i * (lh + gap)
+        e += [rect(L, y, W, lh, 'surface'), rect(L, y, lw, lh, 'acc'), text(L + 8, y + 4, lw - 16, lh / 2 - 4, layer['f'][0], 'note', 'bg', True, valign='bottom'),
+              text(L + 8, y + lh / 2 + 2, lw - 16, lh / 2 - 6, g(layer['f'], 1), 'tiny', 'bg', valign='top')]
+        parts = layer['c']; pw = (W - lw - 12 * (len(parts) + 1)) / max(1, len(parts))
+        for j, p in enumerate(parts):
+            x = L + lw + 12 + j * (pw + 12)
+            e += [rect(x, y + 10, pw, lh - 20, 'bg', 'acc'), text(x + 6, y + lh / 2 - 24, pw - 12, 24, p['f'][0], 'mini', 'acc', True), text(x + 6, y + lh / 2 + 2, pw - 12, 20, g(p['f'], 1), 'tiny', 'mute')]
+        if i < n - 1: e.append(down(640, y + lh + 1, y + lh + gap - 1, 'mute', 3))
+    return e
+
+
+# ── 現状 → 施策 → あるべき姿：同じ行が 1 組 ──
+def asistobe(d):
+    e, top, bot = frame(d); cols = tree(d['_chunk']); cw = (W - 2 * 56) / 3
+    colors = [('surface', 'fg'), ('acc-weak', 'acc'), ('acc', 'bg')]
+    rows = max((len(c['c']) for c in cols), default=1); rh = (bot - top - 40 - 12 * (rows - 1)) / rows
+    for k, c in enumerate(cols[:3]):
+        x = L + k * (cw + 56)
+        e += [text(x, top, cw, 28, c['f'][0], 'note', 'acc', True), hline(x, x + cw, top + 32, 'acc', 3)]
+        for i, it in enumerate(c['c']):
+            y = top + 40 + i * (rh + 12)
+            e += [rect(x, y, cw, rh, colors[k][0]), text(x + 12, y + rh / 2 - 26, cw - 24, 24, it['f'][0], 'mini', colors[k][1], True), text(x + 12, y + rh / 2 + 2, cw - 24, 22, g(it['f'], 1), 'tiny', colors[k][1])]
+            if k < 2: e.append(arrow(x + cw + 8, x + cw + 48, y + rh / 2, 'acc', 3))
+    return e
+
+
+DIAGRAMS = dict(org=org, squads=squads, kpitree=kpitree, portfolio=portfolio,
+                roadmap=roadmap, swimlane=swimlane, layers=layers, asistobe=asistobe)
+# patterns.py の型の関数と同じ形（d, fig, els）にする
+PATTERNS = {k: (lambda fn: lambda d, fig, els: fn(d))(v) for k, v in DIAGRAMS.items()}

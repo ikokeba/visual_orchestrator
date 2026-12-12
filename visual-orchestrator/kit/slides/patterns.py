@@ -7,6 +7,7 @@
 - `<!-- source: 出典 ／ n ／ 期間・条件 -->` … 下に出典の帯を置く（型を使わないスライドにも付く）
 - `<!-- key -->` … 資料の結論を支える大事な 1 枚。**番号の丸（`@u,v`）はこの印のある枚だけに出す**。
   印のない枚の `@u,v` は無視し、読み取りは丸なしの文で並べる。印は内容の枚の 2 割まで（少なくとも 1 枚）、続けて置かない
+- `<!-- core -->` … 核の図（資料の全体像）の枚。どの資料にも 1 枚、表紙の次に置く（rich-defaults.md §0）
 - `<!-- style: 書き方 -->` … 図の型（scene・evidence・case）の読み取りの書き方を手で決める（ふだんは書かない。下の自動に任せる）
 - 項目は `- 欄 | 欄 | …`。図（image・fig・embed）は md2deck が作ったものを置き直す
 
@@ -70,6 +71,7 @@ def parse(chunk):
         m = re.match(r'^\s*<!--\s*(pattern|source|zoom|style)\s*:\s*(.*?)\s*-->', ln)
         if m: d[m.group(1)] = m.group(2); continue
         if re.match(r'^\s*<!--\s*key\s*-->', ln): d['key'] = True; continue
+        if re.match(r'^\s*<!--\s*core\s*-->', ln): d['core'] = True; continue
         mb = re.match(r'^\s*[-*]\s+(.*)$', ln)
         if mb: d['items'].append([q.strip() for q in mb.group(1).split('|')])
     return d
@@ -391,7 +393,7 @@ def lint(no, d, chunk):
             ints = [r[k] for r in rows[1:] if len(r) > k and re.match(r'^[−\-+]?[\d,]+$', r[k])]
             if len(dec) > 1 or (dec and ints): w.append(f'表の {k + 1} 列目の小数の桁がそろっていません（FIGURE_RULES H2・R5）'); break
     if d['pattern'] == 'case' and not SEL_RE.search(d['source']): w.append('case の出典の帯に例の選び方（パーセンタイル・順位・中央値など）がありません')
-    if d['source'] and d['pattern'] != 'scene' and not N_RE.search(d['source']): w.append('出典の帯に n（人数・件数など）がありません。シミュレーションならそう書く')
+    if d['source'] and d['pattern'] != 'scene' and d['pattern'] not in diagrams.DIAGRAMS and not N_RE.search(d['source']): w.append('出典の帯に n（人数・件数など）がありません。シミュレーションならそう書く')
     text = re.sub(r'<!--.*?-->', '', chunk.split('Note:')[0], flags=re.S)
     if d['pattern'] in ('evidence', 'pair', 'zoom', 'case', 'table') and d['source'] and (ERRBAR_RE.search(text) or ERRBAR_RE.search(d['source'])) and not ERRKIND_RE.search(d['source']):
         w.append('誤差の棒・帯（±）がありますが、出典の帯に誤差の種類（SD・SEM・95% CI など）がありません（FIGURE_RULES E1）')
@@ -400,7 +402,8 @@ def lint(no, d, chunk):
     for x in w: print(f'注意: {no} 枚目：{x}')
     return len(w)
 
-P = dict(scene=annotated, case=annotated, evidence=annotated, figures=figures, flow=flow, matrix=matrix, summary=summary, limits=limits, pair=pair, zoom=zoom, table=table)
+import diagrams
+P = dict(**diagrams.PATTERNS, scene=annotated, case=annotated, evidence=annotated, figures=figures, flow=flow, matrix=matrix, summary=summary, limits=limits, pair=pair, zoom=zoom, table=table)
 DECK = None
 RULED = {'p-scene', 'p-scene-wide', 'p-case', 'p-case-wide', 'p-evidence', 'p-evidence-wide', 'p-figures', 'p-pair', 'p-zoom', 'p-matrix', 'p-table'}
 
@@ -418,9 +421,10 @@ def main():
                     from PIL import Image
                     im = Image.open(io.BytesIO(base64.b64decode(deck['assets'][e['asset']].split(',', 1)[1]))); e['ar'] = round(im.width / im.height, 4)
                 except Exception as ex: print('注意: 縦横比を読めません', e['asset'], ex)
-    n = nw = 0; pats = []; keys = []; seq = []; run = []
+    n = nw = 0; pats = []; keys = []; seq = []; run = []; cores = []
     for no, (c, s) in enumerate(zip(chunks, deck['slides']), 1):
-        d = parse(c)
+        d = parse(c); d['_chunk'] = c
+        if d.get('core'): s['core'] = True; cores.append(no)
         if d['pattern'] in ('scene', 'evidence', 'case'):
             fig0 = next((e for e in s['els'] if e.get('type') in ('image', 'fig', 'embed')), None)
             st = auto_style(d)
@@ -437,7 +441,7 @@ def main():
             if fig: fig['ph'] = 'figure'
             s['layout'] = 'p-' + d['pattern']; s['els'] = keep + P[d['pattern']](d, fig, s['els']); n += 1
             if d['pattern'] in ('evidence', 'scene', 'case') and d.get('_style') == 'numbered' and fig and (fig.get('ar') or 0) > 2.2: s['layout'] = f"p-{d['pattern']}-wide"
-            if not d['source'] and d['pattern'] not in ('summary', 'limits', 'flow'): print(f'注意: {no} 枚目：型 {d["pattern"]} に出典がありません'); nw += 1
+            if not d['source'] and d['pattern'] not in ('summary', 'limits', 'flow', 'org', 'squads', 'roadmap', 'swimlane', 'layers', 'asistobe'): print(f'注意: {no} 枚目：型 {d["pattern"]} に出典がありません'); nw += 1
         if d['source']:
             for e in s['els']:  # 図や本文が帯にかからないように縮める
                 if e.get('type') != 'line' and e['y'] < BODY_B and e['y'] + e['h'] > BODY_B + 4: e['h'] = BODY_B - e['y']
@@ -449,8 +453,9 @@ def main():
             sb = box(M, 634 if nl == 1 else 630, W - 2 * M, 30 if nl == 1 else 48, txt, size='note', color='mute', valign='middle'); sb['ph'] = 'source'; s['els'].append(sb)
     # 資料全体の注意（visual-orchestrator §3.7）。対象が物理的でない資料（ソフトの構造・手順だけ）なら残してよい
     data = {'evidence', 'figures', 'table', 'pair', 'zoom', 'case'}
-    if any(p in data for p in pats) and 'scene' not in pats[:5]:
-        print('注意: 資料全体：表紙の次に入口の図（型 scene）がありません。対象が生体・ロボット・実空間・物体・物理現象なら、何の話かを絵で先に見せる'); nw += 1
+    if not deck.get('plain'):  # 核の図は、どの資料にも入れる（rich-defaults.md §0）。外すときは front matter の plain に理由を書く
+        if not cores: print('注意: 資料全体：核の図がありません。全体像（構造・流れ・因果・比較）を 1 枚にした図を表紙の次に置き、<!-- core --> を付ける'); nw += 1
+        elif cores[0] > 3: print(f'注意: 資料全体：核の図が {cores[0]} 枚目と遅い。表紙の次に置く'); nw += 1
     if any(p in ('table', 'figures') for p in pats) and 'case' not in pats:
         print('注意: 資料全体：統計（table・figures）はあるのに、個別の例（型 case：1 例の生データ・良い例と悪い例）がありません'); nw += 1
     # 番号の丸は大事な枚だけ（slide-patterns 決まり 3）：内容の枚の 2 割まで、続けて置かない
