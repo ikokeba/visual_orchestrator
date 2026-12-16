@@ -1,5 +1,6 @@
 ---
 title: 有名な論文を分野別に読む
+style: 常体
 footer: 有名な論文を分野別に読む ・ 図はすべて自前の計算で描き直したもの
 file: famous-papers
 ---

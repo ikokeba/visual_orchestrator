@@ -4,7 +4,7 @@
 
 **関連**：[profiles.md](profiles.md)／[../../visual-orchestrator/references/writing.md](../../visual-orchestrator/references/writing.md)／[../SKILL.md](../SKILL.md)
 
-front matter の `style:` に `常体` か `敬体` を書く。ページの見た目は変わらない。本文を書くときの約束で、組み立て時に表示されるので、最後にこの表で確かめる。
+文体は聞き取り（[interview.md](interview.md) の 5）で毎回決める。依頼や読み手から推測して決めない。決めた文体を front matter の `style:` に必ず書く（書き忘れると、組み立て（build.mjs・md2deck.py）がそこで止まる）。スライドも同じ聞き取りで文体を決め、本文とノートの文末をそろえる。ページの見た目は変わらない。反対の文体の文末は textlint が見つけ、組み立てを止める（make.mjs・make.py。`--draft` のときは知らせるだけ）。
 
 ## どこに効くか
 

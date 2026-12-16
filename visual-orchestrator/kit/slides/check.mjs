@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // スライドの検査：各スライドを描いて、文字のはみ出し（最小 16px でも入らない）・舞台の外へのはみ出し・
 // 安全域の外・空のプレースホルダーを数え、1 枚ずつ撮影する。
-// 豊かさ（rich-defaults.md）：表紙の次の核の図・3D や動く図の embed と poster・段階表示・ページの切り替えの動きを数え、足りなければ指摘する。
+// 豊かさ（rich-defaults.md）：表紙の次の核の図・embed の poster・段階表示・ページの切り替えの動きを数え、足りなければ指摘する（embed の数は参考に出すだけ）。
 //   front matter の plain（減らした理由）があれば、豊かさの指摘は問題に数えない。
 // 使い方: node check.mjs page.html [--out 撮影の置き場所] [--dark]
 import { createRequire } from 'module';import path from 'path';import fs from 'fs';import http from 'http';
@@ -34,15 +34,16 @@ for(let i=0;i<n;i++){
 /* 豊かさ（rich-defaults.md）：入口・3D と動く図・poster・段階表示・ページの切り替え */
 {const D=await p.evaluate(()=>({transition:VK.app.deck.transition||'fade',plain:VK.app.deck.plain||''}));const notes=[];
  if(!rich.core.length)notes.push('核の図が無い。全体像の 1 枚を表紙の次に置き、<!-- core --> を付ける');else if(rich.core[0]>3)notes.push(`核の図が ${rich.core[0]} 枚目と遅い。表紙の次に置く`);
- if(!rich.embed)notes.push('3D・動く図（embed）が 0 枚。仕組みやデータの枚に、回せる 3D・操作できるグラフを embed で置く');
  if(rich.embed>rich.poster)notes.push(`embed ${rich.embed} 個のうち poster が無いもの ${rich.embed-rich.poster} 個（PDF と一覧で空になる。make.py の poster で撮る）`);
  if(rich.figs>=3&&rich.step===0)notes.push('段階表示（step）の枚が 0。図の枚は主張の順に 1 段ずつ出す');
  if(D.transition==='none'&&!D.plain)notes.push('ページの切り替えの動きを外している（transition: none）。外す理由を front matter の plain に書く');
  console.log(`豊かさ：核の図 ${rich.core.length?rich.core.join('・')+' 枚目':'なし'} ・ embed ${rich.embed}（poster ${rich.poster}）・ 段階表示 ${rich.step}/${rich.figs} 枚 ・ 切り替え ${D.transition}${D.plain?`（減らした理由：${D.plain}）`:''}`);
- notes.forEach(m=>console.log('  [豊かさ] '+m));if(!D.plain)issues+=notes.length;}
-/* 文章の検査（textlint）：結論の表題・文字量・略語の初出・強い言葉。止めずに知らせる */
+ notes.forEach(m=>console.log('  [豊かさ] '+m));if(!D.plain)issues+=notes.length;
+ if(!rich.embed)console.log('  [参考] 3D・動く図（embed）は 0 個。物のある題材で、3D の方が伝わる枚があるときだけ置く（parts/AVOID.md の 1）');}
+/* 文章の検査（textlint）：結論の表題・文字量・略語の初出・強い言葉は知らせるだけ。文体の混ざりは問題に数える */
 const deckJson=await p.evaluate(()=>JSON.parse(JSON.stringify(VK.app.deck,(k,v)=>k==='assets'?undefined:v)));
-const tl=lintTexts(itemsFromDeck(deckJson),{slides:true});tl.forEach(x=>console.log(`  [${x.rule}] ${x.where}：${x.msg}`));console.log(tl.length?`文章の指摘 ${tl.length} 件（意図どおりなら残してよい）`:'文章の指摘 なし');
+const tl=lintTexts(itemsFromDeck(deckJson),{slides:true,style:deckJson.style||''});tl.forEach(x=>console.log(`  [${x.rule}] ${x.where}：${x.msg}`));console.log(tl.length?`文章の指摘 ${tl.length} 件（文体の混ざりは直す。ほかは意図どおりなら残してよい）`:'文章の指摘 なし');
+if(!process.argv.includes('--no-style'))issues+=tl.filter(x=>x.rule==='文体').length;   // make.py は 2c で文体を数えるので --no-style を付けて二重に数えない
 /* 編集画面も開いて、誤りと横のはみ出しを見る */
 await p.evaluate(()=>{const c=document.getElementById('vk-chk');c&&c.remove();VK.app.edit()});await p.waitForTimeout(500);
 const ed=await p.evaluate(()=>({h:document.documentElement.scrollWidth>innerWidth+1,ok:!!document.querySelector('.vk-ed .vk-canvas .vk-s')}));

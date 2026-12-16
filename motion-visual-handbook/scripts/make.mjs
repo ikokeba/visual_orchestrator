@@ -53,9 +53,10 @@ if (ext.length) bargs.push("--ext", ...ext);
 if (draft) bargs.push("--no-register");
 if (run(process.execPath, bargs)) process.exit(2);
 
-// 2b. 文章の検査（visual-orchestrator の kit/textlint.mjs。略語の初出・強い言葉・説明の説明。止めずに知らせる）
+// 2b. 文章の検査（visual-orchestrator の kit/textlint.mjs。略語の初出・強い言葉・説明の説明は知らせるだけ。文体の混ざりは止める。--draft なら続ける）
 { const tl = [join(HERE, "../../visual-orchestrator/kit/textlint.mjs"), join(HERE, "textlint.mjs")].find(existsSync);
-  if (tl) { step("2b", "文章の検査（textlint）"); run(process.execPath, [tl, md]); } }
+  if (tl) { step("2b", "文章の検査（textlint）"); const c = run(process.execPath, [tl, md]);
+    if (c === 3) { console.error(`\n文体（常体・敬体）が混ざっている。front matter の style に合わせて直す${draft ? "（--draft なので続ける）" : ""}`); if (!draft) process.exit(2); } } }
 
 // 3. 検査
 if (noVerify) { console.log("\n検査は飛ばした（--no-verify）"); process.exit(0); }

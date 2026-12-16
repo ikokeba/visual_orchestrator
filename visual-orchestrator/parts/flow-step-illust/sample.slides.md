@@ -1,12 +1,12 @@
 ---
 title: 脈波の到着時間で血圧の変化を追う
+style: 常体
 footer: 生体センシング勉強会
 file: pat-slides
 library: 運転席の乗員とカメラ | figs/cabin/index.html
 ---
 # 脈波の到着時間で、\n血圧の変化を追う
 kicker: 生体センシング勉強会
-sub: 2026-11-23
 Note: 今日の話の目的：PAT の考え方と、車内で測るときの流れを共有する。
 
 ---

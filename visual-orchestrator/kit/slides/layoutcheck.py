@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""スライドの並び方の検査：「真ん中に図 1 枚」の枚が続いていないか、部品で直せる枚がどれだけあるかを数える。
+使い方: python3 layoutcheck.py deck.json [--json]   （make.py が patterns のあとに回す。撮影は要らない）
+
+見るもの（表紙と章扉は数えない）：
+- 絵 1 枚の枚：画像・図・embed（中を編集できない要素）が本文域の 60% 以上を占め、部品（箱・線・表）が 1 個以下の枚。
+  中身のある枚の 3 割を超えると注意。構造・流れ・比較は slide-patterns の型（部品）で組み直す。画像・embed は 3D・写真・実データのプロットだけ。
+- 同じレイアウトが 3 枚続くと注意（自由に置く titleonly は除く）。full（図だけの枚）が 2 枚以上でも注意。
+- 中身のある枚が 6 枚以上で、レイアウトが 3 種類未満なら注意。
+「注意:」の行の数を make.py が数える。終了コードはいつも 0。
+"""
+import json, pathlib, sys
+
+BODY = (64, 164, 1216, 648)            # 本文域（deck.js の content の body と同じ）
+OPAQUE = ('image', 'fig', 'embed')     # 中を編集できない要素（PPTX でも 1 枚の絵になる）
+SKIP_PH = ('title', 'source', 'kicker', 'sub', 'num')
+COVER = ('title', 'section')
+
+
+def clip_area(e):
+    x1, y1 = max(e.get('x', 0), BODY[0]), max(e.get('y', 0), BODY[1])
+    x2, y2 = min(e.get('x', 0) + e.get('w', 0), BODY[2]), min(e.get('y', 0) + e.get('h', 0), BODY[3])
+    return max(0, x2 - x1) * max(0, y2 - y1)
+
+
+def measure(s):
+    els = s.get('els', [])
+    body = (BODY[2] - BODY[0]) * (BODY[3] - BODY[1])
+    opaque = min(1.0, sum(clip_area(e) for e in els if e.get('type') in OPAQUE) / body)
+    parts = [e for e in els if (e.get('type') == 'box' and e.get('ph') not in SKIP_PH and (e.get('text') or e.get('shape', 'none') != 'none'))
+             or e.get('type') in ('line', 'table')]
+    return {'layout': s.get('layout') or 'content', 'opaque': round(opaque, 2), 'parts': len(parts),
+            'picture': opaque >= 0.6 and len(parts) <= 1}
+
+
+def check(deck):
+    rows = [(i + 1, measure(s)) for i, s in enumerate(deck.get('slides', [])) if (s.get('layout') or '') not in COVER]
+    notes = []
+    n = len(rows)
+    pics = [i for i, r in rows if r['picture']]
+    if n >= 3 and len(pics) > 0.3 * n:
+        notes.append(f'絵 1 枚の枚が {len(pics)}/{n} 枚（{"・".join(map(str, pics))} 枚目）。構造・流れ・比較は slide-patterns の型（部品）で組み直す。画像・embed は 3D・写真・実データのプロットだけ')
+    run = 1
+    for k in range(1, n):
+        same = rows[k][1]['layout'] == rows[k - 1][1]['layout'] != 'titleonly' and rows[k][0] == rows[k - 1][0] + 1   # titleonly は自由に置く枠なので続いても数えない
+        run = run + 1 if same else 1
+        if run == 3:
+            notes.append(f'同じレイアウト（{rows[k][1]["layout"]}）が {rows[k][0] - 2}〜{rows[k][0]} 枚目で 3 枚続く。言いたいことに合わせて型を変える')
+    full = [i for i, r in rows if r['layout'] == 'full']
+    if len(full) >= 2:
+        notes.append(f'図だけの枚（full）が {len(full)} 枚（{"・".join(map(str, full))} 枚目）。図＋読み取り（evidence など）か部品の型にする')
+    kinds = {r['layout'] for _, r in rows}
+    if n >= 6 and len(kinds) < 3:
+        notes.append(f'レイアウトが {len(kinds)} 種類だけ（{"・".join(sorted(kinds))}）。比べる表・流れ・要約などの型を混ぜる')
+    parts = sum(r['parts'] for _, r in rows)
+    mean_opaque = sum(r['opaque'] for _, r in rows) / n if n else 0
+    summary = f'並び方：中身の枚 {n} ・ 絵 1 枚の枚 {len(pics)} ・ レイアウト {len(kinds)} 種類 ・ 部品 {parts} 個 ・ 絵の面積の平均 {mean_opaque:.0%}'
+    return summary, notes, rows
+
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        sys.exit('usage: python3 layoutcheck.py deck.json [--json]')
+    deck = json.loads(pathlib.Path(a[0]).read_text(encoding='utf-8'))
+    summary, notes, rows = check(deck)
+    if '--json' in a:
+        print(json.dumps({'summary': summary, 'notes': notes, 'slides': [dict(page=i, **r) for i, r in rows]}, ensure_ascii=False, indent=1))
+        return
+    print(summary)
+    for m in notes:
+        print('注意:', m)
+
+
+if __name__ == '__main__':
+    main()

@@ -3,7 +3,7 @@
 使い方: python3 md2deck.py slides.md --out deck.json [--html page.html [--standalone] [--figs 図.js …]]
 
 原稿の書き方（README.md に例）
-- 先頭の front matter: title / footer / file / library（3D の候補。「名前 | 場所」を , で区切る）/ transition（ページの切り替えの動き。既定は fade、外すなら none）/ plain（リッチな既定の組を減らした理由。check.mjs の豊かさの指摘を問題に数えない）
+- 先頭の front matter: title / style（常体か敬体。必須。無いと止まる）/ footer / file / library（3D の候補。「名前 | 場所」を , で区切る）/ transition（ページの切り替えの動き。既定は fade、外すなら none）/ plain（リッチな既定の組を減らした理由。check.mjs の豊かさの指摘を問題に数えない）
 - スライドは 1 行だけの `---` で区切る
 - `# 題` は表紙、`## 題` はふつうのスライドの表題
 - `<!-- layout: content -->` でレイアウトを指定（title section content two figtext full titleonly blank）。
@@ -219,6 +219,10 @@ def main():
     warns = []; assets = {}
     chunks = [c for c in re.split(r'\n-{3,}\s*\n', '\n' + body) if c.strip()]
     deck = {'title': meta.get('title', 'スライド'), 'footer': meta.get('footer', ''), 'file': meta.get('file', p.stem), 'slides': [], 'assets': assets}
+    style = meta.get('style', '')   # 文体は聞き取りで決めて front matter に書く。黙って決めない
+    if style not in ('常体', '敬体'):
+        sys.exit(f'front matter に style: 常体 か 敬体 を書く（今は {"「" + style + "」" if style else "無い"}）。文体は利用者に聞いて決める')
+    deck['style'] = style
     deck['transition'] = meta.get('transition', 'fade')
     if meta.get('plain'): deck['plain'] = meta['plain']
     if meta.get('library'):
