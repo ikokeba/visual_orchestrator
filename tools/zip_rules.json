@@ -23,7 +23,7 @@
       "bundle": [
         {
           "dirs": "parts/*",
-          "min_files": 5
+          "min_files": 3
         },
         {
           "dirs": "kit/scene3d",
@@ -34,7 +34,7 @@
           "min_files": 5
         }
       ],
-      "note": "ファイルが多い部品のフォルダは、README だけ残して、残りを 1 つの _bundle.tar.gz にまとめる。使うときは、そのフォルダで tar xzf _bundle.tar.gz。"
+      "note": "ファイルが 3 個以上の部品のフォルダは、README だけ残して、残りを 1 つの _bundle.tar.gz にまとめる。使うときは、そのフォルダで tar xzf _bundle.tar.gz。 samples/ の見本の画像は、開いて見られるよう、まとめずに入れる。"
     },
     "plot-atlas": {
       "bundle": [

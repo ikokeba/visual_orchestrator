@@ -37,7 +37,7 @@
 
 ## 3. 核の図（白地の技術文書型）の決まり
 
-手本：`/mnt/project-files/famous-papers/core-figs/k1|k3|k9|k4/*_core.png`（比較は `core_k1_k3_k9.jpg`、全体は `sheet.jpg`）。サンプルは [../../samples/README.md](../../samples/README.md)。
+手本：**作り始める前に [../samples/core/](../samples/README.md) の 4 枚（`k1_core.jpg`・`k3_core.jpg`・`k9_core.jpg`・`k4_core.jpg`）を開いて見る**。並べ方・字の大きさ・色の使い方を、この 4 枚に合わせる。説明は [../samples/README.md](../samples/README.md)。
 
 構成は、上から次の順にする。
 

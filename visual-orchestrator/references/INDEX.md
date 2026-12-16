@@ -56,7 +56,7 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 
 | ファイル | 内容 |
 |---|---|
-| [samples/README.md](../../samples/README.md) | サンプル（入口の絵・核の図・plot の前後・実験結果）と作り方・公開 URL |
+| [samples/README.md](../samples/README.md) | サンプル（入口の絵・核の図・plot の前後・実験結果）と作り方・公開 URL |
 
 ### visual-orchestrator
 

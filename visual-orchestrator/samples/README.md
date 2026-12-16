@@ -1,6 +1,6 @@
 # samples：代表例（軽量版）
 
-スキルが作る成果物の代表例。**各画像は幅 1400px 以下の JPEG、全体で 3 MB 前後**（上限 10 MB）。元の大きい画像・生成物・公開ページは、下の「作り方」と URL から辿る。方針は [../visual-orchestrator/references/policy-paper-intro.md](../visual-orchestrator/references/policy-paper-intro.md)（論文・概念の紹介）と [../visual-orchestrator/references/policy-experiment-report.md](../visual-orchestrator/references/policy-experiment-report.md)（実験結果の解説）。
+スキルが作る成果物の代表例。**各画像は幅 1400px 以下の JPEG、全体で 3 MB 前後**（上限 10 MB）。元の大きい画像・生成物・公開ページは、下の「作り方」と URL から辿る。方針は [../references/policy-paper-intro.md](../references/policy-paper-intro.md)（論文・概念の紹介）と [../references/policy-experiment-report.md](../references/policy-experiment-report.md)（実験結果の解説）。
 
 元の作業場所（`/mnt/project-files/…`）は作ったときの場所で、リポジトリには入っていない。作り直すときは自分の置き場所に直す。three.js（`three@0.160.0`）・props3d（`visual-orchestrator/kit/props3d/props3d.js`）・Node の Playwright が要る。
 
@@ -17,7 +17,7 @@
 | ![k13](entry/k13_entry.jpg) `k13_entry.jpg` | ローレンツ：3D の軌道（元から空間の曲線なので 3D） | `data3d.py`・`scene_k13.js`、ライブラリ `lib_k11_13/build.sh` |
 | ![k1 phone](entry/k1_entry_phone.jpg) `k1_entry_phone.jpg` | スマホ用の縦構図（幅 600px で 14px 以上） | k1 と同じ `make_all.sh` が `k1_s1n.png` を出す |
 
-共通部品：[../visual-orchestrator/parts/nhk-entry-scene/README.md](../visual-orchestrator/parts/nhk-entry-scene/README.md)（`lib_k11_13`・`inject_k9`）。自作部品の一覧（ka の確認が要る）も同じ README にある。
+共通部品：[../parts/nhk-entry-scene/README.md](../parts/nhk-entry-scene/README.md)（`lib_k11_13`・`inject_k9`）。自作部品の一覧（ka の確認が要る）も同じ README にある。
 
 ## 2. 核の図（白地の技術文書型）：`core/`
 
@@ -37,13 +37,13 @@
 | ![k1-k2](plot/plot_before_after_k1-k2.jpg) `plot_before_after_k1-k2.jpg` | 左が前、右が後（k1・k2 の plot）。線を太く、凡例を図の上、題を画像に入れない |
 | ![k3-k4](plot/plot_before_after_k3-k4.jpg) `plot_before_after_k3-k4.jpg` | 同（k3・k4 の plot） |
 
-作り方：`visual-orchestrator/kit/dataplots/dataplots.py` の `setup()`・`style_pass()`（[FIGURE_RULES §7](../visual-orchestrator/kit/dataplots/FIGURE_RULES.md)）。変更前のスクリプトは `famous-papers/core-figs/orig_scripts/*.orig`。
+作り方：`visual-orchestrator/kit/dataplots/dataplots.py` の `setup()`・`style_pass()`（[FIGURE_RULES §7](../kit/dataplots/FIGURE_RULES.md)）。変更前のスクリプトは `famous-papers/core-figs/orig_scripts/*.orig`。
 
 ## 4. 実験結果の解説（血圧推定 v5）：`experiment/`
 
 | 画像 | 内容 | 作り方 |
 |---|---|---|
-| ![f1](experiment/f1_raw.jpg) `f1_raw.jpg` | 1 人の生データ（こめかみの断面積） | `kit/dataplots` の `fig_raw`・`beat_feet`。呼び出しは [parts/dataplots-realdata](../visual-orchestrator/parts/dataplots-realdata/README.md) の `make_figs.py` |
+| ![f1](experiment/f1_raw.jpg) `f1_raw.jpg` | 1 人の生データ（こめかみの断面積） | `kit/dataplots` の `fig_raw`・`beat_feet`。呼び出しは [parts/dataplots-realdata](../parts/dataplots-realdata/README.md) の `make_figs.py` |
 | ![f5](experiment/f5_cases.jpg) `f5_cases.jpg` | 良い例・中央・悪い例（MAE の 5・50・95 パーセンタイル） | `pick_cases`→`fig_cases` |
 | ![f6](experiment/f6_subject_dist.jpg) `f6_subject_dist.jpg` | 人ごとの MAE・ME の分布 | `fig_metric_dist` |
 

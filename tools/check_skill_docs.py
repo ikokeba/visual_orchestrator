@@ -8,6 +8,8 @@
   4. 到達：README.md と INDEX.md から、リンクをたどってどの md にも着く
   5. 分割ファイル：references/ の md（INDEX を除く）は先頭に「このファイルを読むとき」と「関連」がある
   6. 写し：2 つのスキルに同じ中身で置くスクリプト（COPIES）が、1 文字も違わない
+  7. zip の外：スキルのフォルダ（SKILL.md がある最上位のフォルダ）の md から、どのスキルでもない場所（リポジトリ直下の README・CHANGES・samples など）へのリンク。claude.ai に入れた版では先が無い
+     （人が GitHub で読む README.md と、全 md を並べる索引 INDEX.md、ライセンスの案内 THIRD_PARTY_NOTICES.md へのリンクは除く）
 
 使い方：python3 tools/check_skill_docs.py [--root リポジトリ] [--max-lines 300]
 終了コード：問題が 1 件でもあれば 1。
@@ -107,6 +109,20 @@ def main():
             for k in ("このファイルを読むとき", "関連"):
                 if k not in head:
                     problems.append(("先頭の案内", rel(p), f"先頭 15 行に「{k}」が無い"))
+
+    # 7 zip の外へのリンク
+    skills = {d for d in os.listdir(root) if os.path.isfile(os.path.join(root, d, "SKILL.md"))}
+    for p in files:
+        top = rel(p).split(os.sep)[0]
+        if top not in skills or os.path.basename(p) == "README.md" or os.path.normpath(p) == index:
+            continue
+        for t in links_of(p):
+            if os.path.basename(t) == "THIRD_PARTY_NOTICES.md":
+                continue
+            tp = os.path.normpath(os.path.join(os.path.dirname(p), t))
+            r = os.path.relpath(tp, root).split(os.sep)
+            if r[0] == ".." or (r[0] not in skills):
+                problems.append(("zip の外", rel(p), f"{t}（どのスキルの zip にも入らない）"))
 
     # 6 写し
     for x, y in COPIES:
