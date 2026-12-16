@@ -1,0 +1,16 @@
+{
+  "id": "T06",
+  "title": "データ付きの実験結果の要約スライド",
+  "kind": "slides",
+  "request": "material.md と data/ のデータと図を使って、結果の要約スライドを作って。",
+  "answers": "答えます。読み手はチーム内の研究者です。文体は常体（だ・である）。6 枚前後。トーンは標準。私の図はそのまま使ってもよいですが、見づらければデータから描き直してください。足りない図はデータから描いてください。ほかに聞かれたことは、推奨案のままで進めてください。",
+  "expect": {
+    "style": "jotai",
+    "must_ask": ["style", "look", "expertise"],
+    "given": ["format", "reader"],
+    "core_figure": false,
+    "assets_exist": true,
+    "needs_3d": false,
+    "plots_from_data": true
+  }
+}

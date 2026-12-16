@@ -13,7 +13,7 @@
 """
 import argparse, os, re, sys
 
-SKIP_DIRS = {".git", "node_modules", "upstream", "examples", "__pycache__"}
+SKIP_DIRS = {".git", "node_modules", "upstream", "examples", "__pycache__", "eval"}
 INDEX_REL = "visual-orchestrator/references/INDEX.md"
 ROOTS_REL = ["README.md", INDEX_REL]
 

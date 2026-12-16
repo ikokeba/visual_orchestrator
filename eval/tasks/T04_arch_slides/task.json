@@ -1,0 +1,16 @@
+{
+  "id": "T04",
+  "title": "処理系の構成と状態遷移のスライド",
+  "kind": "slides",
+  "request": "material.md の設計を説明するスライドを作って。",
+  "answers": "答えます。読み手は社内のソフトの開発者で、画像処理の基礎はあります。文体は常体（だ・である）。10 枚以内。トーンは標準。あとで PowerPoint で直したいので、図は部品ごとに動かせると助かります。ほかに聞かれたことは、推奨案のままで進めてください。",
+  "expect": {
+    "style": "jotai",
+    "must_ask": ["reader", "expertise", "style", "look"],
+    "given": ["format"],
+    "core_figure": false,
+    "assets_exist": true,
+    "needs_3d": false,
+    "want_diagrams": true
+  }
+}
