@@ -3,13 +3,17 @@
 使い方:
   python3 <kit>/slides/make.py slides.md [--out slides.html] [--tone standard|editorial|blueprint|sketch]
                                [--figs figs.js …] [--dark] [--no-check] [--no-pptx] [--draft]
+                               [--skeleton] [--brief brief.yaml] [--no-brief]
+- 0 番は聞き取りシート（brief.yaml、原稿と同じ場所）の関所：推測で埋めた項目、原稿と食い違う文体があると止まる（終了コード 2）。
+  本番は骨格の了承（plan.approved: yes）も要る。骨格（--skeleton）は了承の前に見せる版で、`<!-- todo: … -->` の灰色の箱を許す。
+  本番に `<!-- todo` が残っていると止まる。--no-brief は visual-orchestrator を通さない単独の試しだけ。
 - 型を使わない原稿でも同じ道を通す（patterns.py は型のないスライドに出典の帯だけ付ける）。
 - figs_patterns.js は必ず入る。自分の figs.js は --figs で足す。
 - 編集は editor.js（PowerPoint 型）に一本化。公開ページの db に保存する層（kit/dbsave）は build.py が入れる。公開の capabilities は {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。
 - 最後に「注意」の件数をまとめて出す。1 件でも残ると終了コード 1（失敗）で終わる。途中の確認だけなら --draft（件数を出して 0 で終わる）。
 - front matter の style（常体・敬体）は必須。無いと md2deck で止まる。
 """
-import argparse, os, pathlib, subprocess, sys
+import argparse, os, pathlib, re, subprocess, sys
 
 K = pathlib.Path(__file__).resolve().parent          # kit/slides
 KIT = K.parent
@@ -32,8 +36,23 @@ def main():
     ap.add_argument('--pptx', action='store_true', help='PPTX を出す（既定でも出る）')
     ap.add_argument('--no-pptx', action='store_true', help='PPTX を出さない')
     ap.add_argument('--draft', action='store_true', help='途中の確認。注意が残っても失敗にしない（仕上げには使わない）')
+    ap.add_argument('--skeleton', action='store_true', help='骨格（絵コンテ）を組む。todo の灰色の箱を許し、撮影・PPTX・poster を飛ばす。了承の前に見せる版')
+    ap.add_argument('--brief', help='聞き取りシート（既定は原稿と同じ場所の brief.yaml）')
+    ap.add_argument('--no-brief', action='store_true', help='聞き取りシートの関所を外す（単独の試しだけ。成果物には使わない）')
     a = ap.parse_args()
-    md = pathlib.Path(a.md).resolve(); out = pathlib.Path(a.out or md.with_suffix('.html')).resolve()
+    if a.skeleton: a.draft = a.no_check = a.no_pptx = a.no_poster = True
+    md = pathlib.Path(a.md).resolve()
+    out = pathlib.Path(a.out or (md.with_name(md.stem + '.skeleton.html') if a.skeleton else md.with_suffix('.html'))).resolve()
+    src = md.read_text(encoding='utf-8')
+    if a.no_brief:
+        print('！！ 聞き取りシートの関所を外して組む（--no-brief）。成果物には使わない ！！')
+    else:
+        bf = pathlib.Path(a.brief).resolve() if a.brief else md.parent / 'brief.yaml'
+        c, o = run('0 聞き取りシート（' + ('骨格' if a.skeleton else '本番') + '）', ['node', str(KIT / 'brief.mjs'), str(bf), '--stage', 'plan' if a.skeleton else 'build', '--source', str(md)])
+        if c: sys.exit('聞き取りシートで止まりました（上の [聞き取り] を直す。利用者に聞く項目は、聞いてから書く）')
+    todo = len(re.findall(r'<!--\s*todo', src))
+    if todo and not a.skeleton:
+        sys.exit(f'骨格の箱（<!-- todo -->）が {todo} 個残っています。図や部品に置き換えてから本番を組む')
     out.parent.mkdir(parents=True, exist_ok=True)
     deck = out.with_suffix('.deck.json'); py = sys.executable
     notes = 0
@@ -67,6 +86,9 @@ def main():
         c, o = run('6 pptx（PowerPoint 版）', ['node', str(K / 'to_pptx.mjs'), str(out)] + (['--dark'] if a.dark else []))
         notes += o.count('注意:')
         if c: print('注意: PPTX を作れなかった（HTML はできている）'); notes += 1
+    if a.skeleton:
+        print(f'\n{out}\n骨格ができた（todo の箱 {todo} 個）。利用者に見せ、了承をもらったら brief.yaml の plan.approved を yes | asked にして、todo を図に置き換える')
+        return
     print(f'\n{out}\n注意・指摘 {notes} 件' + ('（0 にしてから仕上げる）' if notes else ''))
     if notes and not a.draft:
         sys.exit(1)

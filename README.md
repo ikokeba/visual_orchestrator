@@ -9,7 +9,7 @@
 
 | あなたの目的 | 最初に開くファイル |
 |---|---|
-| 何を作るか決まっていない・全体を知りたい | [visual-orchestrator/SKILL.md](visual-orchestrator/SKILL.md)（必読の表つき） |
+| 何を作るか決まっていない・全体を知りたい | [visual-orchestrator/SKILL.md](visual-orchestrator/SKILL.md)（6 つの手順のチェックリストつき） |
 | 全ファイルから探す | [visual-orchestrator/references/INDEX.md](visual-orchestrator/references/INDEX.md) |
 | 論文・概念の紹介を作る | [方針 A](visual-orchestrator/references/policy-paper-intro.md) |
 | 実験結果の説明・解説を作る | [方針 B](visual-orchestrator/references/policy-experiment-report.md)・[plot のチェックリスト](visual-orchestrator/references/experiment-plot-checklist.md) |

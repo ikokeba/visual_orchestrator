@@ -10,6 +10,7 @@
   書かなければ、中身から決める（図があれば figtext、表だけなら titleonly、`# ` は title）
 - 箇条書き `- `（下の階層は行頭に空白 2 つ）→ 本文の枠
 - 2 段：`<!-- col -->` の行で左右に分ける
+- 骨格の箱：`<!-- todo: 図の種類 | 使う部品（無ければ「無い」） -->`（灰色の点線の箱。make.py --skeleton だけが通す。`<!-- todo#名前: … | … | x,y,w,h -->` で場所も決められる）
 - 図：`<!-- fig: 名前 {"値":1} -->`（VK.figs に登録した図）
   3D・動く図：`<!-- embed: figs/cabin/index.html | 名前 [| poster.png] -->`（poster を省くと make.py が撮って入れる。PDF と一覧に出る静止画）
   画像：`<!-- image: path/to.png | 代わりの文 -->`（ファイルを読んで埋め込む）
@@ -123,6 +124,16 @@ def slide(chunk, base_dir, assets, warn, credits):
                 x, y, w, h = o.get('box') or (536, 148, 680, 500); e.update(x=x, y=y, w=w, h=h)
                 if e['type'] == 'image' and e.get('ar') and not o.get('box'): pass
                 d['placed'].append(e); continue
+            if k == 'todo':  # 骨格（絵コンテ）の灰色の箱：図の種類 | 使う部品（無ければ「無い」）| x,y,w,h
+                o = opts(parts[2:]) if len(parts) > 2 else {}
+                hint = '【骨格】' + parts[0] + ('\n部品：' + parts[1] if len(parts) > 1 and parts[1] else '')
+                if nm or o.get('box'):
+                    x, y, w, h = o.get('box') or (536, 164, 680, 484)
+                    e = dict(id=uid(), type='ph', x=x, y=y, w=w, h=h, hint=hint, todo=True)
+                    if nm: e['name'] = nm
+                    d['placed'].append(e)
+                else: d['fig'] = {'type': 'ph', 'hint': hint, 'todo': True}
+                continue
             if k == 'layout': d['layout'] = v
             elif k == 'col': d['cols'].append([])
             elif k == 'fig':

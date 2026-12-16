@@ -1,5 +1,14 @@
 # 変更履歴
 
+## 2026.12.17（段階 4：入口を薄くし、6 つの手順に分ける。VERSION は変えない）
+
+- **入口を薄くした**：SKILL.md（23,820 バイト）を、写して使う 6 行のチェックリスト・関所（HARD-GATE）・「こう考えたら止まる」の表・配下のスキルの 1 行ずつの一覧だけにした（約 5,400 バイト）。
+- **6 つの手順のファイル**：`steps/1-hearing.md`（聞き取り）・`2-plan.md`（骨格の了承）・`3-figures.md`（図）・`4-build.md`（本番と止まったときの意味）・`5-check.md`（検査と抜け道の禁止）・`6-report.md`（報告とフィードバック）。どれも 1 つだけ開いて進められる。
+- **聞き取りを 1 か所に**：聞き方は `steps/1-hearing.md` だけにした。1 問ずつ、選択肢と推奨つき、形 → 読み手の立場・場・専門度 → 文体（同じ文を敬体と常体で見せる）→ 題材・核の図 → 素材と部品 → トーンの順。答えは brief.yaml に書き、`kit/brief.mjs` を通す。材料に書いてあっても見せて確かめ、user_said と書く。
+- **トーンの見本**：持ち主が印を付けた見本（parts/tone-covers）だけを見せる。トーンごとの単独の見本には印が無いので、名前と 1 行の説明で示す。
+- 旧 SKILL.md の節の移し先：基本の考え方 → `references/common-rules.md` §3.0、§0 → `steps/1-hearing.md`・`2-plan.md`、§1 の使い分け → `steps/2-plan.md`、§7 報告の形 → `steps/6-report.md`、必読の表・いつ何を読むか → 各手順の「読むもの」と `references/INDEX.md`。
+- 聞き方を重ねて書いていた common-rules.md・writing.md §0・recipes.md（R4・R4b）・entry-and-realdata.md・policy-experiment-report.md・kit/dataplots/FIGURE_RULES.md §10、motion-visual-handbook の SKILL.md と references/interview.md を、steps/1-hearing.md への案内に直した。interview.md の「1 回に最大 4 問」は「1 回に 1 問」にした。
+
 ## 2026.12.04（追記：方針 B を血圧推定 v5 の実測に合わせた。VERSION は変えない）
 
 - 全体版 169 枚・要約版 19 枚の deck の JSON を集計し、部・節・各枚の型と図の種類の表を `/mnt/project-files/famous-papers/core-figs/v5_structure.md` に残した（読み取りだけで、公開物は変えていない）。

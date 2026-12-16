@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /* make.mjs — 資料を 1 コマンドで組み立てて検査する（motion-visual-handbook）
  *
- *   node scripts/make.mjs [作業フォルダ=.] [--draft] [--no-verify] [--no-shot]
+ *   node scripts/make.mjs [作業フォルダ=.] [--draft] [--no-verify] [--no-shot] [--brief brief.yaml] [--no-brief]
  *
  * 作業フォルダの handbook.json を読み、次を順に実行する。
+ *   0. 聞き取りシート     brief.mjs（brief.yaml。推測してはいけない項目が聞いた答えか、文体が原稿と同じか。
+ *                         本番は下書きの了承 plan.approved: yes も要る。--draft なら了承は要らない）
  *   1. データの差し込み   figs_src（図の登録）の __DATA__ を data（JSON）で置き換え、figs.js を作る（figs_src が無ければ figs をそのまま使う）
  *   2. 組み立て           build.mjs（本文・図・外部の図・数式）
  *   3. 検査               verify.js（3 つの画面幅。問題があれば一覧を出して終了コード 1）
@@ -18,6 +20,8 @@
  * --draft      試しの組み立て。台帳（feedback/docs.json）に登録せず、検査の撮影もしない
  * --no-verify  検査を飛ばす
  * --no-shot    検査はするが、図を撮影しない（速い）
+ * --brief      聞き取りシートの場所（既定：作業フォルダの brief.yaml。handbook.json の brief でも指定できる）
+ * --no-brief   聞き取りシートの検査を飛ばす（利用者が「聞かずに作って」と言ったときだけ。報告にそう書く）
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -25,7 +29,9 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2), dir = resolve(argv.find((a) => !a.startsWith("--")) || ".");
+const argv = process.argv.slice(2);
+const optVal = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
+const dir = resolve(argv.find((a, i) => !a.startsWith("--") && argv[i - 1] !== "--brief") || ".");
 const draft = argv.includes("--draft"), noVerify = argv.includes("--no-verify"), noShot = argv.includes("--no-shot") || draft;
 const cfgPath = join(dir, "handbook.json");
 const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
@@ -34,6 +40,15 @@ const ext = cfg.ext || readdirSync(dir).filter((f) => /^ext-.*\.html$/.test(f)).
 if (!existsSync(join(dir, md))) { console.error(`本文が無い：${join(dir, md)}（handbook.json の md で指定する）`); process.exit(2); }
 const run = (cmd, args, opt = {}) => { const r = spawnSync(cmd, args, { cwd: dir, stdio: "inherit", ...opt }); return r.status ?? 1; };
 const step = (n, s) => console.log(`\n── ${n}. ${s}`);
+
+// 0. 聞き取りシート（brief.yaml）。推測で文体や読み手を決めないための関所
+if (argv.includes("--no-brief")) console.warn("\n!! 聞き取りシートの検査を飛ばした（--no-brief）。報告に「聞き取りシートなしで作った」と書く");
+else {
+  const brief = resolve(dir, optVal("--brief") || cfg.brief || "brief.yaml");
+  step(0, `聞き取りシート（${brief}）`);
+  const r = run(process.execPath, [join(HERE, "brief.mjs"), brief, "--stage", draft ? "plan" : "build", "--source", join(dir, md)]);
+  if (r) { console.error(`\n聞き取りシートで止まりました。利用者に 1 問ずつ聞いて brief.yaml を埋める${draft ? "" : "（本番は、下書きを見せて了承をもらい plan.approved を yes | asked にする）"}`); process.exit(2); }
+}
 
 // 1. データの差し込み
 if (cfg.figs_src) {
