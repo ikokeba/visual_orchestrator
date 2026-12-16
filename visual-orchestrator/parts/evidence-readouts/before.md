@@ -1,5 +1,6 @@
 ---
 title: 運転中の意識障害 解説
+style: 常体
 footer: 運転中の意識障害 解説
 file: syncope-driver-slides
 library: 体と脳の模型 | figs/bodybrain.html
@@ -7,7 +8,6 @@ library: DMS カメラの位置 | figs/dms-cabin.html
 ---
 # 運転中の意識障害 解説
 kicker: 失神によるドライバー異常と、車内カメラでの検知
-sub: 倒れ込む前に、体と映像に兆しが出る
 Note: 原因・体と脳の中で起きること・DMS のカメラで取る信号・異常と決めるまでの流れを、この順に話す。
 
 ---

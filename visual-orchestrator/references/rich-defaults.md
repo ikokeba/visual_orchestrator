@@ -4,11 +4,11 @@
 
 **関連**：[entry-and-realdata.md](entry-and-realdata.md)（入口の図と実データの図）／[capture-and-kit.md](capture-and-kit.md)（撮影と採点）／[math-graphs.md](math-graphs.md)（グラフ）／[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)（スライドの型）
 
-成果物は、最初からリッチな形で作る（2026-12-09 の利用者の決定。feedback-store の F-20261209-34300d）。冒頭の核の図・動く図・操作できる図・3D を、**聞かずに既定で入れる**。下書きの図の一覧に書いて見せ、利用者が減らしたいと言ったものだけを外す。コストは問わない。手持ちのスキルを使い切り、読み手が少ない労力で分かることと、使い心地を最優先にする。
+成果物は、最初からリッチな形で作る（feedback-store の F-20261213-5438ea：「冒頭には必ず核の図（全体像：構造・流れ・因果・比較が分かる図）を置き、動く図、操作できる図、NHK 風の 3D を既定で入れ、印刷・PDF 用の静止画を必ず添える」）。既定の組は、別には問わず下書きの図の一覧に推奨として書き込んで見せ、利用者が減らしたいと言ったものだけを外す。3D は、題材が 3D で分かりやすくなるときだけ入れる（[../parts/AVOID.md](../parts/AVOID.md) 1）。コストは問わない。手持ちのスキルを使い切り、読み手が少ない労力で分かることと、使い心地を最優先にする。
 
 ## 0. 核の図（どの資料にも入れる）
 
-**核の図**は、資料の全体像を 1 枚にした図（2026-12-13 の利用者の決定）。結論と、その要素どうしの関係（構造・流れ・因果・比較）が、この 1 枚で分かる。
+**核の図**は、資料の全体像を 1 枚にした図。結論と、その要素どうしの関係（構造・流れ・因果・比較）が、この 1 枚で分かる。
 
 - **すべての資料・スライド・解説ページに 1 枚入れる。** 冒頭の入口の絵の代わりに、この図を置く。スライドは表紙の次、資料は結論（lead）のすぐ下。
 - 対象の 3D・模型（NHK 風の入口）は、冒頭には置かず、その物を説明する節・枚に置く。
@@ -46,7 +46,9 @@
 | 解説ページ（R5 など） | 核の図 | 式とグラフの連動 | つまみ・ボタン | 必要に応じて | 撮影 |
 
 - 読み手（初学者・担当者・専門家）で、組を減らさない。変えるのは密度だけ（専門家は 1 枚にまとめてよい）。
-- 3D の既定：scene3d は `"quality":"hq"`。生体の図は血管を表示する。nn-arch・anatomy-bio・bio-micro・brain-bio は、暗い背景の場面では映像用の見た目（NHK 風）を使う。
+- 3D は、題材が 3D で分かりやすくなるときだけ入れる（[../parts/AVOID.md](../parts/AVOID.md) 1）。入れるときの既定：scene3d は `"quality":"hq"`。生体の図は血管を表示する。nn-arch・anatomy-bio・bio-micro・brain-bio は、暗い背景の場面では映像用の見た目（NHK 風）を使う。
+- AI モデルの構造を解説する図は、箱を矢印でつないだブロック図にする。光の粒は流さず、段ごとに線とブロックを強調して、その段の解説を添える（feedback-store F-20261210-e067b0）。
+- スライドの構造・流れ・比べる図（核の図を含む）は、slide-patterns の型で箱・線・表を別々の要素として組む。`image`・`embed` は 3D・写真・実データのプロットだけに使う。
 - NHK 風の定義は [policy-paper-intro.md](policy-paper-intro.md)（暗い背景・縁だけ光る・光の粒、ブルームは 0.25 前後）。グラフは立体にしない。
 
 ## 3. 物のない題材の動き（進捗・提案・会議・振り返り）
@@ -65,10 +67,10 @@
 | 人体・血管・脈 | anatomy-bio | 資料：iframe（`ext-*`）／スライド：`embed` | `kit/illust.mjs --width 2400`、`kit/still.js` |
 | 脳 | brain-bio | 同上 | 同上 |
 | 皮膚と光 | bio-micro | 同上 | 同上 |
-| AI モデルの構造 | nn-arch（映像用の見た目あり） | 同上 | `scripts/export.mjs` |
+| AI モデルの構造 | nn-arch（層の構成。解説はブロック図を段ごとに強調する） | 同上 | `scripts/export.mjs` |
 | 機器・部屋・車の配置 | kit/scene3d（`quality: hq`） | 同上 | `kit/illust.mjs`、`export.mjs` の 3 面図 |
 | 概念の模型 | anatomy | 同上 | A4 PDF、撮影 |
-| 構造図（流れ・状態・時系列） | diagram-design（animation の約束でなぞる） | 資料：そのまま／スライド：`embed` か `image` | SVG・PNG |
+| 構造図（流れ・状態・時系列） | diagram-design（animation の約束でなぞる） | 資料：そのまま／スライド：slide-patterns の型（`flow`・`layers`・`swimlane` など）で箱と線に組み直す | SVG・PNG |
 | 操作できるグラフ | kit/mathplot.js（`lineChart`・`histChart`・`scatterChart`・`barHChart`）、dataplots の `interactive=True` | 資料：そのまま／スライド：`embed` | `kit/export_svg.js`、dataplots の静止版 |
 | 資料の中の動く図 | figkit（矢印の粒・なぞり・順次点灯） | 資料 | 撮影（`verify.js`） |
 | 動く表紙・ループ映像 | design-to-motion、`kit/record_page.js`（3D のページを MP4 に） | `<video>`（poster 付き） | poster |

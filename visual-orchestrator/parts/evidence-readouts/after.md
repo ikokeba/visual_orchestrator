@@ -1,5 +1,6 @@
 ---
 title: 運転中の意識障害 解説
+style: 常体
 footer: 運転中の意識障害 解説
 file: syncope-driver-slides
 ---

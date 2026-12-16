@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // textlint.mjs — 文章の共通ルール（references/writing.md）を機械で確かめる。yomiyasu の推敲のあとに回す。
-//   node kit/textlint.mjs <source.md | slides.md | deck.json> [--slides] [--json]
+//   node kit/textlint.mjs <source.md | slides.md | deck.json> [--slides] [--json] [--style 常体|敬体]
 //   import { lintTexts } from "./textlint.mjs"  // [{where, text, kind}] → [{rule, where, msg}]
 // 見るもの：数値の単位・指標の名前・条件／略語の初出の展開／根拠のない強い言葉／指標の独自の言い方／説明の説明・副次的なラベル／（スライド）結論の表題・本文の文字量
 // 機械の目安なので、指摘は「直すか、意図どおりか」を人が決める。誤りの指摘は KNOWN に足して減らす。
@@ -107,6 +107,23 @@ function checkNumbers(items, opt, out) {
     }
   }
 }
+/* 文体：front matter の style（常体・敬体）と違う文末を見つける（motion-visual-handbook/references/style.md の表）。
+   「。」で終わる文だけを見る。見出し・表・出典・ノート・引用・コードは見ない。体言止めは数えない */
+const KEITAI_END = /(です|ます|ません|でした|ました|ましょう|ください|でしょう|でしょうか)$/;
+const JOTAI_END = /(である|だ|ない|[うくすつぬむぶぐるた]|しい|たい|やすい|にくい|[高低多良悪早速遅強弱長短広狭近遠重軽深浅]い|よい|大きい|小さい)$/;
+export function styleIssues(items, style) {
+  if (!["常体", "敬体"].includes(style)) return [];
+  const out = [];
+  for (const it of items) {
+    if (it.kind !== "text" || /^\s*>/.test(it.text || "")) continue;
+    const sents = (it.text || "").replace(/[「『][^」』]*[」』]/g, "「」").replace(/`[^`]*`/g, "x").split(/(?<=[。！？])/).map(s => s.trim()).filter(s => /[。！？]$/.test(s));
+    const bad = sents.find(s => { const e = s.replace(/[。！？）)」』\s]+$/, ""); return style === "常体" ? KEITAI_END.test(e) : !KEITAI_END.test(e) && JOTAI_END.test(e); });
+    if (bad) out.push({ rule: "文体", where: it.where, msg: `${style}の資料に${style === "常体" ? "敬体" : "常体"}の文末があります：${bad.length > 40 ? "…" + bad.slice(-40) : bad}` });
+  }
+  return out;
+}
+/* front matter から style を読む（無ければ ""） */
+export function styleOf(src) { const m = src.match(/^---\r?\n([\s\S]*?)\r?\n---/); const s = m && m[1].match(/^style:\s*(\S+)/m); return s ? s[1] : ""; }
 export function lintTexts(items, opt = {}) {
   const out = [];
   firstUse(items.filter(i => !["code", "table", "source", "note"].includes(i.kind)), out);
@@ -123,6 +140,7 @@ export function lintTexts(items, opt = {}) {
     }
     if (opt.slides && it.kind === "slide-body") { const n = t.replace(/\s+/g, "").length; if (n > 90) out.push({ rule: "文字量", where: it.where, msg: `本文の文字が ${n} 字：90 字までにして、残りは絵かノートへ` }); }
   }
+  if (opt.style) out.push(...styleIssues(items, opt.style));
   return out;
 }
 
@@ -131,7 +149,7 @@ export function itemsFromMarkdown(src, slides) {
   const items = []; let n = 0, body = [], inCode = false, inNote = false, table = null;
   const flush = () => { if (slides && body.length) items.push({ where: `${n} 枚目`, kind: "slide-body", text: body.join("") }); body = []; };
   const endTable = () => { if (table && table.rows.length > 1) items.push(table); table = null; };
-  src.replace(/^---\n[\s\S]*?\n---\n/, "").split("\n").forEach((ln, i) => {
+  src.replace(/^---\n[\s\S]*?\n---\n/, m => "\n".repeat(m.split("\n").length - 1)).split("\n").forEach((ln, i) => {
     if (/^```/.test(ln)) { inCode = !inCode; return; } if (inCode) return;
     if (!/^\s*\|/.test(ln)) endTable();
     if (/^-{3,}\s*$/.test(ln)) { flush(); n++; inNote = false; return; }
@@ -166,17 +184,18 @@ export function itemsFromDeck(deck) {
       if (e.type === "fig" && e.name === "num") items.push({ where: w, page, kind: "source", text: `${e.params.text} ${e.params.unit || ""}` }); });
     if (s.table) items.push({ where: w + "の表", page, kind: "table", rows: s.table });   // 型 table は箱に分けて置くので、元の表を patterns.py が残す
     if (s.notes) items.push({ where: w + "のノート", page, kind: "note", text: s.notes });
-    if (!/^p-(org|squads|kpitree|portfolio|roadmap|swimlane|layers|asistobe)$/.test(s.layout || "")) items.push({ where: w, kind: "slide-body", text: body }); });   // 込んだ図の型は文字量を数えない
+    if (!/^p-(org|squads|kpitree|portfolio|roadmap|swimlane|layers|asistobe|matrix|flow|summary|limits|table)$/.test(s.layout || "")) items.push({ where: w, kind: "slide-body", text: body }); });   // 部品で組む型（込んだ図・比べる表・流れ・要約・分かっていること）は文字量を数えない。文字を画像に焼くより部品で置く方を選ばせる
   return items;
 }
 
 if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) {  // 直接実行（リンク経由の道でも）
-  const a = process.argv.slice(2), f = a.find(x => !x.startsWith("--")), slides = a.includes("--slides") || /slides?\.md$|deck\.json$/.test(f || "");
-  if (!f) { console.error("usage: node textlint.mjs <file.md|deck.json> [--slides] [--json]"); process.exit(2); }
+  const a = process.argv.slice(2), f = a.find((x, i) => !x.startsWith("--") && a[i - 1] !== "--style"), slides = a.includes("--slides") || /slides?\.md$|deck\.json$/.test(f || "");
+  if (!f) { console.error("usage: node textlint.mjs <file.md|deck.json> [--slides] [--json] [--style 常体|敬体]"); process.exit(2); }
   const src = readFileSync(f, "utf8");
   const items = f.endsWith(".json") ? itemsFromDeck(JSON.parse(src)) : itemsFromMarkdown(src, slides);
-  const r = lintTexts(items, { slides });
+  const style = (a.includes("--style") ? a[a.indexOf("--style") + 1] : "") || (f.endsWith(".json") ? JSON.parse(src).style || "" : styleOf(src));
+  const r = lintTexts(items, { slides, style });
   if (a.includes("--json")) console.log(JSON.stringify(r, null, 1));
   else { r.forEach(x => console.log(`  [${x.rule}] ${x.where}：${x.msg}`)); console.log(r.length ? `指摘 ${r.length} 件（意図どおりなら残してよい）` : "指摘なし"); }
-  process.exit(r.length ? 1 : 0);
+  process.exit(r.some(x => x.rule === "文体") ? 3 : r.length ? 1 : 0);   // 3＝文体の混ざり（make が止める）、1＝ほかの指摘（知らせるだけ）
 }

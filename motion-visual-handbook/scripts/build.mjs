@@ -105,7 +105,8 @@ const extList = many("--ext").map((f) => {
 const exts = extList.map((e) => e.html).join("");
 const docId = meta.docId || `${basename(dirname(resolve(mdPath))).replace(/[^\w-]+/g, "-")}-${createHash("sha1").update(resolve(mdPath)).digest("hex").slice(0, 6)}`;
 meta.docId = docId;
-const style = meta.style || "常体";
+const style = meta.style;   // 文体は聞き取りで決めて front matter に書く。黙って決めない（references/style.md）
+if (!["常体", "敬体"].includes(style)) { console.error(`front matter に style: 常体 か 敬体 を書く（今は ${style ? "「" + style + "」" : "無い"}）。文体は利用者に聞いて決める`); process.exit(2); }
 
 let t = readFileSync(join(SKILL, "assets/handbook.template.html"), "utf8");
 const put = (key, value) => { if (!t.includes(key)) throw new Error("テンプレートに " + key + " が無い"); t = t.split(key).join(value); };

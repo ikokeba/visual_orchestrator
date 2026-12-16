@@ -13,7 +13,7 @@
 
 ## 生成元
 
-visual-orchestrator `kit/slides`（`md2deck.py` の `layout: title`。`# 題`・`kicker:`・`sub:`）。原稿は `/mnt/project-files/syncope-driver/src/slides.md`
+visual-orchestrator `kit/slides`（`md2deck.py` の `layout: title`。`# 題`・`kicker:`）。原稿は `/mnt/project-files/syncope-driver/src/slides.md`
 
 ## このフォルダのファイル
 
@@ -35,4 +35,4 @@ visual-orchestrator `kit/slides`（`md2deck.py` の `layout: title`。`# 題`・
 
 ## 注意
 
-副題（`sub:`）「倒れ込む前に、体と映像に兆しが出る」は ka が bad。写した原稿にはそのまま残してあるが、使わない（AVOID.md）。
+副題（`sub:`）「倒れ込む前に、体と映像に兆しが出る」は ka が bad。写した原稿からは外した。使わない（AVOID.md）。

@@ -16,7 +16,8 @@
 | `deck.js` | 型（レイアウト・要素の既定値）、描画、文字の自動縮小、段階表示、発表、保存、印刷 |
 | `editor.js` | 編集（選択・移動・拡大縮小・回転・吸着・値のパネル・取り消し・整列・重ね順・文脈メニュー・帯・ノート） |
 | `deck.css` | 色と文字の変数（ライト／ダーク）、発表と編集の画面、印刷（1 枚 1 ページ） |
-| `make.py` | **組み立てはこれ 1 本**：md2deck → patterns → build → トーン → check → PPTX を順に回し、注意をまとめて出す |
+| `make.py` | **組み立てはこれ 1 本**：md2deck → patterns → 並び方 → 文体 → build → トーン → check → PPTX を順に回し、注意をまとめて出す。注意が 1 件でも残ると失敗（終了コード 1）。途中の確認は `--draft` |
+| `layoutcheck.py` | 並び方の検査：絵 1 枚の枚の割合・同じレイアウトの続き・図だけの枚（make.py が呼ぶ） |
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
 | `diagrams.py` | 込んだ図の型（体制・指標の分解・事業の一覧・工程表・業務の流れ・階層の構成図・現状からあるべき姿）。patterns.py が読み込む |
@@ -41,7 +42,7 @@
 ## 作り方
 
 ```bash
-python3 kit/slides/make.py slides.md --out page.html [--tone editorial] [--figs figs.js]   # 型・トーン・検査まで 1 本で。「注意・指摘」が 0 になるまで直す
+python3 kit/slides/make.py slides.md --out page.html [--tone editorial] [--figs figs.js]   # 型・トーン・検査まで 1 本で。「注意・指摘」が 0 になるまで直す（残ると失敗で終わる。途中の確認は --draft）
 # 編集は editor.js に一本化（別の編集機能は付けない）。公開ページの db に保存する層 kit/dbsave は build.py が入れる
 # Artifact に載せる：page.html を公開（capabilities: {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。downloads は HTML／JSON の保存、db は「公開に保存」、user は保存した人の id と編集の権限の確認）
 # 3D・動く図のページ（figs/…/index.html と data/…）は files で一緒に載せる
@@ -52,6 +53,7 @@ python3 kit/slides/make.py slides.md --out page.html [--tone editorial] [--figs 
 ```markdown
 ---
 title: 脈波の到着時間から血圧を考える      ← 保存するファイル名の元にもなる
+style: 常体                                ← 必須。常体か敬体（聞き取りで決める）。無いと止まり、反対の文末が混ざると注意
 footer: 生体センシング勉強会               ← 下の帯の文字
 file: pat-slides
 library: 運転席の乗員と DMS カメラ | figs/cabin/index.html   ← 編集画面の「3D ▾」の候補
@@ -60,7 +62,6 @@ plain: 社外のメールに添付する               ← 豊かさの注意を
 ---
 # 脈波の到着時間から、\n血圧を考える        ← # は表紙（\n で改行）
 kicker: 生体センシング勉強会
-sub: 2026-11-23　k.a.
 Note: 発表者ノート（次のスライドまで）
 
 ---
@@ -104,9 +105,9 @@ Note: 発表者ノート（次のスライドまで）
 |---|---|---|
 | `fig` | 段階で出したい図、値を編集画面で直したい図 | `figs.js` に `VK.figs.名前={label,w,h,params,labels,render(p){return '<svg…'}}`。`class="step"` の部分は → で 1 段ずつ出る |
 | `embed` | 回せる 3D・動く図（anatomy・nn-arch・scene3d など） | 各スキルで作ったページを `figs/名前/index.html` に置く。編集中は枠ごと動き、「3D を操作する」で中を回せる |
-| `image` | handbook の figkit の図、論文用の静止画 | 撮影した PNG（`verify.js` の撮影、`kit/still.js`） |
+| `image` | 写真、実データのプロット、論文用の静止画 | 撮影した PNG（`verify.js` の撮影、`kit/still.js`） |
 
-資料（handbook）と両方を作るときは、同じ図を使い回す：外部のページは同じ HTML を embed に、figkit の図は撮影を image に。
+構造・流れ・比べる図は、3 つの道に入れず、slide-patterns の型で箱・線・表を別々の要素として組む（1 枚の画像にしない）。資料（handbook）と両方を作るときは、3D・写真・実データのプロットだけを使い回す（外部のページは同じ HTML を embed に、プロットは撮影を image に）。
 
 ## データの形（deck.json）
 
