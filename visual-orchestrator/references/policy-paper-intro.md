@@ -82,4 +82,4 @@
 
 - 動く論文レポート：https://claude.ai/artifact/WtRhtTcZ86rLsfZEevcmut
 - 論文解説スライド：https://claude.ai/artifact/J5wqDfLFVDgtJPuKGNNgmr
-- 部品の一覧：`parts/INDEX.md` の「1. 論文解説」
+- 部品の一覧：`parts/INDEX.md` の「分野（印が付いた資料）から引く」の「1. 論文解説」

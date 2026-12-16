@@ -43,3 +43,9 @@ three@0.160.0（`npm pack three@0.160.0`）と props3d（`kit/props3d/props3d.js
 ## 足りない部品（取れずに代用）
 
 病院の心電図モニター、実物らしい 2 種の測定器・家具（SimReady が取り込めず）、イカ・微小電極、PDB 由来の酵素分子、スピーカー、動く版（静止画のみ）。
+
+## 索引から移した詳細
+
+- 索引での名前と種類：NHK 風の入口の絵の共通部品。挿絵（共通ライブラリ）。
+- ka の印の場所：論文 k1〜k13 の入口の絵 v5（ka「各 A はいい感じ。ただしブルームが強すぎる」→ 弱めて了承）。
+- 作り直すコマンド：`bash lib_k11_13/build.sh <k>` ／ `python3 inject_k9/build_nhk.py def.json out three`

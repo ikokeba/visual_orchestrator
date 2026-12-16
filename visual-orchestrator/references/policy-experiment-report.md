@@ -14,7 +14,7 @@
 | 血圧推定 v5 要約版（19 枚） | https://claude.ai/artifact/My5gyYUbAUxmYW3Z7gvt7o（原稿 `/mnt/project-files/v5-rebuild/summary/slides.md`、図 `img/`） |
 | 運転中の意識障害の解説（回せる 3D・動くグラフ・hbedit） | https://claude.ai/artifact/8EhmmCLLaGz3j9QjMQfBBP |
 | v5 の構成の実測（部・節・各枚の型と図の種類の表） | `/mnt/project-files/famous-papers/core-figs/v5_structure.md`（全体版 169 枚・要約版 19 枚の deck の JSON から集計） |
-| 図の部品 | `parts/dataplots-realdata`・`parts/v5-report-figs`・`parts/evidence-readouts`・`parts/readout-numbers`・`parts/before-after-pair`（[parts/INDEX.md](../parts/INDEX.md) の「2. 血圧推定 v5」） |
+| 図の部品 | `parts/dataplots-realdata`・`parts/v5-report-figs`・`parts/evidence-readouts`・`parts/readout-numbers`・`parts/before-after-pair`（[parts/INDEX.md](../parts/INDEX.md) の「分野（印が付いた資料）から引く」の「2. 血圧推定 v5」） |
 
 **この型は、ファイルを読んで使う。記憶で書かない。** 要約版の原稿 `slides.md` を開き、型（`<!-- pattern: … -->`）・出典の帯・Note の書き方をそのまま手本にする。
 
