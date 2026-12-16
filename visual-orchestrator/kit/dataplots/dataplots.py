@@ -1,6 +1,6 @@
 """dataplots.py — 実データの図（個別の例 → 分布 → 統計）を、論文の図表の作法（FIGURE_RULES.md）で描く部品（visual-orchestrator の kit）。
 
-visual-orchestrator の「実データの図」の決まり（SKILL.md 基本の考え方・§3.7）で使う。資料（motion-visual-handbook）と
+visual-orchestrator の「実データの図」の決まり（references/common-rules.md §3.0 基本の考え方・entry-and-realdata.md §3.7）で使う。資料（motion-visual-handbook）と
 スライド（kit/slides、slide-patterns の型 case・evidence）の両方に、SVG と PNG で貼る。
 
 図の 6 種（生体信号の推定の既定の組。ほかの分野は §3.7 の表の読み替え）

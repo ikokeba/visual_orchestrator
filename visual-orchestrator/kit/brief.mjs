@@ -4,7 +4,7 @@
 //
 // 使い方:
 //   node brief.mjs brief.yaml [--stage plan|build] [--source slides.md] [--print] [--json]
-//   - --stage plan（既定）：推測してはいけない 5 項目が、利用者に聞いた答え（asked）か依頼文の言葉（user_said）か
+//   - --stage plan（既定）：推測してはいけない 6 項目が、利用者に聞いた答え（asked）か依頼文の言葉（user_said）か
 //   - --stage build：plan に加えて、骨格（絵コンテ・下書き）の了承（plan.approved: yes）があるか
 //   - --source：原稿の front matter の style が brief の文体と同じか
 //   - --print：利用者に見せる要約の表（既定・推測の行に印）

@@ -1,6 +1,6 @@
 # kit/slides — 編集できる HTML スライド
 
-1 枚の HTML で、発表と PowerPoint 型の編集ができるスライドを作る部品。資料の作り方（聞き取り・下書き・了承）は motion-visual-handbook の手順に従い、出す形が「スライド」「両方」のときにここを使う。
+1 枚の HTML で、発表と PowerPoint 型の編集ができるスライドを作る部品。作り方の順（聞き取り・骨格の了承・図・本番・検査・報告）は visual-orchestrator の `steps/`（1-hearing.md から）に従い、出す形が「スライド」「両方」のときにここを使う。
 
 ```
  原稿 slides.md ──md2deck.py──▶ deck.json ──build.py──▶ page.html（Artifact）

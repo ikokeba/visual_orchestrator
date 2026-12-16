@@ -30,7 +30,7 @@ description: "材料（Markdown・Docs・メモ・添付）から、図解とモ
 
 | 手順 | 必読ファイル |
 |---|---|
-| 0 最初・聞き取り | [../feedback-store/SKILL.md](../feedback-store/SKILL.md)（利用者の直しから学んだ決まり。範囲の合う「必ず」は守る）、[../visual-orchestrator/parts/INDEX.md](../visual-orchestrator/parts/INDEX.md)・[../visual-orchestrator/parts/AVOID.md](../visual-orchestrator/parts/AVOID.md)（部品庫と避ける例）、[../visual-orchestrator/references/rich-defaults.md](../visual-orchestrator/references/rich-defaults.md)（リッチな既定の組）、[references/interview.md](references/interview.md)（聞き取りの順番と選択肢）、[references/profiles.md](references/profiles.md)（10 の型） |
+| 0 最初・聞き取り | [../visual-orchestrator/steps/1-hearing.md](../visual-orchestrator/steps/1-hearing.md)（聞き方の手順と brief.yaml）、[../feedback-store/SKILL.md](../feedback-store/SKILL.md)（利用者の直しから学んだ決まり。範囲の合う「必ず」は守る）、[../visual-orchestrator/parts/INDEX.md](../visual-orchestrator/parts/INDEX.md)・[../visual-orchestrator/parts/AVOID.md](../visual-orchestrator/parts/AVOID.md)（部品庫と避ける例）、[../visual-orchestrator/references/rich-defaults.md](../visual-orchestrator/references/rich-defaults.md)（リッチな既定の組）、[references/interview.md](references/interview.md)（資料ならではの問いと選択肢）、[references/profiles.md](references/profiles.md)（10 の型） |
 | 下書き | [references/draft.md](references/draft.md)、[feedback/INDEX.md](feedback/INDEX.md)（良い例・悪い例を先に読む） |
 | 本文を書く | [references/style.md](references/style.md)（常体・敬体）、[../visual-orchestrator/references/writing.md](../visual-orchestrator/references/writing.md) |
 | 見た目・トーン・前提の地図 | [references/design-defaults.md](references/design-defaults.md)（§2・§2a・§2b） |
@@ -45,8 +45,8 @@ description: "材料（Markdown・Docs・メモ・添付）から、図解とモ
 
 1. Artifact ツールで公開するので、**artifact-design スキル（または quickstart）を先に読む**。ページ契約（cdnjs のみ、:root トークンとダークモード、16px ガター、ビューポートを超えるヒーロー禁止、静止状態で内容が見えること）を守る。
 2. 材料が Docs の場合は export（markdown）で本文を取り出す。タイトル行と署名は本文から外し、ヒーローに回す。
-3. **方向を詰める聞き取りをする**（`references/interview.md`）：型 → 読み手 → **読み手の前提**（対象を知っているか・用語の扱い・コードを読むか）→ 読み終えたときの状態 → 文体（常体／敬体）→ 題 → 構成案 → 分量 → **ページの幅**（16:9 に広げるか、読み物の幅か）→ **図の一覧の確認**（全部の図の案を、示すこと・形・見取り図・動き・中身の範囲・置き方まで推奨で埋めた一覧にして一度に見せ、直したい図と迷う図だけ深く聞く。可視化系のスキルに何を入れるか、配置の数値を出すかは必ず聞く。**核の図・対象の絵・実データの図の行は必ず入れる**（[entry-and-realdata.md §3.7](../visual-orchestrator/references/entry-and-realdata.md)）。anatomy を使うなら §11.2 の3パターン）。選択肢で聞き、推奨を先頭に「(推奨)」と付け、勧める理由を 1 行添える。材料から明らかな問いは聞かないが、**文体・読み手・形・専門度と、図の一覧の確認は省かない**。前に覚えた答え（幅・図の側など）は推奨案として示し、黙って当てはめない。往復は少なくする。**どんな図にするかが聞き取りで決まるまで、図を作らない。** 読み手の専門度を聞いたら、**前提の地図**（[design-defaults.md](references/design-defaults.md) §2b）を作って、どの前提を説明し、どれを省くかを決める。見た目の**トーン**（[design-defaults.md](references/design-defaults.md) §2a）は、下書きで違う 3 案の表紙を見せて決める。
-4. **下書きを作って提示する**（`references/draft.md`）：図を指定する前に `feedback/INDEX.md`（ユーザーが評価した良い例・悪い例）を読み、良い例に倣い、悪い例の教訓を避ける。本番の前に、見出しの全体・概要表の中身・図の指定を書いた Markdown の下書き（`draft.md`）を作り、返答に貼って了承を取る。図の指定には、図ごとに**使うスキルと種類**（`references/visuals.md` の名前。例「diagram-design・loop」「figkit・lineChart」「anatomy・砂盤（Figure）」）と、**どんなイメージになるか**（配置・強調・動き）を書く。**了承されるまで、本番の本文・図・外部の図は作らない。** 下書きには、前提の地図の表（[design-defaults.md](references/design-defaults.md) §2b）と、違うトーン 3 案の表紙を並べた画像（[design-defaults.md](references/design-defaults.md) §2a、visual-tones §4）も添える。
+3. **聞き取りをする**：手順は visual-orchestrator の [steps/1-hearing.md](../visual-orchestrator/steps/1-hearing.md)（1 問ずつ・選択肢つき・推奨が先頭）。資料ならではの問い（型・前提・読み終えたときの状態）と選択肢は [references/interview.md](references/interview.md)。答えは作業フォルダの `brief.yaml` に書き、`node scripts/brief.mjs brief.yaml --print` が通るまで下書きを作らない。**どんな図にするかが図の一覧の了承で決まるまで、図を作らない。** 読み手の専門度を聞いたら、**前提の地図**（[design-defaults.md](references/design-defaults.md) §2b）を作って、どの前提を説明し、どれを省くかを決める。見た目の**トーン**は聞き取りで選んでもらい、表紙を見て決めたいと言われたら、下書きで違う 3 案の表紙を見せる（[design-defaults.md](references/design-defaults.md) §2a）。
+4. **下書きを作って提示する**（`references/draft.md`）：図を指定する前に `feedback/INDEX.md`（ユーザーが評価した良い例・悪い例）を読み、良い例に倣い、悪い例の教訓を避ける。本番の前に、見出しの全体・概要表の中身・図の指定を書いた Markdown の下書き（`draft.md`）を作り、返答に貼って了承を取る。図の指定には、図ごとに**使うスキルと種類**（`references/visuals.md` の名前。例「diagram-design・loop」「figkit・lineChart」「anatomy・砂盤（Figure）」）と、**どんなイメージになるか**（配置・強調・動き）を書く。**了承されるまで、本番の本文・図・外部の図は作らない。** 了承をもらったら `brief.yaml` を `plan.approved: yes | asked` にする。 下書きには、前提の地図の表（[design-defaults.md](references/design-defaults.md) §2b）と、違うトーン 3 案の表紙を並べた画像（[design-defaults.md](references/design-defaults.md) §2a、visual-tones §4）も添える。
 5. 選んだ型に近い実例を開く：`examples/echelon-explainer/`（解説・本文と図と外部の図の分け方）、`examples/diffusion-roadmap.*`（学習ロードマップの完成形。構成だけを見る。常体と敬体が混ざっているので文体の手本にしない）。
 
 ## 1. ワークフロー
@@ -59,6 +59,7 @@ description: "材料（Markdown・Docs・メモ・添付）から、図解とモ
    ```bash
    node scripts/build.mjs --md source.md --figs figs.js --out page.html [--ext ext-a.html ext-b.html …]   # --ext は繰り返してもよい
    ```
+   ふつうは `node scripts/make.mjs 作業フォルダ` で、聞き取りシートの関所（`brief.yaml`。本番は `plan.approved: yes` も要る）→ 組み立て → 文章の検査 → 3 つの画面幅の検査を 1 本で回す（下書きの試しは `--draft`。止まったときの意味は visual-orchestrator の [steps/4-build.md](../visual-orchestrator/steps/4-build.md)）。
    汎用テンプレート `assets/handbook.template.html` に、型（`assets/profiles.json`）・ヒーロー・本文・図・外部の図を入れて1枚にする。表示される「型・文体」が聞き取りの結果と合っているか確かめる。front matter の `tone:` が standard 以外なら、ここで visual-tones §3 の手順でトーンを差し込む（検証の前。standard でも表現の技の CSS は差し込む）。「注意:」が出たら（題に文書の種類が無い・reader が無い・教示用でない型に教示用の部品がある）、本文を直してから進む。
 4. **モーションを足す**：figkit の mount() が矢印の粒・曲線のなぞり点・ブロックの順次点灯を自動で付ける。図固有の動き（canvas の o.anim）を足す（[figures-and-motion.md](references/figures-and-motion.md) §7）。
 5. **検証する**：`scripts/verify.js` で全図を撮影し、`scripts/contact_sheet.py` でまとめて目視（[verify-publish.md](references/verify-publish.md) §8）。外部の図は、埋め込む前に各スキルの検査を通す（[external-skills.md](references/external-skills.md) §11.4）。
@@ -68,7 +69,8 @@ description: "材料（Markdown・Docs・メモ・添付）から、図解とモ
 ## 同梱ファイル
 
 - [references/profiles.md](references/profiles.md) — 10 の型の構成・欄・枠・向く図、教示用の部品の使い分け、題の付け方、型の足し方
-- [references/interview.md](references/interview.md) — 起動時の聞き取り（読み手の前提・題を含む）の順番と選択肢
+- [references/interview.md](references/interview.md) — 資料ならではの聞き取りの問いと選択肢（聞き方の手順は visual-orchestrator の steps/1-hearing.md）
+- `scripts/brief.mjs`：聞き取りシート（brief.yaml）の検査。make.mjs が最初に回す（visual-orchestrator の kit/brief.mjs と同じ中身）
 - [references/draft.md](references/draft.md) — 本番の前に提示する下書きの書き方（図の指定の枠と例）
 - [references/visuals.md](references/visuals.md) — figkit の部品・diagram-design の45種類・anatomy の見立ての一覧と使い分け
 - [references/feedback.md](references/feedback.md) — 図ごとのフィードバックの受け取り方と保存の仕方

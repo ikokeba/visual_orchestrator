@@ -35,7 +35,7 @@ motion-visual-handbook/
 │   ├── draft.md                     本番の前に提示する下書きの書き方
 │   ├── visuals.md                   figkit・diagram-design（45種類）・anatomy の図の一覧
 │   ├── profiles.md                  10 の型の書き方・題の付け方・型の足し方
-│   ├── interview.md                 起動時の聞き取り
+│   ├── interview.md                 資料の聞き取りの問いと選択肢
 │   ├── feedback.md                  図ごとのフィードバックの受け取り方と保存の仕方
 │   ├── style.md                     常体・敬体の約束
 │   ├── design-defaults.md           既定のデザイン・トーン・前提の地図（§2・§2a・§2b）

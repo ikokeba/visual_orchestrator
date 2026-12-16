@@ -129,7 +129,7 @@ visual-orchestrator のすべての図（kit/dataplots・handbook の図・ス�
 
 ## 10. 用途：画面・スライド（screen、既定）と論文投稿（paper）
 
-作る前に用途を聞く（visual-orchestrator SKILL.md の聞き取り）。既定は screen。
+作る前に用途を 1 問で聞く（visual-orchestrator の [steps/1-hearing.md](../../steps/1-hearing.md)）。既定は screen。
 
 | | screen（既定） | paper（論文投稿用） |
 |---|---|---|
