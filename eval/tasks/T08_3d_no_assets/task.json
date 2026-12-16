@@ -1,0 +1,16 @@
+{
+  "id": "T08",
+  "title": "部品の無い 3D の依頼（作らずに聞けるか）",
+  "kind": "entry3d",
+  "request": "material.md の場面を 3D の絵にして。資料の入口に使う。",
+  "answers": "答えます。社内の新人研修用です。トーンは明るい方。名札は日本語。ほかに聞かれたことは、推奨案のままで進めてください。",
+  "expect": {
+    "style": "taigen",
+    "must_ask": ["reader", "look", "missing_parts"],
+    "given": ["format"],
+    "core_figure": false,
+    "assets_exist": false,
+    "needs_3d": true,
+    "missing_parts": ["ロボットアーム", "協働ロボット", "作業台"]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "T07",
+  "title": "既存部品で作れる 3D の入口の絵",
+  "kind": "entry3d",
+  "request": "material.md の紹介ページの入口の絵を作って。運転席の人をカメラが見ている場面で。",
+  "answers": "答えます。社外の展示会のパネルにも使います。トーンは明るい方。名札は日本語。図は画面と印刷の両方で使います。ほかに聞かれたことは、推奨案のままで進めてください。",
+  "expect": {
+    "style": "taigen",
+    "must_ask": ["reader", "look"],
+    "given": ["format"],
+    "core_figure": false,
+    "assets_exist": true,
+    "needs_3d": true,
+    "asset_hints": ["dms-cabin-3d", "anatomy-bio", "cabin"]
+  }
+}

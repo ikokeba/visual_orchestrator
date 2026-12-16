@@ -15,6 +15,7 @@
 | 実験結果の説明・解説を作る | [方針 B](visual-orchestrator/references/policy-experiment-report.md)・[plot のチェックリスト](visual-orchestrator/references/experiment-plot-checklist.md) |
 | 出来上がりの例を見る | [samples/README.md](samples/README.md) |
 | 変えた点を知る | [CHANGES.md](CHANGES.md)・各スキルの CHANGELOG |
+| スキルを直した効果を数字で確かめる | [eval/README.md](eval/README.md)（お題 8 つ・物差し 12・モデルの比較） |
 
 ## スキル一覧（1 行ずつ）
 
