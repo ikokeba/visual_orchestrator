@@ -16,7 +16,7 @@
 | `deck.js` | 型（レイアウト・要素の既定値）、描画、文字の自動縮小、段階表示、発表、保存、印刷 |
 | `editor.js` | 編集（選択・移動・拡大縮小・回転・吸着・値のパネル・取り消し・整列・重ね順・文脈メニュー・帯・ノート） |
 | `deck.css` | 色と文字の変数（ライト／ダーク）、発表と編集の画面、印刷（1 枚 1 ページ） |
-| `make.py` | **組み立てはこれ 1 本**：md2deck → patterns → 並び方 → 文体 → build → トーン → check → PPTX を順に回し、注意をまとめて出す。注意が 1 件でも残ると失敗（終了コード 1）。途中の確認は `--draft` |
+| `make.py` | **組み立てはこれ 1 本**：md2deck → patterns → 並び方 → 文体 → build → トーン → check → PPTX を順に回し、注意をまとめて出す。注意が 1 件でも残ると失敗（終了コード 1）。最初に聞き取りシート（`../brief.mjs`）を確かめる。骨格は `--skeleton`、途中の確認は `--draft` |
 | `layoutcheck.py` | 並び方の検査：絵 1 枚の枚の割合・同じレイアウトの続き・図だけの枚（make.py が呼ぶ） |
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
@@ -47,6 +47,20 @@ python3 kit/slides/make.py slides.md --out page.html [--tone editorial] [--figs 
 # Artifact に載せる：page.html を公開（capabilities: {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。downloads は HTML／JSON の保存、db は「公開に保存」、user は保存した人の id と編集の権限の確認）
 # 3D・動く図のページ（figs/…/index.html と data/…）は files で一緒に載せる
 ```
+
+## 聞き取りシートと骨格（作る前の 2 つの関所）
+
+1. **聞き取りシート**：原稿と同じフォルダに `brief.yaml` を置く（雛形は `../brief.template.yaml`）。形・読み手の立場と場と専門度・文体・題材の 6 項目は、利用者に聞いた答え（`asked`）か依頼文の言葉（`user_said`）でないと、make.py が最初に止まる。文体は原稿の `style` とも突き合わせる。
+2. **骨格の絵コンテ**：図を作り込む前に、図の場所を灰色の箱にした骨格を見せて了承をもらう。
+
+```bash
+python3 kit/slides/make.py slides.md --skeleton      # 骨格：slides.skeleton.html（検査・PPTX なし）。todo の箱を数えて知らせる
+node kit/brief.mjs brief.yaml --print                # 利用者に見せる表（推測の行に印）
+# 了承をもらったら brief.yaml を plan.approved: yes | asked にし、todo の箱を図に置き換えて本番
+python3 kit/slides/make.py slides.md --out page.html # 了承が無い・todo の箱が残る、のどちらでも止まる
+```
+
+骨格の箱の書き方（原稿の中）：`<!-- todo: 図の種類 | 使う部品（無ければ「無い」） -->`。その枚の図の場所に箱が入る。`<!-- todo#名前: … | … | x,y,w,h -->` なら、別の箱として指定の位置に置く。`--no-brief` は、利用者が「聞かずに作って」と言ったときだけ使い、報告にそう書く。
 
 ## 原稿の書き方（slides.md）
 

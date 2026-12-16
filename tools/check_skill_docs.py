@@ -7,6 +7,7 @@
   3. 索引：visual-orchestrator/references/INDEX.md が全 md へ直接リンクしている
   4. 到達：README.md と INDEX.md から、リンクをたどってどの md にも着く
   5. 分割ファイル：references/ の md（INDEX を除く）は先頭に「このファイルを読むとき」と「関連」がある
+  6. 写し：2 つのスキルに同じ中身で置くスクリプト（COPIES）が、1 文字も違わない
 
 使い方：python3 tools/check_skill_docs.py [--root リポジトリ] [--max-lines 300]
 終了コード：問題が 1 件でもあれば 1。
@@ -16,6 +17,8 @@ import argparse, os, re, sys
 SKIP_DIRS = {".git", "node_modules", "upstream", "examples", "__pycache__", "eval"}
 INDEX_REL = "visual-orchestrator/references/INDEX.md"
 ROOTS_REL = ["README.md", INDEX_REL]
+# 6 の検査：zip はスキルごとに分かれるので、同じスクリプトを両方に置く。直すときは両方を同じに直す
+COPIES = [("visual-orchestrator/kit/brief.mjs", "motion-visual-handbook/scripts/brief.mjs")]
 
 FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.S | re.M)
 INLINE = re.compile(r"`[^`\n]*`")
@@ -104,6 +107,14 @@ def main():
             for k in ("このファイルを読むとき", "関連"):
                 if k not in head:
                     problems.append(("先頭の案内", rel(p), f"先頭 15 行に「{k}」が無い"))
+
+    # 6 写し
+    for x, y in COPIES:
+        px, py = os.path.join(root, x), os.path.join(root, y)
+        if not (os.path.exists(px) and os.path.exists(py)):
+            problems.append(("写し", f"{x} / {y}", "片方が無い"))
+        elif open(px, "rb").read() != open(py, "rb").read():
+            problems.append(("写し", f"{x} / {y}", "中身が違う。両方を同じに直す"))
 
     print(f"検査した md：{len(files)} 件（上限 {a.max_lines} 行）")
     for kind, f, msg in problems:

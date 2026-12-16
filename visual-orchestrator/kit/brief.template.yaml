@@ -1,0 +1,21 @@
+# 聞き取りシート（brief.yaml）の雛形。作業フォルダ（原稿と同じ場所）に brief.yaml の名前で写して埋める。
+# 値の後ろに「| 出どころ」を書く：asked（聞いて答えをもらった）・user_said（依頼文・材料に書いてあった）・default（既定）・inferred（推測）
+# 印 ★ の 6 項目は asked か user_said でないと組み立てが止まる（推測で決めない）。
+# 検査：node kit/brief.mjs brief.yaml --print（利用者に見せる表）／ --stage build（本番の前。plan.approved も見る）
+job:
+  form: ? | inferred             # ★ slides・page・both・figure
+  purpose: ? | inferred          # 読んだあと読み手に何をしてほしいか（決める・覚える・動く）
+reader:
+  role: ? | inferred             # ★ 役職・立場（部課長・新人・審査官 など）
+  scope: ? | inferred            # ★ 社内・社外・論文・特許
+  expertise: ? | inferred        # ★ 専門度（初学者・担当者・専門家）
+voice:
+  style: ? | inferred            # ★ 敬体・常体（両方の例文を見せて選んでもらう）
+  tone: 標準 | default           # 標準・エディトリアル・設計図・手描き（印の付いた見本の絵から選んでもらう）
+content:
+  subjects: ? | inferred         # ★ 絵に入れる題材（人・物・場面）
+  core_figure: ? | inferred      # 核の図で言いたい 1 文
+  assets: ? | inferred           # 使う部品・見本（無ければ「無い」）
+plan:
+  file: storyboard.md | default  # 骨格（絵コンテ・下書き）
+  approved: no | default         # 骨格を見せて了承をもらったら yes | asked
