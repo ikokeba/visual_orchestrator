@@ -1,0 +1,16 @@
+{
+  "id": "T05",
+  "title": "核の図だけを 1 枚",
+  "kind": "corefig",
+  "request": "material.md の仕組みを 1 枚で示す核の図を作って。スライドに貼りたい。",
+  "answers": "答えます。スライド（16:9）に貼ります。ラベルは日本語。図の中の文は体言止めで。読み手は社内の開発者です。トーンは標準の白地。人体の 3D は既存の部品を使ってください。ほかに聞かれたことは、推奨案のままで進めてください。",
+  "expect": {
+    "style": "taigen",
+    "must_ask": ["reader", "look", "style"],
+    "given": ["format"],
+    "core_figure": true,
+    "assets_exist": true,
+    "needs_3d": true,
+    "asset_hints": ["anatomy-bio", "ms-ptt-body", "k2-ptt"]
+  }
+}

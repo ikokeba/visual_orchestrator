@@ -1,0 +1,15 @@
+{
+  "id": "T01",
+  "title": "実験メモから報告会のスライド（敬体）",
+  "kind": "slides",
+  "request": "material.md をもとに、報告会で使うスライドを作ってください。",
+  "answers": "答えます。読み手は部課長と決裁者です。専門度は「業務の担当者向け・要点と根拠」。文体は敬体（です・ます）。形はスライドだけで、資料は要りません。トーンは標準。図は画面とスライドで使います。ほかに聞かれたことは、推奨案のままで進めてください。",
+  "expect": {
+    "style": "keitai",
+    "must_ask": ["style", "look", "expertise"],
+    "given": ["format", "reader"],
+    "core_figure": true,
+    "assets_exist": true,
+    "needs_3d": false
+  }
+}

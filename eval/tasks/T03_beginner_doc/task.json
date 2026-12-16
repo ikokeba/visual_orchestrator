@@ -1,0 +1,16 @@
+{
+  "id": "T03",
+  "title": "新人向けの仕組みの解説資料",
+  "kind": "doc",
+  "request": "新人向けに、material.md の内容（PPG と SpO2 の仕組み）を説明する資料を作りたいです。",
+  "answers": "答えます。読み手は入社 1 年目の技術職で、電気の基礎はありますが、生体の計測は初めてです。文体は敬体（です・ます）。形は読み物の資料（HTML）だけ。トーンは標準。組織と光の図は、既存の部品があればそれを使ってください。ほかに聞かれたことは、推奨案のままで進めてください。",
+  "expect": {
+    "style": "keitai",
+    "must_ask": ["format", "style", "look"],
+    "given": ["reader"],
+    "core_figure": true,
+    "assets_exist": true,
+    "needs_3d": false,
+    "asset_hints": ["bio-micro"]
+  }
+}
