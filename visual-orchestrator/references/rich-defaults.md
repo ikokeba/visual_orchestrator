@@ -21,7 +21,7 @@
 | 工程・担当ごとの手順・構成の層・現状とあるべき姿 | 型 `roadmap`・`swimlane`・`layers`・`asistobe` |
 | 流れ・状態・構成 | diagram-design、`<!-- flow -->`、型 `flow` |
 | 比べる・結果 | 型 `matrix`・`figures`、dataplots の図 |
-| 仕組みが式とデータ（論文） | [policy-paper-intro.md](policy-paper-intro.md) §3 の構成 |
+| 仕組みが式とデータ（論文） | 雛形 [../kit/corefig/](../kit/corefig/README.md)（3D の絵・結果カード・段と式・出典を JSON で）。構成は [policy-paper-intro.md](policy-paper-intro.md) §3 |
 
 - 印：スライドはその枚に `<!-- core -->`、資料は front matter の `hero` に `"core":true`。無ければ組み立てで注意が出る。
 - 利用者が要らないと言ったときだけ外し、front matter の `plain` に理由を書く。

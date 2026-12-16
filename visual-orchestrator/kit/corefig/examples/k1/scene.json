@@ -1,0 +1,21 @@
+{
+ "name": "k1-ecg-seat",
+ "title_ja": "座って心電図をとる場面（k1 の核の図の 3D）",
+ "lead_ja": "椅子に座った人の胸に電極を 3 か所貼り、横の机のモニターで心電図を見る。位置は見本の値。",
+ "unit": "mm",
+ "measure": "none",
+ "origin_ja": "原点は人の股関節の中点の真下の床。x は本人から見て左、y は上、z は前。",
+ "axes_names": {"x": "左", "y": "上", "z": "前"},
+ "props": [
+  {"id": "p", "kind": "person", "pose": "seat", "vessels": true, "pos": [0, 460, 0], "label_ja": "測られる人"},
+  {"id": "chair", "kind": "chair", "pos": [0, 0, -40], "color": "#9db0c6", "label_ja": "椅子"},
+  {"id": "el1", "kind": "electrode", "at": "p.elRA", "label_ja": "電極（右）"},
+  {"id": "el2", "kind": "electrode", "at": "p.elLA", "label_ja": "電極（左）"},
+  {"id": "el3", "kind": "electrode", "at": "p.elLL", "label_ja": "電極（下）"},
+  {"id": "desk", "kind": "desk", "pos": [-700, 0, 380], "rot": [0, 90, 0], "color": "#b9c4d2", "label_ja": "机"},
+  {"id": "mon", "kind": "monitor", "pos": [-700, 740, 380], "look_at": "p", "label_ja": "モニター"}
+ ],
+ "targets": [],
+ "view": {"az": -33, "el": 11},
+ "quality": "hq"
+}

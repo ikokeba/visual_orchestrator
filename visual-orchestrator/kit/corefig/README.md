@@ -1,0 +1,105 @@
+# kit/corefig：核の図の雛形
+
+中身を 1 つの JSON（`図.corefig.json`）に書くと、見本 [../../samples/core/](../../samples/README.md) と同じ組み方の核の図が 1 枚できる。並べ方・字の大きさ・色は雛形が決めるので、作る人は**中身（題・3D の絵・数・式・プロット）だけ**を用意する。
+
+```
+ gen_data.py（本物の計算）─▶ stack.json ─▶ stackplot.py ─▶ parts/p_wide_*.png ・ p_narrow_*.png ─┐
+ scene.json ─▶ scene3d ─▶ illust.mjs ─▶ scene.png ＋ scene.anchors.json ─────────────────────────┼─▶ corefig.mjs ─▶ <id>.png（横 1400）
+ 図.corefig.json（題・名札・結果・段・式・出典）──────────────────────────────────────────────┘                  <id>_n.png（横 600）
+```
+
+## 1. 使い方
+
+```bash
+node corefig.mjs 図.corefig.json --assets 素材のフォルダ --out 出力のフォルダ
+```
+
+- 出るもの：`<id>.png`（横 1400）、`<id>_n.png`（横 600 のスマホ用）、それぞれの `.html`、`<id>.layout.json`（塊の位置と字の大きさ）。
+- 画像と点の JSON の相対パスは `--assets` のフォルダから引く（無ければ JSON のあるフォルダ）。
+- `--html-only` は HTML だけ書く（撮らない）。
+- 撮影は Playwright の Chromium。KaTeX は環境変数 `KATEX`（katex のフォルダ）があればそれを、無ければ cdnjs から読む。読めないときは式が TeX の文字のまま残り、報告に出る。
+
+## 2. 止まるとき（終了 2）
+
+撮る前に止まる：画像が無い、名札の点（anchor）が無い、知らない塊の種類。
+
+撮ったあとに止まる：
+
+- 塊どうしの重なり、枠からのはみ出し
+- 名札どうしの重なり、名札が絵の外
+- 式・プロットのはみ出し、式の欠け
+- 撮った幅で 22 px 未満の字（`min_font_px` で変えられるが、下げない）
+- 画像の読み込み失敗、式の組み立ての失敗
+
+止まったら直してからもう一度回す。止まったまま使わない。
+
+## 3. 書き方
+
+```json
+{
+  "id": "k1_core",
+  "title": {"wide": "横 1400 の題", "narrow": "横 600 の題"},
+  "lead": "1 行のリード（文字列でもよい）",
+  "blocks": [ { "type": "hero", … }, { "type": "steps", … }, { "type": "source", … } ]
+}
+```
+
+文字・画像・幅は、`{"wide": …, "narrow": …}` で 2 つの幅を書き分けられる（片方だけなら両方に使う）。
+
+### 塊（blocks）の種類
+
+| type | 見本での役目 | 書くもの |
+|---|---|---|
+| `hero` | 3D の絵と名札、横に結果 | `scene{image, anchors, tags[{text, sub, tone, at, pos}], halos[], glows[{at}], note}`、`scene_width`、`side[]`（中に他の塊） |
+| `stats` | 大きな数を横に並べる | `items[{label, value, unit, sub, tone, bar}]` |
+| `result` | 手法と比べる相手を同じ形のカードで | `head`、`cards[{title, value, unit, lines[], bar:[値, 最大], tone}]`、`note` |
+| `panels` | 状態のこま・前と後 | `items[{badge, head, meta, image, lines[], note}]`、`arrow`、`arrow_text` |
+| `formula` | 式の箱 | `head`、`tex[]`、`text` |
+| `steps` | 番号つきの段（左に見出し・説明・式、右にプロット） | `items[{n, head, desc, tex[], tex_note, plot}]`（`n` が無い段は「入」の印） |
+| `flow` | 段へ流れる 1 行 | `text` |
+| `key` | 印の説明 | `items[{mark, tone, text}]` |
+| `source` | 出典の帯 | `text` |
+| `conclusion` | 結論の 1 行 | `text` |
+
+- `tone` は役目の色：`main`（橙・主）、`aux`（青・補助）、`alert`（赤・注意）、`ink`（墨）、`mute`（灰）。dataplots と同じ色。
+- 名札の `at` は `scene.anchors.json` の点の名前（illust.mjs が書く）か、絵の中の割合 `[横, 縦]`。`pos` は名札の箱の左上を絵の中の % で置く。引き出し線は雛形が引く。
+- 名札は 3 つまで（[policy-paper-intro.md](../../references/policy-paper-intro.md) §3）。
+
+## 4. 段のプロット（stackplot.py）
+
+```bash
+uv run --with matplotlib --with numpy python stackplot.py stack.json parts/
+```
+
+`stack.json` の `rows[]` 1 つが 1 段。`p_wide_<id>.png`（836 幅）と `p_narrow_<id>.png`（556 幅）を出す。字は 22 px、色と書体は [../dataplots/](../dataplots/README.md) の `setup()` と同じ。日本語の書体が無ければ止まる。
+
+| 項目 | 中身 |
+|---|---|
+| `x` | 配列か `{start, step, n}` |
+| `xlim`・`xticks`・`xlabel` | 横軸（最後の段にだけ目盛りの字） |
+| `vlines` | 全段に通す縦の破線（見つけた時刻など） |
+| `rows[].y`・`role` | 線と役目（`main`・`aux`・`est`・`mute`） |
+| `rows[].ghost`・`fill`・`line2` | 薄い前の線、塗り、2 本目の線 |
+| `rows[].marks` | 印 `[{x, y, kind, role}]`（kind は `o` か `x`） |
+| `rows[].bracket` | 幅の括弧 `{x0, x1, y, text}` |
+| `rows[].height` | 段の高さ `{wide, narrow}` |
+
+## 5. 例：k1（Pan–Tompkins）
+
+[examples/k1/](examples/k1/) は見本 `k1_core.jpg` を作り直す一式。
+
+```bash
+bash examples/k1/build.sh 作業のフォルダ
+```
+
+1. `gen_data.py`：parts/k1-pan-tompkins の計算で模擬心電図を作り、数を確かめて `stack.json`・`numbers.json` を書く（70 拍、Pan–Tompkins 70／見逃し 0／誤検出 0、しきい値 69／1／22。違えば止まる）。
+2. `stackplot.py`：5 段のプロット。
+3. `scene.json` → scene3d → illust.mjs：座った人・電極 3 つ・机のモニターの絵と点。
+4. `corefig.mjs`：`k1.corefig.json` で組んで撮る。
+
+`scene.json` の人と机の位置は、撮って見本と見比べてから決める（まだ撮って確かめていない）。
+
+## 6. 作ったあと
+
+- 見本と並べる：[../../steps/5-check.md](../../steps/5-check.md) の `check/core_compare.html`。
+- 違いを 3 つ書き出し、直すか理由を書く（[../../steps/6-report.md](../../steps/6-report.md) 8）。
