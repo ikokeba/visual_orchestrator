@@ -33,11 +33,11 @@ description: "資料（handbook）・スライド（kit/slides）・図の見た
   | 論文紹介・技術の入口の場面（暗い 3D） | `standard`＋NHK 風の入口（[policy-paper-intro.md](../visual-orchestrator/references/policy-paper-intro.md)） | 光の粒・縁の光る 3D |
   | 手順書・決裁・監査・進捗 | `standard` | 路線図（工程）・注記 |
 
-## 2. 選び方（下書きで 3 案の表紙を見せる）
+## 2. 選び方（聞き取りで決める。迷うときだけ下書きで 3 案の表紙）
 
-1. 読み手（`audience`）と場（会議・配布・発表・社外）から、推奨を 1 つ決める。例：役員向けの解説→editorial、技術者の設計レビュー→blueprint、新人向けの勉強会→sketch、定例→standard。
-2. 下書きを見せるとき、**互いに違う 3 案**の表紙（最初の画面）を、本物の題で撮って並べる。3 案は「推奨」「標準」「もう 1 つの読み方」にする（同じ系統を 3 つ並べない）。
-3. 下書きの段階では本文ができていないので、題とリードだけの source.md で組み立てて撮る（§4 の手順）。副題（`arch`）は付けない。
+1. トーンは聞き取りで 1 問として聞く（visual-orchestrator [steps/1-hearing.md](../visual-orchestrator/steps/1-hearing.md) の「トーンの聞き方」）。読み手と場から §1 の推奨を 1 つ決め、印のある比較の見本（[parts/tone-covers](../visual-orchestrator/parts/tone-covers/README.md)）を見せて選んでもらう。答えは聞き取りシートの `voice.tone` に書く。
+2. 利用者が「下書きの表紙を見て決めたい」を選んだときだけ、下書きで**互いに違う 3 案**の表紙（最初の画面）を、本物の題で撮って並べる。3 案は「推奨」「標準」「もう 1 つの読み方」にする（同じ系統を 3 つ並べない）。
+3. 3 案を撮るときは本文ができていないので、題とリードだけの source.md で組み立てて撮る（§4 の手順）。副題（`arch`）は付けない。
 4. 選ばれたトーンは front matter の `tone:` に書く（build.mjs は知らない欄として無視する。§3 で差し込む）。
 
 ## 3. 当て方
