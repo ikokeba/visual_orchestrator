@@ -23,7 +23,7 @@
 - 挿絵つきの流れ：`<!-- flow -->`（`<!-- flow: step -->` で 1 段ずつ）のあとに `- 一言 | 挿絵のパス`（`fig:名前 {値}` も可）。箱の間に矢印が入る
 - 並べて比べる：`<!-- cards -->` のあとに `- 見出し | 挿絵のパス | 一言`。矢印なし
 - 自由に置く：`<!-- image#名前: パス | 代わりの文 | x,y,w,h -->`、`<!-- fig#名前: 図 {値} | x,y,w,h -->`（名前は置き場所の名前 label。図の種類は「図」の側）。挿絵の点（<名前>.anchors.json）も読む
-- 結ぶ線：`<!-- link: 名前.点 -> 名前.点 | route=elbow | color=ok | arrow=end | step=1 -->`。点は挿絵の anchors・図の anchors・箱の辺（c・t・b・l・r・tl・tr・bl・br）・比の数（`名前.1,0.4`）。点を書かないと相手を向いた縁に付く。arrow は end・both・none・dot（既定）、gap=8 で両端を離す
+- 結ぶ線：`<!-- link: 名前.点 -> 名前.点 | route=elbow | color=ok | arrow=end | step=1 -->`。点は挿絵の anchors・図の anchors・箱の辺（c・t・b・l・r・tl・tr・bl・br）・比の数（`名前.1,0.4`）。点を書かないと相手を向いた縁に付く。arrow は end・both・none・dot（既定）、gap=8 で両端を離す、bend=40 でかぎ形の折れる所を始まりから 40px 先にする
 """
 import argparse, base64, json, mimetypes, pathlib, re, struct, subprocess, sys, uuid
 
@@ -127,6 +127,7 @@ def slide(chunk, base_dir, assets, warn, credits):
                     if o.get('arrow') in ('end', 'both', 'none', 'dot'): lk['arrow'] = o['arrow']
                     elif 'arrow' in o: warn(f"link の arrow={o['arrow']} は使えません（end・both・none・dot）")
                     if o.get('gap'): lk['gap'] = float(o['gap'])
+                    if o.get('bend'): lk['bend'] = float(o['bend'])
                     d['links'].append(lk)
                 continue
             if (k in ('image', 'fig') and nm) or (k in ('image', 'fig') and len(parts) > 1 and opts(parts[1:]).get('box')):

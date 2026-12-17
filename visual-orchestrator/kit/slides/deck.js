@@ -142,7 +142,8 @@ VK.placeLink=function(e,s){const c0=VK.point(s,e.from),c1=VK.point(s,e.to);e._ok
  let P;if(e.route!=='elbow'){const a=VK.point(s,e.from,c1);P=[a,VK.point(s,e.to,a)]}
  else{/* かぎ形：始まりの点が上か下の辺なら縦から、ほかは横から折る（点を書かないときは、縦横の向きの近い方） */
   const a=c0,b=c1;const v=a[3]?Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0]):(a[2][1]===0||a[2][1]===1)&&a[2][0]>0&&a[2][0]<1;
-  if(v){const my=(a[1]+b[1])/2;P=[a,[a[0],my],[b[0],my],b]}else{const mx=(a[0]+b[0])/2;P=[a,[mx,a[1]],[mx,b[1]],b]}
+  /* bend：折れる所を始まりの点から何 px 先にするか（書かないときは真ん中） */const bo=e.bend===undefined||e.bend===null||e.bend===''?null:+e.bend;
+  if(v){const my=bo===null?(a[1]+b[1])/2:a[1]+bo;P=[a,[a[0],my],[b[0],my],b]}else{const mx=bo===null?(a[0]+b[0])/2:a[0]+bo;P=[a,[mx,a[1]],[mx,b[1]],b]}
   if(a[3])P[0]=VK.point(s,e.from,P[1]);if(b[3])P[3]=VK.point(s,e.to,P[2])}
  /* gap：両端を箱から何 px 離すか（矢印の先が箱に触れないように） */
  const g=+e.gap||0;if(g>0){const tr=(q,r)=>{const d=Math.hypot(r[0]-q[0],r[1]-q[1]);return d>g+1?[q[0]+(r[0]-q[0])*g/d,q[1]+(r[1]-q[1])*g/d]:q};const k=P.length-1;P[0]=tr(P[0],P[1]);P[k]=tr(P[k],P[k-1])}

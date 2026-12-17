@@ -5,7 +5,7 @@ patterns.py が読み込む。原稿の書き方は slide-patterns の SKILL.md�
 - `<!-- lead: … -->` は表題の下の 1 行
 - 字は 16（note）・14（mini）・12px（tiny）。12px はこの型の中だけで使う
 """
-import re, uuid
+import math, re, uuid
 
 L, R = 64, 1216
 W = R - L
@@ -344,8 +344,364 @@ def asistobe(d):
     return e
 
 
+# ── 矢印で書く図（graph）：「a → b → c」の行、または ```mermaid の flowchart から、箱と結ぶ線を自動で並べる ──
+# 並べ方は dagre（MIT）と同じ 4 段（輪を切る → 段を決める → 段の中の順を決める → 位置を決める）を、ここで小さく書き直したもの。
+# 外の部品は入れない（同梱してよい許諾は CC BY 4.0・Apache-2.0・BSD-3-Clause だけ）。
+ARROW_RE = re.compile(r'\s*(<?-\.+->|<?-\.+-|<?=+>|<?-{2,}>|-{3,}|<?->|→|⇒|⇢|←)\s*(?:\|([^|]*)\|\s*)?')
+DASH_TOK = ('-.', '⇢')
+
+
+def _units(s):  # 字の幅を全角 1 として数える
+    return sum(1.0 if ord(c) > 0x2E80 else .58 for c in s)
+
+
+def _node_tok(tok, nodes, order):
+    """「名前」「**名前**」「id[名前]」「id(名前)」「id((名前))」「id{名前}」を節にする。同じ名前は同じ節"""
+    tok = tok.strip().rstrip(';').strip()
+    if not tok: return None
+    tok = re.sub(r':::\S+$', '', tok).strip()
+    m = re.match(r'^([\w\-.\u3000-\u9fff\uff00-\uffef]+?)\s*(\(\(|\(\[|\[\(|\[\[|\[/|\[\\|\[|\(|\{\{|\{|>)(.*?)(\)\)|\]\)|\)\]|\]\]|/\]|\\\]|\]|\)|\}\}|\})$', tok)
+    if m:
+        nid, op, label = m.group(1), m.group(2), m.group(3).strip().strip('"')
+        shape = 'ellipse' if op == '((' else 'round' if op in ('(', '([', '{', '{{') else 'rect'
+    else:
+        nid, label, shape = tok, tok, None
+    key = False
+    mk = re.match(r'^\*\*(.+)\*\*$', label)
+    if mk: label = mk.group(1).strip(); key = True
+    if nid.startswith('**') and nid.endswith('**'): nid = nid[2:-2].strip()
+    if nid not in nodes:
+        nodes[nid] = dict(id=nid, label=label.replace('\\n', '\n').replace('<br>', '\n').replace('<br/>', '\n'), sub='', key=key, shape=shape or 'rect')
+        order.append(nid)
+    else:
+        n = nodes[nid]
+        if m: n['label'] = label.replace('\\n', '\n').replace('<br>', '\n'); n['shape'] = shape
+        if key: n['key'] = True
+    return nid
+
+
+def _edges_of(line, nodes, order, edges):
+    """1 行の「a → b →|はい| c」「a & b --> c」を辺にする。矢印の無い行は節だけ"""
+    parts, ops, pos = [], [], 0
+    for m in ARROW_RE.finditer(line):
+        parts.append(line[pos:m.start()]); ops.append((m.group(1), (m.group(2) or '').strip())); pos = m.end()
+    parts.append(line[pos:])
+    if not ops: return False
+    groups = []
+    for p in parts:
+        ids = [_node_tok(q, nodes, order) for q in p.split('&')]
+        groups.append([i for i in ids if i])
+    for k, (op, lab) in enumerate(ops):
+        dash = any(t in op for t in DASH_TOK); thick = '=' in op or op == '⇒'
+        back = op in ('←',)
+        arrow = 'none' if not (op.endswith('>') or op in ('→', '⇒', '⇢', '←')) else ('both' if op.startswith('<') else 'end')
+        for a in groups[k]:
+            for b in groups[k + 1]:
+                u, v = (b, a) if back else (a, b)
+                edges.append(dict(u=u, v=v, label=lab, dash=dash, thick=thick, arrow=arrow))
+    return True
+
+
+def parse_graph(chunk):
+    """原稿から（節, 節の順, 辺, 向き, 注意）。```mermaid があればそれだけを読む"""
+    nodes, order, edges, warn = {}, [], [], []
+    dirm = re.search(r'<!--\s*dir\s*:\s*(\w+)\s*-->', chunk)
+    direction = (dirm.group(1).upper() if dirm else 'LR')
+    fence = re.search(r'```\s*mermaid\s*\n(.*?)```', chunk, re.S)
+    if fence:
+        body = fence.group(1)
+        for raw in re.split(r'[\n;]', body):
+            ln = raw.strip()
+            if not ln or ln.startswith('%%'): continue
+            hm = re.match(r'^(flowchart|graph)\s*(\w*)', ln)
+            if hm:
+                if hm.group(2): direction = hm.group(2).upper()
+                continue
+            if re.match(r'^(classDef|class|style|linkStyle|click|direction)\b', ln): continue
+            if re.match(r'^(subgraph|end)\b', ln):
+                if ln.startswith('subgraph'): warn.append('mermaid の subgraph（囲み）は読まずに、中の箱だけ並べました。囲みは編集画面で Ctrl+G でまとめる')
+                continue
+            ln = re.sub(r'--\s+([^->|][^>]*?)\s+-->', r'-->|\1|', ln)          # A -- 文字 --> B
+            ln = re.sub(r'-\.\s+([^.>|][^>]*?)\s+\.->', r'-.->|\1|', ln)        # A -. 文字 .-> B
+            ln = re.sub(r'==\s+([^=>|][^>]*?)\s+==>', r'==>|\1|', ln)           # A == 文字 ==> B
+            ln = re.sub(r'--[ox]', '---', ln)
+            if not _edges_of(ln, nodes, order, edges): _node_tok(ln, nodes, order)
+    else:
+        for raw in chunk.split('\n'):
+            if raw.startswith('Note:'): break
+            ln = raw.strip()
+            if not ln or ln.startswith(('<!--', '#', '|')) or re.match(r'^(kicker|sub|num)\s*:', ln): continue
+            ln = re.sub(r'^[-*]\s+', '', ln)
+            if not ARROW_RE.search(ln):  # 矢印の無い行：「名前 | 補足」で節に添え書き
+                f = [q.strip() for q in ln.split('|')]
+                if raw.lstrip().startswith(('-', '*')) and f[0]:
+                    nid = _node_tok(f[0], nodes, order)
+                    if len(f) > 1: nodes[nid]['sub'] = f[1].replace('\\n', '\n')
+                continue
+            _edges_of(ln, nodes, order, edges)
+    if direction == 'TD': direction = 'TB'
+    if direction not in ('LR', 'RL', 'TB', 'BT'): warn.append(f'向き {direction} は使えません。LR にしました'); direction = 'LR'
+    return nodes, order, edges, direction, warn
+
+
+def _pav(d, w, s):
+    """y[i+1]-y[i] >= s[i] を守って、重み付きで d に近づける（隣り合う違反をまとめる方法）"""
+    off = [0.0]
+    for x in s: off.append(off[-1] + x)
+    z = [di - oi for di, oi in zip(d, off)]
+    blocks = []  # [値, 重み, 数]
+    for zi, wi in zip(z, w):
+        blocks.append([zi, wi, 1])
+        while len(blocks) > 1 and blocks[-2][0] > blocks[-1][0]:
+            a, b = blocks[-2], blocks.pop()
+            a[0] = (a[0] * a[1] + b[0] * b[1]) / (a[1] + b[1]); a[1] += b[1]; a[2] += b[2]
+    out = []
+    for v, _, n in blocks: out += [v] * n
+    return [zi + oi for zi, oi in zip(out, off)]
+
+
+def layered(order, edges):
+    """段（rank）と段の中の順。長い辺には仮の点を置く。戻る辺（輪）は back=True"""
+    succ = {n: [] for n in order}
+    for e in edges:
+        if e['u'] != e['v']: succ[e['u']].append(e['v'])
+    state, back = {}, set()
+
+    def dfs(n):
+        state[n] = 1
+        for m in succ[n]:
+            if state.get(m) == 1: back.add((n, m))
+            elif not state.get(m): dfs(m)
+        state[n] = 2
+    for n in order:
+        if not state.get(n): dfs(n)
+    dag = [(e['u'], e['v']) if (e['u'], e['v']) not in back else (e['v'], e['u']) for e in edges if e['u'] != e['v']]
+    fwd = [(e['u'], e['v']) not in back for e in edges if e['u'] != e['v']]  # 戻る辺は並びに使わない（外を回して描く）
+    rank = {n: 0 for n in order}
+    for _ in range(len(order) + 1):  # いちばん長い道で段を決める
+        ch = False
+        for u, v in dag:
+            if rank[v] < rank[u] + 1: rank[v] = rank[u] + 1; ch = True
+        if not ch: break
+    for _ in range(3):  # 入る辺の無い節は、出る先のすぐ前の段へ寄せる
+        for n in order:
+            outs = [rank[v] for u, v in dag if u == n]
+            if outs and not any(v == n for _, v in dag): rank[n] = max(rank[n], min(outs) - 1)
+    nl = max(rank.values(), default=0) + 1
+    layers = [[] for _ in range(nl)]
+    for n in order: layers[rank[n]].append(n)
+    chains, adj = {}, []  # adj: 隣の段どうしの (上, 下)
+    for i, (u, v) in enumerate(dag):
+        if u == v or not fwd[i]: continue
+        prev = u
+        for r in range(rank[u] + 1, rank[v]):
+            dmy = f'#d{i}_{r}'; layers[r].append(dmy); rank[dmy] = r; chains.setdefault(i, []).append(dmy)
+            adj.append((prev, dmy)); prev = dmy
+        adj.append((prev, v))
+    up = {n: [] for L_ in layers for n in L_}; dn = {n: [] for L_ in layers for n in L_}
+    for a, b in adj: dn[a].append(b); up[b].append(a)
+    for it in range(8):  # 交わりを減らす：隣の段の並びの平均で並べ替える（上から下、下から上）
+        rng = range(1, nl) if it % 2 == 0 else range(nl - 2, -1, -1)
+        for r in rng:
+            ref = layers[r - 1] if it % 2 == 0 else layers[r + 1]; nb = up if it % 2 == 0 else dn
+            pos = {n: i for i, n in enumerate(ref)}
+            cur = layers[r]
+            key_ = {n: (sum(pos[m] for m in nb[n]) / len(nb[n]) if nb[n] else cur.index(n)) for n in cur}
+            layers[r] = sorted(cur, key=lambda n: (key_[n], cur.index(n)))
+    return rank, layers, dag, back, chains, up, dn
+
+
+def _route_hits(P, rects, skip):
+    for (x0, y0), (x1, y1) in zip(P, P[1:]):
+        lo_x, hi_x, lo_y, hi_y = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
+        for k, r in rects.items():
+            if k in skip: continue
+            if lo_x < r[0] + r[2] - 2 and hi_x > r[0] + 2 and lo_y < r[1] + r[3] - 2 and hi_y > r[1] + 2: return True
+    return False
+
+
+def graph(d):
+    """「a → b」や mermaid の flowchart を、段に分けて並べた箱と結ぶ線にする。向きは <!-- dir: TB --> か mermaid の 1 行目"""
+    e, top, bot = frame(d)
+    nodes, order, edges, dirn, warn = parse_graph(d['_chunk'])
+    for w in warn: print('注意: graph：' + w)
+    if not order: print('注意: graph：箱がありません。「a → b」の行か ```mermaid を書く'); return e
+    if any(x['u'] == x['v'] for x in edges): print('注意: graph：自分に戻る線は描きません')
+    rank, layers, dag, back, chains, up, dn = layered(order, edges)
+    horiz = dirn in ('LR', 'RL'); nl = len(layers)
+    nb_back = sum(1 for x in edges if (x['u'], x['v']) in back)
+    main_len = W if horiz else bot - top        # 段が並ぶ向きの長さ
+    cross_len = (bot - top if horiz else W) - (24 + 16 * nb_back if nb_back else 0)  # 戻る線の通り道を空ける
+    has_sub = any(n['sub'] for n in nodes.values())
+    nn = len(order)   # 箱が少ないほど字を大きく（20・16・14px）
+    fsz, fsub = ('small', 'note') if nn <= 6 else ('note', 'mini') if nn <= 10 else ('mini', 'tiny')
+    fpx = {'small': 20, 'note': 16, 'mini': 14, 'tiny': 12}
+    need_w = max(max(_units(n['label']) * fpx[fsz], _units(n['sub']) * fpx[fsub] if n['sub'] else 0) + 40 for n in nodes.values())
+    nlines = max(len(n['label'].split('\n')) for n in nodes.values())
+    need_h = 28 + fpx[fsz] * 1.45 * nlines + (fpx[fsub] * 1.5 if has_sub else 0)
+    gap_main = 64 if any(x['label'] for x in edges) else 48
+    if horiz:
+        bw = min(max(180, need_w), (main_len - gap_main * (nl - 1)) / nl, 280)
+        bh = need_h
+    else:
+        bh = min(need_h, (main_len - gap_main * (nl - 1)) / nl)
+        bw = max(180, min(need_w, 300))
+    size_main = bw if horiz else bh; size_cross = bh if horiz else bw
+    sep = 24 if horiz else 32
+    gm = (main_len - size_main * nl) / max(1, nl - 1) if nl > 1 else 0
+    gm = min(gm, 160 if horiz else 96)
+    span_main = size_main * nl + gm * (nl - 1)
+    m0 = (L if horiz else top) + (main_len - span_main) / 2
+    widest = max(sum(size_cross if not n.startswith('#') else 6 for n in ly) + sep * (len(ly) - 1) for ly in layers)
+    if widest > cross_len:
+        k = cross_len / widest; size_cross *= k; sep *= k
+        if horiz: bh = size_cross
+        else: bw = size_cross
+        if size_cross < need_h * .8 if horiz else size_cross < need_w * .8:
+            print(f'注意: graph：箱が {len(order)} 個あり、字が入りきらないかもしれません。図を 2 枚に分けるか、向きを変える（<!-- dir: TB -->）')
+    c0 = top if horiz else L
+    sz = {n: (6 if n.startswith('#') else size_cross) for ly in layers for n in ly}
+    # 位置：段の中は順を守り、つながる相手の真ん中へ寄せる（長い辺の仮の点は、出どころの高さに強く寄せる）
+    pos = {}
+    for ly in layers:
+        tot = sum(sz[n] for n in ly) + sep * (len(ly) - 1); c = c0 + (cross_len - tot) / 2
+        for n in ly: pos[n] = c + sz[n] / 2; c += sz[n] + sep
+    src_of = {}
+    for i, ch in chains.items():
+        for dm in ch: src_of[dm] = dag[i][0]
+    for it in range(12):
+        rng = range(nl) if it % 2 == 0 else range(nl - 1, -1, -1)
+        for r in rng:
+            ly = layers[r]
+            want, wt = [], []
+            for n in ly:
+                nb = up[n] + dn[n]
+                if n in src_of: want.append(pos[src_of[n]]); wt.append(.5)   # 長い辺の仮の点は弱く（本物の箱の並びを先にまっすぐに）
+                elif nb: want.append(sum(pos[m] for m in nb) / len(nb)); wt.append(1.0)
+                else: want.append(pos[n]); wt.append(.5)
+            gaps = [sz[a] / 2 + sep + sz[b] / 2 for a, b in zip(ly, ly[1:])]
+            new = _pav(want, wt, gaps)
+            lo = c0 + sz[ly[0]] / 2; hi = c0 + cross_len - sz[ly[-1]] / 2
+            sh = max(0, lo - new[0]) - max(0, new[-1] - hi)
+            for n, v in zip(ly, new): pos[n] = v + sh
+    # 仕上げ：上の段の真ん中（中央値）にそろえて、まっすぐ続く線を本当にまっすぐにする
+    def med(v):
+        v = sorted(v); k = len(v)
+        return v[k // 2] if k % 2 else (v[k // 2 - 1] + v[k // 2]) / 2
+    tgt_of = {}
+    for i, ch in chains.items():
+        for dm in ch: tgt_of[dm] = dag[i][1]
+    for down_pass in (True, False):   # 仮の点は使わない（線は仮の点を通らずに描く）。長い辺は出どころ・行き先の箱どうしで見る
+        for r in (range(1, nl) if down_pass else range(nl - 2, -1, -1)):
+            ly = [n for n in layers[r] if not n.startswith('#')]
+            if not ly: continue
+            want, wt = [], []
+            for n in ly:
+                nb = [src_of.get(m, m) for m in up[n]] if down_pass else [tgt_of.get(m, m) for m in dn[n]]
+                if nb and (down_pass or not up[n]): want.append(med([pos[m] for m in nb])); wt.append(4.0)
+                else: want.append(pos[n]); wt.append(3.0)
+            new = _pav(want, wt, [size_cross + sep for _ in ly[1:]])
+            lo = c0 + size_cross / 2; hi = c0 + cross_len - size_cross / 2
+            sh = max(0, lo - new[0]) - max(0, new[-1] - hi)
+            for n, v in zip(ly, new): pos[n] = round(v + sh, 1)
+    real = [n for n in order]
+    mn = min(pos[n] - size_cross / 2 for n in real); mx = max(pos[n] + size_cross / 2 for n in real)
+    sh = c0 + (cross_len - (mx - mn)) / 2 - mn   # 図全体を真ん中へ
+    for n in pos: pos[n] = round(pos[n] + sh, 1)
+    rev = dirn in ('RL', 'BT')
+    box = {}
+    for n in order:
+        r = rank[n]; mm = m0 + r * (size_main + gm)
+        if rev: mm = (m0 + span_main) - (mm - m0) - size_main
+        if horiz: box[n] = (mm, pos[n] - bh / 2, bw, bh)
+        else: box[n] = (pos[n] - bw / 2, mm, bw, bh)
+    # 箱
+    rects = {}
+    for n in order:
+        x, y, w_, h_ = box[n]; nd = nodes[n]
+        fill, tc, st = ('acc', 'bg', 'acc') if nd['key'] else ('surface', 'fg', 'line')
+        rc = rect(x, y, w_, h_, fill, st, 1.5, radius=10 if nd['shape'] != 'rect' else 4)
+        if nd['shape'] == 'ellipse': rc['shape'] = 'ellipse'
+        rects[n] = rc; e.append(rc)
+        if nd['sub']:
+            sh_ = fpx[fsub] * 1.5; th_ = h_ - sh_ - 14
+            e.append(text(x + 8, y + 6, w_ - 16, th_, nd['label'], fsz, tc, True, valign='bottom'))
+            e.append(text(x + 8, y + 6 + th_ + 2, w_ - 16, sh_, nd['sub'], fsub, 'bg' if nd['key'] else 'mute', valign='top'))
+        else:
+            e.append(text(x + 8, y + 4, w_ - 16, h_ - 8, nd['label'], fsz, tc, True))
+    # 線：まっすぐ → 最後の隙間で折る → 最初の隙間で折る … のうち、ほかの箱に当たらない最初のもの
+    pa, pb = ('r', 'l') if horiz else ('b', 't')
+    if rev: pa, pb = pb, pa
+    def port(n, p):
+        x, y, w_, h_ = box[n]
+        return {'r': (x + w_, y + h_ / 2), 'l': (x, y + h_ / 2), 'b': (x + w_ / 2, y + h_), 't': (x + w_ / 2, y)}[p]
+    solid = {n: box[n] for n in order}
+    gapc = [(m0 + (r + 1) * (size_main + gm) - gm / 2) for r in range(nl - 1)]
+    if rev: gapc = [(m0 + span_main) - (c - m0) for c in gapc]
+    lo_c = min((b[1] if horiz else b[0]) for b in solid.values()); hi_c = max((b[1] + b[3] if horiz else b[0] + b[2]) for b in solid.values())
+    lanes = {'hi': hi_c + 20, 'lo': lo_c - 20}
+    plan = []  # (辺, 経路の種類, 使う隙間 or 回る側)
+    for x in edges:
+        u, v = x['u'], x['v']
+        if u == v: continue
+        if (u, v) in back: plan.append((x, 'around', 'hi')); continue
+        a, b = port(u, pa), port(v, pb); ru, rv = rank[u], rank[v]
+        if abs((a[1] - b[1]) if horiz else (a[0] - b[0])) < 1.5 and not _route_hits([a, b], solid, {u, v}): plan.append((x, 'straight', None)); continue
+        gs = list(range(min(ru, rv), max(ru, rv))); pick = None
+        for gi in ([gs[-1], gs[0]] + gs[1:-1]) if gs else []:
+            bx = gapc[gi]
+            P = [a, (bx, a[1]), (bx, b[1]), b] if horiz else [a, (a[0], bx), (b[0], bx), b]
+            if not _route_hits(P, solid, {u, v}): pick = gi; break
+        if pick is not None: plan.append((x, 'elbow', pick)); continue
+        # どの隙間で折っても箱に当たる：箱の並びの外（下か上）を回る
+        mid = (port(u, pa)[1] + port(v, pb)[1]) / 2 if horiz else (port(u, pa)[0] + port(v, pb)[0]) / 2
+        plan.append((x, 'around', 'hi' if mid >= (lo_c + hi_c) / 2 else 'lo'))
+    # 同じ隙間で折る線は、出どころごとに少しずらす（別の線が 1 本に重なって見分けられなくなるのを防ぐ）
+    by_gap = {}
+    for x, kind, gi in plan:
+        if kind == 'elbow': by_gap.setdefault(gi, [])
+        if kind == 'elbow' and x['u'] not in by_gap[gi]: by_gap[gi].append(x['u'])
+    offs = {}
+    for gi, srcs in by_gap.items():
+        srcs.sort(key=lambda n: pos[n]); k = len(srcs); step = min(14, gm / (k + 1)) if k > 1 else 0
+        for i, n in enumerate(srcs): offs[gi, n] = (i - (k - 1) / 2) * step * (-1 if rev else 1)
+    nbad = 0
+    for x, kind, gi in plan:
+        u, v = x['u'], x['v']
+        color = 'acc' if nodes[v]['key'] or x['thick'] else 'mute'
+        sw = 3 if x['thick'] else 2
+        common = dict(color=color, sw=sw, arrow=x['arrow'], dash=x['dash'], gap=6)
+        if kind == 'around':
+            q = ('b' if gi == 'hi' else 't') if horiz else ('r' if gi == 'hi' else 'l')
+            a, b = port(u, q), port(v, q); ln_ = lanes[gi]; lanes[gi] += 16 if gi == 'hi' else -16
+            lk = link(rects[u], rects[v], q, q, route='elbow', **common); lk['bend'] = round(ln_ - (a[1] if horiz else a[0]), 1)
+            P = [a, (a[0], ln_), (b[0], ln_), b] if horiz else [a, (ln_, a[1]), (ln_, b[1]), b]
+            if not (top - 4 <= ln_ <= bot + 4 if horiz else L - 4 <= ln_ <= R + 4): nbad += 1
+        elif kind == 'straight':
+            a, b = port(u, pa), port(v, pb); P = [a, b]
+            lk = link(rects[u], rects[v], pa, pb, **common)
+        else:
+            a, b = port(u, pa), port(v, pb); bx = gapc[gi] + offs.get((gi, u), 0)
+            P = [a, (bx, a[1]), (bx, b[1]), b] if horiz else [a, (a[0], bx), (b[0], bx), b]
+            lk = link(rects[u], rects[v], pa, pb, route='elbow', **common)
+            bend = bx - (a[0] if horiz else a[1]); half = ((b[0] - a[0]) if horiz else (b[1] - a[1])) / 2
+            if abs(bend - half) > .5: lk['bend'] = round(bend, 1)
+        e.append(lk)
+        if x['label']:
+            segs = list(zip(P, P[1:]))
+            hz = [sg for sg in segs if abs(sg[0][1] - sg[1][1]) < .5 and abs(sg[0][0] - sg[1][0]) >= 56]
+            if kind == 'elbow' and horiz and len(hz) == 2: sg = hz[1] if abs(hz[1][0][0] - hz[1][1][0]) >= 70 else hz[0]
+            elif hz: sg = max(hz, key=lambda q: abs(q[0][0] - q[1][0])) if kind != 'elbow' else hz[0]
+            else: sg = max(segs, key=lambda q: math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]))
+            (x0, y0), (x1, y1) = sg; lw = _units(x['label']) * (13 if fsz == 'mini' else 15) + 12; lc = 'acc' if color == 'acc' else 'mute'
+            if abs(y0 - y1) < .5: e.append(text((x0 + x1) / 2 - lw / 2, y0 - 22, lw, 20, x['label'], 'tiny' if fsz == 'mini' else 'mini', lc))
+            else: e.append(text(x0 + 6, (y0 + y1) / 2 - 10, lw, 20, x['label'], 'tiny' if fsz == 'mini' else 'mini', lc, align='left'))
+    if nbad: print(f'注意: graph：{nbad} 本の線が、ほかの箱をまたいでいます。行の順を入れ替えるか、図を分ける')
+    return e
+
+
 DIAGRAMS = dict(org=org, squads=squads, kpitree=kpitree, portfolio=portfolio,
-                roadmap=roadmap, swimlane=swimlane, layers=layers, asistobe=asistobe)
+                roadmap=roadmap, swimlane=swimlane, layers=layers, asistobe=asistobe, graph=graph)
 
 
 def _inside(a, b, t=2):
