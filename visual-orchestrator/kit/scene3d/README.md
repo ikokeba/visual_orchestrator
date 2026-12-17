@@ -47,6 +47,7 @@ node ../illust.mjs site/index.html --out room --set '{"az":-32,"el":30}' --width
   - `"full"`：さらに、ページの下に 3 面図と一覧表を出す。データ収集計画や設置の指示のように、数値で確かめる資料に使う。
 - **単位と座標**：`unit`（mm・cm・m、既定 mm）。x・y（上）・z（前）の右手系。原点と軸の意味は `origin_ja` と `axes_names` に書き、図と 3 面図に出す。**原点と軸の向きは必ず書く**（書かないと、位置の数値が読めない）。
 - **部品（props）**：`kind`（一覧は `--catalog`）、`pos`（底面の中心）、`rot`（度。y → x → z）、`look_at`（id・対象の id・座標。+z がそちらを向く）、`size`・`r`・`h`（抽象の部品）、`scale`（具体の部品）、`color`（navy・wine・ok・gold・muted・dark・#rrggbb）、`opacity`（0〜1。透かす）、`emph`（強調。下の「色の付け方」）、`label_ja`。`at: "id"` と `offset` で、ほかの部品からの相対でも置ける。
+- **形だけの部品に本物の名札を付けない**：箱・角の丸い箱・円柱・球・輪・板・管（box・rbox・cyl・sphere・ellipsoid・cone・torus・plate・tube）に `label_ja` を付けて「座面」「ハンドル」「照明」と呼ぶと、`build_page.py` が止める（わら人形に見える元）。組み込みの小道具（`--catalog`）か取り込んだモデル（asset）に置き換える。合う物が無ければ自作で黙って埋めず利用者に確認する。模式図として見せると利用者が了承したときだけ、定義の最上位に `"schematic": true` を書く。ページの出典の欄に「形は模式：「座面」…は本物の形ではありません」と出る。名札の無い形（床の目印・飾り）はそのまま使える。
 - **人（person）**：箱や円柱の人形は使わない。**anatomy-bio の人体**（BodyParts3D の肌・動脈・静脈・心臓。anatomy-bio の `scripts/biobody.js`）を置く。`{"kind": "person", "pose": "seat", "pos": [0, 275, 0]}`。anatomy-bio がスキルの並ぶフォルダにあれば自動で読み込む（別の場所なら `--bio`）。
   - `pose`：`rest`（立つ）・`T`（腕を横に）・`stand`（作業台の前に立つ）・`seat`（運転席）・`passenger`（助手席）・`desk`（机に向かって座る）・`sofa`。正面は +z、本人の左は +x（`rot` で向きを変える）。
   - `pos` に合わせる点（`anchor`）：座った姿勢は**左右の股関節の中点**（`"hip"`。座面の上面より 15〜30 mm ほど上）、立った姿勢は**足もとの中央**（`"feet"`）。`"eye"` も書ける。

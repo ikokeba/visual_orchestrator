@@ -1,4 +1,5 @@
 {
+  "schematic": true,
  "name": "k1-ecg-seat",
  "title_ja": "座って心電図をとる場面（k1 の核の図の 3D）",
  "lead_ja": "椅子に座った人の胸に電極を 3 か所貼り、前の台のモニターに心電図が出る。見本（samples/core/k1_core.jpg）の配置に寄せた値。",

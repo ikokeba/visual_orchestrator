@@ -103,6 +103,7 @@ const ASSETS=%%ASSETS%%,AOBJ={},CREDITS=[];
     try{const t=await fetch("data/body.glb.txt").then(r=>{if(!r.ok)throw new Error("data/body.glb.txt が無い");return r.text()});const gl=await new GLTFLoader().parseAsync(buf(t.trim()),"");const BIO=createBioBody(THREE,{gltf:gl,meta:BIOMETA,SkeletonUtils});ctx.person=p=>BIO.person(p);CREDITS.push(BIO.credit);}
     catch(e){const m=document.createElement("p");m.className="note";m.style.cssText="position:absolute;left:12px;top:12px;margin:0;background:#fff;padding:6px 10px";m.textContent="人体を読み込めませんでした（"+e.message+"）";stage.appendChild(m);}finally{off2();}}
   (DEF.__asset_credits||[]).forEach(c=>CREDITS.push(c));}
+if(DEF.__schematic_names&&DEF.__schematic_names.length)CREDITS.push("形は模式："+DEF.__schematic_names.map(n=>"「"+n+"」").join("")+"は本物の形ではありません");
 ctx.asset=n=>AOBJ[n];
 const props=DEF.props||[],first=props.filter(p=>p.kind!=="camera"&&p.kind!=="arrow"),later=props.filter(p=>p.kind==="camera"||p.kind==="arrow");
 const addT=t=>{const pos=t.at?resolve(t.at):P3.V(t.pos);targets.push({...t,pos});

@@ -65,6 +65,16 @@ _src = rd(KIT, "props3d", "props3d.js"); _blk = _src[_src.index("const CATALOG =
 KNOWN = set(re.findall(r'\["(\w+)", "', _blk)) | {"cable", "tube", "person", "asset", "label", "frustum", "arrow", "camera"}
 for p in props:
     if p.get("kind") not in KNOWN: missing.append((p.get("label_ja") or p.get("id") or p.get("kind"), f"部品の種類「{p.get('kind')}」が組み込みの小道具に無い（build_page.py --catalog で一覧）"))
+# 形だけの部品（箱・円柱・輪など）に本物の物の名札を付けない（わら人形に見える元。parts/AVOID.md）。
+# 模式図として見せると利用者が了承したときだけ、定義に "schematic": true を書く（ページの出典の欄に「形は模式」と出る）
+ABSTRACT = {"box", "rbox", "cyl", "sphere", "ellipsoid", "cone", "torus", "plate", "tube"}
+named = [p for p in props if p.get("kind") in ABSTRACT and p.get("label_ja")]
+if named and not d.get("schematic"):
+    for p in named: print(f"  ・{p['label_ja']}（{p['kind']}）", file=sys.stderr)
+    sys.exit("形だけの部品に、本物の物の名札が付いている（上の一覧）。箱や輪のまま「座面」「ハンドル」と呼ぶと、わら人形に見える。"
+             "組み込みの小道具（build_page.py --catalog で一覧）か、取り込んだモデル（kind=asset）に置き換える。合う物が無ければ、自作で黙って埋めず利用者に確認する。"
+             "模式図として見せると利用者が了承したときだけ、定義に \"schematic\": true を書く（ページに「形は模式」と出る）。ページは作っていない。")
+if named: d["__schematic_names"] = [p["label_ja"] for p in named]
 BIO = bio_code(props, d.get("pose_overrides"))
 srcs = sorted({p["src"] for p in props if p.get("kind") == "asset"})
 if srcs:   # 取り込んだ 3D モデル（kit/simready で GLB にしたもの）。許可を確かめてから入れる

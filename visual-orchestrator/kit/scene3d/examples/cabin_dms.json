@@ -1,4 +1,4 @@
-{"name": "cabin-dms",
+{"schematic": true, "name": "cabin-dms",
  "title_ja": "運転席の DMS カメラの配置",
  "lead_ja": "運転者の顔を撮る DMS カメラの位置と、目までの距離・角度です。座席とハンドルは模式の形です。数値は見本です。",
  "unit": "mm", "measure": "full",
