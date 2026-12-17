@@ -1,0 +1,152 @@
+{
+ "title": "線",
+ "footer": "",
+ "file": "s3_link.slides",
+ "slides": [
+  {
+   "id": "e5694c3f",
+   "layout": "title",
+   "notes": "",
+   "els": [
+    {
+     "id": "eaa6b508",
+     "type": "box",
+     "ph": "kicker",
+     "x": 96,
+     "y": 196,
+     "w": 1000,
+     "h": 44,
+     "shape": "none",
+     "fill": "none",
+     "stroke": "none",
+     "text": "試験",
+     "align": "left",
+     "valign": "top",
+     "color": "acc",
+     "bold": true,
+     "list": false,
+     "size": "small"
+    },
+    {
+     "id": "e163e484",
+     "type": "box",
+     "ph": "title",
+     "x": 96,
+     "y": 244,
+     "w": 1088,
+     "h": 180,
+     "shape": "none",
+     "fill": "none",
+     "stroke": "none",
+     "text": "線",
+     "align": "left",
+     "valign": "bottom",
+     "color": "fg",
+     "bold": true,
+     "list": false,
+     "size": "title"
+    }
+   ]
+  },
+  {
+   "id": "ebd1fb75",
+   "layout": "titleonly",
+   "notes": "",
+   "els": [
+    {
+     "id": "e3cbfc8a",
+     "type": "box",
+     "ph": "title",
+     "x": 64,
+     "y": 40,
+     "w": 1152,
+     "h": 92,
+     "shape": "none",
+     "fill": "none",
+     "stroke": "none",
+     "text": "線の試験",
+     "align": "left",
+     "valign": "middle",
+     "color": "fg",
+     "bold": true,
+     "list": false,
+     "size": "lead"
+    },
+    {
+     "id": "ed4838a7",
+     "type": "fig",
+     "name": "cnn",
+     "params": {
+      "labels": "none"
+     },
+     "label": "a",
+     "x": 100,
+     "y": 200,
+     "w": 300,
+     "h": 200
+    },
+    {
+     "id": "e3591781",
+     "type": "fig",
+     "name": "cnn",
+     "params": {
+      "labels": "none"
+     },
+     "label": "b",
+     "x": 700,
+     "y": 200,
+     "w": 300,
+     "h": 200
+    },
+    {
+     "id": "eed46c97",
+     "type": "link",
+     "from": "a",
+     "to": "b",
+     "stroke": "acc",
+     "route": "straight",
+     "step": 0,
+     "dash": false,
+     "x": 0,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "arrow": "end",
+     "gap": 8
+    },
+    {
+     "id": "e754c80f",
+     "type": "link",
+     "from": "a.b",
+     "to": "b.b",
+     "stroke": "acc",
+     "route": "elbow",
+     "step": 0,
+     "dash": false,
+     "x": 0,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "arrow": "both"
+    },
+    {
+     "id": "ec99db5d",
+     "type": "link",
+     "from": "a.t",
+     "to": "b.t",
+     "stroke": "acc",
+     "route": "straight",
+     "step": 0,
+     "dash": false,
+     "x": 0,
+     "y": 0,
+     "w": 1,
+     "h": 1
+    }
+   ]
+  }
+ ],
+ "assets": {},
+ "style": "常体",
+ "transition": "fade"
+}

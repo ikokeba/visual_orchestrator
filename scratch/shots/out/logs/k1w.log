@@ -1,0 +1,7 @@
+数えた結果： {'beats': 70, 'pt': [70, 0, 0], 'fx': [69, 1, 22]}
+書いた： <WS>\vo-s6\scratch\shots\k1w\stack.json <WS>\vo-s6\scratch\shots\k1w\numbers.json
+書いた： p_narrow_r0.png p_narrow_r1.png p_narrow_r2.png p_narrow_r3.png p_narrow_r4.png p_wide_r0.png p_wide_r1.png p_wide_r2.png p_wide_r3.png p_wide_r4.png
+C:/workspace/vo-s6/scratch/shots/k1w/scene.png 1153×1025px（倍率 2）・ 点 5 個 ・ 出典あり
+k1_core：横 1400・縦 2094・最小の字 22px・重なり・はみ出しなし
+k1_core_n：横 600・縦 3003・最小の字 22px・重なり・はみ出しなし
+撮った：<WS>\vo-s6\scratch\shots\k1w\out\k1_core.png・<WS>\vo-s6\scratch\shots\k1w\out\k1_core_n.png（2 倍の解像度）。次は samples/core の 4 枚と並べて見比べる（手順 5）。
