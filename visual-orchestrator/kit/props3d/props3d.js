@@ -679,6 +679,14 @@ function createProps3D(THREE, opt) {
     ls.forEach(q => { const u = q.o.userData; if (u.cy0 == null) u.cy0 = q.o.center.y; q.o.center.y = u.cy0;
       if (q.pri === 0) { /* 寸法とカメラの名前は隠さず、重なったら下へずらす（最大 4 段） */ const hh = q.b - q.t; let n = 0; while (n < 4 && kept.some(k => over(q, k))) { n++; q.t += hh + 2; q.b += hh + 2; } q.o.center.y = u.cy0 + n * (hh + 2) / u.hpx; q.o.material.opacity = 1; kept.push(q); return; }
       const hit = kept.some(k => over(q, k)); q.o.material.opacity = hit ? 0 : 1; if (!hit) kept.push(q); }); }
-  return { build, A, C, CATALOG, place, assetMaterial, dim, axes, grid, cameraInfo, fitLabels, declutter, bounds, threeView, V, U, unitName, fmtLen, col, PAL };
+  /* 輪郭線（見た目の決まり、段階 7 の 7-5）：面の折れ目（angle 度より急な所）に細い線を足す。画面・名札・人・透明な光の面には付けない */
+  const EDGE_SKIP = new Set(["person", "camera", "cable", "tube", "lead_wire", "beam", "sight", "gps_dots", "brownian_track", "sound_waves", "label", "arrow", "frustum", "asset", "terrain", "sky_cloud", "storm", "road", "room", "loupe"]);
+  const edges = (root, o) => { o = o || {}; const k = root.userData && root.userData.kind; if (k && EDGE_SKIP.has(k)) return root;
+    const mat = new THREE.LineBasicMaterial({ color: o.color || "#3a4350", transparent: true, opacity: o.opacity ?? 0.45, depthWrite: false }), list = [];
+    root.traverse(m => { if (!m.isMesh || m.isSkinnedMesh || !m.geometry || m.userData.part === "name" || m.userData.noEdges) return; const mm = Array.isArray(m.material) ? m.material[0] : m.material;
+      if (!mm || mm.isMeshBasicMaterial || mm.map || (mm.transparent && mm.opacity < 0.3)) return; list.push(m); });
+    list.forEach(m => { const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, o.angle ?? 35), mat); e.userData.part = "edge"; e.userData.noShadow = true; e.raycast = () => {}; e.renderOrder = 1; m.add(e); });
+    return root; };
+  return { build, edges, A, C, CATALOG, place, assetMaterial, dim, axes, grid, cameraInfo, fitLabels, declutter, bounds, threeView, V, U, unitName, fmtLen, col, PAL };
 }
 if (typeof module !== "undefined") module.exports = { createProps3D };
