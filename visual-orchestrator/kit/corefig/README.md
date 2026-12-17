@@ -17,6 +17,8 @@ node corefig.mjs 図.corefig.json --assets 素材のフォルダ --out 出力の
 - 出るもの：`<id>.png`（横 1400）、`<id>_n.png`（横 600 のスマホ用）、それぞれの `.html`、`<id>.layout.json`（塊の位置と字の大きさ）。
 - 画像と点の JSON の相対パスは `--assets` のフォルダから引く（無ければ JSON のあるフォルダ）。
 - `--html-only` は HTML だけ書く（撮らない）。
+- 文の中の「60 %」「150 ms」のような数と単位の間では折り返さない（自動で詰める）。
+- python は `PYTHON` があればそれ、無ければ python3・python のうち使える方（Windows の python3 が空の入口でも動く）。
 - 撮影は Playwright の Chromium。KaTeX は環境変数 `KATEX`（katex のフォルダ）があればそれを、無ければ cdnjs から読む。読めないときは式が TeX の文字のまま残り、報告に出る。
 
 ## 2. 止まるとき（終了 2）
@@ -27,7 +29,7 @@ node corefig.mjs 図.corefig.json --assets 素材のフォルダ --out 出力の
 
 - 塊どうしの重なり、枠からのはみ出し
 - 名札どうしの重なり、名札が絵の外
-- 式・プロットのはみ出し、式の欠け
+- 式・プロットのはみ出し、式の欠け（式は字の範囲で測る。KaTeX の見えない支えは数えない）
 - 撮った幅で 22 px 未満の字（`min_font_px` で変えられるが、下げない）
 - 画像の読み込み失敗、式の組み立ての失敗
 
@@ -94,10 +96,10 @@ bash examples/k1/build.sh 作業のフォルダ
 
 1. `gen_data.py`：parts/k1-pan-tompkins の計算で模擬心電図を作り、数を確かめて `stack.json`・`numbers.json` を書く（70 拍、Pan–Tompkins 70／見逃し 0／誤検出 0、しきい値 69／1／22。違えば止まる）。
 2. `stackplot.py`：5 段のプロット。
-3. `scene.json` → scene3d → illust.mjs：座った人・電極 3 つ・机のモニターの絵と点。
+3. `scene.json` → scene3d → illust.mjs：座面と背もたれに座った人・電極 3 つ・台の上のモニター（画面に段「入」の波形）の絵と点。
 4. `corefig.mjs`：`k1.corefig.json` で組んで撮る。
 
-`scene.json` の人と机の位置は、撮って見本と見比べてから決める（まだ撮って確かめていない）。
+`scene.json` の配置は、12-17 の撮影（机と大きなモニターで人が隠れた）を受けて見本の形（座面・台の上のモニター）に組み直した。組み直した版はまだ撮っていない。撮って見本と見比べ、ずれていれば数値を直す。
 
 ## 6. 作ったあと
 

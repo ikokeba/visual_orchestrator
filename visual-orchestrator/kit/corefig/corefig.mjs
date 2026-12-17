@@ -21,7 +21,7 @@ const problems = [];
 /* 色は dataplots の役目の色と同じ（kit/dataplots/dataplots.py の INK・EST・AUX・MUTE） */
 const C = { ink: "#18212d", sub: "#4a5360", mute: "#5b6370", main: "#c8571b", mainL: "#fbeadf", aux: "#1f4e8c", auxL: "#e6eef8", alert: "#b0343c", line: "#d3d9e2", grid: "#e4e8ee", panel: "#f3f6fa" };
 const tone = t => ({ main: C.main, aux: C.aux, alert: C.alert, ink: C.ink, mute: C.mute }[t || "ink"] || C.ink);
-const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/(\d) (?=(?:%|％|ms|kHz|Hz|mm|cm|kg|dB|秒|拍|回|点|件|個|人)(?![A-Za-z]))/g, "$1\u00a0");   // 「60 %」のような数と単位の間で折らない
 const tex = s => `<span class="tex" data-tex="${esc(s)}">${esc(s)}</span>`;
 const img = (src, cls = "") => {
   const f = P(src); if (!existsSync(f)) problems.push(`画像が無い：${src}`);
@@ -160,7 +160,7 @@ for (const { lay, n, W } of pages) {
     const tg = [...document.querySelectorAll(".tag")].map(e => [e.id, e.getBoundingClientRect()]), sc = document.getElementById("scn")?.getBoundingClientRect();
     for (let i = 0; i < tg.length; i++) for (let j = i + 1; j < tg.length; j++) { const [a, A] = tg[i], [b, B] = tg[j]; if (A.left < B.right && B.left < A.right && A.top < B.bottom && B.top < A.bottom) bad.push(`名札の重なり ${a}×${b}`); }
     for (const [id, r] of tg) if (sc && (r.right > sc.right + 1 || r.left < sc.left - 1 || r.top < sc.top - 1 || r.bottom > sc.bottom + 1)) bad.push("名札が絵の外 " + id);
-    for (const e of document.querySelectorAll(".fm,.splot,.pimg")) { const r = e.getBoundingClientRect(), p = e.closest(".chk")?.getBoundingClientRect(); if (p && r.right > p.right + 1) bad.push("式か図が枠からはみ出し " + (e.closest(".chk").id)); if (e.scrollWidth > e.clientWidth + 1) bad.push("式が切れている " + e.closest(".chk").id); }
+    for (const e of document.querySelectorAll(".fm,.splot,.pimg")) { const r = e.getBoundingClientRect(), p = e.closest(".chk")?.getBoundingClientRect(); if (p && r.right > p.right + 1) bad.push("式か図が枠からはみ出し " + (e.closest(".chk").id)); if (e.classList.contains("fm")) { const rg = document.createRange(); rg.selectNodeContents(e); const q = rg.getBoundingClientRect(); if (q.width && q.right > r.right + 4) bad.push("式が切れている " + e.closest(".chk").id); } else if (e.scrollWidth > e.clientWidth + 1) bad.push("図が切れている " + e.closest(".chk").id); }   // 式は KaTeX の見えない支え（strut）で scrollWidth が膨らむので、字の範囲で測る
     let min = 99, minAt = ""; for (const e of document.querySelectorAll("#c *")) { if (e.closest("svg") || e.closest(".katex") || !e.textContent.trim() || [...e.childNodes].every(n => n.nodeType !== 3 || !n.textContent.trim())) continue; const s = parseFloat(getComputedStyle(e).fontSize); if (s < min) { min = s; minAt = e.className || e.tagName; } }
     if (min < MIN) bad.push(`字が小さい ${min}px（${minAt}）`);
     if (window.__imgErr) bad.push("画像が読めない " + window.__imgErr.join(" "));
