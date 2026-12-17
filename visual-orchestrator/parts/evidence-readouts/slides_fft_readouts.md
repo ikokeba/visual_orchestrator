@@ -2,7 +2,7 @@
 ## N = 8,192 で、自作の FFT（高速フーリエ変換）は DFT より約 3,800 倍速い
 <!-- pattern: evidence -->
 <!-- key -->
-<!-- image: /mnt/attach/project-files/famous-papers/slides-img-small/signal/k11_fc.png | A は計算時間（両対数）と N²・N log₂N の傾き、B は numpy.fft との相対誤差 -->
+<!-- image: /mnt/attach/project-files/famous-papers/slides-img-small/signal/k11_fc.png | A は計算時間（両対数）と N²・N log₂N の傾き、B は numpy.fft との相対誤差 | kind=plot -->
 <!-- source: 自作の計測（numpy 2.5.3、1 スレッド、Xeon 2.1 GHz） ／ N = 2⁴〜2²⁰ の 17 通り、各 5 回の最小 ／ 複素の正規乱数、種 1965 -->
 - DFT の時間の傾きは 2.0 で、N² どおり | @0.36,0.3
 - 自作 FFT の傾きは 1.15、numpy.fft は 1.25 | @0.42,0.62

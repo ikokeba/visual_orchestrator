@@ -12,7 +12,7 @@
 
 ## 生成元
 
-visual-orchestrator `kit/slides/figs_biosig.js` の `ppg_parts`（波形の形は `kit/biosig.js`）。原稿 `<!-- fig: ppg_parts | x,y,w,h -->`
+visual-orchestrator `kit/slides/figs_biosig.js` の `ppg_parts`（波形の形は `kit/biosig.js`）。原稿 `<!-- fig: ppg_parts | x,y,w,h | kind=plot -->`
 
 ## このフォルダのファイル
 

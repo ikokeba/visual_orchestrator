@@ -14,6 +14,8 @@
 - 図：`<!-- fig: 名前 {"値":1} -->`（VK.figs に登録した図）
   3D・動く図：`<!-- embed: figs/cabin/index.html | 名前 [| poster.png] -->`（poster を省くと make.py が撮って入れる。PDF と一覧に出る静止画）
   画像：`<!-- image: path/to.png | 代わりの文 -->`（ファイルを読んで埋め込む）
+  種類：image・fig・embed の後ろに `| kind=photo`（写真）・`kind=3d`・`kind=plot`（軸のあるグラフ：波形・散布・棒など）・`kind=illust`（挿絵）を書く。
+  本文域の 4 割以上を占めるのに種類が無いと、layoutcheck で止まる（構造・流れ・比べる図は 1 枚の絵にせず、型の部品で組む）
 - 表：Markdown の表（| a | b |）
 - 表紙では `kicker: …`（上の小さな文字）と `sub: …`（副題）
 - 発表者ノート：`Note:` の行から、次のスライドまで
@@ -85,6 +87,17 @@ def _load_image(base_dir, rel, assets, warn):
     cr = f.with_name(f.stem + '.credits.txt')
     return {'asset': aid, 'ar': round(ar, 4) if ar else None, 'anchors': pts, 'credits': cr.read_text(encoding='utf-8').strip() if cr.exists() else ''}
 
+KINDS = ('photo', '3d', 'plot', 'illust')   # 画像・図・embed の種類。構造・流れ・比べる図は種類を付けず、部品で組む
+def take_kind(parts, warn):
+    """「| kind=photo」を抜き出す（写真・3D・実データのグラフ・挿絵）。layoutcheck が大きな 1 枚絵を止めるときに見る"""
+    rest, kind = [], None
+    for q in parts:
+        m = re.fullmatch(r'kind\s*=\s*(\S+)', q)
+        if not m: rest.append(q); continue
+        kind = m.group(1).lower()
+        if kind not in KINDS: warn(f'知らない種類 kind={kind}（{"・".join(KINDS)} のどれか）'); kind = None
+    return rest, kind
+
 def opts(parts):
     """「| x,y,w,h | step=1 | anchors=…」のような後ろの指定を読む"""
     o = {}
@@ -104,6 +117,8 @@ def slide(chunk, base_dir, assets, warn, credits):
         if m:
             k, nm, v = m.group(1), m.group(2), m.group(3)
             parts = [q.strip() for q in v.split('|')]
+            kind = None
+            if k in ('image', 'fig', 'embed'): parts, kind = take_kind(parts, warn)
             if k in ('flow', 'cards'): d['flow'] = {'step': 'step' in v, 'cards': k == 'cards'}; continue
             if k == 'link':
                 ab = re.match(r'(\S+)\s*->\s*(\S+)', parts[0]); o = opts(parts[1:])
@@ -121,6 +136,7 @@ def slide(chunk, base_dir, assets, warn, credits):
                     mm = re.match(r'(\S+)\s*(\{.*\})?$', parts[0]); e = dict(id=uid(), type='fig', name=mm.group(1), params=json.loads(mm.group(2)) if mm.group(2) else {})
                 if nm: e['label' if e['type'] == 'fig' else 'name'] = nm  # 図の name は図の種類なので、置き場所の名前は label に入れる（結ぶ線の端に使える）
                 if o.get('step'): e['step'] = int(o['step'])
+                if kind: e['kind'] = kind
                 x, y, w, h = o.get('box') or (536, 148, 680, 500); e.update(x=x, y=y, w=w, h=h)
                 if e['type'] == 'image' and e.get('ar') and not o.get('box'): pass
                 d['placed'].append(e); continue
@@ -139,8 +155,10 @@ def slide(chunk, base_dir, assets, warn, credits):
             elif k == 'fig':
                 mm = re.match(r'(\S+)\s*(\{.*\})?$', parts[0]); d['fig'] = {'type': 'fig', 'name': mm.group(1), 'params': json.loads(mm.group(2)) if mm.group(2) else {}}
                 if nm: d['fig']['name_'] = nm
+                if kind: d['fig']['kind'] = kind
             elif k == 'embed':
-                p = [s.strip() for s in v.split('|')]; d['fig'] = {'type': 'embed', 'src': p[0], 'title': p[1] if len(p) > 1 else '', 'poster': p[2] if len(p) > 2 else ''}
+                p = parts; d['fig'] = {'type': 'embed', 'src': p[0], 'title': p[1] if len(p) > 1 else '', 'poster': p[2] if len(p) > 2 else ''}
+                if kind: d['fig']['kind'] = kind
             elif k == 'image':
                 im = load_image(base_dir, parts[0], assets, warn)
                 if not im: continue
@@ -148,6 +166,7 @@ def slide(chunk, base_dir, assets, warn, credits):
                 d['fig'] = {'type': 'image', 'asset': im['asset'], 'ar': im['ar'], 'alt': parts[1] if len(parts) > 1 else '', 'fit': 'contain', 'credit': im['credits']}
                 if im['anchors']: d['fig']['anchors'] = im['anchors']
                 if nm: d['fig']['name'] = nm
+                if kind: d['fig']['kind'] = kind
             elif k == 'col': pass
             continue
         if re.match(r'^Note:\s*', ln): in_note = True; d['notes'].append(re.sub(r'^Note:\s*', '', ln)); continue
@@ -201,7 +220,7 @@ def slide(chunk, base_dir, assets, warn, credits):
             if 'figure' not in L[lay]: warn(f'「{d["title"]}」: このレイアウトには図の枠がありません（figtext か full にします）'); lay = 'figtext' if any(cols[0]) else 'full'
             x, y, w, h = L[lay]['figure']; f = dict(id=uid(), ph='figure', x=x, y=y, w=w, h=h); f.update(d['fig']); els.append(f)
         elif 'figure' in L[lay]:
-            x, y, w, h = L[lay]['figure']; els.append(dict(id=uid(), type='ph', ph='figure', x=x, y=y, w=w, h=h, hint='図・画像・3D を入れる\n（ダブルクリック）'))
+            x, y, w, h = L[lay]['figure']; els.append(dict(id=uid(), type='ph', ph='figure', x=x, y=y, w=w, h=h, hint='3D・写真・グラフを入れる（ダブルクリック）\n構造・流れ・比べる図は部品で組む'))
     # 挿絵つきの流れ：箱ごとに、上に絵、下に一言。間に矢印。<!-- flow: step --> なら 1 つずつ出す
     if d['flowitems']:
         it = d['flowitems']; n = len(it); gap = 56; bw = (1152 - gap * (n - 1)) / n; top = 184; ih = 300

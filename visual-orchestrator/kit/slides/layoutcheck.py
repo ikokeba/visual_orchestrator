@@ -4,17 +4,30 @@
 
 見るもの（表紙と章扉は数えない）：
 - 絵 1 枚の枚：画像・図・embed（中を編集できない要素）が本文域の 60% 以上を占め、部品（箱・線・表）が 1 個以下の枚。
-  中身のある枚の 3 割を超えると注意。構造・流れ・比較は slide-patterns の型（部品）で組み直す。画像・embed は 3D・写真・実データのプロットだけ。
+  中身のある枚の 3 割を超えると注意。構造・流れ・比較は slide-patterns の型（部品）で組み直す。大きく置く画像・embed は写真・3D・軸のあるグラフだけ（kind を付ける）。
 - 同じレイアウトが 3 枚続くと注意（自由に置く titleonly は除く）。full（図だけの枚）が 2 枚以上でも注意。
 - 中身のある枚が 6 枚以上で、レイアウトが 3 種類未満なら注意。
-「注意:」の行の数を make.py が数える。終了コードはいつも 0。
+- 大きな 1 枚絵（止める）：本文域の 4 割以上を占める画像・図・embed に種類（kind）が無い枚。
+  核の図の枚（<!-- core -->）と構造の型の枚（flow・matrix・roadmap・org など）では、種類が挿絵（illust）でも止める。
+  大きく置いてよいのは写真（photo）・3D（3d）・軸のあるグラフ（plot：波形・散布・棒など）だけ。構造・流れ・比べる図は型の部品で組む。
+「注意:」の行の数を make.py が数える。「止める:」の行があると終了コード 2（make.py は --draft・--skeleton でも止まる）。それ以外は 0。
 """
 import json, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+try:
+    import diagrams
+    DIAGRAM_NAMES = set(diagrams.PATTERNS)
+except Exception:          # 単独で回すとき（diagrams が読めない）も、主な型の名前で見分ける
+    DIAGRAM_NAMES = set()
 
 BODY = (64, 164, 1216, 648)            # 本文域（deck.js の content の body と同じ）
 OPAQUE = ('image', 'fig', 'embed')     # 中を編集できない要素（PPTX でも 1 枚の絵になる）
 SKIP_PH = ('title', 'source', 'kicker', 'sub', 'num')
 COVER = ('title', 'section')
+BIG = 0.40                             # 本文域に占める割合。これ以上の 1 枚絵は種類が要る
+FREE_KINDS = ('photo', '3d', 'plot')   # 大きく置いてよい種類
+STRUCT = {'flow', 'matrix', 'roadmap', 'swimlane', 'layers', 'asistobe', 'org', 'squads', 'kpitree', 'portfolio'} | DIAGRAM_NAMES
+NAMES = {'image': '画像', 'fig': '図', 'embed': '3D・動く図'}
 
 
 def clip_area(e):
@@ -33,13 +46,34 @@ def measure(s):
             'picture': opaque >= 0.6 and len(parts) <= 1}
 
 
+def big_pictures(s):
+    """止める 1 枚絵：(要素の説明, 割合, 理由) の列"""
+    body = (BODY[2] - BODY[0]) * (BODY[3] - BODY[1])
+    strict = bool(s.get('core')) or s.get('pattern') in STRUCT
+    out = []
+    for e in s.get('els', []):
+        if e.get('type') not in OPAQUE: continue
+        r = clip_area(e) / body
+        if r < BIG: continue
+        k = e.get('kind')
+        what = f"{NAMES[e['type']]}「{e.get('name') or e.get('alt') or e.get('title') or e.get('src') or e.get('label') or e.get('id')}」"
+        if not k: out.append((what, r, '種類（kind）が無い'))
+        elif strict and k not in FREE_KINDS: out.append((what, r, f'{"核の図" if s.get("core") else "構造の型"}の枚に挿絵（kind={k}）の 1 枚絵'))
+    return out
+
+
 def check(deck):
     rows = [(i + 1, measure(s)) for i, s in enumerate(deck.get('slides', [])) if (s.get('layout') or '') not in COVER]
-    notes = []
+    notes = []; stops = []
+    for i, s in enumerate(deck.get('slides', []), 1):
+        if (s.get('layout') or '') in COVER: continue
+        for what, r, why in big_pictures(s):
+            stops.append(f'{i} 枚目：{what} が本文域の {r:.0%} を占め、{why}。構造・流れ・比べる図なら型の部品（箱・線・表）で組み直す。'
+                         '写真・3D・軸のあるグラフなら `| kind=photo` `| kind=3d` `| kind=plot` を書く')
     n = len(rows)
     pics = [i for i, r in rows if r['picture']]
     if n >= 3 and len(pics) > 0.3 * n:
-        notes.append(f'絵 1 枚の枚が {len(pics)}/{n} 枚（{"・".join(map(str, pics))} 枚目）。構造・流れ・比較は slide-patterns の型（部品）で組み直す。画像・embed は 3D・写真・実データのプロットだけ')
+        notes.append(f'絵 1 枚の枚が {len(pics)}/{n} 枚（{"・".join(map(str, pics))} 枚目）。構造・流れ・比較は slide-patterns の型（部品）で組み直す。大きく置く画像・embed は写真・3D・軸のあるグラフだけ（kind を付ける）')
     run = 1
     for k in range(1, n):
         same = rows[k][1]['layout'] == rows[k - 1][1]['layout'] != 'titleonly' and rows[k][0] == rows[k - 1][0] + 1   # titleonly は自由に置く枠なので続いても数えない
@@ -55,7 +89,7 @@ def check(deck):
     parts = sum(r['parts'] for _, r in rows)
     mean_opaque = sum(r['opaque'] for _, r in rows) / n if n else 0
     summary = f'並び方：中身の枚 {n} ・ 絵 1 枚の枚 {len(pics)} ・ レイアウト {len(kinds)} 種類 ・ 部品 {parts} 個 ・ 絵の面積の平均 {mean_opaque:.0%}'
-    return summary, notes, rows
+    return summary, notes, rows, stops
 
 
 def main():
@@ -63,13 +97,17 @@ def main():
     if not a:
         sys.exit('usage: python3 layoutcheck.py deck.json [--json]')
     deck = json.loads(pathlib.Path(a[0]).read_text(encoding='utf-8'))
-    summary, notes, rows = check(deck)
+    summary, notes, rows, stops = check(deck)
     if '--json' in a:
-        print(json.dumps({'summary': summary, 'notes': notes, 'slides': [dict(page=i, **r) for i, r in rows]}, ensure_ascii=False, indent=1))
-        return
-    print(summary)
-    for m in notes:
-        print('注意:', m)
+        print(json.dumps({'summary': summary, 'notes': notes, 'stops': stops, 'slides': [dict(page=i, **r) for i, r in rows]}, ensure_ascii=False, indent=1))
+    else:
+        print(summary)
+        for m in notes:
+            print('注意:', m)
+        for m in stops:
+            print('止める:', m)
+    if stops:
+        sys.exit(2)
 
 
 if __name__ == '__main__':

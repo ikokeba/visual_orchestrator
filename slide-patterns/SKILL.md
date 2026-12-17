@@ -37,7 +37,7 @@ description: "kit/slides のスライドに配置の型と出典の帯を当て�
 8. 2 つの図を比べるときは、**目盛りをそろえた図**を使い、そろえたことを出典の帯に書く（`pair`）。
 9. 図の一部を拡大するときは、全体の図に枠を描き、どこを拡大したかを見せる（`zoom`）。
 10. **指標は論文で使う名前か物理量で書く**（MAE・ME・SD・相関係数 r・mmHg など）。「外れ」「読み」のような独自の言い方にしない。初めて出るところで開く（例：MAE（平均絶対誤差））。独自に定義した指標は、数式で定義するスライドを 1 枚入れる。
-11. **表紙の次に核の図を置き、統計の前に個別の例を見せる**（visual-orchestrator [rich-defaults.md §0](../visual-orchestrator/references/rich-defaults.md)・[entry-and-realdata.md §3.7](../visual-orchestrator/references/entry-and-realdata.md)）：**どの資料にも、全体像を 1 枚にした核の図を表紙の次に置き、`<!-- core -->` を付ける。** 対象が生体・ロボット・実空間・物体・物理現象なら、その 3D（`scene`。`<!-- embed: … -->`、暗い場面は NHK 風）は、その物を説明する枚に置く。図の型（`evidence`・`case`・`figures`・`pair`・`zoom`・`flow`）は段階表示（`{step}`・`class="step"`）を既定にし、主張の順に出す。データの枚は、操作版のグラフ（mathplot のページ）を `embed` か `library:` で添える。結果の統計（`table`・`figures`）の前に、1 例の生データや良い例・中央・悪い例（`case`）を置く。図は `kit/dataplots` で作れる。
+11. **表紙の次に核の図を置き、統計の前に個別の例を見せる**（visual-orchestrator [rich-defaults.md §0](../visual-orchestrator/references/rich-defaults.md)・[entry-and-realdata.md §3.7](../visual-orchestrator/references/entry-and-realdata.md)）：**どの資料にも、全体像を 1 枚にした核の図を表紙の次に置き、`<!-- core -->` を付ける。** 対象が生体・ロボット・実空間・物体・物理現象なら、その 3D（`scene`。`<!-- embed: … | kind=3d -->`、暗い場面は NHK 風）は、その物を説明する枚に置く。図の型（`evidence`・`case`・`figures`・`pair`・`zoom`・`flow`）は段階表示（`{step}`・`class="step"`）を既定にし、主張の順に出す。データの枚は、操作版のグラフ（mathplot のページ）を `embed` か `library:` で添える。結果の統計（`table`・`figures`）の前に、1 例の生データや良い例・中央・悪い例（`case`）を置く。図は `kit/dataplots` で作れる。
 12. **図と表は論文の図表の作法に合わせる**（visual-orchestrator `kit/dataplots/FIGURE_RULES.md`）：図の題は図の画像の下に「図 N　体言止め」で入れ、出てくる順に番号を振る。読み取りでは「図 2」のように番号で指す（「上の図」と書かない）。スライドの上の行は結論の 1 文のまま（図の題とは別）。色は役目で固定（真値＝墨・推定＝橙）、白黒でも見分けられること。
 
 **数値の書き方**（visual-orchestrator の references/writing.md §1b）：数値には指標の名前（MAE・ME・測定値など）と単位を必ず付ける。大きな数字の項目 `数値 | 単位 | 何の値か | 条件` は、単位を空けず、「何の値か」に指標の名前を入れる。ページの条件は、出典の帯の「条件」の欄に 1 回書く。表は列の見出しに「SBP の MAE [mmHg]」のように指標と単位を書く。
@@ -53,7 +53,7 @@ description: "kit/slides のスライドに配置の型と出典の帯を当て�
 | 段の流れと、弱いところ | `flow` | `- 段 \| 見るもの \| 弱いところ \| *`（* は要の段） |
 | 候補を観点で比べる | `matrix` | 1 行目 `- 項目 \| 観点 …`、行末 `\| *` で推す行 |
 | 条件と n つきの結果 | `table` | Markdown の表。最後の列（見出しは空）に `*` で推す行。罫は横の 3 本だけ（上下が太く見出しの下が細い、縦の罫なし）、列の見出しは中央、数値は右に揃う。空欄は「該当せず」、5 桁以上はカンマ、小数の桁は列でそろえる |
-| 同じ目盛りの 2 つの図 | `pair` | `<!-- image#a: … \| text=名前 -->` と `<!-- image#b: … -->`、項目 `- 図の名前 \| 読み取り \| @u,v` を a・b の順に |
+| 同じ目盛りの 2 つの図 | `pair` | `<!-- image#a: … \| text=名前 \| kind=plot -->` と `<!-- image#b: … \| kind=plot -->`、項目 `- 図の名前 \| 読み取り \| @u,v` を a・b の順に |
 | 図の一部の拡大 | `zoom` | `<!-- zoom: x,y,w,h -->`（図の中の割合）、項目 `- 読み取り \| @u,v`（u,v は拡大した図の中） |
 | 冒頭の要約 | `summary` | `- 結論 \| 根拠の数値 \| 参照（p.4）` |
 | 分かっていること／まだのこと | `limits` | `- 済 \| 文` か `- 未 \| 文` |
@@ -94,8 +94,8 @@ description: "kit/slides のスライドに配置の型と出典の帯を当て�
 ## カフ 1 回の較正で、変化を追う力は r 0.71 から 0.99 に上がる
 <!-- pattern: pair -->
 <!-- key -->
-<!-- image#a: img/track_free.jpg | text=R1-free の変化の追従 -->
-<!-- image#b: img/track_cuff.jpg | text=R1-cuff の変化の追従 -->
+<!-- image#a: img/track_free.jpg | text=R1-free の変化の追従 | kind=plot -->
+<!-- image#b: img/track_cuff.jpg | text=R1-cuff の変化の追従 | kind=plot -->
 <!-- source: v5 報告 p.118・p.124 ／ 左が基本テスト、右が応用テスト ／ 2 つの図の目盛りは同じ（−45〜75 mmHg） -->
 - R1-free（カフなし） | r = 0.71、応用テストでは 0.42 | @0.25,0.45
 - R1-cuff（カフ 1 回） | r = 0.99、応用テストでも 0.91 | @0.25,0.45
@@ -104,7 +104,7 @@ description: "kit/slides のスライドに配置の型と出典の帯を当て�
 ## 顔の映像の方式は、カフ 1 回の列だけが 3 mmHg 前後に下がる
 <!-- pattern: zoom -->
 <!-- zoom: 0.015,0.47,0.33,0.365 -->
-<!-- image: img/heatmap.jpg | 方式 × 入力・較正ごとの誤差の SD -->
+<!-- image: img/heatmap.jpg | 方式 × 入力・較正ごとの誤差の SD | kind=plot -->
 <!-- source: v5 報告 p.38 ／ 上腕の SBP の誤差の標準偏差（SD） ／ 基本テスト 399 人 -->
 - R1 はカフなしの 11.3 から、カフ 1 回で 3.1 に下がる | @1.0,0.1
 - R5 もカフ 1 回で 3.0。R1 とほぼ同じ | @1.0,0.9
@@ -113,7 +113,7 @@ description: "kit/slides のスライドに配置の型と出典の帯を当て�
 ---
 ## 人ごとの MAE は 2〜3 mmHg に集まり、ME は ±5 mmHg に広がる
 <!-- pattern: evidence -->
-<!-- image: img/subject_dist.png | 人ごとの MAE と ME の分布 -->
+<!-- image: img/subject_dist.png | 人ごとの MAE と ME の分布 | kind=plot -->
 <!-- source: v5 P2-obs-cuff-rec ／ n = 399 人 ／ 上腕 SBP、ME は推定 − 真値 -->
 - 2.58 | mmHg | 人ごとの MAE の中央値
 - 41 | 人 | ME の絶対値が 5 mmHg を超える（10 %）
