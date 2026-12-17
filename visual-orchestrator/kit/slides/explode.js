@@ -1,7 +1,7 @@
 /* kit/slides explode.js — 図（fig）を、編集できる部品（箱・線・文字）に分ける。
    VK.explode(el, svg文字列) → {els:[…], counts:{box,line,text,blob}, why}
    - 四角・角丸・円・楕円 → 箱（box。中に 1 つだけ入る文字は箱の文字にまとめる）
-   - 直線（line、2 点だけの path）→ 線（line。矢印・破線も引き継ぐ）
+   - 直線（line、2 点だけの path）→ 線（line。矢印・破線も引き継ぐ）。両端が箱に付いている直線は結ぶ線（link）にして、箱を動かすとついてくる
    - 文字（text・tspan）→ 文字の箱
    - 曲線・多角形・画像など分けられないもの → 小さな線画（fig「_svg」）。重なるものは 1 つにまとめる
    - class="step" の中身は、出る順（step）を引き継ぐ
@@ -110,7 +110,7 @@ VK.explode=function(e,svg){
   if(T==='path'){const pi=pathInfo(n.a.d);if(pi.straight&&color(s2.fill==null?'#000':s2.fill)==='none')seg=pi.pts;else{leftover(n,m2,s2,st,pi.pts);return}}
   if(seg&&color(s2.stroke)!=='none'&&s2.stroke!=null){const [p,q]=seg.map(p=>ap(m2,p[0],p[1]));let a=p,b=q;const me=!!s2['marker-end'],ms=!!s2['marker-start'];
    if(ms&&!me){a=q;b=p}const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<2)return;const swv=(+s2['stroke-width']||1)*sc(m2);const h=Math.max(12,swv*4);
-   parts.push({k:'line',step:st,el:{type:'line',stroke:color(s2.stroke),sw:R(Math.max(1,swv)),arrow:me&&ms?'both':(me||ms)?'end':'none',dash:!!s2['stroke-dasharray']&&s2['stroke-dasharray']!=='none',
+   parts.push({k:'line',step:st,a,b,el:{type:'line',stroke:color(s2.stroke),sw:R(Math.max(1,swv)),arrow:me&&ms?'both':(me||ms)?'end':'none',dash:!!s2['stroke-dasharray']&&s2['stroke-dasharray']!=='none',
     x:(a[0]+b[0])/2-L/2,y:(a[1]+b[1])/2-h/2,w:L,h,rot:R(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI)}});return}
   if(T==='text'&&Math.abs(m2[1])<1e-6&&Math.abs(m2[2])<1e-6){
    const lines=[''];const grab=k=>{if(k.tag==='#text'){lines[lines.length-1]+=k.t.replace(/\s+/g,' ');return}if(k.tag==='tspan'&&(k.a.x!=null||k.a.dy!=null&&+nums(k.a.dy)[0]>0)&&lines[lines.length-1].trim())lines.push('');k.kids.forEach(grab)};
@@ -134,6 +134,15 @@ VK.explode=function(e,svg){
  boxes.forEach(b=>{const E=b.el;const inside=parts.filter(p=>p.k==='text'&&!used.has(p)&&p.step===b.step&&p.cx>E.x&&p.cx<E.x+E.w&&p.cy>E.y&&p.cy<E.y+E.h);
   if(inside.length!==1||E.w<24||E.h<16)return;const t=inside[0];if(t.el.w>E.w*1.25)return;
   Object.assign(E,{text:t.el.text,size:t.el.size,color:t.el.color,bold:t.el.bold,align:'center',valign:'middle'});used.add(t)});
+ /* 両端が箱に付いている直線は、結ぶ線（link）にする。箱を動かすと線もついてくる。点は箱の中の比（0〜1） */
+ const solid=boxes.filter(b=>b.el.shape!=='none'&&b.el.w>=6&&b.el.h>=6);
+ const hold=(pt,tol)=>{let best=null;solid.forEach(b=>{const E=b.el;if(pt[0]<E.x-tol||pt[0]>E.x+E.w+tol||pt[1]<E.y-tol||pt[1]>E.y+E.h+tol)return;
+   const inside=pt[0]>=E.x&&pt[0]<=E.x+E.w&&pt[1]>=E.y&&pt[1]<=E.y+E.h;const edge=Math.min(Math.abs(pt[0]-E.x),Math.abs(pt[0]-E.x-E.w),Math.abs(pt[1]-E.y),Math.abs(pt[1]-E.y-E.h));
+   if(!(edge<=tol||(inside&&Math.max(E.w,E.h)<=90)))return;if(!best||E.w*E.h<best.el.w*best.el.h)best=b});return best};
+ parts.filter(p=>p.k==='line').forEach(p=>{const tol=Math.max(6,p.el.sw*2.5);const A=hold(p.a,tol),B=hold(p.b,tol);if(!A||!B||A===B)return;
+  const uv=(b,pt)=>{const E=b.el;return [Math.min(1,Math.max(0,(pt[0]-E.x)/E.w)),Math.min(1,Math.max(0,(pt[1]-E.y)/E.h))].map(v=>Math.round(v*1000)/1000).join(',')};
+  [A,B].forEach(b=>{b.id=b.id||uid()});
+  p.k='link';p.el={type:'link',from:A.id+'.'+uv(A,p.a),to:B.id+'.'+uv(B,p.b),stroke:p.el.stroke,sw:p.el.sw,dash:p.el.dash,arrow:p.el.arrow,route:'straight',x:0,y:0,w:1,h:1}});
  /* 重なる線画を 1 つにまとめる（出る順が同じものだけ） */
  const blobs=parts.filter(p=>p.k==='blob');const groups=[];
  blobs.forEach(p=>{const g=groups.find(g=>g.step===p.step&&p.b[0]<=g.b[2]+2&&p.b[2]>=g.b[0]-2&&p.b[1]<=g.b[3]+2&&p.b[3]>=g.b[1]-2);
@@ -148,8 +157,8 @@ VK.explode=function(e,svg){
  /* 元の重なり順で並べる */
  const order=[];const placed=new Set();
  parts.forEach(p=>{if(used.has(p))return;if(p.k==='blob'){const g=groups.find(g=>g.items.includes(p));if(placed.has(g))return;placed.add(g);order.push({el:blobEl(g),step:g.step,k:'blob'})}else order.push(p)});
- const counts={box:0,line:0,text:0,blob:0};
- const els=order.map(p=>{counts[p.k]++;const o=Object.assign({id:uid(),rot:0},p.el);['x','y','w','h'].forEach(k=>o[k]=R(o[k]));o.step=base+(p.step||0);o.grp=e.id;return o});
+ const counts={box:0,line:0,link:0,text:0,blob:0};
+ const els=order.map(p=>{counts[p.k]++;const o=Object.assign({id:p.id||uid(),rot:0},p.el);['x','y','w','h'].forEach(k=>o[k]=R(o[k]));o.step=base+(p.step||0);o.grp=e.id;return o});
  return {els,counts,why:els.length?'':'分けられる部品がありません'};
 };
 /* 部品に分けてよい図か（組み立てで自動に分けるときの条件） */

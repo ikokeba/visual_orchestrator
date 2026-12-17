@@ -41,7 +41,7 @@ def measure(s):
     body = (BODY[2] - BODY[0]) * (BODY[3] - BODY[1])
     opaque = min(1.0, sum(clip_area(e) for e in els if e.get('type') in OPAQUE) / body)
     parts = [e for e in els if (e.get('type') == 'box' and e.get('ph') not in SKIP_PH and (e.get('text') or e.get('shape', 'none') != 'none'))
-             or e.get('type') in ('line', 'table')]
+             or e.get('type') in ('line', 'table', 'link')]
     return {'layout': s.get('layout') or 'content', 'opaque': round(opaque, 2), 'parts': len(parts),
             'picture': opaque >= 0.6 and len(parts) <= 1}
 

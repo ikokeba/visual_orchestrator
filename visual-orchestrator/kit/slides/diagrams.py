@@ -39,6 +39,14 @@ def down(x, y0, y1, color='acc', sw=4):  # 下向きの太い矢印（回転し�
                 arrow='end', dash=False)
 
 
+def link(a, b, pa, pb, color='acc', sw=1.5, arrow='none', route='straight', dash=False, gap=0):
+    """結ぶ線：箱 a の点 pa から箱 b の点 pb へ。箱を動かすと線もついてくる（点は t・b・l・r・c）。gap は両端を箱から離す px"""
+    d = {'id': uid(), 'type': 'link', 'from': a['id'] + '.' + pa, 'to': b['id'] + '.' + pb, 'stroke': color, 'sw': sw, 'arrow': arrow,
+         'route': route, 'dash': dash, 'x': 0, 'y': 0, 'w': 1, 'h': 1}
+    if gap: d['gap'] = gap
+    return d
+
+
 def arrow(x0, x1, y, color='mute', sw=2):
     return dict(id=uid(), type='line', x=x0, y=y - 12, w=x1 - x0, h=24, stroke=color, sw=sw, arrow='end', dash=False)
 
@@ -83,27 +91,27 @@ def org(d):
     if not spine: return e
     cards = spine[-1]['c'] + spine[-1].get('side', {}).get('c', [])   # `+` の行の後ろに書いた札も拾う
     nh, gap, nw = 54, 18, 420; y = top
+    boxes = []
     for i, n in enumerate(spine):
         first = i == 0; x = 640 - nw / 2
-        e.append(rect(x, y, nw, nh, 'acc' if first else 'acc-weak', 'acc', radius=4))
+        bx = rect(x, y, nw, nh, 'acc' if first else 'acc-weak', 'acc', radius=4); boxes.append(bx); e.append(bx)
+        if i: e.append(link(boxes[-2], bx, 'b', 't'))
         e.append(text(x + 8, y + 4, nw - 16, 24, n['f'][0], 'note', 'bg' if first else 'acc', True))
         e.append(text(x + 8, y + 28, nw - 16, 22, g(n['f'], 1), 'mini', 'bg' if first else 'fg'))
         if 'side' in n:
             s = n['side']['f']; sx, sw_ = 920, R - 920
-            e += [dash(x + nw, sx, y + nh / 2), rect(sx, y, sw_, nh, 'bg', 'acc', radius=8),
+            sb = rect(sx, y, sw_, nh, 'bg', 'acc', radius=8)
+            e += [link(bx, sb, 'r', 'l', dash=True), sb,
                   text(sx + 8, y + 4, sw_ - 16, 24, s[0].lstrip('+').strip(), 'mini', 'acc', True), text(sx + 8, y + 28, sw_ - 16, 22, g(s, 1), 'tiny')]
-        if i < len(spine) - 1: e.append(vline(640, y + nh, y + nh + gap, 'acc'))
         y += nh + (gap if i < len(spine) - 1 else 0)
     if not cards: return e
     k = len(cards); cg = 16; cw = (W - cg * (k - 1)) / k; bus = y + 18; cy = bus + 18
     centers = [L + i * (cw + cg) + cw / 2 for i in range(k)]
     most = max(len([t for t in g(c['f'], 2).split('/') if t.strip()]) for c in cards)
     ch = min(bot - cy, 140 + 24 * most)   # 札は中身の高さまで
-    e.append(vline(640, y, bus, 'acc'))
-    if k > 1: e.append(hline(centers[0], centers[-1], bus, 'acc'))
     for i, (c, cx) in enumerate(zip(cards, centers)):
-        x = L + i * (cw + cg)
-        e += [vline(cx, bus, cy, 'acc'), rect(x, cy, cw, ch, 'bg', 'acc'),
+        x = L + i * (cw + cg); card = rect(x, cy, cw, ch, 'bg', 'acc')
+        e += [link(boxes[-1], card, 'b', 't', route='elbow'), card,
               text(x + 6, cy + 6, cw - 12, 46, c['f'][0], 'note', 'acc', True), text(x + 6, cy + 54, cw - 12, 40, g(c['f'], 1), 'mini', 'fg', True),
               hline(x + 14, x + cw - 14, cy + 100, 'acc')]
         items = [t.strip() for t in g(c['f'], 2).split('/') if t.strip()]
@@ -196,8 +204,9 @@ def kpitree(d):
         for n in levels[lv]:
             cx = L + (n['x0'] + n['x1']) / 2 * slot; w = min(272, (n['x1'] - n['x0']) * slot - 10); x = cx - w / 2; y = ys[lv]; h = hs[lv]
             n['cx'] = cx; f = n['f']
+            n['box'] = rect(x, y, w, h, 'bg', 'acc')
             if big(n):
-                e += [rect(x, y, w, h, 'bg', 'acc'), rect(x, y, w, 24, 'acc'), text(x + 2, y + 1, w - 4, 22, f[0], 'mini', 'bg', True)]
+                e += [n['box'], rect(x, y, w, 24, 'acc'), text(x + 2, y + 1, w - 4, 22, f[0], 'mini', 'bg', True)]
                 if w >= 220:
                     e += [text(x + 2, y + 27, w / 2 - 4, 24, f'実績　{g(f, 1)}', 'mini', 'fg', True), text(x + w / 2 + 2, y + 27, w / 2 - 4, 24, f'目標　{g(f, 2)}', 'mini', 'acc', True),
                           vline(cx, y + 30, y + 48, 'line')]
@@ -205,22 +214,18 @@ def kpitree(d):
                     e.append(text(x + 2, y + 27, w - 4, 24, f'{g(f, 1)} → {g(f, 2)}', 'mini', 'fg', True))
                 e += [rect(x + 2, y + h - 22, w - 4, 20, 'acc-weak'), text(x + 4, y + h - 22, w - 8, 20, g(f, 3), 'tiny', bold=True)]
             else:
-                e += [rect(x, y, w, h, 'bg', 'acc'), rect(x + 2, y + 2, w - 4, 22, 'acc-weak'), text(x + 2, y + 3, w - 4, 20, f[0], 'tiny', bold=True),
+                e += [n['box'], rect(x + 2, y + 2, w - 4, 22, 'acc-weak'), text(x + 2, y + 3, w - 4, 20, f[0], 'tiny', bold=True),
                       text(x + 2, y + 27, w - 4, 20, g(f, 1), 'mini', 'fg', True), text(x + 2, y + 46, w - 4, 14, '↓', 'tiny', 'mute'), text(x + 2, y + 60, w - 4, 20, g(f, 2), 'mini', 'acc', True)]
     for lv in range(D):
         for n in levels[lv]:
             if not n['c']: continue
-            y0 = ys[lv] + hs[lv]; y1 = ys[lv + 1]; mid = (y0 + y1) / 2
-            e.append(vline(n['cx'], y0, mid))
-            xs = [c['cx'] for c in n['c']] + [n['cx']]
-            if max(xs) > min(xs): e.append(hline(min(xs), max(xs), mid))
-            e += [vline(c['cx'], mid, y1) for c in n['c']]
+            e += [link(n['box'], c['box'], 'b', 't', 'mute', route='elbow') for c in n['c']]
     if note:
         rx = next((n for n in roots), None); left = rx['cx'] - 136
         if left - L > 190:
             v = key(note)[1]
             e += [rect(L, top, 232, 24, 'acc'), text(L + 4, top + 1, 224, 22, v, 'mini', 'bg', True), rect(L, top + 24, 232, 50, 'bg', 'acc'),
-                  text(L + 8, top + 26, 216, 46, g(note['f'], 1), 'tiny', bold=True, align='left'), dash(L + 232, left, top + 38)]
+                  text(L + 8, top + 26, 216, 46, g(note['f'], 1), 'tiny', bold=True, align='left'), dash(L + 232, left, top + 38)]   # 注は箱の横の点線（木の中の箱ではない）
     return e
 
 
@@ -235,13 +240,13 @@ def portfolio(d):
     y = top
     k = max(1, len(areas)); ag = 24; aw = (W - ag * (k - 1)) / k; centers = [L + i * (aw + ag) + aw / 2 for i in range(k)]
     if policy:
-        e += [rect(240, y, 800, 56, 'acc'), text(250, y + 4, 780, 20, policy[0], 'tiny', 'bg', True), text(250, y + 26, 780, 26, policy[1], 'note', 'bg', True),
-              vline(640, y + 56, y + 70)]
-        if k > 1: e.append(hline(centers[0], centers[-1], y + 70))
-        e += [vline(cx, y + 70, y + 82) for cx in centers]; y += 82
+        pol = rect(240, y, 800, 56, 'acc')
+        e += [pol, text(250, y + 4, 780, 20, policy[0], 'tiny', 'bg', True), text(250, y + 26, 780, 26, policy[1], 'note', 'bg', True)]
+        y += 82
     for i, a in enumerate(areas):
-        x = L + i * (aw + ag); items = a['c']
-        e += [rect(x, y, aw, 32, 'acc'), text(x + 4, y + 3, aw - 8, 26, a['f'][0], 'note', 'bg', True),
+        x = L + i * (aw + ag); items = a['c']; head = rect(x, y, aw, 32, 'acc')
+        if policy: e.append(link(pol, head, 'b', 't', 'mute', route='elbow'))
+        e += [head, text(x + 4, y + 3, aw - 8, 26, a['f'][0], 'note', 'bg', True),
               rect(x, y + 32, aw, 28, 'acc-weak'), text(x + 4, y + 34, aw - 8, 24, g(a['f'], 1), 'mini', bold=True)]
         if not items: continue
         cy = y + 66; ig = 6; iw = (aw - ig * (len(items) - 1)) / len(items); ch = bot - cy
@@ -297,14 +302,12 @@ def swimlane(d):
         e += [rect(L, y + 2, lw - 8, lh - 4, 'acc-weak'), text(L + 6, y + 2, lw - 20, lh - 4, n['f'][0], 'mini', 'acc', True), hline(L, R, y + lh, 'line', 1)]
         for t in n['c']:
             k = int(g(t['f'], 1)) - 1; bx = L + lw + k * cw + 16; by = y + lh / 2 - 27
-            e += [rect(bx, by, cw - 32, 54, 'bg', 'acc', radius=6), text(bx + 6, by + 6, cw - 44, 42, t['f'][0], 'mini', bold=True)]
-            flow.append((k, bx, bx + cw - 32, y + lh / 2))
-    flow.sort()
-    for (_, _, ax, ay), (_, bx, _, by) in zip(flow, flow[1:]):
-        if abs(ay - by) < 1: e.append(arrow(ax, bx, ay))
-        else:
-            mx = (ax + bx) / 2
-            e += [hline(ax, mx, ay), vline(mx, min(ay, by), max(ay, by)), arrow(mx, bx, by)]
+            box = rect(bx, by, cw - 32, 54, 'bg', 'acc', radius=6)
+            e += [box, text(bx + 6, by + 6, cw - 44, 42, t['f'][0], 'mini', bold=True)]
+            flow.append((k, len(flow), box))
+    flow.sort(key=lambda f: f[:2])
+    for (_, _, a), (_, _, b) in zip(flow, flow[1:]):
+        e.append(link(a, b, 'r', 'l', 'mute', 2, 'end', 'straight' if abs(a['y'] - b['y']) < 1 else 'elbow'))
     return e
 
 
@@ -313,13 +316,15 @@ def layers(d):
     e, top, bot = frame(d); ls = tree(d['_chunk']); n = max(1, len(ls)); gap = 24; lh = (bot - top - gap * (n - 1)) / n; lw = 190
     for i, layer in enumerate(ls):
         y = top + i * (lh + gap)
-        e += [rect(L, y, W, lh, 'surface'), rect(L, y, lw, lh, 'acc'), text(L + 8, y + 4, lw - 16, lh / 2 - 4, layer['f'][0], 'note', 'bg', True, valign='bottom'),
+        band = rect(L, y, W, lh, 'surface')
+        if i: e.append(link(prev, band, 'b', 't', 'mute', 3, 'end'))
+        prev = band
+        e += [band, rect(L, y, lw, lh, 'acc'), text(L + 8, y + 4, lw - 16, lh / 2 - 4, layer['f'][0], 'note', 'bg', True, valign='bottom'),
               text(L + 8, y + lh / 2 + 2, lw - 16, lh / 2 - 6, g(layer['f'], 1), 'tiny', 'bg', valign='top')]
         parts = layer['c']; pw = (W - lw - 12 * (len(parts) + 1)) / max(1, len(parts))
         for j, p in enumerate(parts):
             x = L + lw + 12 + j * (pw + 12)
             e += [rect(x, y + 10, pw, lh - 20, 'bg', 'acc'), text(x + 6, y + lh / 2 - 24, pw - 12, 24, p['f'][0], 'mini', 'acc', True), text(x + 6, y + lh / 2 + 2, pw - 12, 20, g(p['f'], 1), 'tiny', 'mute')]
-        if i < n - 1: e.append(down(640, y + lh + 1, y + lh + gap - 1, 'mute', 3))
     return e
 
 
@@ -327,14 +332,15 @@ def layers(d):
 def asistobe(d):
     e, top, bot = frame(d); cols = tree(d['_chunk']); cw = (W - 2 * 56) / 3
     colors = [('surface', 'fg'), ('acc-weak', 'acc'), ('acc', 'bg')]
-    rows = max((len(c['c']) for c in cols), default=1); rh = (bot - top - 40 - 12 * (rows - 1)) / rows
+    rows = max((len(c['c']) for c in cols), default=1); rh = (bot - top - 40 - 12 * (rows - 1)) / rows; grid = {}
     for k, c in enumerate(cols[:3]):
         x = L + k * (cw + 56)
         e += [text(x, top, cw, 28, c['f'][0], 'note', 'acc', True), hline(x, x + cw, top + 32, 'acc', 3)]
         for i, it in enumerate(c['c']):
             y = top + 40 + i * (rh + 12)
-            e += [rect(x, y, cw, rh, colors[k][0]), text(x + 12, y + rh / 2 - 26, cw - 24, 24, it['f'][0], 'mini', colors[k][1], True), text(x + 12, y + rh / 2 + 2, cw - 24, 22, g(it['f'], 1), 'tiny', colors[k][1])]
-            if k < 2: e.append(arrow(x + cw + 8, x + cw + 48, y + rh / 2, 'acc', 3))
+            grid[k, i] = rect(x, y, cw, rh, colors[k][0])
+            e += [grid[k, i], text(x + 12, y + rh / 2 - 26, cw - 24, 24, it['f'][0], 'mini', colors[k][1], True), text(x + 12, y + rh / 2 + 2, cw - 24, 22, g(it['f'], 1), 'tiny', colors[k][1])]
+            if k and (k - 1, i) in grid: e.append(link(grid[k - 1, i], grid[k, i], 'r', 'l', 'acc', 3, 'end', gap=8))
     return e
 
 

@@ -238,6 +238,7 @@ VK.Editor=function(app){
   if(!sel.length)return;
   if(k==='Delete'||k==='Backspace'){ev.preventDefault();delSel();return}
   if(mod&&ev.shiftKey&&(k==='g'||k==='G')){ev.preventDefault();explodeSel();return}
+  if(mod&&ev.shiftKey&&(k==='k'||k==='K')){ev.preventDefault();connectSel();return}
   if(mod&&(k==='d'||k==='D')){ev.preventDefault();dup();return}
   if(mod&&(k==='c'||k==='C')){copy();return}
   if(mod&&(k==='x'||k==='X')){copy();delSel('切り取り');return}
@@ -277,11 +278,17 @@ VK.Editor=function(app){
    const mb=VK.size(D())/1048576;if(mb>12)say('全体の大きさが '+mb.toFixed(1)+' MB です。16 MB を超えると公開できません');
   };img.src=fr.result};fr.readAsDataURL(file)}
  function delSel(label){const ids=sels().filter(e=>!e.locked).map(e=>e.id);if(!ids.length)return;
+  /* 消す要素につながる結ぶ線も消す（端の無い線を残さない） */
+  const keys=new Set(sels().filter(e=>!e.locked).flatMap(e=>[e.id,e.label].filter(Boolean)));S().els.forEach(l=>{if(l.type==='link'&&[l.from,l.to].some(t=>keys.has(String(t||'').split('.')[0])))ids.push(l.id)});
   change(label||'削除',()=>{S().els=S().els.map(e=>{if(!ids.includes(e.id))return e;
    /* レイアウトの枠に入れた図を消したら、空の枠に戻す */
    if(e.ph&&['image','fig','embed'].includes(e.type)){const L=VK.layouts[S().layout];const p=L&&L.ph.find(q=>q.ph===e.ph);if(p)return VK.phEl(p)}
    return null}).filter(Boolean)});sel=[];draw();say('削除しました（'+CTRL+'+Z で戻せます）')}
  function dup(){const list=sels();if(!list.length)return;const copies=list.map(e=>Object.assign(JSON.parse(JSON.stringify(e)),{id:uid(),x:e.x+24,y:e.y+24,ph:undefined}));change('複製',()=>S().els.push(...copies));sel=copies.map(e=>e.id);draw();announceSel()}
+ /* 選んだ 2 つを結ぶ線（矢印）でつなぐ。点を書かないので、相手の方を向いた縁に付き、動かすとついてくる */
+ function connectSel(){const l=sels().filter(e=>e.type!=='link');if(l.length!==2){say('結ぶには、要素を 2 つ選んでください（Shift+クリック）');return}
+  const ln={id:uid(),type:'link',from:l[0].id,to:l[1].id,stroke:'mute',sw:2,arrow:'end',route:'straight',dash:false,x:0,y:0,w:1,h:1,rot:0,step:Math.max(l[0].step||0,l[1].step||0)};
+  change('線で結ぶ',()=>S().els.push(ln));sel=[ln.id];draw();renderPanel();syncTools();say('線で結びました。右のパネルで矢印の向き・かぎ形・色を変えられます')}
  /* 図（fig）を箱・線・文字に分ける（explode.js）。分けた部品は grp に元の図の id を持つ */
  function canExplode(e){return !!(e&&e.type==='fig'&&VK.explode&&VK.figs[e.name]&&!/^_/.test(e.name))}
  function explodeSel(){const e=sels()[0];if(sels().length!==1||!canExplode(e)){say('分けられるのは、用意した図（fig）を 1 つ選んだときだけです');return}
@@ -290,7 +297,7 @@ VK.Editor=function(app){
   let r;try{r=VK.explode(e,VK.figSVG(e))}catch(err){r={els:[],why:err.message}}
   if(!r.els.length){say('分けられませんでした（'+(r.why||'部品がありません')+'）');return}
   change('部品に分ける',()=>{const i=S().els.indexOf(e);S().els.splice(i,1,...r.els)});sel=r.els.filter(x=>x.type!=='fig').map(x=>x.id);if(!sel.length)sel=r.els.map(x=>x.id);draw();renderPanel();syncTools();
-  const c=r.counts;say('部品に分けました：箱 '+c.box+'・線 '+c.line+'・文字 '+c.text+(c.blob?'・線画 '+c.blob:'')+'（'+CTRL+'+Z で戻せます）')}
+  const c=r.counts;say('部品に分けました：箱 '+c.box+'・線 '+(c.line+c.link)+'・文字 '+c.text+(c.blob?'・線画 '+c.blob:'')+'（'+CTRL+'+Z で戻せます）')}
  function copy(){clip={internal:true,els:JSON.parse(JSON.stringify(sels())),from:S().id,n:0};say(sels().length+' 個をコピーしました');
   try{navigator.clipboard&&navigator.clipboard.writeText(sels().map(e=>e.text||'').filter(Boolean).join('\n')).catch(()=>{})}catch(e){}}
  function paste(){if(!clip||!clip.els)return;clip.n=(clip.from===S().id)?clip.n+1:0;const off=clip.n*24;const copies=clip.els.map(e=>Object.assign(JSON.parse(JSON.stringify(e)),{id:uid(),x:e.x+off,y:e.y+off,ph:undefined}));change('貼り付け',()=>S().els.push(...copies));clip.from=S().id;sel=copies.map(e=>e.id);draw();announceSel()}
@@ -390,14 +397,14 @@ VK.Editor=function(app){
  function saveMenu(b){const mb=(VK.size(D())/1048576).toFixed(1);menu(...at(b),[{label:'全体の大きさ '+mb+' MB'+(SH()&&SH().info()?'　'+SH().info():'')}].concat(SH()?[{t:'公開ページに保存（他の人にも見える）',k:CTRL+'+Shift+S',f:shareSave},{t:'公開ページの保存を消して元に戻す',f:()=>{if(confirm('公開ページに保存した内容をすべて消して、元の原稿に戻します。よろしいですか？'))SH().reset(say)}},'-']:[]).concat([{t:'HTML で保存（開くと発表・編集できる）',k:CTRL+'+S',f:()=>app.save('html',say)},{t:'PPTX で保存（PowerPoint で直せる）',off:!VK.pptx,f:()=>app.save('pptx',say)},{t:'JSON で保存（データだけ）',f:()=>app.save('json',say)},'-',{t:'PDF にする方法',f:()=>dialog('PDF にする方法','<p>HTML で保存したファイルをブラウザで開き、印刷（'+CTRL+'+P）で「PDF に保存」を選びます。用紙は自動で 16:9、1 枚 1 ページになり、段階表示の要素もすべて出ます。</p><p class="vk-hint">この画面（Claude のページ）の中からは印刷の画面を開けません。</p>')}]))}
  function ctxMenu(x,y){const n=sels().length;const e=sels()[0];
   if(!n){menu(x,y,[{t:'貼り付け',k:CTRL+'+V',off:!(clip&&clip.els),f:paste},'-',{t:'文字の箱を追加',f:()=>addBox({})},{t:'レイアウト…',f:()=>layoutMenu(x,y,setLayout,true)},{t:'すべて選ぶ',k:CTRL+'+A',f:()=>{sel=S().els.map(e=>e.id);overlay();renderPanel()}}]);return}
-  menu(x,y,[].concat(e&&(e.type==='box'||e.type==='table')&&n===1?[{t:'文字を編集',k:'Enter',f:()=>enterText(e.id)},'-']:[],e&&e.type==='embed'&&n===1?[{t:'3D を操作する',f:()=>toggleLive(e.id)},'-']:[],canExplode(e)&&n===1?[{t:'部品に分ける',k:CTRL+'+Shift+G',f:explodeSel},'-']:[],
+  menu(x,y,[].concat(e&&(e.type==='box'||e.type==='table')&&n===1?[{t:'文字を編集',k:'Enter',f:()=>enterText(e.id)},'-']:[],e&&e.type==='embed'&&n===1?[{t:'3D を操作する',f:()=>toggleLive(e.id)},'-']:[],canExplode(e)&&n===1?[{t:'部品に分ける',k:CTRL+'+Shift+G',f:explodeSel},'-']:[],sels().filter(x=>x.type!=='link').length===2?[{t:'線で結ぶ（矢印）',k:CTRL+'+Shift+K',f:connectSel},'-']:[],
    [{t:'切り取り',k:CTRL+'+X',f:()=>{copy();delSel('切り取り')}},{t:'コピー',k:CTRL+'+C',f:copy},{t:'貼り付け',k:CTRL+'+V',off:!(clip&&clip.els),f:paste},{t:'複製',k:CTRL+'+D',f:dup},{t:'削除',k:'Delete',f:()=>delSel()},'-'],
    orderItems(),['-',{t:'そろえる…',f:()=>alignMenu({getBoundingClientRect:()=>({left:x,bottom:y})})}]))}
  function slideMenu(x,y){menu(x,y,[{t:'新しいスライド…',k:CTRL+'+M',f:()=>layoutMenu(x,y,addSlide)},{t:'複製',k:CTRL+'+D',f:dupSlide},{t:'コピー',k:CTRL+'+C',f:()=>{clip={internal:true,slides:[JSON.parse(JSON.stringify(S()))]};say('スライドをコピーしました')}},{t:'貼り付け',k:CTRL+'+V',off:!(clip&&clip.slides),f:pasteSlides},{t:'削除',k:'Delete',f:delSlide},'-',{t:'上へ',k:CTRL+'+↑',off:cur===0,f:()=>moveSlide(-1)},{t:'下へ',k:CTRL+'+↓',off:cur===D().slides.length-1,f:()=>moveSlide(1)},'-',{t:'ここから発表',k:'Shift+F5',f:()=>app.present(cur)}])}
  let dlg=null;function closeDlg(){if(dlg){dlg.remove();dlg=null;canvas.focus()}}
  function dialog(title,html){closeDlg();dlg=el('div','vk-dlg');dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-label',title);
   const box=el('div','','<h2>'+esc(title)+'</h2>'+html);const c=el('button','vk-btn','閉じる');c.type='button';c.onclick=closeDlg;c.style.marginTop='12px';box.append(c);dlg.append(box);dlg.onclick=ev=>{if(ev.target===dlg)closeDlg()};document.body.append(dlg);c.focus()}
- function help(){const rows=[['クリック／Shift+クリック','選ぶ／選ぶものを足す'],['空いた所をドラッグ','囲んだものを選ぶ'],['ドラッグ','動かす（Shift で縦横だけ、Alt で吸着を一時解除）'],[CTRL+'+ドラッグ','複製して動かす'],['角・辺の □ をドラッグ','大きさ（Shift で縦横比を固定、'+CTRL+' で中心から。画像・図・3D は角で比率を固定）'],['上の ○ をドラッグ','回す（Shift で 15° ずつ、0°・90° の近くで止まる）'],['矢印／'+CTRL+'+矢印','8px／1px 動かす'],['Alt+← →','15° 回す（Shift を足すと 1°）'],['ダブルクリック／Enter／F2','文字を編集（Esc で終わる）。図の枠では入れる物を選ぶ'],['Tab／Shift+Tab','次・前の要素を選ぶ'],[CTRL+'+C／X／V／D','コピー／切り取り／貼り付け／複製'],['Delete','削除'],[CTRL+'+Z／'+CTRL+'+Y','元に戻す／やり直し'],[CTRL+'+] ／ [','前面へ／背面へ（Shift で最前面・最背面）'],[CTRL+'+A','すべて選ぶ'],[CTRL+'+M','新しいスライド'],['左の帯で ↑↓／'+CTRL+'+↑↓','スライドを選ぶ／並べ替える'],['F5／Shift+F5','最初から発表／今の 1 枚から発表'],[CTRL+'+S','HTML で保存'],[CTRL+'+Shift+G','選んだ図を部品（箱・線・文字）に分ける'],['?','この一覧']];
+ function help(){const rows=[['クリック／Shift+クリック','選ぶ／選ぶものを足す'],['空いた所をドラッグ','囲んだものを選ぶ'],['ドラッグ','動かす（Shift で縦横だけ、Alt で吸着を一時解除）'],[CTRL+'+ドラッグ','複製して動かす'],['角・辺の □ をドラッグ','大きさ（Shift で縦横比を固定、'+CTRL+' で中心から。画像・図・3D は角で比率を固定）'],['上の ○ をドラッグ','回す（Shift で 15° ずつ、0°・90° の近くで止まる）'],['矢印／'+CTRL+'+矢印','8px／1px 動かす'],['Alt+← →','15° 回す（Shift を足すと 1°）'],['ダブルクリック／Enter／F2','文字を編集（Esc で終わる）。図の枠では入れる物を選ぶ'],['Tab／Shift+Tab','次・前の要素を選ぶ'],[CTRL+'+C／X／V／D','コピー／切り取り／貼り付け／複製'],['Delete','削除'],[CTRL+'+Z／'+CTRL+'+Y','元に戻す／やり直し'],[CTRL+'+] ／ [','前面へ／背面へ（Shift で最前面・最背面）'],[CTRL+'+A','すべて選ぶ'],[CTRL+'+M','新しいスライド'],['左の帯で ↑↓／'+CTRL+'+↑↓','スライドを選ぶ／並べ替える'],['F5／Shift+F5','最初から発表／今の 1 枚から発表'],[CTRL+'+S','HTML で保存'],[CTRL+'+Shift+G','選んだ図を部品（箱・線・文字）に分ける'],[CTRL+'+Shift+K','選んだ 2 つを矢印で結ぶ（動かすと線もついてくる）'],['?','この一覧']];
   dialog('操作の一覧（PowerPoint に合わせています）','<table>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table><p class="vk-hint">Figma と違い、Alt は「吸着の一時解除」、'+CTRL+' は「中心から大きさを変える」です。値は右のパネルに数字でも入れられます。</p>')}
 
  /* ── 右のパネル ── */
@@ -447,9 +454,9 @@ VK.Editor=function(app){
   if(e.type==='line'){H3('線');panel.append(chips(n.stroke,v=>e.stroke=v));panel.append(fld('太さ',num(n.sw,v=>e.sw=clamp(v,1,24),{min:1,max:24})));
    panel.append(seg([['none','矢印なし'],['end','片側'],['both','両側']],n.arrow,v=>e.arrow=v));const r=el('div','vk-row');const b=el('button','vk-btn','破線');b.type='button';b.setAttribute('aria-pressed',!!n.dash);b.onclick=()=>change('破線',()=>e.dash=!e.dash,true);r.append(b);panel.append(r)}
   if(e.type==='link'){H3('結ぶ線');panel.append(fld('始まり（要素の名前.点）',txt(n.from,v=>e.from=v)),fld('終わり',txt(n.to,v=>e.to=v)));panel.append(chips(n.stroke,v=>e.stroke=v));
-   panel.append(fld('太さ',num(n.sw,v=>e.sw=clamp(v,1,12),{min:1,max:12})));panel.append(seg([['straight','まっすぐ'],['elbow','かぎ形']],n.route,v=>e.route=v));
+   panel.append(fld('太さ',num(n.sw,v=>e.sw=clamp(v,1,12),{min:1,max:12})));panel.append(seg([['straight','まっすぐ'],['elbow','かぎ形']],n.route,v=>e.route=v));panel.append(seg([['end','矢印'],['both','両矢印'],['none','線だけ'],['dot','点']],n.arrow,v=>e.arrow=v));
    const r=el('div','vk-row');const b=el('button','vk-btn','破線');b.type='button';b.setAttribute('aria-pressed',!!n.dash);b.onclick=()=>change('破線',()=>e.dash=!e.dash,true);r.append(b);panel.append(r);
-   panel.append(el('p','vk-hint','結んだ要素を動かすと、線もついてきます。点の名前は、画像の anchors か図の anchors にあるもの。'))}
+   panel.append(el('p','vk-hint','結んだ要素を動かすと、線もついてきます。点を書かないと、相手の方を向いた縁に付きます。点の名前は、辺の t・b・l・r（上・下・左・右）・c（中心）、比の数（例 e12.1,0.4）、画像の anchors か図の anchors にあるもの。'))}
   if(e.type==='image'){H3('画像');panel.append(seg([['contain','全体を見せる'],['cover','枠を埋める']],n.fit,v=>e.fit=v));panel.append(fld('代わりの文（読み上げ用）',txt(n.alt,v=>e.alt=v)))}
   if(e.type==='fig'&&/^_/.test(e.name)){H3(e.label||'図の線画');panel.append(el('p','vk-hint','図を部品に分けたときの残り（曲線や波形など）です。動かす・大きさを変える・消すはできます。'))}
   if(e.type==='fig'&&!/^_/.test(e.name)){const f=VK.figs[e.name];H3('図の値と文言'+(f?'：'+(f.label||e.name):''));const p=Object.assign({},f&&f.params||{},e.params||{});const labels=f&&f.labels||{};

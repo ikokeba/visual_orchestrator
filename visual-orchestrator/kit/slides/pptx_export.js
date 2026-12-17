@@ -88,6 +88,13 @@ function addLine(pptx,slide,it){
  if(it.arrow==='both')line.beginArrowType='triangle';
  slide.addShape(pptx.ShapeType.line,{x:inch(it.x),y:inch(it.y+it.h/2),w:inch(it.w),h:0,line,rotate:it.rot||0});
 }
+/* 結ぶ線：折れ目ごとの直線にする（PowerPoint で線として直せる）。矢印は最後の線の先、両端なら最初の線の元にも */
+function addLink(pptx,slide,it){const P=it.pts,n=P.length-1;
+ for(let k=0;k<n;k++){const [x0,y0]=P[k],[x1,y1]=P[k+1];if(Math.hypot(x1-x0,y1-y0)<.5)continue;
+  const line={color:it.stroke?it.stroke.hex:'000000',width:pt(it.sw),dashType:it.dash?'dash':'solid'};
+  const last=k===n-1,first=k===0;if(it.arrow==='dot'){if(first)line.beginArrowType='oval';if(last)line.endArrowType='oval'}
+  if((it.arrow==='end'||it.arrow==='both')&&last)line.endArrowType='triangle';if(it.arrow==='both'&&first)line.beginArrowType='triangle';
+  slide.addShape(pptx.ShapeType.line,{x:inch(Math.min(x0,x1)),y:inch(Math.min(y0,y1)),w:inch(Math.abs(x1-x0)),h:inch(Math.abs(y1-y0)),flipH:x1<x0,flipV:y1<y0,line})}}
 function addTable(slide,it){
  const none={type:'none'},edge=c=>c&&c.border&&c.bw?{type:'solid',pt:pt(c.bw),color:c.border.hex}:none;
  const rows=it.rows.map((r,i)=>r.cells.map((c,k)=>({text:c.text,options:{fontSize:pt(c.size),color:c.color?c.color.hex:'000000',bold:c.bold,valign:'top',
@@ -124,7 +131,8 @@ async function readSlide(deck,i,holder,warn){
     items.push({kind:'table',...base,cols:[...(trs[0]?trs[0].children:[])].map(td=>td.getBoundingClientRect().width),
      rows:trs.map(tr=>({h:tr.getBoundingClientRect().height,cells:[...tr.children].map(td=>{const c=getComputedStyle(td);return {text:td.textContent,...style(td),padX:parseFloat(c.paddingLeft),padY:parseFloat(c.paddingTop),border:rgb(c.borderBottomColor),bw:parseFloat(c.borderBottomWidth)}})}))})}
    else if(e.type==='image'){const src=(n.querySelector('img')||{}).getAttribute?n.querySelector('img').getAttribute('src'):'';if(src)items.push({kind:'picture',...await fitImage(src,base,e.fit),alt:e.alt||'画像',rot:e.rot||0})}
-   else if(e.type==='fig'||e.type==='link'){const shot=await shotSVG(n,o);if(shot)items.push({kind:'picture',...shot,alt:e.alt||(e.type==='fig'?'図：'+e.name:'結ぶ線')})}
+   else if(e.type==='link'){if(e._pts){const pth=n.querySelector('path');items.push({kind:'link',pts:e._pts.map(q=>[q[0]+e.x,q[1]+e.y]),stroke:pth?rgb(getComputedStyle(pth).stroke):null,sw:e.sw||2.5,arrow:e.arrow||'dot',dash:!!e.dash})}}
+   else if(e.type==='fig'){const shot=await shotSVG(n,o);if(shot)items.push({kind:'picture',...shot,alt:e.alt||'図：'+e.name})}
    else if(e.type==='embed'){
     let pic=null;if(e.poster){try{pic=await fitImage(e.poster,base,'cover')}catch(err){}}
     if(pic)items.push({kind:'picture',...pic,alt:e.title||'3D・動く図',embed:true});
@@ -144,7 +152,7 @@ VK.pptx=async function(deck,say){
  if(!window.PptxGenJS)throw new Error('PptxGenJS が入っていません');
  const pptx=new window.PptxGenJS();pptx.defineLayout({name:'VK',width:inch(1280),height:inch(720)});pptx.layout='VK';pptx.title=deck.title||'スライド';
  const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-20000px;top:0;width:1280px;height:720px';document.body.append(holder);
- const warnings=[],counts={text:0,table:0,line:0,shape:0,picture:0};
+ const warnings=[],counts={text:0,table:0,line:0,link:0,shape:0,picture:0};
  try{
   if(document.fonts)await document.fonts.ready;
   for(let i=0;i<deck.slides.length;i++){
@@ -152,7 +160,7 @@ VK.pptx=async function(deck,say){
    const r=await readSlide(deck,i,holder,warnings),slide=pptx.addSlide();
    slide.background=r.bgImage?{data:r.bgImage}:{color:r.bg.hex};
    for(const it of r.items){counts[it.kind]++;
-    if(it.kind==='text')addText(slide,it);else if(it.kind==='shape')addShape(pptx,slide,it);else if(it.kind==='line')addLine(pptx,slide,it);else if(it.kind==='table')addTable(slide,it);
+    if(it.kind==='text')addText(slide,it);else if(it.kind==='shape')addShape(pptx,slide,it);else if(it.kind==='line')addLine(pptx,slide,it);else if(it.kind==='link')addLink(pptx,slide,it);else if(it.kind==='table')addTable(slide,it);
     else{const o={data:it.data,x:inch(it.x),y:inch(it.y),w:inch(it.w),h:inch(it.h),altText:it.alt,rotate:it.rot||0};if(it.embed)o.hyperlink={url:(deck.file||'slides')+'.html',tooltip:'HTML 版で動かす'};slide.addImage(o)}
    }
    if(r.notes)slide.addNotes(r.notes);
