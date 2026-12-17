@@ -1,4 +1,4 @@
-{"name": "cabin-simready",
+{"schematic": true, "name": "cabin-simready",
  "title_ja": "運転席の DMS カメラの配置（座席は SimReady のモデル）",
  "lead_ja": "座席は NVIDIA SimReady の公開モデルを、色を抜いて透ける灰色で置いています。人は anatomy-bio の人体です。数値は見本です。",
  "unit": "mm", "measure": "dims",
