@@ -16,3 +16,4 @@ visual-orchestrator/kit/slides/examples/figs/*/test.html
 # 評価の組の出力（結果は eval-results ブランチに置く）
 eval/out/
 eval/results/
+explode-check/

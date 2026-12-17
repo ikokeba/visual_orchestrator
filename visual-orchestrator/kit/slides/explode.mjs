@@ -26,7 +26,7 @@ deck.slides.forEach((s, i) => {
     let r; try { r = VK.explode(e, VK.figSVG(e)); } catch (err) { r = { els: [], why: err.message }; }
     if (!r.els.length) { console.log(`注意: ${i + 1} 枚目：図「${e.label || e.name}」を分けられません（${r.why}）`); out.push(e); continue; }
     const c = r.counts; n++;
-    console.log(`${i + 1} 枚目：図「${e.label || e.name}」→ 箱 ${c.box}・線 ${c.line}・文字 ${c.text}・線画 ${c.blob}`);
+    console.log(`${i + 1} 枚目：図「${e.label || e.name}」→ 箱 ${c.box}・線 ${c.line}・結ぶ線 ${c.link}・文字 ${c.text}・線画 ${c.blob}`);
     out.push(...r.els);
   }
   s.els = out;

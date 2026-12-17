@@ -17,7 +17,9 @@ const SIZES = { title: 56, h: 36, lead: 30, body: 26, small: 20, note: 16, mini:
 const nost=x=>x.replace(/width:100%;height:100%;?/g,"");
 const col = t => (!t || t === "none") ? "none" : (t[0] === "#" ? t : "var(--c-" + t + ")");
 function partsSVG(els) {
+  const pt = ref => { const [id, uv] = String(ref).split(/\.(.+)/); const b = els.find(x => x.id === id); if (!b) return null; const [u, v] = (uv || "0.5,0.5").split(",").map(Number); return [b.x + u * b.w, b.y + v * b.h]; };
   return els.map(e => {
+    if (e.type === "link") { const a = pt(e.from), b = pt(e.to); if (!a || !b) return ""; return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col(e.stroke)}" stroke-width="${e.sw}"${e.dash ? ' stroke-dasharray="6 4"' : ''}/>${e.arrow !== 'none' ? `<circle cx="${b[0]}" cy="${b[1]}" r="${e.sw * 2}" fill="${col(e.stroke)}"/>` : ''}`; }
     if (e.type === "box") {
       let s = "";
       if (e.shape && e.shape !== "none") {
@@ -47,10 +49,12 @@ for (const n of names) {
     fs.writeFileSync(`${OUT}/${n}_${labels}_a.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="100%" height="100%" fill="#fff"/>${orig}</svg>`);
     fs.writeFileSync(`${OUT}/${n}_${labels}_b.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="100%" height="100%" fill="#fff"/>${partsSVG(r.els)}</svg>`);
     const bb = p => { if (!p.rot) return [p.x, p.y, p.x + p.w, p.y + p.h]; const r = p.rot * Math.PI / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r)), cx = p.x + p.w / 2, cy = p.y + p.h / 2, hw = (p.w * c + (p.type === "line" ? 0 : p.h * s)) / 2, hh = (p.w * s + (p.type === "line" ? 0 : p.h * c)) / 2; return [cx - hw, cy - hh, cx + hw, cy + hh]; };
-    const outside = r.els.filter(p => { const [x1, y1, x2, y2] = bb(p); return x1 < e.x - 12 || y1 < e.y - 12 || x2 > e.x + e.w + 12 || y2 > e.y + e.h + 12 || !(p.w > 0) || !(p.h > 0); });
+    const outside = r.els.filter(p => p.type !== "link").filter(p => { const [x1, y1, x2, y2] = bb(p); return x1 < e.x - 12 || y1 < e.y - 12 || x2 > e.x + e.w + 12 || y2 > e.y + e.h + 12 || !(p.w > 0) || !(p.h > 0); });
     outside.forEach(p => console.error(`  ${n} ${labels}: ${p.type} ${p.text ? "「" + p.text + "」" : ""} ${bb(p).map(Math.round)} 枠 ${[e.x, e.y, e.x + e.w, e.y + e.h]}`));
-    if (!r.els.length || outside.length) bad++;
-    rep.push(`${n} ${labels}: 箱 ${r.counts.box}・線 ${r.counts.line}・文字 ${r.counts.text}・線画 ${r.counts.blob}` + (outside.length ? `  ！枠の外・大きさ 0：${outside.length} 個` : "") + (r.why ? "  " + r.why : ""));
+    const loose = r.els.filter(p => p.type === "link" && [p.from, p.to].some(t => !r.els.some(x => x.id === String(t).split(".")[0])));
+    if (loose.length) console.error(`  ${n} ${labels}: 端の無い結ぶ線 ${loose.length}`);
+    if (!r.els.length || outside.length || loose.length) bad++;
+    rep.push(`${n} ${labels}: 箱 ${r.counts.box}・線 ${r.counts.line}・結ぶ線 ${r.counts.link}・文字 ${r.counts.text}・線画 ${r.counts.blob}` + (outside.length ? `  ！枠の外・大きさ 0：${outside.length} 個` : "") + (r.why ? "  " + r.why : ""));
   }
 }
 fs.writeFileSync(path.join(OUT, "report.txt"), rep.join("\n")); console.log(rep.join("\n"));

@@ -60,7 +60,7 @@ VK.newSlide=function(lay){lay=VK.layouts[lay]?lay:'content';return {id:uid(),lay
 VK.defaults={
  box:{shape:'none',fill:'none',stroke:'none',sw:2,text:'',size:'body',color:'fg',bold:false,align:'left',valign:'top',list:false,radius:12},
  line:{stroke:'fg',sw:3,arrow:'end',dash:false},
- image:{fit:'contain',alt:''},fig:{params:{}},link:{stroke:'acc',sw:2.5,dash:false,route:'straight'},embed:{src:'',title:'',poster:''},table:{rows:[['見出し','見出し'],['',''],['','']],size:'small'},ph:{}
+ image:{fit:'contain',alt:''},fig:{params:{}},link:{stroke:'acc',sw:2.5,dash:false,route:'straight',arrow:'dot'},embed:{src:'',title:'',poster:''},table:{rows:[['見出し','見出し'],['',''],['','']],size:'small'},ph:{}
 };
 VK.norm=function(e){return Object.assign({rot:0,step:0},VK.defaults[e.type]||{},e)};
 
@@ -103,9 +103,16 @@ VK.renderEl=function(e,deck,o){
  }else if(e.type==='table'){
   const tb=el('table','tb');tb.style.fontSize=(SIZES[e.size]||20)+'px';tb.style.color=col('fg');
   (e.rows||[]).forEach(r=>{const tr=el('tr');r.forEach(c=>{const td=el('td');td.textContent=c;tr.append(td)});tb.append(tr)});d.append(tb);
- }else if(e.type==='link'){if(e._ok){const c=col(e.stroke||'acc'),w=e.sw||2.5,[ax,ay]=e._a,[bx,by]=e._b;let path='M'+ax+' '+ay+' L'+bx+' '+by;
-   if(e.route==='elbow'){const mx=(ax+bx)/2;path='M'+ax+' '+ay+' L'+mx+' '+ay+' L'+mx+' '+by+' L'+bx+' '+by}
-   d.innerHTML='<svg viewBox="0 0 '+e.w+' '+e.h+'" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path d="'+path+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"'+(e.dash?' stroke-dasharray="'+w*3+' '+w*2.2+'"':'')+' stroke-linejoin="round"/><circle cx="'+ax+'" cy="'+ay+'" r="'+(w*2.2)+'" fill="'+c+'"/><circle cx="'+bx+'" cy="'+by+'" r="'+(w*1.6)+'" fill="'+c+'"/></svg>'}
+ }else if(e.type==='link'){if(e._ok){const c=col(e.stroke||'acc'),w=e.sw||2.5,P=e._pts,ar=e.arrow||'dot',L=Math.max(10,w*3.4);
+   /* 矢印の先では線を少し手前で止める（太い線の端が矢じりの先から出ないように。直線の矢印 line と同じ形） */
+   const cut=(p,q)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);return d>L?[p[0]+(q[0]-p[0])*L*.9/d,p[1]+(q[1]-p[1])*L*.9/d]:p};
+   const Q=P.slice();if(ar==='end'||ar==='both')Q[Q.length-1]=cut(P[P.length-1],P[P.length-2]);if(ar==='both')Q[0]=cut(P[0],P[1]);
+   const path='M'+Q.map(p=>p[0]+' '+p[1]).join(' L');
+   const head=(p,q)=>{const a=Math.atan2(p[1]-q[1],p[0]-q[0]),h=L*.55;return '<path d="M'+p[0]+' '+p[1]+' L'+(p[0]-L*Math.cos(a)+h*Math.sin(a))+' '+(p[1]-L*Math.sin(a)-h*Math.cos(a))+' L'+(p[0]-L*Math.cos(a)-h*Math.sin(a))+' '+(p[1]-L*Math.sin(a)+h*Math.cos(a))+'Z" fill="'+c+'"/>'};
+   const A=P[0],B=P[P.length-1];let ends='';
+   if(ar==='dot')ends='<circle cx="'+A[0]+'" cy="'+A[1]+'" r="'+(w*2.2)+'" fill="'+c+'"/><circle cx="'+B[0]+'" cy="'+B[1]+'" r="'+(w*1.6)+'" fill="'+c+'"/>';
+   else{if(ar==='end'||ar==='both')ends+=head(B,P[P.length-2]);if(ar==='both')ends+=head(A,P[1])}
+   d.innerHTML='<svg viewBox="0 0 '+e.w+' '+e.h+'" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path d="'+path+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"'+(e.dash?' stroke-dasharray="'+w*3+' '+w*2.2+'"':'')+' stroke-linejoin="round"/>'+ends+'</svg>'}
   else if(o.mode==='edit')d.innerHTML='<div class="phbox" style="font-size:16px">結ぶ点が見つかりません</div>'
  }else if(e.type==='ph'){if(o.mode==='edit')d.innerHTML='<div class="phbox">'+esc(e.hint||'図を入れる').replace(/\n/g,'<br>')+'</div>'}
  if(e.step)d.dataset.step=e.step;
@@ -113,18 +120,34 @@ VK.renderEl=function(e,deck,o){
 };
 /* 点の位置：要素の名前（name か id）と点の名前から、舞台の座標を出す。画像は anchors（0〜1）、図は VK.figs[名前].anchors(値)。
    画像が「全体を見せる」のときは、縦横比（ar）で実際に描かれる範囲に直す。点の名前が無いときは要素の中心。 */
-VK.point=function(s,ref){
+VK.PORTS={c:[.5,.5],t:[.5,0],b:[.5,1],l:[0,.5],r:[1,.5],tl:[0,0],tr:[1,0],bl:[0,1],br:[1,1]};
+/* 点の名前：挿絵の anchors・図の anchors にあればそれ。無ければ箱の辺の点（c・t・b・l・r・tl・tr・bl・br）か、比の数（0〜1 の「横,縦」。例 e12.1,0.4）。
+   点を書かないときは、相手の方を向いた縁（四角は辺、楕円は円周）に付く。戻り値は [x,y]（舞台の座標）。o.toward があると縁に寄せる */
+VK.point=function(s,ref,toward){
  const [nm,pt]=String(ref||'').split(/\.(.+)/);const e=s.els.find(x=>x.label===nm||(x.type!=='fig'&&x.name===nm)||x.id===nm)||s.els.find(x=>x.name===nm);if(!e)return null;const n=VK.norm(e);
- let uv=null;if(pt){if(n.type==='image'&&n.anchors)uv=n.anchors[pt];else if(n.type==='fig'&&VK.figs[n.name]&&VK.figs[n.name].anchors){const f=VK.figs[n.name];uv=(f.anchors(Object.assign({},f.params||{},n.params||{}))||{})[pt]}}
+ let uv=null;if(pt){if(n.type==='image'&&n.anchors)uv=n.anchors[pt];else if(n.type==='fig'&&VK.figs[n.name]&&VK.figs[n.name].anchors){const f=VK.figs[n.name];uv=(f.anchors(Object.assign({},f.params||{},n.params||{}))||{})[pt]}
+  if(!uv&&VK.PORTS[pt])uv=VK.PORTS[pt];if(!uv&&/^-?[\d.]+,-?[\d.]+$/.test(pt))uv=pt.split(',').map(Number)}
  let bx=n.x,by=n.y,bw=n.w,bh=n.h;
  if(n.type==='image'&&n.ar&&n.fit!=='cover'){const r=n.ar;if(bw/bh>r){const w=bh*r;bx+=(bw-w)/2;bw=w}else{const h=bw/r;by+=(bh-h)/2;bh=h}}
- if(!uv)uv=[.5,.5];let x=bx+uv[0]*bw,y=by+uv[1]*bh;
+ const free=!uv;if(!uv)uv=[.5,.5];let x=bx+uv[0]*bw,y=by+uv[1]*bh;
+ /* 点の名前が無く、相手が分かるときは縁に寄せる（回していない要素だけ） */
+ if(free&&toward&&!n.rot&&n.type!=='line'&&n.type!=='link'){const dx=toward[0]-x,dy=toward[1]-y;if(dx||dy){
+  let t;if(n.type==='box'&&n.shape==='ellipse'){t=1/Math.sqrt((dx*dx)/(bw*bw/4)+(dy*dy)/(bh*bh/4))}else{t=Math.min(dx?Math.abs(bw/2/dx):1e9,dy?Math.abs(bh/2/dy):1e9)}
+  if(t<1){x+=dx*t;y+=dy*t}}}
  if(n.rot){const cx=n.x+n.w/2,cy=n.y+n.h/2,a=n.rot*Math.PI/180,dx=x-cx,dy=y-cy;x=cx+dx*Math.cos(a)-dy*Math.sin(a);y=cy+dx*Math.sin(a)+dy*Math.cos(a)}
- return [x,y];
+ return [x,y,uv,free];
 };
 /* 結ぶ線（link）：2 つの点を結ぶ。結んだ要素を動かすと、線もついてくる。位置と大きさは描くたびに決まる */
-VK.placeLink=function(e,s){const a=VK.point(s,e.from),b=VK.point(s,e.to);e._ok=!!(a&&b);if(!e._ok)return;const p=24;
- e.x=Math.min(a[0],b[0])-p;e.y=Math.min(a[1],b[1])-p;e.w=Math.abs(a[0]-b[0])+2*p;e.h=Math.abs(a[1]-b[1])+2*p;e.rot=0;e._a=[a[0]-e.x,a[1]-e.y];e._b=[b[0]-e.x,b[1]-e.y]};
+VK.placeLink=function(e,s){const c0=VK.point(s,e.from),c1=VK.point(s,e.to);e._ok=!!(c0&&c1);if(!e._ok)return;
+ let P;if(e.route!=='elbow'){const a=VK.point(s,e.from,c1);P=[a,VK.point(s,e.to,a)]}
+ else{/* かぎ形：始まりの点が上か下の辺なら縦から、ほかは横から折る（点を書かないときは、縦横の向きの近い方） */
+  const a=c0,b=c1;const v=a[3]?Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0]):(a[2][1]===0||a[2][1]===1)&&a[2][0]>0&&a[2][0]<1;
+  if(v){const my=(a[1]+b[1])/2;P=[a,[a[0],my],[b[0],my],b]}else{const mx=(a[0]+b[0])/2;P=[a,[mx,a[1]],[mx,b[1]],b]}
+  if(a[3])P[0]=VK.point(s,e.from,P[1]);if(b[3])P[3]=VK.point(s,e.to,P[2])}
+ /* gap：両端を箱から何 px 離すか（矢印の先が箱に触れないように） */
+ const g=+e.gap||0;if(g>0){const tr=(q,r)=>{const d=Math.hypot(r[0]-q[0],r[1]-q[1]);return d>g+1?[q[0]+(r[0]-q[0])*g/d,q[1]+(r[1]-q[1])*g/d]:q};const k=P.length-1;P[0]=tr(P[0],P[1]);P[k]=tr(P[k],P[k-1])}
+ const p=24;const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]);e.x=Math.min(...xs)-p;e.y=Math.min(...ys)-p;e.w=Math.max(...xs)-Math.min(...xs)+2*p;e.h=Math.max(...ys)-Math.min(...ys)+2*p;e.rot=0;
+ e._pts=P.map(q=>[q[0]-e.x,q[1]-e.y]);e._a=e._pts[0];e._b=e._pts[e._pts.length-1]};
 VK.renderSlide=function(s,deck,o){
  o=o||{};const L=VK.layouts[s.layout]||VK.layouts.blank;
  const root=el('div','vk-s');root.dataset.sid=s.id;
