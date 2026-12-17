@@ -1,0 +1,9 @@
+数えた結果： {'beats': 70, 'pt': [70, 0, 0], 'fx': [69, 1, 22]}
+書いた： <HOME>\AppData\Local\Temp\corefig-work\stack.json <HOME>\AppData\Local\Temp\corefig-work\numbers.json
+書いた： p_narrow_r0.png p_narrow_r1.png p_narrow_r2.png p_narrow_r3.png p_narrow_r4.png p_wide_r0.png p_wide_r1.png p_wide_r2.png p_wide_r3.png p_wide_r4.png
+<HOME>/AppData/Local/Temp/corefig-work/scene.png 1075×1091px（倍率 2）・ 点 5 個 ・ 出典あり
+k1_core：横 1400・縦 2187・最小の字 22px・直す所 式が切れている b2_1 / 式が切れている b2_3 / 式が切れている b2_4
+k1_core_n：横 600・縦 3074・最小の字 22px・重なり・はみ出しなし
+撮った：<HOME>\AppData\Local\Temp\corefig-work\out\k1_core.png・<HOME>\AppData\Local\Temp\corefig-work\out\k1_core_n.png（2 倍の解像度）。次は samples/core の 4 枚と並べて見比べる（手順 5）。
+
+終了コード（build.sh）：2
