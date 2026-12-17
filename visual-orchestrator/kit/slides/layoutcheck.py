@@ -10,6 +10,8 @@
 - 大きな 1 枚絵（止める）：本文域の 4 割以上を占める画像・図・embed に種類（kind）が無い枚。
   核の図の枚（<!-- core -->）と構造の型の枚（flow・matrix・roadmap・org など）では、種類が挿絵（illust）でも止める。
   大きく置いてよいのは写真（photo）・3D（3d）・軸のあるグラフ（plot：波形・散布・棒など）だけ。構造・流れ・比べる図は型の部品で組む。
+- 3D の絵 1 枚だけの核の図（止める）：核の図の枚で、3D（kind=3d）が本文域の 4 割以上を占め、部品（名札・式・結果の箱・線）が 2 個未満の枚。
+  3D は名札・式・グラフと結んで初めて意味が伝わる（parts/AVOID.md 2）。
 「注意:」の行の数を make.py が数える。「止める:」の行があると終了コード 2（make.py は --draft・--skeleton でも止まる）。それ以外は 0。
 """
 import json, pathlib, sys
@@ -64,11 +66,27 @@ def big_pictures(s):
     return out
 
 
+def lone_3d(s):
+    """核の図の枚で、大きな 3D が部品なしに 1 枚だけ置かれていたら (説明, 割合)。そうでなければ None"""
+    if not s.get('core') or measure(s)['parts'] >= 2: return None
+    body = (BODY[2] - BODY[0]) * (BODY[3] - BODY[1])
+    for e in s.get('els', []):
+        if e.get('type') in OPAQUE and e.get('kind') == '3d':
+            r = clip_area(e) / body
+            if r >= BIG:
+                return f"{NAMES[e['type']]}「{e.get('name') or e.get('alt') or e.get('src') or e.get('id')}」", r
+    return None
+
+
 def check(deck):
     rows = [(i + 1, measure(s)) for i, s in enumerate(deck.get('slides', [])) if (s.get('layout') or '') not in COVER]
     notes = []; stops = []
     for i, s in enumerate(deck.get('slides', []), 1):
         if (s.get('layout') or '') in COVER: continue
+        lone = lone_3d(s)
+        if lone:
+            stops.append(f'{i} 枚目：核の図が 3D の絵 1 枚だけ（{lone[0]} が本文域の {lone[1]:.0%}、部品 {measure(s)["parts"]} 個）。'
+                         '名札・式・結果の箱・グラフを部品で置いて 3D と結ぶ（parts/AVOID.md 2、雛形は kit/corefig）')
         for what, r, why in big_pictures(s):
             stops.append(f'{i} 枚目：{what} が本文域の {r:.0%} を占め、{why}。構造・流れ・比べる図なら型の部品（箱・線・表）で組み直す。'
                          '写真・3D・軸のあるグラフなら `| kind=photo` `| kind=3d` `| kind=plot` を書く')
