@@ -1,0 +1,11 @@
+{"id":"t","title":"試しの図","lead":"いろいろな塊を部品にする。",
+"blocks":[
+ {"type":"hero","scene":{"image":"scene.png","anchors":"scene.anchors.json","tags":[{"text":"モニター","tone":"aux","at":"mon","pos":[70,10]},{"text":"点","tone":"main","at":[0.5,0.9],"pos":[5,80]}],"note":"場面の注"},
+  "side":[{"type":"stats","items":[{"label":"検出率","value":"99.3","unit":"%","sub":"MIT/BIH","bar":[993,1000]},{"label":"遅れ","value":"150","unit":"ms","tone":"aux"}]},
+          {"type":"formula","head":"式","tex":["\\frac{a}{b}=c^2"],"text":"説明"},{"type":"conclusion","text":"まとめの一言"}]},
+ {"type":"panels","arrow":true,"arrow_text":"変える","items":[{"head":"前","badge":"1","image":"parts/p_wide_r0.png","lines":["行 1"],"note":"注"},{"head":"後","badge":"2","image":"parts/p_wide_r4.png","lines":["行 2"]}]},
+ {"type":"stats","items":[{"label":"A","value":"1"}]},
+ {"type":"formula","tex":["\\unknown{x}"]},
+ {"type":"conclusion","text":"結論"},
+ {"type":"source","text":"短い出典。n=10。"}
+]}

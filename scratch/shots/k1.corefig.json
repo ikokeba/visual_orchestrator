@@ -1,0 +1,31 @@
+{
+ "id": "k1_core",
+ "title": {"wide": "Pan–Tompkins：雑音の中から、鼓動の山（R 波）を浮かび上がらせて数える", "narrow": "Pan–Tompkins：雑音の中から鼓動の山（R 波）を浮かび上がらせて数える"},
+ "lead": {"wide": "1 秒に 200 回読んだ心電図を、4 段の計算に通す。橙の縦の破線＝見つけた鼓動。どの段でも同じ時刻に山が立つ。", "narrow": "1 秒に 200 回読んだ心電図を 4 段の計算に通す。橙の縦の破線＝見つけた鼓動。"},
+ "blocks": [
+  {"type": "hero", "scene_width": {"wide": 740, "narrow": 560},
+   "scene": {"image": "scene.png", "anchors": "scene.anchors.json",
+    "glows": [{"at": "p.heart"}], "halos": ["el1", "el2", "el3"],
+    "tags": [
+     {"text": "胸の電極", "sub": "3 か所に貼る", "tone": "main", "at": "el1", "pos": {"wide": [0, 33], "narrow": [0, 36]}},
+     {"text": "心臓", "sub": "電気の合図の元", "tone": "alert", "at": "p.heart", "pos": {"wide": [38, 0], "narrow": [36, 0]}},
+     {"text": "モニター", "sub": "1 秒に 200 回読む", "tone": "aux", "at": "mon", "pos": {"wide": [64, 82], "narrow": [50, 82]}}]},
+   "side": [
+    {"type": "result", "head": "60 秒・70 拍の模擬心電図で数えた結果", "cards": [
+      {"title": "Pan–Tompkins", "value": "70", "unit": "/ 70 拍", "lines": ["見逃し 0", "誤検出 0"], "bar": [0, 22], "tone": "main"},
+      {"title": "単純なしきい値", "value": "69", "unit": "/ 70 拍", "lines": ["見逃し 1", "誤検出 22"], "bar": [22, 22], "tone": "mute"}],
+     "note": "棒は誤検出の数。単純なしきい値は、最初の山の 60 % を超えた所を鼓動と数える方法。"}]},
+  {"type": "flow", "text": {"wide": "モニターが受け取った波形（雑音入り）を、上から順に 4 段の計算へ", "narrow": "モニターの波形を、上から順に 4 段の計算へ"}},
+  {"type": "steps", "items": [
+    {"head": "入力：心電図（雑音入り）", "desc": "胸の電極で測った線。基線の揺れ・筋肉の電気・電源の雑音がまじる。", "plot": {"wide": "parts/p_wide_r0.png", "narrow": "parts/p_narrow_r0.png"}},
+    {"n": "1", "head": "帯域通過（約 5〜12 Hz）", "desc": "QRS の山が集まる帯だけを通す。低域通過のあと、32 点の移動平均を引いて高域も切る。薄い青は通す前。", "tex": ["y_n=2y_{n-1}-y_{n-2}+x_n-2x_{n-6}+x_{n-12}"], "tex_note": "低域通過の式（÷36）", "plot": {"wide": "parts/p_wide_r1.png", "narrow": "parts/p_narrow_r1.png"}},
+    {"n": "2", "head": "微分", "desc": "急な傾きを強める。", "tex": ["y_n=\\tfrac{1}{8T}\\,(-x_{n-2}-2x_{n-1}+2x_{n+1}+x_{n+2})"], "plot": {"wide": "parts/p_wide_r2.png", "narrow": "parts/p_narrow_r2.png"}},
+    {"n": "3", "head": "二乗", "desc": "向きをそろえ、大きい値をさらに大きくする。", "tex": ["y_n=x_n^{\\,2}"], "plot": {"wide": "parts/p_wide_r3.png", "narrow": "parts/p_narrow_r3.png"}},
+    {"n": "4", "head": "移動窓積分（150 ms）としきい値", "desc": "鋭い山を 1 つのこぶにまとめ、橙の破線を超えたこぶを鼓動と判定。線は山（SPKI）と雑音（NPKI）の大きさで毎回動く。", "tex": ["y_n=\\tfrac{1}{30}\\textstyle\\sum_{k=0}^{29}x_{n-k}", "\\mathrm{THR}=\\mathrm{NPKI}+0.25\\,(\\mathrm{SPKI}-\\mathrm{NPKI})"], "plot": {"wide": "parts/p_wide_r4.png", "narrow": "parts/p_narrow_r4.png"}}]},
+  {"type": "key", "items": [
+    {"mark": "○", "tone": "main", "text": "鼓動（R 波）と判定"},
+    {"mark": "×", "tone": "mute", "text": "単純なしきい値が鼓動と数えた雑音（誤り）"},
+    {"mark": "┆", "tone": "main", "text": "見つけた鼓動の時刻（全段で同じ）"}]},
+  {"type": "source", "text": "縦軸は各段の振幅（大きさは段ごとにそろえて表示）。波形は合成心電図 ECGSYN（心拍数 72・雑音の強さ k=1・乱数の種 20261202）の 2〜7 秒。論文は MIT/BIH 不整脈データベース（24 時間の記録）で QRS の 99.3 % を正しく検出した。"}
+ ]
+}
