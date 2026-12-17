@@ -291,7 +291,7 @@ VK.Editor=function(app){
   };img.src=fr.result};fr.readAsDataURL(file)}
  function delSel(label){const ids=sels().filter(e=>!e.locked).map(e=>e.id);if(!ids.length)return;
   /* 消す要素につながる結ぶ線も消す（端の無い線を残さない） */
-  const keys=new Set(sels().filter(e=>!e.locked).flatMap(e=>[e.id,e.label].filter(Boolean)));S().els.forEach(l=>{if(l.type==='link'&&[l.from,l.to].some(t=>keys.has(String(t||'').split('.')[0])))ids.push(l.id)});
+  const keys=new Set(sels().filter(e=>!e.locked).flatMap(e=>[e.id,e.label,e.name].filter(Boolean)));S().els.forEach(l=>{if(l.type==='link'&&[l.from,l.to].some(t=>keys.has(String(t||'').split('.')[0])))ids.push(l.id)});
   change(label||'削除',()=>{S().els=S().els.map(e=>{if(!ids.includes(e.id))return e;
    /* レイアウトの枠に入れた図を消したら、空の枠に戻す */
    if(e.ph&&['image','fig','embed'].includes(e.type)){const L=VK.layouts[S().layout];const p=L&&L.ph.find(q=>q.ph===e.ph);if(p)return VK.phEl(p)}
@@ -317,7 +317,7 @@ VK.Editor=function(app){
  function canExplode(e){return !!(e&&e.type==='fig'&&VK.explode&&VK.figs[e.name]&&!/^_/.test(e.name))}
  function explodeSel(){const e=sels()[0];if(sels().length!==1||!canExplode(e)){say('分けられるのは、用意した図（fig）を 1 つ選んだときだけです');return}
   if(e.rot){say('回した図は分けられません。回転を 0 にしてから分けてください');return}
-  const keys=[e.id,e.label].filter(Boolean);if(S().els.some(l=>l.type==='link'&&[l.from,l.to].some(t=>keys.includes(String(t||'').split('.')[0])))){say('この図には結ぶ線がつながっています。線を外してから分けてください');return}
+  const keys=[e.id,e.label,e.name].filter(Boolean);if(S().els.some(l=>l.type==='link'&&[l.from,l.to].some(t=>keys.includes(String(t||'').split('.')[0])))){say('この図には結ぶ線がつながっています。線を外してから分けてください');return}
   let r;try{r=VK.explode(e,VK.figSVG(e))}catch(err){r={els:[],why:err.message}}
   if(!r.els.length){say('分けられませんでした（'+(r.why||'部品がありません')+'）');return}
   change('部品に分ける',()=>{const i=S().els.indexOf(e);S().els.splice(i,1,...r.els)});sel=r.els.filter(x=>x.type!=='fig').map(x=>x.id);if(!sel.length)sel=r.els.map(x=>x.id);draw();renderPanel();syncTools();

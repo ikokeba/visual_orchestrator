@@ -20,6 +20,7 @@
 | `make.py` | **組み立てはこれ 1 本**：md2deck → patterns → 並び方 → 文体 → build → トーン → check → PPTX を順に回し、注意をまとめて出す。注意が 1 件でも残ると失敗（終了コード 1）。最初に聞き取りシート（`../brief.mjs`）を確かめる。骨格は `--skeleton`、途中の確認は `--draft` |
 | `layoutcheck.py` | 並び方の検査：種類の無い大きな 1 枚絵（止める）・絵 1 枚の枚の割合・同じレイアウトの続き・図だけの枚（make.py が呼ぶ） |
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
+| `corefig2deck.py` | 核の図の雛形（kit/corefig の JSON）を箱・線・文字に組み直す。md2deck が `<!-- corefig: … -->` で呼ぶ。絵のまま残すのは 3D の場面とプロットだけ |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
 | `diagrams.py` | 込んだ図の型（体制・指標の分解・事業の一覧・工程表・業務の流れ・階層の構成図・現状からあるべき姿・矢印で書く流れ図 `graph`）。patterns.py が読み込む。`graph` は「a → b」の行か Mermaid の flowchart を、段に分けて並べた箱と結ぶ線にする（並べ方は dagre と同じ 4 段を自前で書いたもの） |
 | `build.py` | deck.json と図の登録（js）から HTML を組み立てる |
@@ -95,7 +96,7 @@ Note: 発表者ノート（次のスライドまで）
   核の図の枚（`<!-- core -->`）と構造の型の枚（flow・matrix・roadmap・org など）では、挿絵も大きく置けない。大きく置いてよいのは写真・3D・グラフだけ。
   構造・流れ・比べる図は 1 枚の絵にせず、slide-patterns の型で箱・線・表を別々の要素として組む（編集画面で 1 つずつ動かせる）。試しの原稿は `examples/onepic.slides.md`（3 枚が止まる）。
   種類の無い大きな図（fig、本文域の 15% 以上）は、make.py の 2s が箱・線・文字に分ける（`explode.mjs`。分けた部品は `grp` に元の図の id を持つ）。分けても大きな線画（波形など）が残ると止まるので、軸のあるグラフには `kind=plot` を書いて 1 枚のまま置く。結ぶ線（link）の端になっている図は分けない。
-  kit/corefig の PNG も、核の図の枚に 1 枚で置くと止まる。3D の絵（`kind=3d`）と、数字・段・式（型 `figures`・`flow`）に分けて置く。
+  kit/corefig の PNG も、核の図の枚に 1 枚で置くと止まる。代わりに `<!-- corefig: 図.corefig.json | hero -->` と書くと、同じ JSON から 3D の絵（`kind=3d`）・段のプロット（`kind=plot`）以外を箱・線・文字で組む（`corefig2deck.py`。書き方は [../corefig/README.md](../corefig/README.md) §6）。
 
 ## 絵で語る：挿絵・流れ・並べて比べる・結ぶ線
 
