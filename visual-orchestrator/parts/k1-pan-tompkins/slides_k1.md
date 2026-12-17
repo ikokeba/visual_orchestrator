@@ -1,7 +1,7 @@
 <!-- 元：/mnt/project-files/famous-papers/slides-v4.md（2026-12-03 に写した切り出し） -->
 ## 心電図の雑音は鋭い山と周波数がずれるので、帯域を絞れば山が際立つ
 <!-- pattern: evidence -->
-<!-- image: /mnt/attach/project-files/famous-papers/slides-img-small/bio/k1_fa.png | 横軸は周波数。基線の揺れ・P 波と T 波・QRS 波・筋電・電源の雑音が占める帯と、QRS のエネルギーが集まる 5〜15 Hz の帯 -->
+<!-- image: /mnt/attach/project-files/famous-papers/slides-img-small/bio/k1_fa.png | 横軸は周波数。基線の揺れ・P 波と T 波・QRS 波・筋電・電源の雑音が占める帯と、QRS のエネルギーが集まる 5〜15 Hz の帯 | kind=plot -->
 <!-- source: 概念図（帯の位置は目安。QRS の 5〜15 Hz は Pan & Tompkins 1985 による） ／ データを使わない模式、n = 0 -->
 - 図 1 の QRS（心室が縮むときの鋭い波）は 5〜15 Hz に集まる
 Note: 困っていたのは、体の動きや呼吸で基線が揺れ、筋肉の電気や電源の 50/60 Hz の雑音が重なり、背の高い T 波も混じることだった。原波形に決まったしきい値を引くだけでは、見逃しと誤検出が増える。論文は、QRS 波のエネルギーが 5〜15 Hz に集まり、傾きが急で幅が狭いことに目をつけた。まず帯域を絞って雑音を落とし、次に傾きと幅を強調してから、しきい値を信号と雑音の大きさに合わせて動かす、という考え方である。帯の位置は目安の概念図。
@@ -9,7 +9,7 @@ Note: 困っていたのは、体の動きや呼吸で基線が揺れ、筋肉�
 ---
 ## 4 段の変換で QRS 波だけを 1 つの山にし、しきい値は自分で動かす
 <!-- pattern: evidence -->
-<!-- image: /mnt/attach/project-files/famous-papers/slides-img-small/bio/k1_fb.png | 上から原波形・帯域通過・微分・二乗・移動窓積分。最下段の破線がしきい値、丸が QRS と判定した山 -->
+<!-- image: /mnt/attach/project-files/famous-papers/slides-img-small/bio/k1_fb.png | 上から原波形・帯域通過・微分・二乗・移動窓積分。最下段の破線がしきい値、丸が QRS と判定した山 | kind=plot -->
 <!-- source: ECGSYN（McSharry et al. 2003）を自前で実装した合成心電図に雑音を加えた ／ 1 本・5 秒・200 Hz ／ 雑音の強さ k = 1、乱数の種 20261202、シミュレーション -->
 - 図 2 の E で、山ごとに QRS か雑音かを決め、しきい値を更新する
 - しきい値は信号と雑音の山の水準の間、雑音の側から 25 % の所
@@ -19,7 +19,7 @@ Note: 200 Hz で標本化し、整数係数のフィルタで 3 dB の通過帯�
 ## 雑音を強めても、Pan–Tompkins は SNR（信号対雑音比）−7 dB まで感度 99.5 % 以上を保つ
 <!-- pattern: evidence -->
 <!-- key -->
-<!-- image: /mnt/attach/project-files/famous-papers/slides-img-small/bio/k1_fc.png | A は雑音入りの 10 秒と検出の印。B と C は雑音の強さ別の感度と陽性的中率 -->
+<!-- image: /mnt/attach/project-files/famous-papers/slides-img-small/bio/k1_fc.png | A は雑音入りの 10 秒と検出の印。B と C は雑音の強さ別の感度と陽性的中率 | kind=plot -->
 <!-- source: ECGSYN を自前で実装した合成心電図 20 本 × 120 秒、各 2,846 拍 ／ 雑音（基線の揺れ・筋電・50 Hz・体動）を 7 段、R 波から ±75 ms で照合 ／ 乱数の種 20261202、シミュレーション -->
 - 単純なしきい値は T 波も拾い、A の 60 秒で誤検出 22 拍 | @0.395,0.30
 - 感度は SNR −1 dB で単純なしきい値 51.7 %、本法 100 % | @0.18,0.78

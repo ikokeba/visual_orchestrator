@@ -11,11 +11,11 @@
   {"layout":"figtext","notes":"→ で、R 波、脈波の立ち上がり、時間差の順に出る。","els":[
    {"type":"box","ph":"title","x":64,"y":44,"w":1152,"h":76,"size":"h","bold":true,"valign":"middle","text":"PAT は、心拍から脈波までの時間差"},
    {"type":"box","ph":"body","x":64,"y":148,"w":440,"h":500,"size":"body","list":true,"text":"心電図の R 波から、指先の脈波が立ち上がるまでの時間\n血管が硬く、血圧が高いほど短くなる傾向がある\n  個人差が大きいので校正が要る"},
-   {"type":"fig","ph":"figure","name":"pat","params":{"pat":220},"x":536,"y":168,"w":680,"h":427}]},
+   {"type":"fig","ph":"figure","name":"pat","kind":"plot","params":{"pat":220},"x":536,"y":168,"w":680,"h":427}]},
   {"layout":"figtext","notes":"3D はドラッグで回せる。編集中は「3D を操作する」で回す。","els":[
    {"type":"box","ph":"title","x":64,"y":44,"w":1152,"h":76,"size":"h","bold":true,"valign":"middle","text":"運転席の乗員とカメラの位置"},
    {"type":"box","ph":"body","x":64,"y":148,"w":440,"h":500,"size":"body","list":true,"text":"カメラは運転席の正面、ハンドルの奥に置く\n顔が画角の中央に入る高さにする"},
-   {"type":"embed","ph":"figure","src":"figs/cabin/index.html","title":"運転席の乗員と DMS カメラの 3D 図","x":536,"y":148,"w":680,"h":500}]},
+   {"type":"embed","kind":"3d","ph":"figure","src":"figs/cabin/index.html","title":"運転席の乗員と DMS カメラの 3D 図","x":536,"y":148,"w":680,"h":500}]},
   {"layout":"titleonly","els":[
    {"type":"box","ph":"title","x":64,"y":44,"w":1152,"h":76,"size":"h","bold":true,"valign":"middle","text":"計測方式の違い"},
    {"type":"table","x":64,"y":160,"w":1152,"h":300,"size":"small","rows":[["方式","必要なもの","得意なこと","注意点"],["接触 PPG","指先のセンサー","脈波の形が安定する","接触が必要"],["rPPG（顔）","カメラ","非接触で測れる","照明と動きの影響を受ける"],["PAT","心電図と PPG","血圧に関わる時間差を取れる","個人ごとの校正が要る"]]},

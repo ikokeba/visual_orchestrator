@@ -314,6 +314,7 @@ def zoom(d, fig, els):
     x0 = M + lw + 48; w0 = W - M - x0; e.append(box(x0, BODY_Y, w0, 30, '拡大（左の枠の部分）', size='small', color='acc', bold=True))
     zhh = min(300 if zar >= 1 else 10 ** 4, w0 / zar, BODY_B - BODY_Y - 64 - 46 * max(1, len(its))); zww = zhh * zar
     z = dict(id=uid(), type='image', ph='zoom', asset=nid, ar=round(zar, 4), alt=(fig.get('alt', '') + ' の拡大'), fit='contain', credit=fig.get('credit', ''), x=x0, y=BODY_Y + 40, w=zww, h=zhh)
+    if fig.get('kind'): z['kind'] = fig['kind']
     e += [z, dict(id=uid(), type='fig', name='frame', params=dict(color='acc'), x=x0 - 3, y=BODY_Y + 37, w=zww + 6, h=zhh + 6)]
     readings(e, its, x0, BODY_Y + 40 + zhh + 24, w0, BODY_B - (BODY_Y + 40 + zhh + 24), (x0, BODY_Y + 40, zww, zhh), key=d.get('key', False))
     return e
@@ -439,6 +440,7 @@ def main():
             keep = [e for e in s['els'] if e.get('ph') == 'title']
             fig = next((e for e in s['els'] if e.get('type') in ('image', 'fig', 'embed')), None)
             if fig: fig['ph'] = 'figure'
+            s['pattern'] = d['pattern']   # layoutcheck が構造の枚を見分ける
             s['layout'] = 'p-' + d['pattern']; s['els'] = keep + P[d['pattern']](d, fig, s['els']); n += 1
             if d['pattern'] in ('evidence', 'scene', 'case') and d.get('_style') == 'numbered' and fig and (fig.get('ar') or 0) > 2.2: s['layout'] = f"p-{d['pattern']}-wide"
             if not d['source'] and d['pattern'] not in ('summary', 'limits', 'flow', 'org', 'squads', 'roadmap', 'swimlane', 'layers', 'asistobe'): print(f'注意: {no} 枚目：型 {d["pattern"]} に出典がありません'); nw += 1

@@ -10,6 +10,7 @@
 - 型を使わない原稿でも同じ道を通す（patterns.py は型のないスライドに出典の帯だけ付ける）。
 - figs_patterns.js は必ず入る。自分の figs.js は --figs で足す。
 - 編集は editor.js（PowerPoint 型）に一本化。公開ページの db に保存する層（kit/dbsave）は build.py が入れる。公開の capabilities は {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。
+- 2a は、種類（kind）の無い大きな 1 枚絵があると下書き・骨格でも止まる（終了コード 2。layoutcheck.py）。
 - 最後に「注意」の件数をまとめて出す。1 件でも残ると終了コード 1（失敗）で終わる。途中の確認だけなら --draft（件数を出して 0 で終わる）。
 - front matter の style（常体・敬体）は必須。無いと md2deck で止まる。
 """
@@ -61,8 +62,9 @@ def main():
     c, o = run('2 patterns（型と検査）', [py, str(K / 'patterns.py'), str(md), str(deck)])
     if c: sys.exit('patterns で止まりました')
     notes += o.count('注意:')
-    c, o = run('2a 並び方（絵 1 枚の枚・同じレイアウトの続き）', [py, str(K / 'layoutcheck.py'), str(deck)])
+    c, o = run('2a 並び方（大きな 1 枚絵・絵 1 枚の枚・同じレイアウトの続き）', [py, str(K / 'layoutcheck.py'), str(deck)])
     notes += o.count('注意:')
+    if c == 2: sys.exit('大きな 1 枚絵で止まりました（上の「止める:」を直す。構造・流れ・比べる図は型の部品で組む。下書きでも止まる）')
     c, o = run('2c 文章（文体の混ざりは数える。撮影の検査が回らなくても止める）', ['node', str(KIT / 'textlint.mjs'), str(deck), '--slides'])
     notes += sum(1 for ln in o.splitlines() if ln.strip().startswith('[文体]'))
     if not a.no_poster:  # embed（3D・動く図）に poster が無ければ撮る。一覧・PDF・動きを減らす設定で出る（rich-defaults.md）

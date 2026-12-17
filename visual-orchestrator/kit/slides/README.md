@@ -17,7 +17,7 @@
 | `editor.js` | 編集（選択・移動・拡大縮小・回転・吸着・値のパネル・取り消し・整列・重ね順・文脈メニュー・帯・ノート） |
 | `deck.css` | 色と文字の変数（ライト／ダーク）、発表と編集の画面、印刷（1 枚 1 ページ） |
 | `make.py` | **組み立てはこれ 1 本**：md2deck → patterns → 並び方 → 文体 → build → トーン → check → PPTX を順に回し、注意をまとめて出す。注意が 1 件でも残ると失敗（終了コード 1）。最初に聞き取りシート（`../brief.mjs`）を確かめる。骨格は `--skeleton`、途中の確認は `--draft` |
-| `layoutcheck.py` | 並び方の検査：絵 1 枚の枚の割合・同じレイアウトの続き・図だけの枚（make.py が呼ぶ） |
+| `layoutcheck.py` | 並び方の検査：種類の無い大きな 1 枚絵（止める）・絵 1 枚の枚の割合・同じレイアウトの続き・図だけの枚（make.py が呼ぶ） |
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
 | `diagrams.py` | 込んだ図の型（体制・指標の分解・事業の一覧・工程表・業務の流れ・階層の構成図・現状からあるべき姿）。patterns.py が読み込む |
@@ -80,7 +80,7 @@ Note: 発表者ノート（次のスライドまで）
 
 ---
 ## PAT は、心拍から脈波までの時間差        ← ## は表題
-<!-- fig: pat {"pat":220} -->              ← 図があれば「説明＋図」になる
+<!-- fig: pat {"pat":220} | kind=plot -->  ← 図があれば「説明＋図」になる。大きな図には種類（kind）を書く
 - 心電図の R 波から、指先の脈波が立ち上がるまでの時間
   - 下の階層は行頭に空白 2 つ
 - 次の行 {step}                            ← 行末の {step} から、1 段ずつ出す
@@ -89,13 +89,18 @@ Note: 発表者ノート（次のスライドまで）
 - レイアウトは中身から決まる（`#`→表紙、図あり→説明＋図、図だけ→大きな図、表だけ→表題だけ、`<!-- col -->` あり→左右 2 段、ほか→表題＋本文）。決めたいときは `<!-- layout: content -->`。
 - 図：`<!-- fig: 名前 {値} -->`（`VK.figs` に登録した SVG の図）、`<!-- embed: 場所 | 名前 | 静止画 -->`（anatomy・anatomy-bio・bio-micro・nn-arch・scene3d・diagram-design・dataplots の操作版のページを iframe で。3 つ目は PDF と印刷に出す静止画。省くと make.py の poster の段が撮って入れる）、`<!-- image: path.png | 代わりの文 -->`（handbook の図の撮影や静止画。ファイルを埋め込む）。
 - 表は Markdown の表。1 行目が見出しになる。
+- **種類（kind）**：画像・図・embed の後ろに `| kind=photo`（写真）・`kind=3d`（3D）・`kind=plot`（軸のあるグラフ：波形・散布・棒など）・`kind=illust`（挿絵）を書く。
+  本文域の 4 割以上を占めるのに種類が無いと、`layoutcheck.py` が止める（make.py は `--draft`・`--skeleton` でも止まる）。
+  核の図の枚（`<!-- core -->`）と構造の型の枚（flow・matrix・roadmap・org など）では、挿絵も大きく置けない。大きく置いてよいのは写真・3D・グラフだけ。
+  構造・流れ・比べる図は 1 枚の絵にせず、slide-patterns の型で箱・線・表を別々の要素として組む（編集画面で 1 つずつ動かせる）。試しの原稿は `examples/onepic.slides.md`（3 枚が止まる）。
+  kit/corefig の PNG も、核の図の枚に 1 枚で置くと止まる。3D の絵（`kind=3d`）と、数字・段・式（型 `figures`・`flow`）に分けて置く。
 
 ## 絵で語る：挿絵・流れ・並べて比べる・結ぶ線
 
 ```markdown
 ## 脈が心臓から指先に届く時間 PAT（Pulse Arrival Time）は、血圧が高いほど短くなる
 <!-- image#body: illust/body.png | 胸の電極と指先のセンサー | 64,160,380,500 -->
-<!-- fig#pat: pat {"pat":220} | 500,180,716,440 -->
+<!-- fig#pat: pat {"pat":220} | 500,180,716,440 | kind=plot -->
 <!-- link: body.e2 -> pat.ecg -->                 ← 電極から心電図へ線を引く（点は挿絵の anchors）
 <!-- link: body.clip -> pat.ppg | color=ok -->
 

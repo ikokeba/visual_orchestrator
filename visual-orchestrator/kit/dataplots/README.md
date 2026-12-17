@@ -26,7 +26,7 @@
 操作版は十字線かツールチップで値を読め、「表で見る」で数の表に切り替えられ、画面に入ると線や棒が描き込まれる（動きを減らす設定と印刷では最後の姿）。
 
 - 資料（handbook）：HTML では操作版を主にする（iframe か `ext`）。figcaption と読み取りは静止版と同じ文。印刷用には静止版の PNG を代わりに置く。
-- スライド：`<!-- embed: 名前.html | 名前.png -->`（3 つ目が静止の代替。PDF には PNG が残る）。
+- スライド：`<!-- embed: 名前.html | 名前 | 名前.png | kind=plot -->`（3 つ目が静止の代替。PDF には PNG が残る。`kind=plot` が無いと大きな 1 枚絵として止まる）。
 - 作らないとき：`save(fig, stem, interactive=False)`。
 - 形：線（fig_raw・fig_course・fig_overlay）、縦に並べた線（fig_cases。十字線がそろう）、ヒストグラムと BA 図（fig_error_dist）、ヒストグラム（fig_metric_dist）、横棒（fig_hbar）。fig_beat_fit は静止だけ。
 
