@@ -4,7 +4,7 @@
 //   高解像度：--scale N（絵の解像度の倍率。既定は環境変数 DSF か 2）／--width PX（絵の幅が PX 以上になる倍率を自動で決める。入口の絵は 2400 以上）。
 //     WebGL のバッファの上限（__limits）を超えるときは、倍率を自動で下げて警告する（scene3d のページ。ほかのページは dsf で撮るだけ）。--max-mp で総画素の上限（既定 90 メガ画素）。
 //   --anchors-uv：名札のある部品（scene3d の定義の label_ja）の点を、絵の左上 0,0・右下 1,1 の `@u,v` で <名前>.uv.md に書く（`- 名札 | @0.42,0.33` の形。kit/slides の名札にそのまま貼れる）。--anchors の点も一緒に書く。
-// 出力：<名前>.png（背景なし、既定は 2 倍の解像度、余白を詰める）／<名前>.anchors.json（点の位置。絵の幅と高さに対する 0〜1）／<名前>.credits.txt（出典があれば）
+// 出力：<名前>.png（背景なし、既定は 2 倍の解像度、余白を詰める）／<名前>.anchors.json（点の位置と、部品の外形 boxes。絵の幅と高さに対する 0〜1）／<名前>.credits.txt（出典があれば）
 // ページの側に window.__illust(opts) と window.__anchors(names) の口が要る（scene3d にある）。
 import { createRequire } from "node:module"; import { writeFileSync, unlinkSync, readFile, existsSync } from "node:fs"; import { join, dirname, basename, resolve } from "node:path"; import http from "node:http"; import { spawnSync } from "node:child_process";
 const PY = process.env.PYTHON || (["python3", "python"].find(c => spawnSync(c, ["-c", "import PIL"], { encoding: "utf8" }).status === 0) ?? "python3");   // Windows の python3 は空の入口のことがあるので、PIL が読める方を使う
@@ -37,6 +37,7 @@ let k = scale;
 if (shot) { writeFileSync(out + ".png", Buffer.from(shot.url.split(",")[1], "base64")); k = shot.k; }
 else { await (await p.$(r.shoot)).screenshot({ path: out + ".png", omitBackground: true }); }
 const pts = names.length ? await p.evaluate(n => window.__anchors(n), names) : [], lps = asv && lim ? await p.evaluate(() => window.__labelPoints()) : [];
+const boxes = await p.evaluate(() => (window.__boxes ? window.__boxes() : []));
 const credits = await p.evaluate(() => window.__credits || []);
 await b.close(); srv.close();
 /* 余白を詰めて、点の位置を絵の大きさに対する 0〜1 に直す */
@@ -51,6 +52,10 @@ im.crop((X0,Y0,X1,Y1)).save(sys.argv[1]);print(json.dumps([X0,Y0,X1-X0,Y1-Y0]))`
 const c = spawnSync(PY, ["-c", py, out + ".png", String(pad * k), crop.join(",")], { encoding: "utf8" }); if (c.status) { console.error(c.stderr); process.exit(1); }
 const [cx, cy, cw, ch] = JSON.parse(c.stdout);
 const anchors = { size: [cw / k, ch / k], pts: Object.fromEntries(pts.map(q => [q.name, [+((q.x * k - cx) / cw).toFixed(4), +((q.y * k - cy) / ch).toFixed(4)]])) };
+if (boxes.length) {   /* 部品の外形（0〜1、絵の外は切る）。corefig が名札を物から離して置くのに使う */
+  const cl = v => +Math.min(1, Math.max(0, v)).toFixed(4);
+  anchors.boxes = Object.fromEntries(boxes.map(q => [q.name, [cl((q.x0 * k - cx) / cw), cl((q.y0 * k - cy) / ch), cl((q.x1 * k - cx) / cw), cl((q.y1 * k - cy) / ch)]]).filter(([, b]) => b[2] > b[0] && b[3] > b[1]));
+}
 const uv = q => [+((q.x * k - cx) / cw).toFixed(3), +((q.y * k - cy) / ch).toFixed(3)];
 if (asv) { const rows = [...lps.map(q => [q.label, uv(q)]), ...pts.map(q => [q.name, uv(q)])].filter(([, [u, v]]) => u >= 0 && u <= 1 && v >= 0 && v <= 1);
   writeFileSync(out + ".uv.md", rows.map(([n, [u, v]]) => `- ${n} | @${u},${v}`).join("\n") + "\n"); anchors.labels = Object.fromEntries(lps.map(q => [q.label, uv(q)])); }
