@@ -33,6 +33,10 @@
     275,
     0
    ],
+   "reach": {
+    "R": "wheel.grip_r",
+    "L": "wheel.grip_l"
+   },
    "label_ja": "運転者"
   },
   {

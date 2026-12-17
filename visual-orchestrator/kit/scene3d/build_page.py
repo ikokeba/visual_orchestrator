@@ -75,6 +75,17 @@ if named and not d.get("schematic"):
              "組み込みの小道具（build_page.py --catalog で一覧）か、取り込んだモデル（kind=asset）に置き換える。合う物が無ければ、自作で黙って埋めず利用者に確認する。"
              "模式図として見せると利用者が了承したときだけ、定義に \"schematic\": true を書く（ページに「形は模式」と出る）。ページは作っていない。")
 if named: d["__schematic_names"] = [p["label_ja"] for p in named]
+# 手を物に届かせる（段階 7 の 7-7）：person の "reach": {"R": "wheel.grip_r", "L": {"at": "wheel.grip_l", "by": "palm"}}。目標の id が定義に無ければ止める
+_ids = {p.get("id") for p in props if p.get("id")} | {t.get("id") for t in d.get("targets", []) if t.get("id")}
+for p in props:
+    if p.get("kind") != "person" or not p.get("reach"): continue
+    if not isinstance(p["reach"], dict) or not set(p["reach"]) <= {"R", "L"}: sys.exit(f"人「{p.get('id')}」の reach は {{\"R\": …, \"L\": …}}（右手・左手）で書く。ページは作っていない。")
+    for s, v in p["reach"].items():
+        o = v if isinstance(v, dict) else {"at": v}; at = o.get("at")
+        if o.get("by", "palm") not in ("palm", "tip", "wrist"): sys.exit(f"人「{p.get('id')}」の reach.{s}.by は palm・tip・wrist のどれか。ページは作っていない。")
+        if isinstance(at, list) and len(at) == 3: continue
+        if not isinstance(at, str) or at.replace("anchor:", "").split(".")[0] not in _ids:
+            sys.exit(f"人「{p.get('id')}」の reach.{s} の目標「{at}」が無い（部品か対象の id.点、または [x, y, z]）。ページは作っていない。")
 BIO = bio_code(props, d.get("pose_overrides"))
 srcs = sorted({p["src"] for p in props if p.get("kind") == "asset"})
 if srcs:   # 取り込んだ 3D モデル（kit/simready で GLB にしたもの）。許可を確かめてから入れる

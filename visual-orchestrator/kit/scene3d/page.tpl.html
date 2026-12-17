@@ -112,8 +112,15 @@ const addT=t=>{const pos=t.at?resolve(t.at):P3.V(t.pos);targets.push({...t,pos})
   const m=new THREE.Mesh(new THREE.SphereGeometry(0.012,16,12),new THREE.MeshBasicMaterial({color:0x1d2530,depthTest:false}));m.position.copy(pos);m.renderOrder=6;m.userData.part="target";scene.add(m);
   const lb=P3.A.label(t.label_ja||t.id,{px:12});lb.position.copy(pos).add(new THREE.Vector3(0,0.05,0));lb.userData.part="name";scene.add(lb);};
 (DEF.targets||[]).filter(t=>!t.at).forEach(addT);   /* 座標で書いた対象は先に（小道具の look_at に使える） */
-first.forEach(p=>{if(p.kind==="person"&&!ctx.person)return;if(p.at){const v=resolve(p.at),o=p.offset||[0,0,0];p={...p,pos:[v.x/U+o[0],v.y/U+o[1],v.z/U+o[2]]};}const g=P3.build(p,ctx);if(EDGES&&p.edges!==false)P3.edges(g,typeof DEF.edges==="object"?DEF.edges:{});scene.add(g);g.updateWorldMatrix(true,true);if(p.id)byId[p.id]=g;objects.push(g);});
-(DEF.targets||[]).filter(t=>t.at).forEach(addT);
+/* 手を物に届かせる（7-7）：人の "reach" は、目標の部品ができた時点で解く。手に付けた物（at:"人.tipR" など）は、目標より後ろに書く */
+const REACH=[],REACHMISS=[];window.__reach=REACHMISS;
+const reachTry=()=>{for(let i=REACH.length-1;i>=0;i--){const{g,p}=REACH[i],ent=Object.entries(p.reach).map(([s,v])=>[s,v&&typeof v==="object"&&!Array.isArray(v)?v:{at:v}]);
+  if(!ent.every(([,o])=>Array.isArray(o.at)||byId[String(o.at).replace(/^anchor:/,"").split(".")[0]]||targets.find(t=>t.id===o.at)))continue;
+  ent.forEach(([s,o])=>{const far=g.userData.reach(s,resolve(o.at),o);REACHMISS.push({id:p.id,side:s,miss_mm:Math.round(far*1000)});
+    if(far>0.02){const m=document.createElement("p");m.className="note";m.style.cssText="position:absolute;left:12px;bottom:12px;margin:0;background:#fff;padding:6px 10px";m.textContent=(p.label_ja||p.id)+"の"+(s==="L"?"左手":"右手")+"が目標に "+Math.round(far*100)+" cm 届かない（人の位置か目標を近づける）";document.getElementById("stage").appendChild(m);}});
+  g.updateWorldMatrix(true,true);REACH.splice(i,1);}};
+first.forEach(p=>{if(p.kind==="person"&&!ctx.person)return;if(p.at){const v=resolve(p.at),o=p.offset||[0,0,0];p={...p,pos:[v.x/U+o[0],v.y/U+o[1],v.z/U+o[2]]};}const g=P3.build(p,ctx);if(EDGES&&p.edges!==false)P3.edges(g,typeof DEF.edges==="object"?DEF.edges:{});scene.add(g);g.updateWorldMatrix(true,true);if(p.id)byId[p.id]=g;objects.push(g);if(p.kind==="person"&&p.reach&&g.userData.reach)REACH.push({g,p});reachTry();});
+(DEF.targets||[]).filter(t=>t.at).forEach(addT);reachTry();
 later.forEach(p=>{if(p.kind==="camera"&&p.axis===false){const g=P3.build(p,ctx);scene.add(g);objects.push(g);return;}if(p.kind==="camera"){const q={...p,dims:MEAS==="none"?[]:(p.dims||["distance","elev"])};const g=P3.build(q,ctx);scene.add(g);if(p.id)byId[p.id]=g;objects.push(g);if(g.userData.extras)extras.add(g.userData.extras);
     const tg=typeof p.look_at==="string"?targets.find(t=>t.id===p.look_at.replace(/^anchor:/,"")):null;
     const tpos=g.userData.target,info=tpos?P3.cameraInfo({...p,aim:null},{pos:[tpos.x/U,tpos.y/U,tpos.z/U],facing:(tg&&tg.facing)||ctx.facing,face_w:tg&&tg.face_w}):null;
