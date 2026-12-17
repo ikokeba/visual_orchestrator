@@ -92,7 +92,7 @@ function addLine(pptx,slide,it){
 function addLink(pptx,slide,it){const P=it.pts,n=P.length-1;
  for(let k=0;k<n;k++){const [x0,y0]=P[k],[x1,y1]=P[k+1];if(Math.hypot(x1-x0,y1-y0)<.5)continue;
   const line={color:it.stroke?it.stroke.hex:'000000',width:pt(it.sw),dashType:it.dash?'dash':'solid'};
-  const last=k===n-1,first=k===0;if(it.arrow==='dot'){if(first)line.beginArrowType='oval';if(last)line.endArrowType='oval'}
+  const last=k===n-1,first=k===0;if(it.arrow==='dot'){if(first)line.beginArrowType='oval';if(last)line.endArrowType='oval'}if(it.arrow==='odot'&&last)line.endArrowType='oval';
   if((it.arrow==='end'||it.arrow==='both')&&last)line.endArrowType='triangle';if(it.arrow==='both'&&first)line.beginArrowType='triangle';
   slide.addShape(pptx.ShapeType.line,{x:inch(Math.min(x0,x1)),y:inch(Math.min(y0,y1)),w:inch(Math.abs(x1-x0)),h:inch(Math.abs(y1-y0)),flipH:x1<x0,flipV:y1<y0,line})}}
 function addTable(slide,it){

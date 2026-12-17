@@ -110,7 +110,7 @@ VK.renderEl=function(e,deck,o){
    const path='M'+Q.map(p=>p[0]+' '+p[1]).join(' L');
    const head=(p,q)=>{const a=Math.atan2(p[1]-q[1],p[0]-q[0]),h=L*.55;return '<path d="M'+p[0]+' '+p[1]+' L'+(p[0]-L*Math.cos(a)+h*Math.sin(a))+' '+(p[1]-L*Math.sin(a)-h*Math.cos(a))+' L'+(p[0]-L*Math.cos(a)-h*Math.sin(a))+' '+(p[1]-L*Math.sin(a)+h*Math.cos(a))+'Z" fill="'+c+'"/>'};
    const A=P[0],B=P[P.length-1];let ends='';
-   if(ar==='dot')ends='<circle cx="'+A[0]+'" cy="'+A[1]+'" r="'+(w*2.2)+'" fill="'+c+'"/><circle cx="'+B[0]+'" cy="'+B[1]+'" r="'+(w*1.6)+'" fill="'+c+'"/>';
+   if(ar==='dot'||ar==='odot')ends=(ar==='dot'?'<circle cx="'+A[0]+'" cy="'+A[1]+'" r="'+(w*2.2)+'" fill="'+c+'"/>':'')+'<circle cx="'+B[0]+'" cy="'+B[1]+'" r="'+(w*(ar==='dot'?1.6:2.2))+'" fill="'+c+'"/>';
    else{if(ar==='end'||ar==='both')ends+=head(B,P[P.length-2]);if(ar==='both')ends+=head(A,P[1])}
    d.innerHTML='<svg viewBox="0 0 '+e.w+' '+e.h+'" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path d="'+path+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"'+(e.dash?' stroke-dasharray="'+w*3+' '+w*2.2+'"':'')+' stroke-linejoin="round"/>'+ends+'</svg>'}
   else if(o.mode==='edit')d.innerHTML='<div class="phbox" style="font-size:16px">結ぶ点が見つかりません</div>'
@@ -128,7 +128,8 @@ VK.point=function(s,ref,toward){
  let uv=null;if(pt){if(n.type==='image'&&n.anchors)uv=n.anchors[pt];else if(n.type==='fig'&&VK.figs[n.name]&&VK.figs[n.name].anchors){const f=VK.figs[n.name];uv=(f.anchors(Object.assign({},f.params||{},n.params||{}))||{})[pt]}
   if(!uv&&VK.PORTS[pt])uv=VK.PORTS[pt];if(!uv&&/^-?[\d.]+,-?[\d.]+$/.test(pt))uv=pt.split(',').map(Number)}
  let bx=n.x,by=n.y,bw=n.w,bh=n.h;
- if(n.type==='image'&&n.ar&&n.fit!=='cover'){const r=n.ar;if(bw/bh>r){const w=bh*r;bx+=(bw-w)/2;bw=w}else{const h=bw/r;by+=(bh-h)/2;bh=h}}
+ const F=n.type==='fig'&&VK.figs[n.name];const ar=n.type==='image'?(n.fit!=='cover'&&n.ar):(F&&F.fit==='meet'&&F.w&&F.h&&F.w/F.h);
+ if(ar){const r=ar;if(bw/bh>r){const w=bh*r;bx+=(bw-w)/2;bw=w}else{const h=bw/r;by+=(bh-h)/2;bh=h}}
  const free=!uv;if(!uv)uv=[.5,.5];let x=bx+uv[0]*bw,y=by+uv[1]*bh;
  /* 点の名前が無く、相手が分かるときは縁に寄せる（回していない要素だけ） */
  if(free&&toward&&!n.rot&&n.type!=='line'&&n.type!=='link'){const dx=toward[0]-x,dy=toward[1]-y;if(dx||dy){

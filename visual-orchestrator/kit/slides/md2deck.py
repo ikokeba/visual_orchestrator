@@ -127,7 +127,7 @@ def slide(chunk, base_dir, assets, warn, credits):
                 import corefig2deck as cf
                 els_, ttl, src = cf.parts(spec, parts[1] if len(parts) > 1 and parts[1] else 'hero', cf.parse_rows(o['rows']) if o.get('rows') else None,
                                          (base_dir / o['assets']) if o.get('assets') else None,
-                                         lambda bd, rel: load_image(bd, rel, assets, warn), warn)
+                                         lambda bd, rel: load_image(bd, rel, assets, warn), warn, notes=d['notes'])
                 for e in els_:
                     if e.get('type') == 'image' and e.get('credit'): credits.add(e['credit'])
                 d['placed'] += els_; d['corefig'] = dict(title=ttl, source=src); continue
@@ -135,7 +135,7 @@ def slide(chunk, base_dir, assets, warn, credits):
                 ab = re.match(r'(\S+)\s*->\s*(\S+)', parts[0]); o = opts(parts[1:])
                 if ab:
                     lk = dict(id=uid(), type='link', **{'from': ab.group(1)}, to=ab.group(2), stroke=o.get('color', 'acc'), route=o.get('route', 'straight'), step=int(o.get('step', 0)), dash=o.get('dash') == '1', x=0, y=0, w=1, h=1)
-                    if o.get('arrow') in ('end', 'both', 'none', 'dot'): lk['arrow'] = o['arrow']
+                    if o.get('arrow') in ('end', 'both', 'none', 'dot', 'odot'): lk['arrow'] = o['arrow']
                     elif 'arrow' in o: warn(f"link の arrow={o['arrow']} は使えません（end・both・none・dot）")
                     if o.get('gap'): lk['gap'] = float(o['gap'])
                     if o.get('bend'): lk['bend'] = float(o['bend'])
@@ -215,7 +215,8 @@ def slide(chunk, base_dir, assets, warn, credits):
     els = []
     def body_lines(c): return '\n'.join(x for x in c)
     if lay == 'title':
-        els += [box('kicker', lay, d['kicker']), box('title', lay, d['title'].replace('\\n', '\n')), box('sub', lay, d['sub'] or body_lines(d['cols'][0]), list=False)]
+        sub = d['sub'] or body_lines(d['cols'][0])   # 書いていない kicker・副題の枠は置かない（空の枠が残らないように）
+        els += ([box('kicker', lay, d['kicker'])] if d['kicker'] else []) + [box('title', lay, d['title'].replace('\\n', '\n'))] + ([box('sub', lay, sub, list=False)] if sub else [])
     elif lay == 'section':
         els += [box('num', lay, d['num'] if 'num' in d else ''), box('title', lay, d['title'])]
     else:
