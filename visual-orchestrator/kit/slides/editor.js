@@ -482,7 +482,7 @@ VK.Editor=function(app){
   if(e.type==='line'){H3('線');panel.append(chips(n.stroke,v=>e.stroke=v));panel.append(fld('太さ',num(n.sw,v=>e.sw=clamp(v,1,24),{min:1,max:24})));
    panel.append(seg([['none','矢印なし'],['end','片側'],['both','両側']],n.arrow,v=>e.arrow=v));const r=el('div','vk-row');const b=el('button','vk-btn','破線');b.type='button';b.setAttribute('aria-pressed',!!n.dash);b.onclick=()=>change('破線',()=>e.dash=!e.dash,true);r.append(b);panel.append(r)}
   if(e.type==='link'){H3('結ぶ線');panel.append(fld('始まり（要素の名前.点）',txt(n.from,v=>e.from=v)),fld('終わり',txt(n.to,v=>e.to=v)));panel.append(chips(n.stroke,v=>e.stroke=v));
-   panel.append(fld('太さ',num(n.sw,v=>e.sw=clamp(v,1,12),{min:1,max:12})));panel.append(seg([['straight','まっすぐ'],['elbow','かぎ形']],n.route,v=>e.route=v));panel.append(seg([['end','矢印'],['both','両矢印'],['none','線だけ'],['dot','点']],n.arrow,v=>e.arrow=v));
+   panel.append(fld('太さ',num(n.sw,v=>e.sw=clamp(v,1,12),{min:1,max:12})));panel.append(seg([['straight','まっすぐ'],['elbow','かぎ形']],n.route,v=>e.route=v));panel.append(seg([['end','矢印'],['both','両矢印'],['none','線だけ'],['dot','点'],['odot','先に点']],n.arrow,v=>e.arrow=v));
    const r=el('div','vk-row');const b=el('button','vk-btn','破線');b.type='button';b.setAttribute('aria-pressed',!!n.dash);b.onclick=()=>change('破線',()=>e.dash=!e.dash,true);r.append(b);panel.append(r);
    panel.append(el('p','vk-hint','結んだ要素を動かすと、線もついてきます。点を書かないと、相手の方を向いた縁に付きます。点の名前は、辺の t・b・l・r（上・下・左・右）・c（中心）、比の数（例 e12.1,0.4）、画像の anchors か図の anchors にあるもの。'))}
   if(e.type==='image'){H3('画像');panel.append(seg([['contain','全体を見せる'],['cover','枠を埋める']],n.fit,v=>e.fit=v));panel.append(fld('代わりの文（読み上げ用）',txt(n.alt,v=>e.alt=v)))}

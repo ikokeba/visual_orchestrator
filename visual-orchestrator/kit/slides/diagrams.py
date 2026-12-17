@@ -77,7 +77,7 @@ def key(node):
 def frame(d):
     """表題の下の 1 行と、図に使える上端・下端"""
     m = re.search(r'<!--\s*lead\s*:\s*(.*?)\s*-->', d['_chunk'])
-    e = [text(L, 130, W, 26, m.group(1), 'note', 'mute', align='left')] if m else []
+    e = [text(L, 128, W, 30, m.group(1), 'small', 'mute', align='left')] if m else []   # ほかの枚の lead と同じ 20px
     return e, (166 if m else 144), (612 if d['source'] else 664)
 
 
@@ -347,7 +347,7 @@ def asistobe(d):
 # ── 矢印で書く図（graph）：「a → b → c」の行、または ```mermaid の flowchart から、箱と結ぶ線を自動で並べる ──
 # 並べ方は dagre（MIT）と同じ 4 段（輪を切る → 段を決める → 段の中の順を決める → 位置を決める）を、ここで小さく書き直したもの。
 # 外の部品は入れない（同梱してよい許諾は CC BY 4.0・Apache-2.0・BSD-3-Clause だけ）。
-ARROW_RE = re.compile(r'\s*(<?-\.+->|<?-\.+-|<?=+>|<?-{2,}>|-{3,}|<?->|→|⇒|⇢|←)\s*(?:\|([^|]*)\|\s*)?')
+ARROW_RE = re.compile(r'\s*(--∘|<?-\.+->|<?-\.+-|<?=+>|<?-{2,}>|-{3,}|<?->|→|⇒|⇢|←)\s*(?:\|([^|]*)\|\s*)?')
 DASH_TOK = ('-.', '⇢')
 
 
@@ -394,7 +394,7 @@ def _edges_of(line, nodes, order, edges):
     for k, (op, lab) in enumerate(ops):
         dash = any(t in op for t in DASH_TOK); thick = '=' in op or op == '⇒'
         back = op in ('←',)
-        arrow = 'none' if not (op.endswith('>') or op in ('→', '⇒', '⇢', '←')) else ('both' if op.startswith('<') else 'end')
+        arrow = 'odot' if op.endswith('∘') else 'none' if not (op.endswith('>') or op in ('→', '⇒', '⇢', '←')) else ('both' if op.startswith('<') else 'end')
         for a in groups[k]:
             for b in groups[k + 1]:
                 u, v = (b, a) if back else (a, b)
@@ -424,6 +424,7 @@ def parse_graph(chunk):
             ln = re.sub(r'--\s+([^->|][^>]*?)\s+-->', r'-->|\1|', ln)          # A -- 文字 --> B
             ln = re.sub(r'-\.\s+([^.>|][^>]*?)\s+\.->', r'-.->|\1|', ln)        # A -. 文字 .-> B
             ln = re.sub(r'==\s+([^=>|][^>]*?)\s+==>', r'==>|\1|', ln)           # A == 文字 ==> B
+            ln = re.sub(r'--+o(?=\s)', '--∘', ln)   # A --o B：先が丸
             ln = re.sub(r'--[ox]', '---', ln)
             if not _edges_of(ln, nodes, order, edges): _node_tok(ln, nodes, order)
     else:

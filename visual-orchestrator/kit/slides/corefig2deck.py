@@ -42,6 +42,11 @@ def wid(t, px):
     return sum(1.0 if ord(c) > 0x2E80 else .58 for c in str(t)) * px
 
 
+def vwid(t, size):
+    """大きな数の箱の幅：太字の数字は字の大きさの .62 ほど。箱の左右の余白も足す"""
+    return sum(1.0 if ord(c) > 0x2E80 else .62 for c in str(t)) * PX[size] + 20
+
+
 def lines(t, px, w):
     """幅 w に入れたときの行数"""
     return sum(max(1, math.ceil(wid(ln, px) / max(w, 1))) for ln in str(t).split('\n'))
@@ -118,6 +123,8 @@ class Ctx:
         self.spec = json.loads(pathlib.Path(spec_path).read_text(encoding='utf-8'))
         self.base = pathlib.Path(assets) if assets else pathlib.Path(spec_path).resolve().parent
         self.load, self.warn = load_image, warn
+        self.notes = []
+    def note(self, t): self.notes.append(t)
 
     def image(self, rel, kind, alt=''):
         """画像の要素（位置は後で置く）と縦横比。load_image が None なら名前だけの要素"""
@@ -148,7 +155,7 @@ def b_result(b, x, y, w):
         cx = x + pad + i * (cw + gap); col = tone(c.get('tone') or 'main'); bord = C['line'] if c.get('tone') == 'mute' else col
         e.append(rect(cx, iy, cw, ch, '#ffffff', bord, 3, 10))
         e.append(text(cx + 14, iy + 10, cw - 28, 28, c.get('title', ''), 'small', 'mute' if c.get('tone') == 'mute' else col, True))
-        vw = wid(c.get('value', ''), 50) + 8
+        vw = vwid(c.get('value', ''), 'title')
         e.append(text(cx + 14, iy + 38, min(vw, cw - 28), 62, c.get('value', ''), 'title', col, True, valign='middle'))
         if c.get('unit'): e.append(text(cx + 14 + vw, iy + 62, max(40, cw - 28 - vw), 30, c['unit'], 'small', 'mute'))
         ly = iy + 102
@@ -168,7 +175,7 @@ def b_stats(b, x, y, w):
     for s in b.get('items') or []:
         col = tone(s.get('tone') or 'main'); h0 = iy; iy += 10
         e.append(text(x + 16, iy, w - 32, 28, s.get('label', ''), 'small', C['aux'], True)); iy += 30
-        vw = wid(s.get('value', ''), 40) + 8
+        vw = vwid(s.get('value', ''), 'h')
         e.append(text(x + 16, iy, min(vw, w - 32), 52, s.get('value', ''), 'h', col, True, valign='middle'))
         if s.get('unit'): e.append(text(x + 16 + vw, iy + 16, max(40, w - 32 - vw), 30, s['unit'], 'small', 'mute'))
         iy += 54
@@ -238,6 +245,17 @@ def b_panels(ctx, b, x, y, w, h):
     return e, h
 
 
+def side_text(b):
+    """塊の中身を 1 行の文字に（外した塊をノートに入れるため）"""
+    t = b.get('type'); out = []
+    for k in ('head', 'text', 'note'):
+        if b.get(k): out.append(pick(b[k]))
+    for c in (b.get('cards') or []) + (b.get('items') or []):
+        out.append(' '.join(str(c.get(k, '')) for k in ('title', 'label', 'value', 'unit') if c.get(k)) + ('（' + '・'.join(c['lines']) + '）' if c.get('lines') else ''))
+    out += b.get('tex') or []
+    return f'{t}：' + ' ／ '.join(x for x in out if x)
+
+
 def side_block(ctx, b, x, y, w):
     t = b.get('type')
     if t == 'result': return b_result(b, x, y, w)
@@ -294,12 +312,18 @@ def hero(ctx, b, top, bot):
         w = W - M - sx; parts = []; total = 0
         for s in side:
             els, h = side_block(ctx, s, sx, 0, w); parts.append((els, h)); total += h
-        total += 16 * (len(parts) - 1)
-        if total > bot - top: ctx.warn(f'corefig：hero の右が入りきりません（{int(total)} px／{bot - top} px）。カードの行や注を減らす')
+        gap = 16
+        if total + gap * (len(parts) - 1) > bot - top: gap = 8
+        total += gap * (len(parts) - 1)
+        if total > bot - top:
+            ctx.warn(f'corefig：hero の右が入りきりません（{int(total)} px／{bot - top} px）。カードの行や注を減らす')
+            while len(parts) > 1 and total > bot - top:   # 重ねて描かない：下の塊から外し、中身はノートへ
+                s = side[len(parts) - 1]; els, h = parts.pop(); total -= h + gap
+                ctx.note(side_text(s)); ctx.warn(f'corefig：入りきらない塊 {s.get("type")} を外して、ノートに入れました')
         y = top + max(0, (bot - top - total) / 2)
         for els, h in parts:
             for el in els: el['y'] = round(el['y'] + y, 1)
-            e += els; y += h + 16
+            e += els; y += h + gap
     return e
 
 
@@ -312,11 +336,12 @@ def steps(ctx, b, top, bot, rows=None, flow=None, key=None):
     if key: kh = b_key(key, M, 0, W - 2 * M)[1] + 10
     lw, gap = 430, 26; px = M + lw + gap; pw = W - M - px
     def metric(i):  # 行の文字の高さと、グラフの縦横比（画像は読まずに PNG の頭だけ見る）
-        r = items[i]; fl = [tex2text(t)[0] for t in r.get('tex') or []] + ([r['tex_note']] if r.get('tex_note') else [])
-        lh = th(r.get('head', ''), 'small', lw - 50) + th(r.get('desc', ''), 'note', lw - 50) + (th('\n'.join(fl), 'note', lw - 50) if fl else 0)
+        r = items[i]; fl = [tex2text(t)[0] for t in r.get('tex') or []]
+        lh = (th(r.get('head', ''), 'small', lw - 50) + th(r.get('desc', ''), 'note', lw - 50) + (th('\n'.join(fl), 'note', lw - 50) if fl else 0)
+              + (th(r['tex_note'], 'note', lw - 50) if r.get('tex_note') else 0))
         f = ctx.base / pick(r['plot']) if r.get('plot') else None; sz = png_size(f) if f and f.exists() else None
         return lh, (sz[0] / sz[1] if sz else None)
-    M_ = {i: metric(i) for i in range(len(items))}
+    M_ = {}
     def fit(group):  # 行の組が入るグラフの縮め方（1 以下）。文字は縮めない
         avail = bot - kh - y0 - 8 * len(group)
         tot = lambda k: sum(max(M_[i][0], pw * k / M_[i][1] if M_[i][1] else 0) for i in group)
@@ -325,7 +350,7 @@ def steps(ctx, b, top, bot, rows=None, flow=None, key=None):
         for _ in range(30):
             mid = (lo + hi) / 2; lo, hi = (mid, hi) if tot(mid) <= avail else (lo, mid)
         return lo, tot(lo) <= avail + 1
-    s, ok = fit(sel)
+    M_.update({i: metric(i) for i in range(len(items))}); s, ok = fit(sel)
     if s < .7 or not ok:
         n = len(sel); half = (n + 1) // 2; rr = lambda a, b: f'rows={a}' if a == b else f'rows={a}-{b}'
         ctx.warn(f'corefig：steps の {n} 行が 1 枚に入りきりません（{"説明の文字だけであふれる" if s < .05 else f"グラフが {s:.0%} まで縮む"}）。'
@@ -342,7 +367,7 @@ def steps(ctx, b, top, bot, rows=None, flow=None, key=None):
     plots = []
     for i in sel:
         r = items[i]; im = ctx.image(pick(r['plot']), 'plot', r.get('head', '')) if r.get('plot') else None
-        plots.append((i, r, im, tex_lines(ctx, r.get('tex'), r.get('tex_note')), M_[i][0]))
+        plots.append((i, r, im, tex_lines(ctx, r.get('tex')), M_[i][0]))
     y = y0
     for i, r, im, fl, lh in plots:
         rh = max(lh, pw * s / im['ar'] if im else 0)
@@ -352,7 +377,8 @@ def steps(ctx, b, top, bot, rows=None, flow=None, key=None):
         ty = y + 6; hh = th(r.get('head', ''), 'small', lw - 50)
         txt = [text(M + 50, ty, lw - 50, hh, r.get('head', ''), 'small', 'fg', True)]; ty += hh
         if r.get('desc'): dh = th(r['desc'], 'note', lw - 50); txt.append(text(M + 50, ty, lw - 50, dh, r['desc'], 'note', 'mute')); ty += dh
-        if fl: fh = th('\n'.join(fl), 'note', lw - 50); txt.append(text(M + 50, ty, lw - 50, fh, '\n'.join(fl), 'note', 'fg'))
+        if fl: fh = th('\n'.join(fl), 'note', lw - 50); txt.append(text(M + 50, ty, lw - 50, fh, '\n'.join(fl), 'note', 'fg')); ty += fh  # 式は黒、式の注は灰色
+        if r.get('tex_note'): nh = th(r['tex_note'], 'note', lw - 50); txt.append(text(M + 50, ty, lw - 50, nh, r['tex_note'], 'note', 'mute'))
         g = 'gstep' + badge['id']
         for it in [badge] + txt: it['grp'] = g
         e += [badge] + txt
@@ -364,9 +390,10 @@ def steps(ctx, b, top, bot, rows=None, flow=None, key=None):
     return e
 
 
-def parts(spec_path, part, rows=None, assets=None, load_image=None, warn=print, bottom=BOT):
-    """1 枚分の部品 → (要素, 見出し, 出典)"""
-    ctx = Ctx(spec_path, assets, load_image, warn); S = ctx.spec; bl = S.get('blocks') or []
+def parts(spec_path, part, rows=None, assets=None, load_image=None, warn=print, bottom=BOT, notes=None):
+    """1 枚分の部品 → (要素, 見出し, 出典)。外した塊の中身は notes（リスト）に足す"""
+    ctx = Ctx(spec_path, assets, load_image, warn); S = ctx.spec
+    if notes is not None: ctx.notes = notes; bl = S.get('blocks') or []
     kinds = [x.get('type') for x in bl]
     nxt = lambda t, after: next((x for x in bl[after + 1:] if x.get('type') == t), None)
     if part not in kinds:
