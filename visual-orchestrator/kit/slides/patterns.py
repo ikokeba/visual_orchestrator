@@ -443,7 +443,7 @@ def main():
             s['pattern'] = d['pattern']   # layoutcheck が構造の枚を見分ける
             s['layout'] = 'p-' + d['pattern']; s['els'] = keep + P[d['pattern']](d, fig, s['els']); n += 1
             if d['pattern'] in ('evidence', 'scene', 'case') and d.get('_style') == 'numbered' and fig and (fig.get('ar') or 0) > 2.2: s['layout'] = f"p-{d['pattern']}-wide"
-            if not d['source'] and d['pattern'] not in ('summary', 'limits', 'flow', 'org', 'squads', 'roadmap', 'swimlane', 'layers', 'asistobe'): print(f'注意: {no} 枚目：型 {d["pattern"]} に出典がありません'); nw += 1
+            if not d['source'] and d['pattern'] not in ('summary', 'limits', 'flow', 'org', 'squads', 'roadmap', 'swimlane', 'layers', 'asistobe', 'graph'): print(f'注意: {no} 枚目：型 {d["pattern"]} に出典がありません'); nw += 1
         if d['source']:
             for e in s['els']:  # 図や本文が帯にかからないように縮める
                 if e.get('type') != 'line' and e['y'] < BODY_B and e['y'] + e['h'] > BODY_B + 4: e['h'] = BODY_B - e['y']

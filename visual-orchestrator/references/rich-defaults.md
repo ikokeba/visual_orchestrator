@@ -19,7 +19,7 @@
 |---|---|
 | 体制・指標の分解・事業の一覧 | スライドの型 `squads`・`org`・`kpitree`・`portfolio`（[slide-patterns](../../slide-patterns/SKILL.md)） |
 | 工程・担当ごとの手順・構成の層・現状とあるべき姿 | 型 `roadmap`・`swimlane`・`layers`・`asistobe` |
-| 流れ・状態・構成 | diagram-design、`<!-- flow -->`、型 `flow` |
+| 流れ・状態・構成 | 型 `graph`（`a → b` か Mermaid の flowchart。分かれる・合流する・戻る流れ）、diagram-design、`<!-- flow -->`、型 `flow` |
 | 比べる・結果 | 型 `matrix`・`figures`、dataplots の図 |
 | 仕組みが式とデータ（論文） | 雛形 [../kit/corefig/](../kit/corefig/README.md)（3D の絵・結果カード・段と式・出典を JSON で）。構成は [policy-paper-intro.md](policy-paper-intro.md) §3 |
 

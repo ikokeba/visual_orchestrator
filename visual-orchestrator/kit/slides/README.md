@@ -21,7 +21,7 @@
 | `layoutcheck.py` | 並び方の検査：種類の無い大きな 1 枚絵（止める）・絵 1 枚の枚の割合・同じレイアウトの続き・図だけの枚（make.py が呼ぶ） |
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
-| `diagrams.py` | 込んだ図の型（体制・指標の分解・事業の一覧・工程表・業務の流れ・階層の構成図・現状からあるべき姿）。patterns.py が読み込む |
+| `diagrams.py` | 込んだ図の型（体制・指標の分解・事業の一覧・工程表・業務の流れ・階層の構成図・現状からあるべき姿・矢印で書く流れ図 `graph`）。patterns.py が読み込む。`graph` は「a → b」の行か Mermaid の flowchart を、段に分けて並べた箱と結ぶ線にする（並べ方は dagre と同じ 4 段を自前で書いたもの） |
 | `build.py` | deck.json と図の登録（js）から HTML を組み立てる |
 | `pptx_export.js`・`vendor/` | 画面の「PPTX」ボタンの中身。同梱の PptxGenJS（MIT）で PPTX を組む（下の「PPTX に書き出す」） |
 | `to_pptx.mjs`・`pptx_check.ps1` | 同じ書き出しをコマンドで行う。PowerPoint で開いて確かめる |
@@ -119,7 +119,7 @@ Note: 発表者ノート（次のスライドまで）
 
 - 結ぶ線（`link`）は要素の点どうしをつなぐ。編集画面で絵・図・箱を動かすと、線もついてくる。
   - 点：挿絵や図の anchors の名前、箱の辺（`c`・`t`・`b`・`l`・`r`・`tl`・`tr`・`bl`・`br`）、比の数（`名前.1,0.4`）。点を書かない（`a -> b`）と、相手の方を向いた縁（四角は辺、楕円は円周）に付く
-  - 書き足せる値：`route=elbow`（かぎ形。上か下の辺から出る線は縦から折る）・`color=ok`・`arrow=end`（`end` 矢印・`both` 両矢印・`none` 線だけ・`dot` 両端の点＝既定）・`gap=8`（両端を箱から離す px）・`dash=1`・`step=1`
+  - 書き足せる値：`route=elbow`（かぎ形。上か下の辺から出る線は縦から折る）・`color=ok`・`arrow=end`（`end` 矢印・`both` 両矢印・`none` 線だけ・`dot` 両端の点＝既定）・`gap=8`（両端を箱から離す px）・`bend=40`（かぎ形の折れる所を、始まりの点から 40px 先に。書かないと真ん中）・`dash=1`・`step=1`
   - 編集画面では 2 つ選んで Ctrl+Shift+K（右クリックの「線で結ぶ（矢印）」）で結ぶ。右のパネルで矢印の向きとかぎ形を変える。箱を消すと、その箱の結ぶ線も消える
   - 込んだ図の型（`diagrams.py`）の線と、図を部品に分けたとき（`explode.js`）両端が箱に付いている線は、結ぶ線になる
 - 挿絵は `kit/illust.md` の型で作る。出典（`<名前>.credits.txt`）は下の帯に自動で出る。

@@ -32,7 +32,7 @@
 
 | 図 | 原稿の書き方 |
 |---|---|
-| 構造・流れ・比べる図、核の図 | slide-patterns の型（`flow`・`matrix`・`roadmap`・`swimlane`・`layers`・`asistobe` など）。込んだ図は kit/slides/diagrams.py の 8 つの型 |
+| 構造・流れ・比べる図、核の図 | slide-patterns の型（`flow`・`matrix`・`roadmap`・`swimlane`・`layers`・`asistobe`・`graph` など）。込んだ図は kit/slides/diagrams.py の 9 つの型。矢印でつながる流れは `graph`（`- a → b → c` と書くか、Mermaid の flowchart をそのまま貼る。箱と結ぶ線に分かれて並ぶ） |
 | 段を矢印でつなぐ流れ | `<!-- flow: step -->` と箇条書き（`- 名前 \| 挿絵か fig:名前`） |
 | 並べて比べる | `<!-- cards -->` と箇条書き |
 | 登録した SVG の図 | `<!-- fig#名前: 図の名前 {値} \| x,y,w,h \| kind=plot -->`（グラフのとき） |

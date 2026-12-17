@@ -46,7 +46,7 @@
 
 | スキル | 担当 | 主な出力 |
 |---|---|---|
-| slide-patterns | スライドの配置の型 19（根拠の型 11：`scene`・`case` など。込んだ図の型 8：`org`・`squads`・`kpitree`・`portfolio`・`roadmap`・`swimlane`・`layers`・`asistobe`）と出典の帯 | 箱・線・表で組んだスライド |
+| slide-patterns | スライドの配置の型 20（根拠の型 11：`scene`・`case` など。込んだ図の型 9：`org`・`squads`・`kpitree`・`portfolio`・`roadmap`・`swimlane`・`layers`・`asistobe`・`graph`）と出典の帯 | 箱・線・表で組んだスライド |
 | diagram-design | 構造図（アーキテクチャ・シーケンス・状態遷移・ループ・ガントなど） | HTML・SVG・PNG |
 | anatomy | 物理的な模型として見せるアイソメの図。触れる・動く | 1 図 1 ページの HTML、A4 PDF |
 | anatomy-bio | 生体センシングの全身。人体・血管・脈の到着時刻・場所とカメラの視野 | 回せるページ、論文・特許・図版の静止画 |
