@@ -54,7 +54,7 @@
 
 - 3D は 3D のスキルで作る。手描きの SVG にしない。人体は anatomy-bio、脳は brain-bio、機器・部屋・車の配置は scene3d、AI モデルは nn-arch、皮膚と光は bio-micro、そのほかの装置は scene3d の小道具。人を置くときは必ず anatomy-bio の人体を使う。箱や円柱の人形は使わない。
 - 灰色でのっぺりした人形・家具は作らない。部品庫の「回せる 3D のページ」「入口の絵・挿絵」と既存のアセットから組む。
-- 3D の配置では、小道具を置く前に `python3 kit/simready/simready.py plan 配置.json` で候補を探す。
+- 3D の配置では、小道具を置く前に `python3 kit/simready/simready.py plan 配置.json` で候補を探す。SimReady に無い物は、ほかの CC BY 4.0 の形（Sketchfab・NIH 3D など）を `simready.py import` で取り込める（作者・題名・出どころが要る。kit/simready/README.md）。
 - **アセットも部品も無い物を、それらしく自作して埋めない。** 骨格の時点で「無い」と書いた物は、了承した答え（引用する・近い物・作る）のとおりにする。ここで新たに無いと分かった物は、手を止めて 1 問で聞く。作ったときは、報告と出典の帯に書く。
 - 3D は回せるまま置き（資料は iframe、スライドは `embed`）、開いた直後は主張の見える角度で止める。印刷と PDF 用の静止画（`kit/illust.mjs --width 2400`）を添える。
 

@@ -86,7 +86,7 @@ if srcs:   # 取り込んだ 3D モデル（kit/simready で GLB にしたもの
         if not meta.get("publish", False):
             if not a.local_only: missing.append((n, f"再配布できない素材（許可：{meta.get('license')}）。公開するページには入れられない。手元で見るだけなら --local-only を付ける")); continue
             d["__local_only"] = True
-        assets[n] = {"b64": base64.b64encode(open(g, "rb").read()).decode(), "meta": {k: meta.get(k) for k in ("name", "license", "credit", "source", "size_m", "publish")}}
+        assets[n] = {"b64": base64.b64encode(open(g, "rb").read()).decode(), "meta": {k: meta.get(k) for k in ("name", "license", "credit", "source", "size_m", "publish", "author", "title")}}
     # 出典の文は、提供元と許可ごとに 1 行にまとめる（名前を並べる）
     grp = {}
     for n, v in assets.items(): grp.setdefault((v["meta"].get("credit", "").split("：", 1)[-1].rsplit("出どころ", 1)[0], v["meta"].get("publish")), []).append((n, v["meta"].get("source", "")))

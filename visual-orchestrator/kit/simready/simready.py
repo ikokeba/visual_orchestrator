@@ -6,6 +6,8 @@
   python3 simready.py info   <名前>                                                           # 許可・出どころ・大きさを確かめる（取得しない）
   python3 simready.py fetch  <名前> [--dest assets/simready] [--tris 60000] [--yes]            # 取得 → 形だけ GLB に → <名前>.glb と <名前>.json
   python3 simready.py import <フォルダか .usd> --name <名前> --license <許可> --source <URL> [--local-only] [--dest …]   # 自分で落としたものを取り込む
+  python3 simready.py import <.glb・.gltf・.obj・.stl・.ply・.zip か、それを入れたフォルダ> --name <名前> --license cc-by-4.0 \
+          --author <作者> --title <題名> --source <URL> [--unit mm] [--up z]          # SimReady 以外の CC BY 4.0 など（Sketchfab・NIH 3D・Khronos のサンプル）
   python3 simready.py credits [--dest assets/simready]                                        # 出典の文をまとめて出す
 
 決まり（許可の扱い。詳しくは README.md）：
@@ -13,7 +15,7 @@
   other・索引に無い・確かめられない       fetch は止まる。利用者が規約を読み、自分で落として import --local-only で取り込む。公開するページには入らない。
   どの場合も、スキルの zip には 3D モデルを入れない（その都度、取り込む）。元のファイル（数十〜数百 MB）は取り込みのあと消す。
 取り込むのは形（メッシュ）だけ。テクスチャ・物理の設定・変種は取り込まない。色は抜き、明るさの段（3 段）だけを残す。図では、置く先のスキルの材質で描く。
-要るもの：pip install usd-core trimesh fast-simplification numpy
+要るもの：pip install usd-core trimesh fast-simplification numpy（USD を使わないなら usd-core は要らない）
 """
 import argparse, csv, json, os, re, shutil, subprocess, sys, tempfile, urllib.request, urllib.error, datetime
 H = os.path.dirname(os.path.abspath(__file__)); HF = "https://huggingface.co"
@@ -47,9 +49,9 @@ def manual(x, why):
 def credit(name, dataset, lic, src):
     owner = dataset.split("/")[0]; ln, lu = OK.get(lic, (lic, ""))
     return f"3D モデル「{name}」：{owner}（{dataset}）、{ln}{'（' + lu + '）' if lu else ''}。{CHANGES}。出どころ {src}"
-def convert(root_usd, name, dest, tris, meta):
+def convert(root_usd, name, dest, tris, meta, extra=()):
     os.makedirs(dest, exist_ok=True); out = os.path.join(dest, name + ".glb")
-    r = subprocess.run([sys.executable, os.path.join(H, "usd2glb.py"), root_usd, out, "--tris", str(tris)], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(H, "usd2glb.py"), root_usd, out, "--tris", str(tris), *extra], capture_output=True, text=True)
     if r.returncode: sys.exit("GLB にできなかった：" + (r.stderr or r.stdout)[-500:] + "\n（pip install usd-core trimesh fast-simplification numpy が要る）")
     info = json.loads(r.stdout.strip().splitlines()[-1]); meta.update(info); meta["changes"] = CHANGES; meta["imported_at"] = datetime.date.today().isoformat()
     json.dump(meta, open(os.path.join(dest, name + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -58,6 +60,39 @@ def convert(root_usd, name, dest, tris, meta):
     if info.get("tall_side"): print(f"  向き：背の高い部分（背もたれ・支柱など）は {info['tall_side']} 側。座席のように背の反対が正面なら、正面を +z に向けるには rot {ROT[info['tall_side']]}。置いたら上面図で向きを確かめる")
     else: print("  向き：手がかりが無い。置いたら上面図で、正面が +z を向いているか確かめる")
     print("  許可：" + meta["license"] + ("（公開するページに入れてよい。出典の文は自動で出る）" if meta["publish"] else "（再配布できない。手元で見るだけ。build_page.py --local-only）"))
+MESH = (".glb", ".gltf", ".obj", ".stl", ".ply")
+USD = (".usd", ".usda", ".usdc", ".usdz")
+def lic_key(x):
+    """許可の書き方をそろえる（CC-BY-4.0・CC Attribution 4.0 など → cc-by-4.0）。そろえられないものはそのまま返す（公開できない側に倒す）。"""
+    t = re.sub(r"[\s_\-]+", " ", (x or "").lower().replace("creative commons", "cc").replace("attribution", "by")).strip()
+    t = re.sub(r"\(.*?\)|https?://\S+", "", t).strip()
+    if re.search(r"\b(nc|nd|sa|non ?commercial|no ?deriv|share ?alike)\b", t) or "cc0" in t or "public domain" in t: return t   # 非営利・改変禁止・継承・CC0 は、公開してよい許可ではない
+    if re.fullmatch(r"cc by( 4(\.0)?)?( international)?( license)?", t) and ("4" in t): return "cc-by-4.0"
+    if re.fullmatch(r"apache( license)?( 2(\.0)?)?", t) and "2" in t: return "apache-2.0"
+    if re.fullmatch(r"bsd 3 clause( license)?|bsd( 3)?( clause)?( new| revised)?", t) and "3" in t: return "bsd-3-clause"
+    return t
+def sketchfab_info(folder):
+    """Sketchfab などが添える license.txt（「* title:」「* author:」「* source:」「* license type:」の行）を読む。無ければ {}。"""
+    for f in sorted(os.listdir(folder)):
+        if f.lower() in ("license.txt", "license.md", "readme.txt"):
+            info = {}
+            for ln in open(os.path.join(folder, f), encoding="utf-8", errors="replace"):
+                m = re.match(r"\s*\*?\s*(title|author|source|license type|license)\s*:\s*(.+)", ln, re.I)
+                if m and m.group(1).lower().replace("license type", "license") not in info: info[m.group(1).lower().replace("license type", "license")] = m.group(2).strip()
+            if info: info["_file"] = os.path.join(folder, f); return info
+    return {}
+def model_of(folder):
+    """フォルダの中から、取り込む形のファイルを 1 つ選ぶ（USD のルート → glb → gltf → obj → stl → ply）。"""
+    have = []
+    for dp, dn, fn in os.walk(folder):
+        dn[:] = [d for d in dn if d not in ("textures", "Textures", "payloads", "source_assets", ".thumbs", ".metadata", "__MACOSX")]
+        have += [os.path.join(dp, f) for f in fn]
+    if any(f.lower().endswith(USD) for f in have): return root_of(folder)
+    for ext in MESH:
+        c = sorted((f for f in have if f.lower().endswith(ext)), key=lambda f: (f.count(os.sep), f))
+        if len(c) > 1 and ext in (".glb", ".gltf"): print(f"注意：{ext} が {len(c)} 個ある。最初の {os.path.relpath(c[0], folder)} を使う。違うときはファイルを直接渡す。", file=sys.stderr)
+        if c: return c[0]
+    sys.exit("形のファイル（.glb・.gltf・.obj・.stl・.ply・.usd）が見つからない：" + folder)
 def root_of(folder):
     j = os.path.join(folder, ".metadata", "com.nvidia.simready.root_usds.json")
     if os.path.exists(j):
@@ -75,7 +110,7 @@ p = sp.add_parser("search"); p.add_argument("word"); p.add_argument("--use"); p.
 p = sp.add_parser("plan"); p.add_argument("target", nargs="+"); p.add_argument("--use"); p.add_argument("--fetch", action="store_true"); p.add_argument("--dest", default="assets/simready"); p.add_argument("--per", type=int, default=3)
 p = sp.add_parser("info"); p.add_argument("name")
 p = sp.add_parser("fetch"); p.add_argument("name"); p.add_argument("--dest", default="assets/simready"); p.add_argument("--tris", type=int, default=60000); p.add_argument("--yes", action="store_true"); p.add_argument("--keep-raw", action="store_true"); p.add_argument("--max-mb", type=int, default=150)
-p = sp.add_parser("import"); p.add_argument("path"); p.add_argument("--name", required=True); p.add_argument("--license", required=True); p.add_argument("--source", required=True); p.add_argument("--local-only", action="store_true"); p.add_argument("--dest", default="assets/simready"); p.add_argument("--tris", type=int, default=60000)
+p = sp.add_parser("import"); p.add_argument("path"); p.add_argument("--name", required=True); p.add_argument("--license"); p.add_argument("--source"); p.add_argument("--author"); p.add_argument("--title"); p.add_argument("--unit", choices=["m", "cm", "mm", "in"]); p.add_argument("--up", choices=["y", "z"]); p.add_argument("--local-only", action="store_true"); p.add_argument("--dest", default="assets/simready"); p.add_argument("--tris", type=int, default=60000)
 p = sp.add_parser("credits"); p.add_argument("--dest", default="assets/simready")
 a = ap.parse_args()
 if a.cmd == "search":
@@ -155,11 +190,49 @@ elif a.cmd in ("info", "fetch"):
     finally:
         if not a.keep_raw: shutil.rmtree(raw, ignore_errors=True)
 elif a.cmd == "import":
-    lic = a.license.lower(); pub = lic in OK and not a.local_only; src_path = a.path if os.path.isfile(a.path) else root_of(a.path)
-    meta = {"name": a.name, "dataset": "（利用者が取得）", "license": lic, "license_url": OK.get(lic, ("", ""))[1], "source": a.source, "publish": pub,
-            "credit": (f"3D モデル「{a.name}」：{OK[lic][0]}（{OK[lic][1]}）。{CHANGES}。出どころ {a.source}" if lic in OK else f"3D モデル「{a.name}」：提供元の規約による（{a.source}）。再配布不可")}
-    if lic not in OK and not a.local_only: sys.exit(f"許可「{a.license}」は、公開してよいと判断できない。--local-only を付けて、手元で見るだけの素材として取り込む。")
-    convert(src_path, a.name, a.dest, a.tris, meta)
+    if not re.fullmatch(r"[A-Za-z0-9_\-]+", a.name): sys.exit("--name は英数字・_・- だけにする（ファイル名と定義の src に使う）：" + a.name)
+    tmp = None; path = a.path
+    if os.path.isfile(path) and path.lower().endswith(".zip"):   # Sketchfab などの zip は、そのまま渡せる
+        import zipfile; tmp = tempfile.mkdtemp(prefix="import-")
+        with zipfile.ZipFile(path) as z:
+            for m in z.namelist():
+                if m.startswith("/") or ".." in m.split("/"): sys.exit("zip の中に、外へ出るパスがある：" + m)
+            z.extractall(tmp)
+        path = tmp
+    try:
+        folder = path if os.path.isdir(path) else os.path.dirname(os.path.abspath(path))
+        src_path = path if os.path.isfile(path) else model_of(path)
+        sf = sketchfab_info(folder) if os.path.isdir(path) or tmp else {}
+        if sf: print("添付の許可の文を読んだ：" + os.path.basename(sf["_file"]) + "（" + "・".join(k for k in ("title", "author", "source", "license") if k in sf) + "）")
+        given = {"license": a.license, "author": a.author, "title": a.title, "source": a.source}
+        for k in ("license", "author", "title", "source"):   # 引数と添付の文が食い違うときは止める（どちらが正しいか、利用者が確かめる）
+            if given[k] and sf.get(k):
+                same = lic_key(given[k]) == lic_key(sf[k]) if k == "license" else re.sub(r"\s+", "", given[k].lower()) in re.sub(r"\s+", "", sf[k].lower())
+                if not same: sys.exit(f"--{k}「{given[k]}」と、添付の文の「{sf[k]}」が合わない。配布元のページで確かめてから、合うほうで取り込む。")
+        lic_raw = given["license"] or sf.get("license"); author = given["author"] or sf.get("author"); title = given["title"] or sf.get("title"); source = given["source"] or sf.get("source")
+        if not lic_raw: sys.exit("許可が分からない。配布元のページで確かめて --license で渡す（cc-by-4.0・apache-2.0・bsd-3-clause なら公開するページに入れてよい）。")
+        if not source: sys.exit("出どころが分からない。配布元のページの URL を --source で渡す（出典の文に載せる）。")
+        lic = lic_key(lic_raw); pub = lic in OK and not a.local_only
+        if lic not in OK and not a.local_only:
+            sys.exit(f"許可「{lic_raw}」は、公開してよい許可（CC BY 4.0・Apache-2.0・BSD-3-Clause）ではない。非営利（NC）・改変禁止（ND）・継承（SA）・CC0 も含む。"
+                     "手元で見るだけなら --local-only を付けて取り込む（公開するページには入らない）。")
+        is_mesh = src_path.lower().endswith(MESH)
+        if lic == "cc-by-4.0" and is_mesh and not (author and title):   # CC BY は、作者・題名・出どころ・許可・変えた点を表示する決まり
+            sys.exit("CC BY 4.0 の素材は、出典の文に作者と題名が要る。配布元のページで確かめて --author と --title で渡す。")
+        if is_mesh and src_path.lower().endswith((".obj", ".stl", ".ply")) and not a.unit:
+            sys.exit("この形式（.obj・.stl・.ply）は単位が決まっていない。配布元の説明か、大きさの見当から --unit（m・cm・mm・in）を渡す。")
+        who = (f"「{title}」（作者 {author}）" if title and author else f"「{title}」" if title else f"（作者 {author}）" if author else "")
+        meta = {"name": a.name, "dataset": "（利用者が取得）", "license": lic, "license_url": OK.get(lic, ("", ""))[1], "source": source, "publish": pub, "author": author, "title": title,
+                "credit": (f"3D モデル「{a.name}」：{who + '、' if who else ''}{OK[lic][0]}（{OK[lic][1]}）。{CHANGES}。出どころ {source}" if lic in OK else f"3D モデル「{a.name}」：{who + '、' if who else ''}提供元の規約による（{source}）。再配布不可")}
+        extra = (["--unit", a.unit] if a.unit else []) + (["--up", a.up] if a.up else [])
+        convert(src_path, a.name, a.dest, a.tris, meta, extra)
+        if lic in ("apache-2.0", "bsd-3-clause"):   # 再配布するときに添える LICENSE を写す
+            lt = next((os.path.join(folder, f) for f in sorted(os.listdir(folder)) if f.upper().startswith(("LICENSE", "COPYING"))), None)
+            if lt: shutil.copy(lt, os.path.join(a.dest, a.name + ".LICENSE.txt"))
+            else: print(f"  注意：{OK[lic][0]} は再配布のときに許可の全文を添える。配布元の LICENSE を {a.name}.LICENSE.txt として {a.dest} に置く。", file=sys.stderr)
+        if sf: shutil.copy(sf["_file"], os.path.join(a.dest, a.name + ".source-license.txt"))
+    finally:
+        if tmp: shutil.rmtree(tmp, ignore_errors=True)
 elif a.cmd == "credits":
     ms = [json.load(open(os.path.join(a.dest, f), encoding="utf-8")) for f in sorted(os.listdir(a.dest)) if f.endswith(".json")] if os.path.isdir(a.dest) else []
     if not ms: sys.exit("取り込んだモデルが無い：" + a.dest)
