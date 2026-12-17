@@ -346,5 +346,41 @@ def asistobe(d):
 
 DIAGRAMS = dict(org=org, squads=squads, kpitree=kpitree, portfolio=portfolio,
                 roadmap=roadmap, swimlane=swimlane, layers=layers, asistobe=asistobe)
-# patterns.py の型の関数と同じ形（d, fig, els）にする
-PATTERNS = {k: (lambda fn: lambda d, fig, els: fn(d))(v) for k, v in DIAGRAMS.items()}
+
+
+def _inside(a, b, t=2):
+    return a['x'] >= b['x'] - t and a['y'] >= b['y'] - t and a['x'] + a['w'] <= b['x'] + b['w'] + t and a['y'] + a['h'] <= b['y'] + b['h'] + t
+
+
+def autogroup(els):
+    """箱（色の付いた四角）と、その中の文字・帯を 1 つのまとまり（grp）にする。編集画面では 1 回目のクリックでまとめて選び、
+    もう一度押すと中の 1 つを選ぶ。中の四角は、幅が外の 85% 以上なら外の箱の帯（見出しの帯など）として同じまとまりに入れ、
+    それより細い四角（層の中の部品の札など）は別のまとまりにする。文字の無い大きな背景だけの箱はまとめない"""
+    rects = [e for e in els if e.get('type') == 'box' and e.get('shape', 'none') != 'none' and not e.get('text') and e['w'] >= 24 and e['h'] >= 16]
+    rects.sort(key=lambda r: r['w'] * r['h'])
+
+    def parent(x):
+        return next((r for r in rects if r is not x and _inside(x, r) and r['w'] * r['h'] > x['w'] * x['h']), None)
+
+    def owner(r):
+        p = parent(r)
+        return owner(p) if p is not None and r['w'] >= 0.85 * p['w'] else r
+
+    members = {}
+    for r in rects:
+        o = owner(r)
+        if o is not r: members.setdefault(id(o), [o]).append(r)
+    for t in els:
+        if t.get('type') != 'box' or not t.get('text') or t.get('shape', 'none') != 'none': continue
+        r = next((r for r in rects if _inside(t, r)), None)
+        if r is None: continue
+        o = owner(r); members.setdefault(id(o), [o]).append(t)
+    for m in members.values():
+        if len(m) < 2: continue
+        g = 'g' + m[0]['id']
+        for e in m: e['grp'] = g
+    return els
+
+
+# patterns.py の型の関数と同じ形（d, fig, els）にする。箱と中の文字はまとまり（grp）にする
+PATTERNS = {k: (lambda fn: lambda d, fig, els: autogroup(fn(d)))(v) for k, v in DIAGRAMS.items()}
