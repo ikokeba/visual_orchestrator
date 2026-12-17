@@ -266,15 +266,54 @@ def side_block(ctx, b, x, y, w):
     ctx.warn(f'corefig：右に置けない塊：{t}'); return [], 0
 
 
+BIG_BOX = 0.3   # 名札がよける物の外形の上限（絵の面積に対する割合）。corefig.mjs と同じ
+
+
+def _ov(a, b):
+    """2 つの四角（x0, y0, x1, y1）の重なる面積"""
+    return max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+def tag_obstacles(tags, boxes_px, own):
+    """名札 own がよけるもの：ほかの名札が指す物の外形（自分の点を含む物は除く）と、ほかの名札の点、自分の点。
+    tags は [(物の id, 点 (x, y))]、boxes_px は {物の id: (x0, y0, x1, y1)}。corefig.mjs の avoidTags と同じ決め方"""
+    oid, (ax, ay) = tags[own]; obs = []; seen = set()
+    for j, (tid, (px_, py_)) in enumerate(tags):
+        b = boxes_px.get(tid)
+        if j != own and b and tid != oid and not (b[0] - 2 <= ax <= b[2] + 2 and b[1] - 2 <= ay <= b[3] + 2) and tid not in seen: seen.add(tid); obs.append((b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8))   # 物から 8 px 空ける
+        r = 12 if j == own else 16
+        obs.append((px_ - r, py_ - r, px_ + r, py_ + r))
+    return obs
+
+
+def place_tag(rect, obs, placed, lim, step=8, reach=240):
+    """名札の四角 rect（x, y, w, h）を、よけるもの obs と置いた名札 placed に重ならない近い所へ。
+    重ならなければ動かさない。lim は置ける範囲（x0, y0, x1, y1）。重なりの面積が小さい順、次に元からの距離の順で選ぶ"""
+    x, y, w, h = rect
+    def cost(cx, cy):
+        r = (cx, cy, cx + w, cy + h)
+        return sum(_ov(r, o) for o in obs) + sum(_ov(r, (q[0] - 6, q[1] - 6, q[2] + 6, q[3] + 6)) for q in placed)
+    c0 = cost(x, y)
+    if c0 == 0: return x, y, 0
+    best = (c0, 0, x, y)
+    for dy in range(-reach, reach + 1, step):
+        for dx in range(-reach, reach + 1, step):
+            cx, cy = x + dx, y + dy
+            if cx < lim[0] or cy < lim[1] or cx + w > lim[2] or cy + h > lim[3]: continue
+            k = (cost(cx, cy), math.hypot(dx, dy), cx, cy)
+            if k < best: best = k
+    return best[2], best[3], best[0]
+
+
 def hero(ctx, b, top, bot):
     """場面（3D の絵）を左に、名札を部品で重ね、点と結ぶ。右に結果などを積む"""
     sc = b.get('scene') or {}; e = []
     side = b.get('side') or []
     sw = 560 if side else W - 2 * M
     im = ctx.image(sc['image'], '3d', sc.get('note') or '場面') if sc.get('image') else None
-    pts = {}
+    pts = {}; boxes = {}
     if sc.get('anchors') and (ctx.base / sc['anchors']).exists():
-        pts = json.loads((ctx.base / sc['anchors']).read_text(encoding='utf-8')).get('pts', {})
+        aj = json.loads((ctx.base / sc['anchors']).read_text(encoding='utf-8')); pts = aj.get('pts', {}); boxes = aj.get('boxes', {})
     note_h = th(sc['note'], 'note', sw) if sc.get('note') else 0
     if im:
         bx, by, bw, bh = fit(M, top, sw, bot - top - note_h, im['ar']); bx = M
@@ -288,10 +327,22 @@ def hero(ctx, b, top, bot):
         for a in sc.get('halos') or []:
             p, _ = at(a); r = bw * .052 / 2 + 2
             e.append(rect(bx + p[0] * bw - r, by + p[1] * bh - r, 2 * r, 2 * r, 'none', C['main'], 3, shape='ellipse'))
-        for i, t in enumerate(sc.get('tags') or []):
+        # 名札が、ほかの名札の指す物（3D の外形 boxes）や点に重なるときは、近くの空いた所へずらす
+        # 外形が絵の 3 割を超える物（人など）は囲みが粗く、よけると置き場が無くなるので除く
+        boxes_px = {k: (bx + v[0] * bw, by + v[1] * bh, bx + v[2] * bw, by + v[3] * bh) for k, v in (boxes or {}).items() if (v[2] - v[0]) * (v[3] - v[1]) <= BIG_BOX}
+        tlist = sc.get('tags') or []
+        tinfo = []
+        for t in tlist:
+            p, _ = at(t.get('at')); a = t.get('at')
+            tinfo.append((a.split('.')[0] if isinstance(a, str) else None, (bx + p[0] * bw, by + p[1] * bh)))
+        placed = []; xr = (bx + bw) if side else W - M
+        for i, t in enumerate(tlist):
             col = tone(t.get('tone')); pos = pick(t.get('pos')) or [0, i * 20]
             tw = max(wid(t.get('text', ''), 20), wid(t.get('sub', ''), 16)) + 28; tg_h = 38 + (24 if t.get('sub') else 0)
             tx = min(max(bx + pos[0] / 100 * bw, M), W - M - tw); ty = min(max(by + pos[1] / 100 * bh, top), bot - tg_h)
+            tx, ty, left = place_tag((tx, ty, tw, tg_h), tag_obstacles(tinfo, boxes_px, i), placed, (M, top, max(xr, tx + tw), bot))
+            if left: ctx.warn(f'corefig：名札「{t.get("text", "")}」が、ほかの物か名札に重なったままです（{int(left)} px²）。pos を変える')
+            placed.append((tx, ty, tx + tw, ty + tg_h))
             box = rect(tx, ty, tw, tg_h, '#ffffff', col, 2, 8); box['name'] = f'tag{i + 1}'
             g = 'gtag' + box['id']
             lab = text(tx + 12, ty + 6, tw - 24, 28, t.get('text', ''), 'small', col, True)

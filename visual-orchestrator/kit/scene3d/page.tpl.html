@@ -169,6 +169,10 @@ window.__illust=async(o={})=>{if(o.dpr){R.setPixelRatio(o.dpr);size();}hqPrep();
 window.__limits=()=>{const gl=R.getContext(),v=gl.getParameter(gl.MAX_VIEWPORT_DIMS);return{max:Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),gl.getParameter(gl.MAX_TEXTURE_SIZE),v[0],v[1]),w:stage.clientWidth,h:stage.clientHeight,dpr:R.getPixelRatio()}};
 /* 名札のある部品の点（絵の中の位置の目安：部品の外形の中心）。illust.mjs --anchors-uv が使う */
 window.__labelPoints=()=>{const r=R.domElement.getBoundingClientRect(),out=[];(DEF.props||[]).forEach(p=>{const g=p.id&&byId[p.id];if(!g||!p.label_ja||p.kind==="camera")return;g.updateWorldMatrix(true,true);const b=new THREE.Box3().setFromObject(g);if(b.isEmpty())return;const v=b.getCenter(new THREE.Vector3()).project(cam);out.push({name:p.id,label:p.label_ja,x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height});});return out;};
+/* 部品ごとの画面の外形（見えているメッシュと線の囲み）。名札が他の物に重ならないよう置く（corefig）ために illust.mjs が書き出す */
+window.__boxes=()=>{const r=R.domElement.getBoundingClientRect(),out=[],v=new THREE.Vector3();(DEF.props||[]).forEach(p=>{const g=p.id&&byId[p.id];if(!g||p.kind==="camera"||p.kind==="arrow")return;g.updateWorldMatrix(true,true);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ g.traverseVisible(o=>{const ge=o.geometry;if(!ge||o.isSprite)return;if(!ge.boundingBox)ge.computeBoundingBox();const b=ge.boundingBox;if(!b||b.isEmpty())return;for(let i=0;i<8;i++){v.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).applyMatrix4(o.matrixWorld).project(cam);const X=(v.x+1)/2*r.width,Y=(1-v.y)/2*r.height;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;}});
+ if(x1>x0&&y1>y0)out.push({name:p.id,x0,y0,x1,y1});});return out;};
 window.__anchors=names=>{const r=R.domElement.getBoundingClientRect();return names.map(n=>{const v=resolve(n).project(cam);return {name:n,x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height};});};
 /* ---- 右の欄：カメラごとの値 ---- */
 const f1=v=>Math.abs(v).toFixed(1);

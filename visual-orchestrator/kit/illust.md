@@ -6,7 +6,7 @@
 
 ```
  各スキルのページ ──(window.__illust / __anchors)──▶ kit/illust.mjs ──▶ 名前.png（背景なし・名札なし）
-                                                                    ├─ 名前.anchors.json（部位・部品の点。絵に対する 0〜1）
+                                                                    ├─ 名前.anchors.json（部位・部品の点と、scene3d の部品の外形 boxes。絵に対する 0〜1）
                                                                     └─ 名前.credits.txt（出典。貼る所に必ず出す）
  nn-arch ──(export.mjs … illust)──▶ 名前.svg（文字なし・背景なし）
                          ▼

@@ -36,16 +36,18 @@ const katexJs = KX ? `file://${KX}/dist/katex.min.js` : "https://cdnjs.cloudflar
 
 /* ── 塊（block）ごとの HTML ── */
 function hero(b, lay, W) {
-  const sc = b.scene || {}, A = sc.anchors ? JSON.parse(readFileSync(P(sc.anchors), "utf8")).pts || {} : {};
+  const sc = b.scene || {}, AJ = sc.anchors ? JSON.parse(readFileSync(P(sc.anchors), "utf8")) : {}, A = AJ.pts || {};
+  /* 名札がよける物の外形（illust.mjs の boxes）。絵の 3 割を超える物（人など）は囲みが粗いので除く（corefig2deck.py の BIG_BOX と同じ） */
+  const BX = Object.fromEntries(Object.entries(AJ.boxes || {}).filter(([, v]) => (v[2] - v[0]) * (v[3] - v[1]) <= 0.3));
   const at = a => Array.isArray(a) ? a : (A[a] || (problems.push(`点が無い：${a}`), [0.5, 0.5]));
   const sw = pick(b.scene_width, lay) || (lay === "wide" ? 740 : W - 40);
   const tags = (sc.tags || []).map((t, i) => {
     const pos = pick(t.pos, lay) || [0, i * 20];
-    return `<div class="tag" id="tag${i}" data-at='${JSON.stringify(at(t.at))}' data-side="${t.side || "auto"}" style="left:${pos[0]}%;top:${pos[1]}%;border-color:${tone(t.tone)};color:${tone(t.tone)}">${esc(t.text)}${t.sub ? `<small>${esc(t.sub)}</small>` : ""}</div>`;
+    return `<div class="tag" id="tag${i}" data-at='${JSON.stringify(at(t.at))}' data-side="${t.side || "auto"}" data-obj="${typeof t.at === "string" ? esc(t.at.split(".")[0]) : ""}" style="left:${pos[0]}%;top:${pos[1]}%;border-color:${tone(t.tone)};color:${tone(t.tone)}">${esc(t.text)}${t.sub ? `<small>${esc(t.sub)}</small>` : ""}</div>`;
   }).join("");
   const halos = (sc.halos || []).map(a => { const p = at(a); return `<div class="halo" style="left:${p[0] * 100}%;top:${p[1] * 100}%"></div>`; }).join("");
   const glows = (sc.glows || []).map(g => { const p = at(g.at); return `<div class="glow" style="left:${p[0] * 100}%;top:${p[1] * 100}%"></div>`; }).join("");
-  const scene = sc.image ? `<div class="scn chk" id="scn" style="width:${sw}px">${img(sc.image, "scimg")}${glows}${halos}${tags}<svg class="ov"></svg>${sc.note ? `<div class="scnote">${esc(sc.note)}</div>` : ""}</div>` : "";
+  const scene = sc.image ? `<div class="scn chk" id="scn" data-boxes='${JSON.stringify(BX)}' style="width:${sw}px">${img(sc.image, "scimg")}${glows}${halos}${tags}<svg class="ov"></svg>${sc.note ? `<div class="scnote">${esc(sc.note)}</div>` : ""}</div>` : "";
   const side = (b.side || []).map((s, i) => block(s, lay, W, `side${i}`)).join("");
   return `<div class="hero ${lay}">${scene}<div class="hside">${side}</div></div>`;
 }
@@ -123,6 +125,18 @@ ${wide ? `.row{display:grid;grid-template-columns:460px 1fr;gap:24px}.lab{displa
 .key{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:22px;color:${C.sub};line-height:1.5;padding-top:12px;border-top:1px solid ${C.grid}}${wide ? "" : ".key{flex-direction:column;gap:2px}"}.key i{font-style:normal;font-weight:700}
 .src{font-size:22px;color:${C.sub};line-height:1.55}.concl{font-size:${wide ? 27 : 24}px;font-weight:700;color:${C.main};line-height:1.45}`;
   const script = `<script>
+/* 名札が、ほかの名札の指す物の外形や点に重なるときは、近くの空いた所へずらす（corefig2deck.py の tag_obstacles・place_tag と同じ決め方） */
+function avoidTags(){const sc=document.getElementById('scn');if(!sc)return;const R=sc.getBoundingClientRect(),BX=JSON.parse(sc.dataset.boxes||'{}'),tg=[...sc.querySelectorAll('.tag')];
+ const ov=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+ const info=tg.map(t=>{const p=JSON.parse(t.dataset.at);return [t.dataset.obj,[p[0]*R.width,p[1]*R.height]];});
+ const bx=Object.fromEntries(Object.entries(BX).map(([k,v])=>[k,[v[0]*R.width,v[1]*R.height,v[2]*R.width,v[3]*R.height]]));const placed=[];window.__tagLeft=[];
+ tg.forEach((t,i)=>{const r=t.getBoundingClientRect(),w=r.width,h=r.height,x=r.left-R.left,y=r.top-R.top,[oid,[ax,ay]]=info[i],obs=[],seen={};
+  info.forEach(([tid,[px,py]],j)=>{const b=bx[tid];if(j!==i&&b&&tid&&tid!==oid&&!(b[0]-2<=ax&&ax<=b[2]+2&&b[1]-2<=ay&&ay<=b[3]+2)&&!seen[tid]){seen[tid]=1;obs.push([b[0]-8,b[1]-8,b[2]+8,b[3]+8]);}const q=j===i?12:16;obs.push([px-q,py-q,px+q,py+q]);});
+  const cost=(cx,cy)=>{const a=[cx,cy,cx+w,cy+h];let c=0;for(const o of obs)c+=ov(a,o);for(const q of placed)c+=ov(a,[q[0]-6,q[1]-6,q[2]+6,q[3]+6]);return c;};
+  let best=[cost(x,y),0,x,y];
+  if(best[0]>0)for(let dy=-240;dy<=240;dy+=8)for(let dx=-240;dx<=240;dx+=8){const cx=x+dx,cy=y+dy;if(cx<0||cy<0||cx+w>R.width||cy+h>R.height)continue;const k=[cost(cx,cy),Math.hypot(dx,dy),cx,cy];if(k[0]<best[0]||(k[0]===best[0]&&k[1]<best[1]))best=k;}
+  if(best[2]!==x||best[3]!==y){t.style.left=(best[2]/R.width*100)+'%';t.style.top=(best[3]/R.height*100)+'%';}
+  if(best[0]>0)window.__tagLeft.push(t.id+'（'+Math.round(best[0])+' px²）');placed.push([best[2],best[3],best[2]+w,best[3]+h]);});}
 function lines(){const sc=document.getElementById('scn');if(!sc)return;const R=sc.getBoundingClientRect(),sv=sc.querySelector('.ov');sv.setAttribute('viewBox','0 0 '+R.width+' '+R.height);let h='';
  for(const t of sc.querySelectorAll('.tag')){const r=t.getBoundingClientRect(),p=JSON.parse(t.dataset.at),x1=p[0]*R.width,y1=p[1]*R.height,col=getComputedStyle(t).color;
   const cx=r.left-R.left+r.width/2,cy=r.top-R.top+r.height/2;let x0=cx,y0=cy;const dx=x1-cx,dy=y1-cy;
@@ -131,7 +145,7 @@ function lines(){const sc=document.getElementById('scn');if(!sc)return;const R=s
  sv.innerHTML=h;}
 function math(){const ts=[...document.querySelectorAll('.tex')];if(!ts.length)return;if(!window.katex){ts.forEach(e=>e.classList.add('raw'));window.__mathRaw=1;return;}
  for(const e of ts){try{katex.render(e.dataset.tex,e,{throwOnError:true,output:'html'});}catch(err){e.classList.add('raw');(window.__mathErr=window.__mathErr||[]).push(e.dataset.tex+'：'+err.message);}}}
-Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>{(window.__imgErr=window.__imgErr||[]).push(i.src)}))]).then(()=>{math();return document.fonts.ready}).then(()=>{lines();window.__done=1});
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>{(window.__imgErr=window.__imgErr||[]).push(i.src)}))]).then(()=>{math();return document.fonts.ready}).then(()=>{avoidTags();lines();window.__done=1});
 </script>`;
   return { W, html: `<!doctype html><html lang="ja"><meta charset="utf-8"><link rel="stylesheet" href="${katexCss}"><script src="${katexJs}" onerror="0"></script><style>${css}</style><div id="c">${body}</div>${script}</html>` };
 }
@@ -165,6 +179,7 @@ for (const { lay, n, W } of pages) {
     if (min < MIN) bad.push(`字が小さい ${min}px（${minAt}）`);
     if (window.__imgErr) bad.push("画像が読めない " + window.__imgErr.join(" "));
     if (window.__mathErr) bad.push("式の誤り " + window.__mathErr.join(" / "));
+    if (window.__tagLeft && window.__tagLeft.length) bad.push("名札が物か名札に重なったまま（pos を変える） " + window.__tagLeft.join(" "));
     return { H: Math.ceil(c.height), bad, minFont: min, mathRaw: !!window.__mathRaw };
   }, MIN_PX);
   if (rep.mathRaw) rep.bad.push("KaTeX が読めず、式を TeX の文字のまま出した（KATEX=…/node_modules/katex を渡すか、ネットにつなぐ）");
