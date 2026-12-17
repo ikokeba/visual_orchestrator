@@ -8,6 +8,7 @@
  "axes_names": {"x": "左", "y": "上", "z": "前"},
  "view": {"az": -33, "el": 11},
  "quality": "hq",
+ "edges": true,
  "targets": [],
  "props": [
   {"id": "p", "kind": "person", "pose": "seat", "vessels": true, "pos": [0, 460, 0], "label_ja": "測られる人"},

@@ -81,6 +81,8 @@ $("#lead").textContent=DEF.lead_ja||"";$("#origin").textContent=DEF.origin_ja||"
 const P3=createProps3D(THREE,{unit:DEF.unit||"mm"}),U=P3.U;
 /* 描画の質：quality "hq" で、影・環境光（RoomEnvironment）・ACES の色調・金属やガラスの映り込み・床の柔らかい接地の影。既定（書かない・"std"）は従来どおり */
 const HQ=DEF.quality==="hq";
+/* 輪郭線（7-5）：定義に edges:true（または {color,opacity,angle}）で、部品の面の折れ目に細い線。既定は無し（撮って確かめてから既定を決める）。部品ごとに "edges":false で外す */
+const EDGES=!!DEF.edges;
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(HQ?4:2,devicePixelRatio));
 const scene=new THREE.Scene();let SUN=null;
 if(!HQ){scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f96,1.25));{const k=new THREE.DirectionalLight(0xffffff,1.5);k.position.set(1.5,3,2);scene.add(k);}}
@@ -110,7 +112,7 @@ const addT=t=>{const pos=t.at?resolve(t.at):P3.V(t.pos);targets.push({...t,pos})
   const m=new THREE.Mesh(new THREE.SphereGeometry(0.012,16,12),new THREE.MeshBasicMaterial({color:0x1d2530,depthTest:false}));m.position.copy(pos);m.renderOrder=6;m.userData.part="target";scene.add(m);
   const lb=P3.A.label(t.label_ja||t.id,{px:12});lb.position.copy(pos).add(new THREE.Vector3(0,0.05,0));lb.userData.part="name";scene.add(lb);};
 (DEF.targets||[]).filter(t=>!t.at).forEach(addT);   /* 座標で書いた対象は先に（小道具の look_at に使える） */
-first.forEach(p=>{if(p.kind==="person"&&!ctx.person)return;if(p.at){const v=resolve(p.at),o=p.offset||[0,0,0];p={...p,pos:[v.x/U+o[0],v.y/U+o[1],v.z/U+o[2]]};}const g=P3.build(p,ctx);scene.add(g);g.updateWorldMatrix(true,true);if(p.id)byId[p.id]=g;objects.push(g);});
+first.forEach(p=>{if(p.kind==="person"&&!ctx.person)return;if(p.at){const v=resolve(p.at),o=p.offset||[0,0,0];p={...p,pos:[v.x/U+o[0],v.y/U+o[1],v.z/U+o[2]]};}const g=P3.build(p,ctx);if(EDGES&&p.edges!==false)P3.edges(g,typeof DEF.edges==="object"?DEF.edges:{});scene.add(g);g.updateWorldMatrix(true,true);if(p.id)byId[p.id]=g;objects.push(g);});
 (DEF.targets||[]).filter(t=>t.at).forEach(addT);
 later.forEach(p=>{if(p.kind==="camera"&&p.axis===false){const g=P3.build(p,ctx);scene.add(g);objects.push(g);return;}if(p.kind==="camera"){const q={...p,dims:MEAS==="none"?[]:(p.dims||["distance","elev"])};const g=P3.build(q,ctx);scene.add(g);if(p.id)byId[p.id]=g;objects.push(g);if(g.userData.extras)extras.add(g.userData.extras);
     const tg=typeof p.look_at==="string"?targets.find(t=>t.id===p.look_at.replace(/^anchor:/,"")):null;

@@ -1,7 +1,7 @@
 {"name": "cabin-dms",
  "title_ja": "運転席の DMS カメラの配置",
  "lead_ja": "運転者の顔を撮る DMS カメラの位置と、目までの距離・角度です。数値は見本です。",
- "unit": "mm", "measure": "full",
+ "unit": "mm", "measure": "full", "edges": true,
  "origin_ja": "原点は、運転者の股関節の中点の真下の床です。x は運転者から見て左、y は上、z は前です。数値は見本です。",
  "axes_names": {"x": "左", "y": "上", "z": "前"},
  "props": [
