@@ -10,7 +10,8 @@
  * anchor：体のどこを置き場所（pos）に合わせるか。"feet"（立った姿勢の足もとの中央。立位の既定）／"hip"（左右の股関節の中点。座った姿勢の既定）
  * 部位とセンサーの点：g.userData.heart・aorta・carotid・brachial・radial・elRA・elLA・elLL（胸の電極）・ear・finger（指先のクリップ）・tipR・tipL。
  *   scene3d では "人の id.finger" のように指せる（小道具の at、対象、挿絵の anchors）。
- * 向き：体の正面は +z、左は +x（本人から見て）、上は +y。 */
+ * 向き：体の正面は +z、左は +x（本人から見て）、上は +y。
+ * 手を届かせる：g.userData.reach("R"|"L", 世界の点, { by:"palm"|"tip"|"wrist", elbow:[x,y,z], hand:[x,y,z] }) → 届かなかった長さ（m、届けば 0）。scene3d の person の "reach" が呼ぶ。 */
 function createBioBody(THREE, o) {
   const { gltf, meta, SkeletonUtils } = o, POSES = meta.poses || {};
   const SEATED = { seat: 1, passenger: 1, desk: 1, sofa: 1 };
@@ -60,9 +61,30 @@ function createBioBody(THREE, o) {
     const anchor = p.anchor || (SEATED[pose] ? "hip" : "feet"), wp = q => q.getWorldPosition(new THREE.Vector3());
     const off = anchor === "hip" && J["hip.R"] && J["hip.L"] ? wp(J["hip.R"]).add(wp(J["hip.L"])).multiplyScalar(.5) : anchor === "eye" ? wp(eyeM) : new THREE.Vector3();
     const g = new THREE.Group(); body.position.copy(off).negate(); g.add(body); g.updateMatrixWorld(true);
-    const local = q => { const v = wp(q); return g.worldToLocal(v); };
-    g.userData.eye = local(eyeM); for (const k in AN) g.userData[k] = local(AN[k]); if (J.head) g.userData.head = local(J.head); if (J.thorax) g.userData.chest = local(J.thorax);
-    g.userData.hip = J["hip.R"] && J["hip.L"] ? local(J["hip.R"]).add(local(J["hip.L"])).multiplyScalar(.5) : new THREE.Vector3();
+    const local = q => { g.updateWorldMatrix(true, true); const v = wp(q); return g.worldToLocal(v); };
+    /* 点は、すでにある Vector3 に写す（scene3d が userData を写し取っても、手を動かしたあとの位置が届くように） */
+    const put = (k, v) => { const o = g.userData[k]; if (o && o.isVector3) o.copy(v); else g.userData[k] = v; };
+    const refresh = () => { put("eye", local(eyeM)); for (const k in AN) put(k, local(AN[k])); if (J.head) put("head", local(J.head)); if (J.thorax) put("chest", local(J.thorax));
+      put("hip", J["hip.R"] && J["hip.L"] ? local(J["hip.R"]).add(local(J["hip.L"])).multiplyScalar(.5) : new THREE.Vector3()); };
+    refresh();
+    /* 手を物に届かせる（段階 7 の 7-7）：腕の 2 つの骨（上腕・前腕）を、肩から目標までの三角形で決める（逆運動学を自前で解く）。
+       side は "R"・"L"、tw は世界の点（m）。by は目標に合わせる手の場所（"palm" 手のひらの中ほど＝既定・"tip" 指先・"wrist" 手首）。
+       肘は下と外へ逃がす（elbow で体の座標の向きを変えられる）。手の向きは、肩から目標への向き（hand で世界の向きを渡せる）。
+       届かないときは伸ばし切って、届かなかった長さ（m）を返す。呼んだあと userData の点（tipR など）は付け直される。 */
+    g.userData.reach = (side, tw, op) => { op = op || {}; const X = side === "L" ? "L" : "R", ua = B("upper_arm." + X), fa = B("forearm." + X), ha = B("hand." + X), fi = B("finger." + X);
+      if (!ua || !fa || !ha) throw new Error("biobody：腕の骨が無い（" + X + "）");
+      g.updateWorldMatrix(true, true); const P = b => b.getWorldPosition(new THREE.Vector3());
+      const aim = (n, dir, endOf) => { const b = B(n), p0 = P(b), d = (endOf ? endOf() : P(B(CHILD[n]))).sub(p0).normalize(), q = new THREE.Quaternion().setFromUnitVectors(d, dir.clone().normalize()),
+        wq = b.getWorldQuaternion(new THREE.Quaternion()), pq = b.parent.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.copy(pq.invert().multiply(q.multiply(wq))); b.updateMatrixWorld(true); };
+      const S = P(ua), E0 = P(fa), W0 = P(ha), T0 = AN["tip" + X] ? wp(AN["tip" + X]) : fi ? P(fi) : W0.clone(), a = S.distanceTo(E0), b = E0.distanceTo(W0), c = W0.distanceTo(T0);
+      const k = op.by === "tip" ? 1 : op.by === "wrist" ? 0 : 0.5, h = op.hand ? new THREE.Vector3(...op.hand).normalize() : tw.clone().sub(S).normalize();
+      const W = tw.clone().sub(h.clone().multiplyScalar(c * k)), u = W.clone().sub(S); let L = u.length(); u.normalize();
+      const far = Math.max(0, L - (a + b) * 0.999); L = Math.min(Math.max(L, Math.abs(a - b) * 1.001 + 1e-4), (a + b) * 0.999);
+      const cA = (a * a + L * L - b * b) / (2 * a * L), sA = Math.sqrt(Math.max(0, 1 - cA * cA));
+      const pole = new THREE.Vector3(...(op.elbow || [X === "R" ? -0.45 : 0.45, -1, -0.15])).transformDirection(g.matrixWorld); pole.sub(u.clone().multiplyScalar(pole.dot(u)));
+      if (pole.lengthSq() < 1e-8) pole.set(0, -1, 0).sub(u.clone().multiplyScalar(u.y)); pole.normalize();
+      const E = S.clone().add(u.clone().multiplyScalar(a * cA)).add(pole.multiplyScalar(a * sA)), Wn = S.clone().add(u.clone().multiplyScalar(L));
+      aim("upper_arm." + X, E.clone().sub(S)); aim("forearm." + X, Wn.clone().sub(P(fa))); aim("hand." + X, h, () => AN["tip" + X] ? wp(AN["tip" + X]) : fi ? P(fi) : P(ha).add(h)); body.updateMatrixWorld(true); refresh(); return far; };
     g.userData.pose = pose; g.userData.vessels = vessels; g.userData.bio = true;
     /* 3 面図：骨格の点の集まりを外形として描く（世界座標） */
     const ball = (c, r) => { const o = []; for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6; o.push([Math.cos(t), Math.sin(t), 0], [Math.cos(t), 0, Math.sin(t)], [0, Math.cos(t), Math.sin(t)]); } return o.map(d => c.clone().add(new THREE.Vector3(...d).multiplyScalar(r))); };

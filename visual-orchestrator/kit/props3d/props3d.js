@@ -431,7 +431,8 @@ function createProps3D(THREE, opt) {
     wh.add(msh(new THREE.TorusGeometry(R, 1.7, 16, 64), smat(c, { rough: 0.5 })), cyl(5.5, 5, c, [0, 0, 1.5], {}, [90, 0, 0]));
     [[-1, 0], [1, 0], [0, -1]].forEach(([x, y]) => wh.add(rod([x * 4.5, y * 4.5, 0.8], [x * (R - 1), y * (R - 1), 0], 1.4, c, { r2: 1.9 })));
     wh.rotation.x = -tilt; const col = rod([0, 0, 2], [0, -10, 30], 2.4, "#3a4048");                                      /* 軸（前の下へ） */
-    g.add(wh, col); put(g, 0, R + 12, 0); return fin(g, p); };
+    mark(wh, "grip_l", R * 0.866, R * 0.5, 0); mark(wh, "grip_r", -R * 0.866, R * 0.5, 0); mark(wh, "center", 0, 0, 0);   /* 握る所（運転者から見て 10 時・2 時。左は +x）。person の reach の目標 */
+    g.add(wh, col); put(g, 0, R + 12, 0); return marks(fin(g, p)); };
   /* モニター：台・柱・枠・画面。wave:"ecg" で画面に心電図（青地に緑の線）。screen で画面の地の色。台の後ろの口は resolve("id.port") */
   C.monitor = p => { const scrCol = p.screen || (p.wave ? "#1b3f9e" : null), g = grp(A.cyl(0.11, 0.012, dk), at(A.box(0.03, 0.16, 0.03, dk), 0, 0.012, 0), at(A.rbox(0.54, 0.32, 0.03, dk, 0.008), 0, 0.15, 0));
     if (p.wave === "ecg") { const sc = S.screen(0.5, 0.28, 1000, 560, (c, w, h) => { c.fillStyle = scrCol; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(255,255,255,.10)"; c.lineWidth = 2;
