@@ -13,7 +13,7 @@ Note: 今日の話の目的：PAT の考え方と、車内で測るときの流�
 ## 運転席のカメラは、ハンドルの奥から顔を見上げる
 <!-- pattern: scene -->
 <!-- embed: figs/cabin/index.html#stage | 運転席の乗員とカメラの 3D 図 | kind=3d -->
-<!-- source: scene3d の cabin_dms（座席とハンドルは模式、寸法は見本）／ 人体は BodyParts3D（CC BY 4.0） -->
+<!-- source: scene3d の cabin_dms（寸法は見本）／ 人体は BodyParts3D（CC BY 4.0） -->
 - 顔が画角の中央に入る | @0.575,0.29
 - ハンドルの陰にならない | @0.40,0.50
 Note: 3D はドラッグで回せる。編集中は「3D を操作する」で回す。DMS（Driver Monitoring System：運転者を見守るカメラ）は、目まで約 63 cm、35.9° 見上げる位置。
