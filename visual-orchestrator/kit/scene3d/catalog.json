@@ -356,6 +356,67 @@
  },
  {
   "group": 1,
+  "kind": "bench_seat",
+  "ja": "座面と背もたれ（実験の椅子）",
+  "note": "size:[幅,座面の高さ,奥行]（既定 620×450×560）、back_tilt（度）。上面に名前 top",
+  "def": {
+   "kind": "bench_seat"
+  },
+  "az": 30
+ },
+ {
+  "group": 1,
+  "kind": "car_seat",
+  "ja": "車の座席",
+  "note": "レール・膨らんだ座面と背もたれ・ヘッドレスト。back_tilt（既定 22 度）。上面に名前 top",
+  "def": {
+   "kind": "car_seat"
+  },
+  "az": 30
+ },
+ {
+  "group": 1,
+  "kind": "stand",
+  "ja": "台（機器を載せる柱）",
+  "note": "size:[幅,高さ,奥行]（既定 300×760×300）。上面に名前 top。at で上に載せる",
+  "def": {
+   "kind": "stand"
+  },
+  "az": 24
+ },
+ {
+  "group": 1,
+  "kind": "steering_wheel",
+  "ja": "ハンドル",
+  "note": "輪・中心・3 本の腕・軸。tilt（既定 24 度）",
+  "def": {
+   "kind": "steering_wheel"
+  },
+  "az": 20,
+  "el": 10
+ },
+ {
+  "group": 1,
+  "kind": "lead_wire",
+  "ja": "誘導線（電極からモニターへ）",
+  "note": "from・to（部品の id、id.名前、mm の座標）、sag（たるみ）、via、r",
+  "def": {
+   "kind": "lead_wire",
+   "from": [
+    -120,
+    180,
+    0
+   ],
+   "to": [
+    120,
+    180,
+    0
+   ]
+  },
+  "el": 20
+ },
+ {
+  "group": 1,
   "kind": "person",
   "ja": "人（座る・肌だけ）",
   "note": "anatomy-bio の人体。pose:\"seat\"・\"passenger\"・\"desk\"・\"sofa\"。座った姿勢は股関節の中点を pos に置く",

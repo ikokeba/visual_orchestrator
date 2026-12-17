@@ -396,6 +396,47 @@ function createProps3D(THREE, opt) {
       for (let i = 0; i < n; i++) { let v = 0.07 + 0.05 * Math.abs(Math.sin(i * 1.7)); peaks.forEach(([q, a]) => v += a * Math.exp(-Math.pow((i - q) / 1.4, 2))); const bh = Math.min(1, v) * 380; c.fillStyle = v > 0.5 ? "#ff8a2a" : "#5b94e6"; c.fillRect(40 + i * bw + 3, h - 50 - bh, bw - 6, bh); }
       c.strokeStyle = "#7e8ba0"; c.lineWidth = 3; c.beginPath(); c.moveTo(30, h - 48); c.lineTo(w - 30, h - 48); c.stroke(); });
     mon.add(box(26, 16.5, 2.4, CC.grey1, [0, 13.5, 0], { round: 0.8 }), box(24, 15, 0.3, CC.ink, [0, 13.6, 1.25])); put(scr, 0, 13.6, 1.45); mon.add(scr, box(3, 5.5, 2, CC.grey3, [0, 3.2, -0.4], { round: 0.3 }), box(12, 1.0, 8, CC.grey2, [0, 0.5, -0.4], { round: 0.4 })); return fin(mon, p); };
+  /* ===== 座る・置く・つなぐ部品（段階 7。箱のまま「座面」「台」と呼ばないための本物の形） ===== */
+  /* 点の印：部品の中の位置を、置いた後に resolve("id.名前") で取れるようにする（fin の後の、部品の底面の中心が原点の座標） */
+  const mark = (g, name, x, y, z) => { const o = new THREE.Object3D(); o.position.set(x, y, z); o.name = "@" + name; g.add(o); return o; };
+  const marks = w => { w.updateMatrixWorld(true); const u = {}; w.traverse(o => { if (o.name && o.name[0] === "@") u[o.name.slice(1)] = o.getWorldPosition(new THREE.Vector3()); }); Object.assign(w.userData, u); return w; };
+  /* 診察・待合の長椅子：台座の上にクッションの座面、後ろに傾いたクッションの背もたれ。size:[幅,座面の高さ,奥行]（mm、既定 620×450×560）。back_tilt（度、既定 12） */
+  C.bench_seat = p => { const { box, put } = S, [W, H, D] = (p.size || [620, 450, 560]).map(v => v / 10), c = p.color || "#c9d2dd", c2 = "#aeb8c5", g = grp(), ct = 11, tilt = (p.back_tilt ?? 12) * Math.PI / 180;
+    g.add(box(W * 0.86, H - ct, D * 0.8, c2, [0, (H - ct) / 2, -D * 0.04], { round: 2.5 }));                          /* 台座（座面より内側に引っ込める） */
+    g.add(box(W, ct, D, c, [0, H - ct / 2, 0], { round: 3.2 }));                                                       /* 座面のクッション */
+    g.add(box(W * 0.96, 0.4, D * 0.94, c2, [0, H - ct - 0.2, 0]));                                                      /* クッションの下の継ぎ目 */
+    const bk = grp(box(W, 62, 11, c, [0, 31, 0], { round: 3.2 }), box(W * 0.9, 50, 2, c2, [0, 28, -5.6], { round: 1 })); bk.rotation.x = -tilt; put(bk, 0, H - 1, -D / 2 + 6); g.add(bk);
+    mark(g, "top", 0, H, 0); return marks(fin(g, p)); };
+  /* 車の運転席：レールの上の台に、両脇が盛り上がった座面と背もたれ、頭もたれ。size は使わず k で倍率。back_tilt（度、既定 22） */
+  C.car_seat = p => { const { box, rod, put } = S, c = p.color || "#4a515b", c2 = "#383e46", st = CC.steel, g = grp(), tilt = (p.back_tilt ?? 22) * Math.PI / 180;
+    [-17, 17].forEach(x => g.add(box(3, 2.5, 56, c2, [x, 1.25, 0]), box(4.5, 1.2, 50, st, [x, 3, 0], { metal: 0.5, rough: 0.35 })));    /* レール */
+    g.add(box(38, 18, 40, c2, [0, 12.5, 0], { round: 2 }));                                                               /* 座面の下の台 */
+    const cu = grp(box(46, 10, 50, c, [0, 5, 0], { round: 3.5 }), box(7, 6, 46, c, [-21, 11, 0], { round: 3 }), box(7, 6, 46, c, [21, 11, 0], { round: 3 }));
+    cu.rotation.x = -0.12; put(cu, 0, 21, 0); g.add(cu);                                                                  /* 座面（前を少し上げる・両脇の盛り上がり） */
+    const bk = grp(box(48, 62, 11, c, [0, 31, 0], { round: 3.5 }), box(8, 52, 13, c, [-21, 30, 3], { round: 3.5 }), box(8, 52, 13, c, [21, 30, 3], { round: 3.5 }),
+      rod([-7, 62, 0], [-7, 70, 0], 0.6, st, { metal: 0.6 }), rod([7, 62, 0], [7, 70, 0], 0.6, st, { metal: 0.6 }), box(27, 17, 10, c, [0, 77, 0.5], { round: 3.5 }));
+    bk.rotation.x = -tilt; put(bk, 0, 26, -24); g.add(bk);
+    mark(g, "top", 0, 32, 0); return marks(fin(g, p)); };
+  /* 機器の台：角の丸い柱に天板と足元の台。size:[幅,高さ,奥行]（mm、既定 300×760×300）。上面の中心は resolve("id.top") */
+  C.stand = p => { const { box } = S, [W, H, D] = (p.size || [300, 760, 300]).map(v => v / 10), c = p.color || "#cfd6df", c2 = "#b3bcc8", g = grp();
+    g.add(box(W, 2, D, c2, [0, 1, 0], { round: 0.8 }), box(W * 0.9, H - 5, D * 0.9, c, [0, 2 + (H - 5) / 2, 0], { round: Math.min(W, D) * 0.12 }), box(W, 3, D, c, [0, H - 1.5, 0], { round: 1 }));
+    mark(g, "top", 0, H, 0); return marks(fin(g, p)); };
+  /* 車のハンドル：輪（リム）・3 本のスポーク・中心・軸。運転する人の方（-z）を向き、tilt（度、既定 24）だけ上が奥へ傾く。原点は軸の根元の下 */
+  C.steering_wheel = p => { const { cyl, rod, put } = S, c = p.color || "#2f343b", g = grp(), wh = grp(), R = 19, tilt = (p.tilt ?? 24) * Math.PI / 180;
+    wh.add(msh(new THREE.TorusGeometry(R, 1.7, 16, 64), smat(c, { rough: 0.5 })), cyl(5.5, 5, c, [0, 0, 1.5], {}, [90, 0, 0]));
+    [[-1, 0], [1, 0], [0, -1]].forEach(([x, y]) => wh.add(rod([x * 4.5, y * 4.5, 0.8], [x * (R - 1), y * (R - 1), 0], 1.4, c, { r2: 1.9 })));
+    wh.rotation.x = -tilt; const col = rod([0, 0, 2], [0, -10, 30], 2.4, "#3a4048");                                      /* 軸（前の下へ） */
+    g.add(wh, col); put(g, 0, R + 12, 0); return fin(g, p); };
+  /* モニター：台・柱・枠・画面。wave:"ecg" で画面に心電図（青地に緑の線）。screen で画面の地の色。台の後ろの口は resolve("id.port") */
+  C.monitor = p => { const scrCol = p.screen || (p.wave ? "#1b3f9e" : null), g = grp(A.cyl(0.11, 0.012, dk), at(A.box(0.03, 0.16, 0.03, dk), 0, 0.012, 0), at(A.rbox(0.54, 0.32, 0.03, dk, 0.008), 0, 0.15, 0));
+    if (p.wave === "ecg") { const sc = S.screen(0.5, 0.28, 1000, 560, (c, w, h) => { c.fillStyle = scrCol; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(255,255,255,.10)"; c.lineWidth = 2;
+        for (let x = 50; x < w; x += 50) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 40; y < h; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+        c.strokeStyle = "#4be07f"; c.lineWidth = 6; c.lineJoin = "round"; c.beginPath(); const r = rnd(7), base = h * 0.58, beat = 190;
+        for (let x = 0; x <= w; x += 2) { const u = (x + 40) % beat, bump = (a, m, s) => a * Math.exp(-Math.pow((u - m) / s, 2));
+          const y = base - bump(22, 40, 9) + bump(28, 74, 3) - bump(190, 82, 4) + bump(55, 90, 4) - bump(45, 140, 14) + (r() - 0.5) * 5; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); });
+      sc.position.set(0, 0.31, 0.0165); g.add(sc); }
+    else g.add(at(A.box(0.5, 0.28, 0.002, scrCol || "navy", { emissive: col(scrCol || "navy"), emissiveIntensity: 0.35 }), 0, 0.17, 0.016));
+    g.userData.port = new THREE.Vector3(0, 0.012, -0.06); return g; };
   /* 音のふるえ：先頭の円弧 4 本（+x へ広がる。原点は弧の中心の真下）。color */
   C.sound_waves = p => { const g = grp(); [0, 1, 2, 3].forEach(i => { const R = 5 + i * 3.6, arc = Math.PI * 0.62, t = msh(new THREE.TorusGeometry(R, 0.26, 10, 48, arc), smat(p.color || "#4d86dc", { opacity: 0.95 - i * 0.2, rough: 0.5 })); t.rotation.z = -arc / 2; g.add(t); }); return fin(g, p); };
 
@@ -448,7 +489,8 @@ function createProps3D(THREE, opt) {
       ["drum_recorder", "記録ドラム"], ["seismograph", "地震計"], ["spectrum_monitor", "周波数の画面"], ["sound_waves", "音のふるえ（円弧）"], ["terrain", "地形のブロック"], ["sky_cloud", "雲（天気）"], ["storm", "嵐（雲・渦・雨・いなずま）"], ["weather_map", "天気図の板"], ["butterfly", "蝶"]],
     abstract: [["box", "直方体"], ["rbox", "角丸の箱"], ["cyl", "円柱"], ["sphere", "球"], ["ellipsoid", "楕円体"], ["cone", "円錐"], ["torus", "輪"], ["plate", "板"], ["tube", "経路に沿う管"], ["arrow", "矢印"], ["label", "名札"], ["frustum", "視野の錐体"]],
     concrete: [["camera", "カメラ"], ["lens", "レンズ"], ["led", "LED"], ["photodiode", "受光素子"], ["pc", "PC"], ["laptop", "ノート PC"], ["monitor", "モニター"], ["phone", "スマホ"], ["watch", "腕時計型の端末"], ["cuff", "カフ"], ["electrode", "電極"],
-      ["server", "サーバー"], ["gpu", "GPU"], ["chip", "チップ"], ["cloud", "クラウド"], ["database", "データベース"], ["router", "ルーター"], ["cable", "ケーブル"], ["desk", "机"], ["chair", "椅子"]],
+      ["server", "サーバー"], ["gpu", "GPU"], ["chip", "チップ"], ["cloud", "クラウド"], ["database", "データベース"], ["router", "ルーター"], ["cable", "ケーブル"], ["desk", "机"], ["chair", "椅子"],
+      ["bench_seat", "長椅子（クッションの座面と背もたれ）"], ["car_seat", "車の運転席"], ["stand", "機器の台（角の丸い柱）"], ["steering_wheel", "車のハンドル"], ["lead_wire", "電極の線（2 点をたるませてつなぐ）"]],
     /* 読み込んで置くもの：asset は外から取り込んだ形（kit/simready で GLB にしたもの）。人はここに無い（anatomy-bio で描く） */
     loaded: [["asset", "取り込んだ 3D モデル（SimReady など）"]],
   };
@@ -507,6 +549,11 @@ function createProps3D(THREE, opt) {
     else if (k === "torus") core = A.torus((p.r ?? 80) * U, (p.tube ?? 10) * U, p.color);
     else if (k === "plate") { const [w, d] = sizeOf(p, 2, [400, 300]); core = A.plate(w, d, p.color, p.t != null ? p.t * U : undefined); }
     else if (k === "tube" || k === "cable") core = C.cable(p);
+    else if (k === "lead_wire") { /* 電極からモニターへの線：from と to（id・"id.名前"・[x,y,z] mm）を、たるませてつなぐ。sag（mm、既定は長さの 0.18）、r（太さ mm、既定 2.5）、via（通る点 mm） */
+      const a = res(p.from), b = res(p.to); if (!a || !b) throw new Error("props3d：lead_wire の from・to が見つからない（" + p.from + " → " + p.to + "）");
+      const L = a.distanceTo(b), sag = p.sag != null ? p.sag * U : L * 0.18, dn = new THREE.Vector3(0, -1, 0);
+      const pts = p.via ? [a, ...p.via.map(V), b] : [a, a.clone().lerp(b, 0.12).add(new THREE.Vector3(0, 0, 0.04)), a.clone().lerp(b, 0.45).addScaledVector(dn, sag), a.clone().lerp(b, 0.8).addScaledVector(dn, sag * 0.7), b];
+      const cu = new THREE.CatmullRomCurve3(pts); core = grp(mesh(new THREE.TubeGeometry(cu, 64, (p.r ?? 2.5) * U, 8, false), p.color || dk), at(mesh(new THREE.SphereGeometry((p.r ?? 2.5) * U * 2.2, 12, 8), "muted"), a.x, a.y, a.z)); core.userData.ends = [a, b]; }
     else if (k === "arrow") core = A.arrow(res(p.from), res(p.to), p.color || "navy", p.r != null ? p.r * U : undefined);
     else if (k === "label") core = A.label(p.text || p.label_ja || "", p);
     else if (k === "frustum") core = A.frustum(p.fov.h, p.fov.v, (p.range ?? 1000) * U, p.color || "ok");
