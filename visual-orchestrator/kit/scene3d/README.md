@@ -61,7 +61,7 @@ node ../illust.mjs site/index.html --out room --set '{"az":-32,"el":30}' --width
   - 具体の部品（机・椅子・PC・モニターなど）は、既定で灰色の濃淡になる。元の色が要るときだけ `gray: false`。
   - 取り込んだモデル（asset）は、既定で透ける灰色（anatomy-bio の座席と同じ調子。中の人が透けて見える）。
   - 強調は `emph: true`（紺）か `emph: "gold"` のように色の名前・`#rrggbb` を書く（`color` と同じ）。カメラは、いつも自分の色で描く。
-- **取り込んだ 3D モデル（asset）**：`{"kind": "asset", "src": "名前", "pos": […], "rot": […]}`。`../simready/simready.py fetch 名前` で取り込み、`--assets` で置き場所を渡す（既定は、定義のあるフォルダの `assets/simready`）。出典の文が自動で出る。再配布できない素材は `--local-only` を付けたときだけ入る。
+- **取り込んだ 3D モデル（asset）**：`{"kind": "asset", "src": "名前", "pos": […], "rot": […]}`。`../simready/simready.py fetch 名前` で取り込み、`--assets` で置き場所を渡す（既定は、定義のあるフォルダの `assets/simready`）。出典の文が自動で出る。再配布できない素材は `--local-only` を付けたときだけ入る。SimReady に無い物は、Sketchfab・NIH 3D などの CC BY 4.0 の形を `simready.py import` で同じように取り込める（`../simready/README.md`「SimReady に無い物」）。
 - **対象（targets）**：カメラや照明が狙う点。`pos` か `at`（`"driver.eye"`・`"driver.head"` のように、人の目・頭を指せる）。`pos` で書いた対象は、小道具の `look_at` にも使える（人のいない配置で「顔の位置」を狙うときなど）。`face_w` は顔の幅（既定 150 mm）で、画素数の目安に使う。`facing` は対象の正面の向き（既定は全体の `facing`）。
 - **カメラ**：`fov`（横・縦の画角、度）、`range`（届く距離。判定に使う）、`res`（解像度）、`dims`（図に書く寸法）。
   - `distance`：対象までの距離（2 点を結んだ長さ）

@@ -56,6 +56,28 @@ python3 ../scene3d/build_page.py --def 配置.json --assets 作業フォルダ/a
   ```
 - **再配布できない許可**（Universal Robots の図形データなど）：`import … --local-only` で取り込む。`<名前>.json` に「公開不可」が付き、`build_page.py` は `--local-only` を付けないとページを作らない。作ったページには「公開・共有しない」の帯が出る。**Artifact に公開しない。スキルの zip や資料にも入れない。**
 
+## SimReady に無い物：ほかの CC BY 4.0 の 3D を取り込む（段階 7 の 7-6）
+
+`plan` で候補が無い物は、ほかの配布元の CC BY 4.0・Apache-2.0・BSD-3-Clause の形を、同じ `import` で取り込める。形式は .glb・.gltf・.obj・.stl・.ply と、それを入れた zip かフォルダ。取り込んだあとは SimReady と同じく `{"kind": "asset", "src": "名前"}` で置け、出典の文がページの下に出る。
+
+| 配布元 | 探し方 | 取り込み |
+|---|---|---|
+| Sketchfab | 検索でライセンスを CC BY 4.0 に絞る。落とすには配布元の登録が要るので、利用者に落としてもらう | zip をそのまま渡す。添付の `license.txt` から題名・作者・出どころ・許可を読む |
+| NIH 3D | 許可が CC BY の物だけ。ページの作者と許可を確かめる | STL は単位が決まっていないので、配布元の説明で確かめて `--unit` を渡す。上が z のものは `--up z` |
+| Khronos の glTF サンプル | 物ごとの README の許可を読む（CC BY 4.0 の物だけ） | glb をそのまま。glTF は決まりで y が上・単位 m |
+
+```bash
+python3 simready.py import ダウンロード/test-seat.zip --name seat_sf                     # Sketchfab：license.txt から読む
+python3 simready.py import heart.stl --name heart_nih --license cc-by-4.0 --author "作者" --title "題名" --source https://3d.nih.gov/entries/… --unit mm --up z
+python3 simready.py credits --dest assets/simready                                       # 出典の文を確かめる
+```
+
+- **止まるとき**：CC BY 4.0 なのに作者か題名が無い。許可・作者・題名・出どころが、添付の許可の文と合わない。許可が CC BY 4.0・Apache-2.0・BSD-3-Clause でない（非営利 NC・改変禁止 ND・継承 SA・CC0・CC BY 3.0 などを含む）。.obj・.stl・.ply で `--unit` が無い。zip の中に外へ出るパスがある。止まったら、配布元のページで確かめてから取り込み直す。黙って別の物にしない。
+- 公開できない許可の物は、利用者が規約を読んだうえで `--local-only` を付けたときだけ取り込む（公開するページには入らない）。
+- 添付の許可の文は `<名前>.source-license.txt`、Apache-2.0・BSD-3-Clause の LICENSE は `<名前>.LICENSE.txt` として、`<名前>.glb` の横に写す。
+- 色は抜く（テクスチャは平均の色の明るさだけを見て 3 段に入れる）。三角形は `--tris` まで減らす。向きと大きさは、置いたあと上面図と横の図で確かめる。
+- 1 点ずつ、作者と許可を配布元のページで確かめてから取り込む。まとめて落とさない。
+
 ## 聞き取りで確かめること
 
 実物に近い形が要るか（箱や円柱の小道具で足りるか）を先に聞く。取り込むときは、次を確かめる。
