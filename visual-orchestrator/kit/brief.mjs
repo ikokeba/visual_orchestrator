@@ -6,7 +6,7 @@
 //   node brief.mjs brief.yaml [--stage plan|build] [--source slides.md] [--print] [--json]
 //   - --stage plan（既定）：推測してはいけない 6 項目が、利用者に聞いた答え（asked）か依頼文の言葉（user_said）か
 //   - --stage build：plan に加えて、骨格（絵コンテ・下書き）の了承（plan.approved: yes）があるか
-//   - --source：原稿の front matter の style が brief の文体と同じか
+//   - --source：原稿の front matter の style が brief の文体と同じか。原稿に 3D の図（kind=3d・corefig の hero）があれば、content.three_d が「使う：理由」か
 //   - --print：利用者に見せる要約の表（既定・推測の行に印）
 // 終了コード：0 通った / 2 止まる（理由を出す）
 //
@@ -21,6 +21,7 @@
 //     style: 敬体 | asked             # 敬体・常体
 //   content:
 //     subjects: 運転席の人, カメラ 1 台 | asked
+//     three_d: 使う：配置 | inferred    # 使わない／使う：理由（配置・形・体）。骨格の図の一覧で見せて了承をもらう
 //   plan:
 //     file: storyboard.md | default
 //     approved: no | default          # 骨格を見せて了承をもらったら yes | asked
@@ -36,6 +37,22 @@ export const MUST = [
   ["content.subjects", "題材として絵に入れる物", null],
 ];
 const OK_SRC = ["asked", "user_said"];
+// 3D にしてよい理由（parts/AVOID.md の 1）。どれにも当たらなければ 2D にする
+export const THREE_D_WHY = {
+  "配置": "物と物の位置・距離・向き（カメラと顔、機器の並び）",
+  "形": "立体の形そのもの（器官・部品の形）",
+  "体": "体のどこに付けるか・どこを通るか（電極の位置、血管の道）",
+};
+const THREE_D_RE = [/kind\s*=\s*3d\b/gi, /<!--\s*corefig:[^>]*\|\s*hero\b/gi];
+
+export function threeDInSource(src) {
+  return THREE_D_RE.reduce((n, re) => n + (src.match(re) || []).length, 0);
+}
+
+export function threeDReasons(v) {
+  const m = String(v || "").match(/^使う\s*[：:（(]\s*([^）)]*)/);
+  return m ? m[1].split(/[・、,，\s]+/).filter(Boolean) : [];
+}
 const SRC = ["asked", "user_said", "default", "inferred"];
 
 export function parseBrief(text) {
@@ -73,6 +90,13 @@ export function checkBrief(b, { stage = "plan", source = null } = {}) {
     if (!OK_SRC.includes(f.source)) errs.push(`${k}（${label}）が「${f.source}」のまま。推測や既定で埋めてはいけない項目なので、利用者に聞く`);
     if (allowed && !allowed.includes(f.value)) errs.push(`${k} の値「${f.value}」は ${allowed.join("・")} のどれか`);
   }
+  const td = b["content.three_d"];
+  const useTD = td && /^使う/.test(td.value);
+  if (td && td.value && !/^(使わない|使う)/.test(td.value)) errs.push(`content.three_d の値「${td.value}」は「使わない」か「使う：理由」（理由は ${Object.keys(THREE_D_WHY).join("・")}）`);
+  if (useTD) {
+    const rs = threeDReasons(td.value), bad = rs.filter(r => !THREE_D_WHY[r]);
+    if (!rs.length || bad.length) errs.push(`3D にする理由が${rs.length ? `「${bad.join("・")}」で、決まりに無い` : "書いてない"}。理由は ${Object.entries(THREE_D_WHY).map(([k, d]) => `${k}（${d}）`).join("・")} のどれか。当たらなければ 3D にせず 2D の図にする（parts/AVOID.md 1）`);
+  }
   if (stage === "build") {
     const a = b["plan.approved"];
     if (!a || !/^(yes|はい|了承)$/.test(a.value)) errs.push("骨格（絵コンテ・下書き）の了承が無い（plan.approved: yes | asked）。骨格を見せて了承をもらってから本番を組む");
@@ -82,6 +106,8 @@ export function checkBrief(b, { stage = "plan", source = null } = {}) {
     const st = styleOfSource(source), want = b["voice.style"]?.value;
     if (want && st && st !== want) errs.push(`原稿の style「${st}」が聞き取りシートの文体「${want}」と違う`);
     if (want && !st) errs.push(`原稿の front matter に style: ${want} を書く`);
+    const n3 = threeDInSource(source);
+    if (n3 && !useTD) errs.push(`原稿に 3D の図が ${n3} か所あるのに、content.three_d が「使う：理由」になっていない。理由（${Object.keys(THREE_D_WHY).join("・")}）を書き、骨格の図の一覧で見せる。当たらなければ 3D をやめて 2D の図にする`);
   }
   return errs;
 }

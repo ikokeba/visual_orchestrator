@@ -16,6 +16,7 @@ content:
   subjects: ? | inferred         # ★ 絵に入れる題材（人・物・場面）
   core_figure: ? | inferred      # 核の図で言いたい 1 文
   assets: ? | inferred           # 使う部品・見本（無ければ「無い」）
+  three_d: 使わない | default     # 使わない／使う：理由（配置・形・体）。原稿に 3D があれば「使う：…」が要る
 plan:
   file: storyboard.md | default  # 骨格（絵コンテ・下書き）
   approved: no | default         # 骨格を見せて了承をもらったら yes | asked
