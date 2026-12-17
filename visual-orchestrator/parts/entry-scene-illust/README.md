@@ -40,3 +40,7 @@ visual-orchestrator `kit/illust.mjs`（3D のページを背景なしで撮る�
 ## 注意
 
 cut2（`scene_v.json`、頭を右から）は印なし。比べるために定義だけ置いた。スライドでは型 `scene` に置き、出典の帯に「どのスキルの何の模型か」を書く。
+
+## 索引から移した詳細
+
+- 見本スライドの 3 枚目の画像 2 枚（cabin.png・face.jpg）は、この部品と流れの型 `flow-step-illust` の両方に書いた。印は 1 回だけ数える。

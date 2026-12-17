@@ -77,11 +77,31 @@ PROFILE = {"name": "screen"}
 PAPER_FONTS = ["Arial", "Helvetica", "Liberation Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", "Meiryo", "DejaVu Sans"]
 
 
-def setup(font_files: list[str] | None = None, profile: str = "screen", journal: str = "nature", width: str | float = "single"):
+def _jp_fonts(fm) -> list[str]:
+    """日本語（「あ」と「図」）の字を持つ書体の名前。豆腐（□）の図を出さないために使う。"""
+    from matplotlib.ft2font import FT2Font
+    out = []
+    for f in fm.fontManager.ttflist:
+        if f.name in out or "Last Resort" in f.name:   # Last Resort は全部の字を「無い字の印」で描くので数えない
+            continue
+        try:
+            cm = FT2Font(f.fname).get_charmap()
+        except Exception:
+            continue
+        if ord("あ") in cm and ord("図") in cm:
+            out.append(f.name)
+    import re
+    good = re.compile(r"JP|CJK|Gothic|Mincho|Meiryo|Hiragino|IPA|Takao|Hei")
+    return sorted(out, key=lambda n: (not good.search(n) or "Unifont" in n, n))
+
+
+def setup(font_files: list[str] | None = None, profile: str = "screen", journal: str = "nature", width: str | float = "single",
+          allow_no_jp: bool = False):
     """matplotlib の書体と線を決める。font_files に .ttf/.otf を渡すと登録する（クラウドで日本語の書体が無いとき）。
     profile="screen"（既定）：資料・スライド用。幅 1400 px の PNG と SVG、字は 14 px 相当以上、操作版の HTML も書く。
     profile="paper"：論文投稿用（FIGURE_RULES §10）。journal は JOURNALS のキー、width は "single"・"onehalf"・"double" か
-    インチの数。save() は図をその幅に縮め、字を誌の範囲に収め、線を細くし、PDF（書体を埋め込む fonttype 42）・SVG・PNG（誌の DPI）を書く。"""
+    インチの数。save() は図をその幅に縮め、字を誌の範囲に収め、線を細くし、PDF（書体を埋め込む fonttype 42）・SVG・PNG（誌の DPI）を書く。
+    日本語の字を持つ書体が 1 つも無いと止まる（字が □ になった図を出さない）。font_files で書体を渡すか、字が英数字だけの図なら allow_no_jp=True。"""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.font_manager as fm
@@ -90,6 +110,13 @@ def setup(font_files: list[str] | None = None, profile: str = "screen", journal:
         fm.fontManager.addfont(f)
     names = {f.name for f in fm.fontManager.ttflist}
     fam = [n for n in FONTS if n in names] + [n for n in names if n.startswith("Noto Sans JP")]
+    jp = _jp_fonts(fm)
+    if not any(n in jp for n in fam):
+        if jp:
+            fam = [n for n in fam if n != "DejaVu Sans"] + jp[:1] + ["DejaVu Sans"]   # 一覧に無い日本語の書体でも、字を持っていれば使う
+        elif not allow_no_jp:
+            raise RuntimeError("日本語の字を持つ書体が無い。このままでは図の字が □ になる。"
+                               "setup(font_files=['…/NotoSansJP-Regular.otf']) で書体を渡す。字が英数字だけの図なら setup(allow_no_jp=True)")
     plt.rcParams.update({
         "font.family": fam or ["DejaVu Sans"], "font.size": 11, "axes.titlesize": 11, "axes.labelsize": 11, "xtick.labelsize": 10.5, "ytick.labelsize": 10.5,
         "legend.fontsize": 10.5, "axes.grid": True, "grid.color": GRID, "grid.linewidth": .8, "axes.axisbelow": True, "lines.markersize": 6.5,

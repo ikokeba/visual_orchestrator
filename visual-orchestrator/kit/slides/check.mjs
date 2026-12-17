@@ -40,6 +40,13 @@ for(let i=0;i<n;i++){
  console.log(`豊かさ：核の図 ${rich.core.length?rich.core.join('・')+' 枚目':'なし'} ・ embed ${rich.embed}（poster ${rich.poster}）・ 段階表示 ${rich.step}/${rich.figs} 枚 ・ 切り替え ${D.transition}${D.plain?`（減らした理由：${D.plain}）`:''}`);
  notes.forEach(m=>console.log('  [豊かさ] '+m));if(!D.plain)issues+=notes.length;
  if(!rich.embed)console.log('  [参考] 3D・動く図（embed）は 0 個。物のある題材で、3D の方が伝わる枚があるときだけ置く（parts/AVOID.md の 1）');}
+/* 核の図を見本と並べる（samples/core の 4 枚の横に、核の図の枚の撮影を置いた 1 枚の HTML）。見比べて、見本との差を 3 つ報告に書く */
+if(rich.core.length){const SD=path.resolve(path.dirname(new URL(import.meta.url).pathname),'../../samples/core');
+ const smp=fs.existsSync(SD)?fs.readdirSync(SD).filter(f=>/\.(jpe?g|png)$/i.test(f)).sort():[];
+ const mine=rich.core.map(k=>`slide-${String(k).padStart(2,'0')}.png`);
+ const cell=(src,cap)=>`<figure><img src="${src}"><figcaption>${cap}</figcaption></figure>`;
+ fs.writeFileSync(path.join(out,'core_compare.html'),`<!doctype html><html lang="ja"><meta charset="utf-8"><title>核の図と見本</title><style>body{font-family:sans-serif;margin:16px}figure{display:inline-block;vertical-align:top;margin:0 12px 16px 0;width:640px}img{width:100%;border:1px solid #ccc}h2{font-size:16px}</style><h2>作った核の図</h2>${mine.map(f=>cell(f,f)).join('')}<h2>見本（samples/core）</h2>${smp.map(f=>cell('file://'+path.join(SD,f),f)).join('')}</html>`);
+ console.log(`核の図を見本と並べた：${path.join(out,'core_compare.html')}（開いて見比べ、見本との差を 3 つ報告に書く${smp.length?'':'。見本の画像が見つからない'}）`);}
 /* 文章の検査（textlint）：結論の表題・文字量・略語の初出・強い言葉は知らせるだけ。文体の混ざりは問題に数える */
 const deckJson=await p.evaluate(()=>JSON.parse(JSON.stringify(VK.app.deck,(k,v)=>k==='assets'?undefined:v)));
 const tl=lintTexts(itemsFromDeck(deckJson),{slides:true,style:deckJson.style||''});tl.forEach(x=>console.log(`  [${x.rule}] ${x.where}：${x.msg}`));console.log(tl.length?`文章の指摘 ${tl.length} 件（文体の混ざりは直す。ほかは意図どおりなら残してよい）`:'文章の指摘 なし');

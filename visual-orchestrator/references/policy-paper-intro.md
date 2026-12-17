@@ -37,7 +37,7 @@
 
 ## 3. 核の図（白地の技術文書型）の決まり
 
-手本：`/mnt/project-files/famous-papers/core-figs/k1|k3|k9|k4/*_core.png`（比較は `core_k1_k3_k9.jpg`、全体は `sheet.jpg`）。サンプルは [../../samples/README.md](../../samples/README.md)。
+手本：**作り始める前に [../samples/core/](../samples/README.md) の 4 枚（`k1_core.jpg`・`k3_core.jpg`・`k9_core.jpg`・`k4_core.jpg`）を開いて見る**。並べ方・字の大きさ・色の使い方を、この 4 枚に合わせる。説明は [../samples/README.md](../samples/README.md)。
 
 構成は、上から次の順にする。
 
@@ -47,15 +47,15 @@
 4. 結果カード。数えた結果（検出数・見逃し・誤検出など）を数値で出す。手法と比較対象は、同じ形で並べる。
 5. 出典の帯。データの出どころ（合成なら「合成」と明記し、乱数の種も書く）と、論文の条件を書く。
 
-生成スクリプトは次のとおり。各フォルダに、最初から作り直せる `build_core.sh` がある。
+**組むのは雛形 [../kit/corefig/](../kit/corefig/README.md)。** 並べ方を一から書かない。用意するのは中身だけ。
 
 | ファイル | 役目 |
 |---|---|
-| `gen_data.py` | 本物の計算で `data.json` を作る（乱数の種を固定） |
-| `plots.py` | `kit/dataplots` の共通スタイルで plot を `parts/` に出す（wide と narrow の 2 種） |
-| `scene_def.py`・`make_scene.sh` | scene3d の定義を作り、hq で 3D の絵と名札の位置（anchors）を撮る |
-| `make_core.mjs` | HTML（Noto Sans CJK JP＋KaTeX）で組み、chromium で撮る。横 1400 と 600 を出す |
-| `build_core.sh` | 上を順に回す |
+| `gen_data.py` | 本物の計算で段の数値（`stack.json`）を作る（乱数の種を固定） |
+| `stack.json` → `kit/corefig/stackplot.py` | 段のプロットを `parts/` に出す（wide と narrow の 2 種） |
+| `scene.json` → `kit/scene3d`・`kit/illust.mjs` | hq で 3D の絵と名札の位置（anchors）を撮る |
+| `図.corefig.json` → `kit/corefig/corefig.mjs` | 題・名札・結果カード・段・式・出典を組み、横 1400 と 600 を撮る。重なり・はみ出し・22 px 未満の字で止まる |
+| `build.sh` | 上を順に回す（例：`kit/corefig/examples/k1/`） |
 
 ## 4. plot の共通スタイル（kit/dataplots）
 
@@ -82,4 +82,4 @@
 
 - 動く論文レポート：https://claude.ai/artifact/WtRhtTcZ86rLsfZEevcmut
 - 論文解説スライド：https://claude.ai/artifact/J5wqDfLFVDgtJPuKGNNgmr
-- 部品の一覧：`parts/INDEX.md` の「1. 論文解説」
+- 部品の一覧：`parts/INDEX.md` の「分野（印が付いた資料）から引く」の「1. 論文解説」

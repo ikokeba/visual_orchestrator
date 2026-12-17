@@ -7,6 +7,7 @@
 // 出力：<名前>.png（背景なし、既定は 2 倍の解像度、余白を詰める）／<名前>.anchors.json（点の位置。絵の幅と高さに対する 0〜1）／<名前>.credits.txt（出典があれば）
 // ページの側に window.__illust(opts) と window.__anchors(names) の口が要る（scene3d にある）。
 import { createRequire } from "node:module"; import { writeFileSync, unlinkSync, readFile, existsSync } from "node:fs"; import { join, dirname, basename, resolve } from "node:path"; import http from "node:http"; import { spawnSync } from "node:child_process";
+const PY = process.env.PYTHON || (["python3", "python"].find(c => spawnSync(c, ["-c", "import PIL"], { encoding: "utf8" }).status === 0) ?? "python3");   // Windows の python3 は空の入口のことがあるので、PIL が読める方を使う
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
 const a = process.argv.slice(2), opt = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : null; };
 const page = a.find(x => x.endsWith(".html")), out = opt("--out"); if (!page || !out) { console.error("usage: node illust.mjs page.html --out name [--set json] [--anchors a,b] [--size WxH]"); process.exit(2); }
@@ -28,7 +29,7 @@ else { await p.close(); p = await openPage(scale); }
 let r = await p.evaluate(o => window.__illust(o), set); await p.waitForTimeout(400);
 if (wantW && lim) {   /* --width は、余白を詰めて切り出したあとの絵の幅。試しに撮って外形の幅を測り、足りなければ倍率を上げて撮り直す */
   const tmp = out + ".trial.png"; writeFileSync(tmp, Buffer.from((await p.evaluate(sel => document.querySelector(sel).toDataURL("image/png"), r.shoot)).split(",")[1], "base64"));
-  const m = spawnSync("python3", ["-c", "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGBA');b=im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox() or (0,0,im.width,im.height);c=[float(v) for v in sys.argv[2].split(',')];print((b[2]-b[0]+2*int(sys.argv[3]))*(c[2]-c[0]))", tmp, crop.join(","), String(pad * scale)], { encoding: "utf8" }); try { unlinkSync(tmp); } catch (e) {}
+  const m = spawnSync(PY, ["-c", "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGBA');b=im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox() or (0,0,im.width,im.height);c=[float(v) for v in sys.argv[2].split(',')];print((b[2]-b[0]+2*int(sys.argv[3]))*(c[2]-c[0]))", tmp, crop.join(","), String(pad * scale)], { encoding: "utf8" }); try { unlinkSync(tmp); } catch (e) {}
   const bw = +m.stdout; if (bw > 0 && bw < wantW) { const ns = clampScale(Math.ceil(scale * wantW / bw)); if (ns > scale) { scale = ns; set.dpr = ns; r = await p.evaluate(o => window.__illust(o), set); await p.waitForTimeout(400); } } }
 /* 絵は canvas の画素をそのまま取る（背景が透ける）。canvas でない口は要素を撮る */
 const shot = await p.evaluate(sel => { const c = document.querySelector(sel); if (c && c.toDataURL) { const r = c.getBoundingClientRect(); return { url: c.toDataURL("image/png"), k: c.width / r.width }; } return null; }, r.shoot);
@@ -47,7 +48,7 @@ pad=int(float(sys.argv[2]));x0,y0,x1,y1=max(0,bb[0]-pad),max(0,bb[1]-pad),min(im
 c=[float(v) for v in sys.argv[3].split(',')];w,h=x1-x0,y1-y0
 X0,Y0,X1,Y1=x0+int(c[0]*w),y0+int(c[1]*h),x0+int(c[2]*w),y0+int(c[3]*h)
 im.crop((X0,Y0,X1,Y1)).save(sys.argv[1]);print(json.dumps([X0,Y0,X1-X0,Y1-Y0]))`;
-const c = spawnSync("python3", ["-c", py, out + ".png", String(pad * k), crop.join(",")], { encoding: "utf8" }); if (c.status) { console.error(c.stderr); process.exit(1); }
+const c = spawnSync(PY, ["-c", py, out + ".png", String(pad * k), crop.join(",")], { encoding: "utf8" }); if (c.status) { console.error(c.stderr); process.exit(1); }
 const [cx, cy, cw, ch] = JSON.parse(c.stdout);
 const anchors = { size: [cw / k, ch / k], pts: Object.fromEntries(pts.map(q => [q.name, [+((q.x * k - cx) / cw).toFixed(4), +((q.y * k - cy) / ch).toFixed(4)]])) };
 const uv = q => [+((q.x * k - cx) / cw).toFixed(3), +((q.y * k - cy) / ch).toFixed(3)];

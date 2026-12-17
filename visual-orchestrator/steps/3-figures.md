@@ -10,6 +10,7 @@
 | 場合 | 読むファイル |
 |---|---|
 | いつも | [../parts/INDEX.md](../parts/INDEX.md)・[../parts/AVOID.md](../parts/AVOID.md)、[../references/parts-library.md](../references/parts-library.md)、[../references/common-rules.md](../references/common-rules.md) §3 |
+| 核の図（論文・仕組み） | [../kit/corefig/README.md](../kit/corefig/README.md)（JSON を書けば見本の形の 1 枚。重なり・小さい字で止まる） |
 | 入口の絵・実データの図 | [../references/entry-and-realdata.md](../references/entry-and-realdata.md)、[../kit/illust.md](../kit/illust.md) |
 | データの図・式とグラフ | [../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md)、[../kit/dataplots/README.md](../kit/dataplots/README.md)、[../references/math-graphs.md](../references/math-graphs.md) |
 | スライドの図 | [../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)、[../kit/slides/README.md](../kit/slides/README.md)（絵で語る・図を入れる 3 つの道） |
@@ -52,7 +53,7 @@
 ## 3-4. 3D と入口の絵
 
 - 3D は 3D のスキルで作る。手描きの SVG にしない。人体は anatomy-bio、脳は brain-bio、機器・部屋・車の配置は scene3d、AI モデルは nn-arch、皮膚と光は bio-micro、そのほかの装置は scene3d の小道具。人を置くときは必ず anatomy-bio の人体を使う。箱や円柱の人形は使わない。
-- 灰色でのっぺりした人形・家具は作らない。部品庫の「4. 3D・生体の図」と既存のアセットから組む。
+- 灰色でのっぺりした人形・家具は作らない。部品庫の「回せる 3D のページ」「入口の絵・挿絵」と既存のアセットから組む。
 - 3D の配置では、小道具を置く前に `python3 kit/simready/simready.py plan 配置.json` で候補を探す。
 - **アセットも部品も無い物を、それらしく自作して埋めない。** 骨格の時点で「無い」と書いた物は、了承した答え（引用する・近い物・作る）のとおりにする。ここで新たに無いと分かった物は、手を止めて 1 問で聞く。作ったときは、報告と出典の帯に書く。
 - 3D は回せるまま置き（資料は iframe、スライドは `embed`）、開いた直後は主張の見える角度で止める。印刷と PDF 用の静止画（`kit/illust.mjs --width 2400`）を添える。

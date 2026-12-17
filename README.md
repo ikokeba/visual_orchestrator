@@ -13,7 +13,7 @@
 | 全ファイルから探す | [visual-orchestrator/references/INDEX.md](visual-orchestrator/references/INDEX.md) |
 | 論文・概念の紹介を作る | [方針 A](visual-orchestrator/references/policy-paper-intro.md) |
 | 実験結果の説明・解説を作る | [方針 B](visual-orchestrator/references/policy-experiment-report.md)・[plot のチェックリスト](visual-orchestrator/references/experiment-plot-checklist.md) |
-| 出来上がりの例を見る | [samples/README.md](samples/README.md) |
+| 出来上がりの例を見る | [visual-orchestrator/samples/README.md](visual-orchestrator/samples/README.md) |
 | 変えた点を知る | [CHANGES.md](CHANGES.md)・各スキルの CHANGELOG |
 | スキルを直した効果を数字で確かめる | [eval/README.md](eval/README.md)（お題 8 つ・物差し 12・モデルの比較） |
 
@@ -64,7 +64,7 @@ cd motion-visual-handbook && node scripts/make.mjs 作業フォルダ
 
 ## サンプルの置き場所
 
-[samples/](samples/README.md)：入口の絵（NHK 風）、核の図、plot の前後、実験結果の図、公開 URL（論文レポート・スライド・血圧推定 v5・運転中の意識障害）と、それぞれの作り方。全体で 3 MB 前後の軽量版。
+[visual-orchestrator/samples/](visual-orchestrator/samples/README.md)：入口の絵（NHK 風）、核の図、plot の前後、実験結果の図、公開 URL（論文レポート・スライド・血圧推定 v5・運転中の意識障害）と、それぞれの作り方。全体で 3 MB 前後の軽量版。
 
 ## 更新の運用
 

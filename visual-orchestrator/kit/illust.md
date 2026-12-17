@@ -13,7 +13,7 @@
  kit/slides（image・fig・link）／handbook（画像の図）に貼る。点は「結ぶ線」の端に使える
 ```
 
-**先に部品庫を見る**：挿絵を作る前に `../parts/INDEX.md`（ka が good を付けた部品。とくに「4. 3D・生体の図」）と `../parts/AVOID.md` を見て、似た部品があればそれをベースにする（[parts-library.md §3.8](../references/parts-library.md)）。
+**先に部品庫を見る**：挿絵を作る前に `../parts/INDEX.md`（ka が good を付けた部品。とくに「入口の絵・挿絵」と「回せる 3D のページ」）と `../parts/AVOID.md` を見て、似た部品があればそれをベースにする（[parts-library.md §3.8](../references/parts-library.md)）。
 
 ## 型の決まり
 
