@@ -10,7 +10,7 @@
 | 場合 | 読むファイル |
 |---|---|
 | いつも | [../parts/INDEX.md](../parts/INDEX.md)・[../parts/AVOID.md](../parts/AVOID.md)、[../references/parts-library.md](../references/parts-library.md)、[../references/common-rules.md](../references/common-rules.md) §3 |
-| 核の図（論文・仕組み） | [../kit/corefig/README.md](../kit/corefig/README.md)（JSON を書けば見本の形の 1 枚。重なり・小さい字で止まる） |
+| 核の図（論文・仕組み） | [../kit/corefig/README.md](../kit/corefig/README.md)（JSON を書けば見本の形の 1 枚。重なり・小さい字で止まる。スライドでは同じ JSON を `<!-- corefig: … -->` で部品に分けて置く：§6） |
 | 入口の絵・実データの図 | [../references/entry-and-realdata.md](../references/entry-and-realdata.md)、[../kit/illust.md](../kit/illust.md) |
 | データの図・式とグラフ | [../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md)、[../kit/dataplots/README.md](../kit/dataplots/README.md)、[../references/math-graphs.md](../references/math-graphs.md) |
 | スライドの図 | [../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)、[../kit/slides/README.md](../kit/slides/README.md)（絵で語る・図を入れる 3 つの道） |

@@ -23,6 +23,7 @@
 - 挿絵つきの流れ：`<!-- flow -->`（`<!-- flow: step -->` で 1 段ずつ）のあとに `- 一言 | 挿絵のパス`（`fig:名前 {値}` も可）。箱の間に矢印が入る
 - 並べて比べる：`<!-- cards -->` のあとに `- 見出し | 挿絵のパス | 一言`。矢印なし
 - 自由に置く：`<!-- image#名前: パス | 代わりの文 | x,y,w,h -->`、`<!-- fig#名前: 図 {値} | x,y,w,h -->`（名前は置き場所の名前 label。図の種類は「図」の側）。挿絵の点（<名前>.anchors.json）も読む
+- 核の図の雛形を部品で：`<!-- corefig: 図.corefig.json | hero | rows=1-3 | assets=フォルダ -->`（corefig2deck.py。塊は hero・steps・panels・stats・result・formula・conclusion）
 - 結ぶ線：`<!-- link: 名前.点 -> 名前.点 | route=elbow | color=ok | arrow=end | step=1 -->`。点は挿絵の anchors・図の anchors・箱の辺（c・t・b・l・r・tl・tr・bl・br）・比の数（`名前.1,0.4`）。点を書かないと相手を向いた縁に付く。arrow は end・both・none・dot（既定）、gap=8 で両端を離す、bend=40 でかぎ形の折れる所を始まりから 40px 先にする
 """
 import argparse, base64, json, mimetypes, pathlib, re, struct, subprocess, sys, uuid
@@ -120,6 +121,16 @@ def slide(chunk, base_dir, assets, warn, credits):
             kind = None
             if k in ('image', 'fig', 'embed'): parts, kind = take_kind(parts, warn)
             if k in ('flow', 'cards'): d['flow'] = {'step': 'step' in v, 'cards': k == 'cards'}; continue
+            if k == 'corefig':  # 核の図の雛形を部品に（corefig2deck.py）：<!-- corefig: 図.corefig.json | hero | rows=1-3 | assets=フォルダ -->
+                o = opts(parts[2:]); spec = base_dir / parts[0]
+                if not spec.exists(): warn(f'corefig の JSON がありません: {parts[0]}'); continue
+                import corefig2deck as cf
+                els_, ttl, src = cf.parts(spec, parts[1] if len(parts) > 1 and parts[1] else 'hero', cf.parse_rows(o['rows']) if o.get('rows') else None,
+                                         (base_dir / o['assets']) if o.get('assets') else None,
+                                         lambda bd, rel: load_image(bd, rel, assets, warn), warn)
+                for e in els_:
+                    if e.get('type') == 'image' and e.get('credit'): credits.add(e['credit'])
+                d['placed'] += els_; d['corefig'] = dict(title=ttl, source=src); continue
             if k == 'link':
                 ab = re.match(r'(\S+)\s*->\s*(\S+)', parts[0]); o = opts(parts[1:])
                 if ab:
@@ -187,6 +198,18 @@ def slide(chunk, base_dir, assets, warn, credits):
         if mb:
             d['cols'][-1].append(('  ' if len(mb.group(1)) >= 2 else '') + mb.group(2)); continue
         if ln.strip(): d['cols'][-1].append(ln.strip())
+    if d.get('corefig'):
+        if not d['title']: d['title'] = d['corefig']['title']
+        if d['corefig']['source'] and not re.search(r'<!--\s*source\s*:', chunk):  # 出典の帯（patterns.py と同じ位置）。2 行に入らない分はノートへ
+            full = d['corefig']['source']; u = lambda t: sum(1.0 if ord(c) > 0x2E80 else .55 for c in '出典　' + t); band = full
+            if u(full) > 140:
+                ss = re.findall(r'[^。]+。?', full); band = ''
+                for q in ss:
+                    if u(band + q) > 136: break
+                    band += q
+                band = band or full[:60] + '…'; d['notes'].insert(0, '出典（全文）　' + full)
+                warn(f'corefig の出典が帯の 2 行に入りません。帯には「{band[:20]}…」まで、全文はノートへ入れました')
+            d['cf_source'] = band
     lay = d['layout'] or ('titleonly' if (d['placed'] or d['flow'] is not None) and not any(d['cols'][0]) else 'title' if d['h1'] else 'figtext' if d['fig'] and any(d['cols'][0]) else 'full' if d['fig'] else 'titleonly' if d['table'] else 'two' if len(d['cols']) > 1 else 'content')
     if lay not in L: warn(f'知らないレイアウト: {lay}'); lay = 'content'
     els = []
@@ -243,10 +266,17 @@ def slide(chunk, base_dir, assets, warn, credits):
             if len(q) > 2 and q[2]: els.append(dict(id=uid(), type='box', shape='none', fill='none', stroke='none', text=q[2], size='small', color='mute', bold=False, align='center', valign='top', list=False, x=round(x, 1), y=top + ih + 96, w=round(bw, 1), h=96, step=st))
             if i < n - 1 and not d['flow'].get('cards'): els.append(dict(id=uid(), type='line', x=round(x + bw + 10, 1), y=top + ih / 2 - 12, w=gap - 20, h=24, stroke='mute', sw=3, arrow='end', dash=False, step=st + 1 if st else 0))
     for e in d['placed']: els.append(e)
+    if d.get('cf_source'):
+        nl = 1 if sum(1.0 if ord(c) > 0x2E80 else .55 for c in '出典　' + d['cf_source']) <= 70 else 2
+        els.append(dict(id=uid(), type='line', x=64, y=620, w=1152, h=12, stroke='line', sw=1.5, arrow='none', dash=False))
+        els.append(dict(id=uid(), type='box', ph='source', x=64, y=634 if nl == 1 else 630, w=1152, h=30 if nl == 1 else 48, text='出典　' + d['cf_source'], size='note', color='mute',
+                        bold=False, align='left', valign='middle', fill='none', shape='none', stroke='none', sw=2, list=False, radius=0))
     for e in els:
         if e.get('name_'): e['label'] = e.pop('name_')
     els += d['links']
-    return {'id': uid(), 'layout': lay, 'notes': '\n'.join(d['notes']).strip(), 'els': els}
+    out = {'id': uid(), 'layout': lay, 'notes': '\n'.join(d['notes']).strip(), 'els': els}
+    if d.get('corefig'): out['corefig'] = True   # 核の図の雛形を部品にした枚（textlint は文字量を数えない）
+    return out
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('md'); ap.add_argument('--out', required=True); ap.add_argument('--html'); ap.add_argument('--standalone', action='store_true'); ap.add_argument('--figs', nargs='*', default=[])

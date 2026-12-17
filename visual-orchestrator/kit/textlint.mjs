@@ -184,7 +184,7 @@ export function itemsFromDeck(deck) {
       if (e.type === "fig" && e.name === "num") items.push({ where: w, page, kind: "source", text: `${e.params.text} ${e.params.unit || ""}` }); });
     if (s.table) items.push({ where: w + "の表", page, kind: "table", rows: s.table });   // 型 table は箱に分けて置くので、元の表を patterns.py が残す
     if (s.notes) items.push({ where: w + "のノート", page, kind: "note", text: s.notes });
-    if (!/^p-(org|squads|kpitree|portfolio|roadmap|swimlane|layers|asistobe|matrix|flow|summary|limits|table)$/.test(s.layout || "")) items.push({ where: w, kind: "slide-body", text: body }); });   // 部品で組む型（込んだ図・比べる表・流れ・要約・分かっていること）は文字量を数えない。文字を画像に焼くより部品で置く方を選ばせる
+    if (!s.corefig && !/^p-(org|squads|kpitree|portfolio|roadmap|swimlane|layers|asistobe|graph|matrix|flow|summary|limits|table)$/.test(s.layout || "")) items.push({ where: w, kind: "slide-body", text: body }); });   // 部品で組む型（込んだ図・比べる表・流れ・要約・分かっていること）と、核の図の雛形を部品にした枚（corefig）は文字量を数えない。文字を画像に焼くより部品で置く方を選ばせる
   return items;
 }
 
