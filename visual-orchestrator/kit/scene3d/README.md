@@ -2,13 +2,13 @@
 
 3D の図に、部品を自由に置くための土台。3D にするのは、理由（配置・形・体）を brief.yaml の `content.three_d` に書いて了承をもらった図だけ（steps/2-plan.md）。人体（anatomy-bio）やモデル（nn-arch）が無い図（機器の構成、カメラの配置、データ収集の現場）は scene3d で作る。人体やモデルの図に小道具を足すときは、それぞれのスキルの定義に同じ書き方で書く。
 
-- `../props3d/props3d.js` — 部品集。抽象の部品 12 種、具体の部品 25 種、場面の部品 42 種（道路・車・衛星・部屋と家具・顕微鏡・実験器具・計測器・天気など。下の「場面の部品」）、カメラ（視野・光軸）、寸法（距離・角度・高さ）、座標軸、目盛りつきの床、3 面図と一覧表の SVG
+- `../props3d/props3d.js` — 部品集。抽象の部品 12 種、具体の部品 26 種、場面の部品 42 種（道路・車・衛星・部屋と家具・顕微鏡・実験器具・計測器・天気など。下の「場面の部品」）、カメラ（視野・光軸）、寸法（距離・角度・高さ）、座標軸、目盛りつきの床、3 面図と一覧表の SVG
 - `page.tpl.html`・`build_page.py` — 定義（JSON）から、回せる 3D のページを作る
 - `catalog.json`・`catalog.tpl.html` — 小道具の一覧（`build_page.py --catalog`）。聞き取りで「何を置くか」を選んでもらうときに見せる
 - `export.mjs` — 3 面図（SVG・PNG）と、立体・上面・側面・正面の PNG を書き出す
 - 挿絵（背景なし・名札なし・点つき）は `../illust.mjs`（`window.__illust`・`__anchors` の口がある。`../illust.md`）。小道具は `at:"人の id.点"`（＋`offset` mm）で体の点に置ける
 - `../simready/` — NVIDIA SimReady の 3D モデルを取り込む（座席・机・モニターなど。許可の扱いは `simready/README.md`）
-- `examples/cabin_dms.json` — 運転席の DMS の見本（anatomy-bio の人体と、模式の座席・ハンドル）
+- `examples/cabin_dms.json` — 運転席の DMS の見本（anatomy-bio の人体と、車の座席・ハンドルの部品）
 - `examples/cabin_simready.json` — 座席を SimReady のモデルにした見本（先に `simready.py fetch interiorPart_bucket_seat_c01` で取り込む）
 - `examples/bench_no_person.json` — 人のいない機器の配置の見本（rPPG の試験台。周りの物は灰色、確かめたい機器だけ色）
 - `examples/room_robot.json` — 部屋＋掃除ロボットの見本（部屋・家具・目印・視線の円錐。`quality:"hq"`）
@@ -33,7 +33,8 @@ node ../illust.mjs site/index.html --out room --set '{"az":-32,"el":30}' --width
  "floor": 0, "facing": [0, 0, 1], "axes_names": {"x": "左", "y": "上", "z": "前"},
  "props": [
   {"id": "driver", "kind": "person", "pose": "seat", "pos": [0, 275, 0], "label_ja": "運転者"},
-  {"id": "cushion", "kind": "rbox", "pos": [0, 151, 7], "size": [500, 110, 694], "rot": [-12, 0, 0], "color": "#8c96a3", "opacity": 0.55, "label_ja": "座面"},
+  {"id": "seat", "kind": "car_seat", "pos": [0, 0, -154], "base_h": 110, "back_tilt": 28, "opacity": 0.6, "label_ja": "座席"},
+  {"id": "wheel", "kind": "steering_wheel", "pos": [3, 442, 377], "label_ja": "ハンドル"},
   {"id": "dms", "kind": "camera", "pos": [3, 568, 363], "look_at": "eye", "fov": {"h": 50, "v": 38}, "range": 900,
    "res": [1280, 800], "color": "ok", "label_ja": "DMS カメラ（運転者の顔）", "short_ja": "DMS", "dims": ["distance", "elev", "height"]}],
  "targets": [{"id": "eye", "label_ja": "目", "at": "driver.eye", "face_w": 150}],
@@ -74,16 +75,17 @@ node ../illust.mjs site/index.html --out room --set '{"az":-32,"el":30}' --width
 - **3 面図と一覧表**（measure が full のとき）：ページの下に出る。3 つの図は同じ縮尺。資料に貼る静止画は `export.mjs` で書き出す（単体で開いたときは「SVG を保存」も出る。Artifact の中では保存が働かないので出さない）。
 - **tour**：解説の段（`t`・`d`・`view`）。書くと「解説を見る」が出る。
 
-## 座席・台・誘導線（段階 7 の 7-3）
+## 座席・台・誘導線・照明（段階 7 の 7-3・7-4）
 
 箱や輪で「座面」「ハンドル」を作らずに済むように足した具体の部品。原点は**底面の中心**、mm。灰色の濃淡で描く（`gray:false` で元の色）。
 
 | 部品（kind） | 中身 | 主な値 |
 |---|---|---|
 | `bench_seat` | 実験の椅子（土台・座面・縫い目・傾いた背もたれ） | `size:[幅,座面の高さ,奥行]`（既定 620×450×560）・`back_tilt`（既定 12 度） |
-| `car_seat` | 車の座席（レール・膨らんだ座面と背もたれ・ヘッドレスト） | `back_tilt`（既定 22 度） |
+| `car_seat` | 車の座席（レール・膨らんだ座面と背もたれ・ヘッドレスト） | `back_tilt`（既定 22 度）・`base_h`（座面の下の台の高さ、既定 180。人の股関節の高さに合わせて座面の上面 `top` を決める） |
 | `stand` | 機器を載せる台（角の丸い柱・天板・台座） | `size:[幅,高さ,奥行]`（既定 300×760×300） |
-| `steering_wheel` | ハンドル（輪・中心・3 本の腕・軸） | `tilt`（既定 24 度） |
+| `steering_wheel` | ハンドル（輪・中心・3 本の腕・軸）。運転する人の側（-z）を向く | `tilt`（既定 24 度）。輪の中心は原点から上へ 196・後ろへ 104（既定の tilt のとき） |
+| `light_panel` | 照明のパネル（枠・光る面・後ろの金具）。光る面が +z を向く | `size:[幅,高さ]`（既定 220×160）・`glow`（光る面の色）。`look_at` で顔などへ向ける |
 | `lead_wire` | 電極からモニターへの線。下にたるむ | `from`・`to`・`sag`（既定は長さの 0.18 倍）・`via`・`r`（既定 2.5） |
 
 - **名前の付いた点**：`bench_seat`・`car_seat`・`stand` は上面の中心に `top` を持つ。`{"kind":"monitor","at":"st.top"}` のように、ほかの部品の上に載せられる。

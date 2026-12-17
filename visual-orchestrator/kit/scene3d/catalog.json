@@ -368,7 +368,7 @@
   "group": 1,
   "kind": "car_seat",
   "ja": "車の座席",
-  "note": "レール・膨らんだ座面と背もたれ・ヘッドレスト。back_tilt（既定 22 度）。上面に名前 top",
+  "note": "レール・膨らんだ座面と背もたれ・ヘッドレスト。back_tilt（既定 22 度）・base_h（座面の下の台、既定 180）。上面に名前 top",
   "def": {
    "kind": "car_seat"
   },
@@ -414,6 +414,16 @@
    ]
   },
   "el": 20
+ },
+ {
+  "group": 1,
+  "kind": "light_panel",
+  "ja": "照明のパネル",
+  "note": "size:[幅,高さ]（既定 220×160）・glow。光る面が +z。look_at で顔へ向ける",
+  "def": {
+   "kind": "light_panel"
+  },
+  "az": -25
  },
  {
   "group": 1,

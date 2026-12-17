@@ -408,15 +408,20 @@ function createProps3D(THREE, opt) {
     const bk = grp(box(W, 62, 11, c, [0, 31, 0], { round: 3.2 }), box(W * 0.9, 50, 2, c2, [0, 28, -5.6], { round: 1 })); bk.rotation.x = -tilt; put(bk, 0, H - 1, -D / 2 + 6); g.add(bk);
     mark(g, "top", 0, H, 0); return marks(fin(g, p)); };
   /* 車の運転席：レールの上の台に、両脇が盛り上がった座面と背もたれ、頭もたれ。size は使わず k で倍率。back_tilt（度、既定 22） */
-  C.car_seat = p => { const { box, rod, put } = S, c = p.color || "#4a515b", c2 = "#383e46", st = CC.steel, g = grp(), tilt = (p.back_tilt ?? 22) * Math.PI / 180;
+  C.car_seat = p => { const { box, rod, put } = S, c = p.color || "#4a515b", c2 = "#383e46", st = CC.steel, g = grp(), tilt = (p.back_tilt ?? 22) * Math.PI / 180, bh = (p.base_h ?? 180) / 10;
     [-17, 17].forEach(x => g.add(box(3, 2.5, 56, c2, [x, 1.25, 0]), box(4.5, 1.2, 50, st, [x, 3, 0], { metal: 0.5, rough: 0.35 })));    /* レール */
-    g.add(box(38, 18, 40, c2, [0, 12.5, 0], { round: 2 }));                                                               /* 座面の下の台 */
+    g.add(box(38, bh, 40, c2, [0, 3.5 + bh / 2, 0], { round: Math.min(2, bh / 3) }));                                                               /* 座面の下の台 */
     const cu = grp(box(46, 10, 50, c, [0, 5, 0], { round: 3.5 }), box(7, 6, 46, c, [-21, 11, 0], { round: 3 }), box(7, 6, 46, c, [21, 11, 0], { round: 3 }));
-    cu.rotation.x = -0.12; put(cu, 0, 21, 0); g.add(cu);                                                                  /* 座面（前を少し上げる・両脇の盛り上がり） */
+    cu.rotation.x = -0.12; put(cu, 0, 3 + bh, 0); g.add(cu);                                                                  /* 座面（前を少し上げる・両脇の盛り上がり） */
     const bk = grp(box(48, 62, 11, c, [0, 31, 0], { round: 3.5 }), box(8, 52, 13, c, [-21, 30, 3], { round: 3.5 }), box(8, 52, 13, c, [21, 30, 3], { round: 3.5 }),
       rod([-7, 62, 0], [-7, 70, 0], 0.6, st, { metal: 0.6 }), rod([7, 62, 0], [7, 70, 0], 0.6, st, { metal: 0.6 }), box(27, 17, 10, c, [0, 77, 0.5], { round: 3.5 }));
-    bk.rotation.x = -tilt; put(bk, 0, 26, -24); g.add(bk);
-    mark(g, "top", 0, 32, 0); return marks(fin(g, p)); };
+    bk.rotation.x = -tilt; put(bk, 0, 8 + bh, -24); g.add(bk);
+    mark(g, "top", 0, 14 + bh, 0); return marks(fin(g, p)); };
+  /* 照明のパネル：枠・光る面・後ろの取り付け金具。光る面は +z を向く（look_at で相手に向ける）。size:[幅,高さ]（mm、既定 220×160）。原点は底面の中心 */
+  C.light_panel = p => { const { box, cyl } = S, [W, H] = (p.size || [220, 160]).map(v => v / 10), g = grp(), glow = p.glow || "#fff4d6";
+    g.add(box(W, H, 2.4, "#3b4048", [0, H / 2, 0], { round: 0.6 }), keep(box(W - 1.6, H - 1.6, 0.4, glow, [0, H / 2, 1.3], { emissive: glow, ei: 0.85, rough: 0.3 })),
+      box(W * 0.35, 1.2, 1.2, "#2c3036", [0, H / 2, -1.7]), cyl(1.1, 3, "#2c3036", [0, H / 2, -3.2], {}, [90, 0, 0]));
+    return fin(g, p); };
   /* 機器の台：角の丸い柱に天板と足元の台。size:[幅,高さ,奥行]（mm、既定 300×760×300）。上面の中心は resolve("id.top") */
   C.stand = p => { const { box } = S, [W, H, D] = (p.size || [300, 760, 300]).map(v => v / 10), c = p.color || "#cfd6df", c2 = "#b3bcc8", g = grp();
     g.add(box(W, 2, D, c2, [0, 1, 0], { round: 0.8 }), box(W * 0.9, H - 5, D * 0.9, c, [0, 2 + (H - 5) / 2, 0], { round: Math.min(W, D) * 0.12 }), box(W, 3, D, c, [0, H - 1.5, 0], { round: 1 }));
@@ -490,7 +495,7 @@ function createProps3D(THREE, opt) {
     abstract: [["box", "直方体"], ["rbox", "角丸の箱"], ["cyl", "円柱"], ["sphere", "球"], ["ellipsoid", "楕円体"], ["cone", "円錐"], ["torus", "輪"], ["plate", "板"], ["tube", "経路に沿う管"], ["arrow", "矢印"], ["label", "名札"], ["frustum", "視野の錐体"]],
     concrete: [["camera", "カメラ"], ["lens", "レンズ"], ["led", "LED"], ["photodiode", "受光素子"], ["pc", "PC"], ["laptop", "ノート PC"], ["monitor", "モニター"], ["phone", "スマホ"], ["watch", "腕時計型の端末"], ["cuff", "カフ"], ["electrode", "電極"],
       ["server", "サーバー"], ["gpu", "GPU"], ["chip", "チップ"], ["cloud", "クラウド"], ["database", "データベース"], ["router", "ルーター"], ["cable", "ケーブル"], ["desk", "机"], ["chair", "椅子"],
-      ["bench_seat", "長椅子（クッションの座面と背もたれ）"], ["car_seat", "車の運転席"], ["stand", "機器の台（角の丸い柱）"], ["steering_wheel", "車のハンドル"], ["lead_wire", "電極の線（2 点をたるませてつなぐ）"]],
+      ["bench_seat", "長椅子（クッションの座面と背もたれ）"], ["car_seat", "車の運転席"], ["stand", "機器の台（角の丸い柱）"], ["steering_wheel", "車のハンドル"], ["light_panel", "照明のパネル"], ["lead_wire", "電極の線（2 点をたるませてつなぐ）"]],
     /* 読み込んで置くもの：asset は外から取り込んだ形（kit/simready で GLB にしたもの）。人はここに無い（anatomy-bio で描く） */
     loaded: [["asset", "取り込んだ 3D モデル（SimReady など）"]],
   };
