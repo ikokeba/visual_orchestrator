@@ -56,8 +56,10 @@ def big_pictures(s):
         r = clip_area(e) / body
         if r < BIG: continue
         k = e.get('kind')
-        what = f"{NAMES[e['type']]}「{e.get('name') or e.get('alt') or e.get('title') or e.get('src') or e.get('label') or e.get('id')}」"
-        if not k: out.append((what, r, '種類（kind）が無い'))
+        rest = str(e.get('name') or '').startswith('_')   # 図を部品に分けた残りの線画（explode.js）
+        what = f"{NAMES[e['type']]}「{(e.get('label') if rest else None) or e.get('name') or e.get('alt') or e.get('title') or e.get('src') or e.get('label') or e.get('id')}」"
+        if not k and rest: out.append((what, r, '部品に分けても残る線画（曲線・波形など）が大きい。軸のあるグラフなら元の図に kind=plot を付ける'))
+        elif not k: out.append((what, r, '種類（kind）が無い'))
         elif strict and k not in FREE_KINDS: out.append((what, r, f'{"核の図" if s.get("core") else "構造の型"}の枚に挿絵（kind={k}）の 1 枚絵'))
     return out
 

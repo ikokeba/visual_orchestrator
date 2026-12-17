@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""スライドを組む道はこれ 1 本：md2deck → patterns（型と検査） → layoutcheck（並び方） → poster（3D の静止画） → build → トーン → check（撮影・はみ出し・文章・豊かさ） → PPTX。
+"""スライドを組む道はこれ 1 本：md2deck → patterns（型と検査） → explode（図を部品に） → layoutcheck（並び方） → poster（3D の静止画） → build → トーン → check（撮影・はみ出し・文章・豊かさ） → PPTX。
 使い方:
   python3 <kit>/slides/make.py slides.md [--out slides.html] [--tone standard|editorial|blueprint|sketch]
                                [--figs figs.js …] [--dark] [--no-check] [--no-pptx] [--draft]
@@ -10,6 +10,7 @@
 - 型を使わない原稿でも同じ道を通す（patterns.py は型のないスライドに出典の帯だけ付ける）。
 - figs_patterns.js は必ず入る。自分の figs.js は --figs で足す。
 - 編集は editor.js（PowerPoint 型）に一本化。公開ページの db に保存する層（kit/dbsave）は build.py が入れる。公開の capabilities は {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。
+- 2s は、種類（kind）の無い大きな図（fig。本文域の 15% 以上）を、編集画面で動かせる箱・線・文字に分ける（explode.mjs）。曲線や波形は小さな線画に残る。分けたくない図には kind を付ける。
 - 2a は、種類（kind）の無い大きな 1 枚絵があると下書き・骨格でも止まる（終了コード 2。layoutcheck.py）。
 - 最後に「注意」の件数をまとめて出す。1 件でも残ると終了コード 1（失敗）で終わる。途中の確認だけなら --draft（件数を出して 0 で終わる）。
 - front matter の style（常体・敬体）は必須。無いと md2deck で止まる。
@@ -61,6 +62,9 @@ def main():
     if c: sys.exit('md2deck で止まりました')
     c, o = run('2 patterns（型と検査）', [py, str(K / 'patterns.py'), str(md), str(deck)])
     if c: sys.exit('patterns で止まりました')
+    notes += o.count('注意:')
+    c, o = run('2s 図を部品に分ける（種類の無い大きな図を、箱・線・文字に）', ['node', str(K / 'explode.mjs'), str(deck), '--figs', *a.figs] if a.figs else ['node', str(K / 'explode.mjs'), str(deck)])
+    if c: sys.exit('図を部品に分けるところで止まりました')
     notes += o.count('注意:')
     c, o = run('2a 並び方（大きな 1 枚絵・絵 1 枚の枚・同じレイアウトの続き）', [py, str(K / 'layoutcheck.py'), str(deck)])
     notes += o.count('注意:')

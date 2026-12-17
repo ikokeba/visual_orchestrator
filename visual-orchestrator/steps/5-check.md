@@ -11,7 +11,7 @@
 |---|---|---|
 | 聞き取りシート | `node kit/brief.mjs brief.yaml --stage build --source 原稿.md`（make.py・make.mjs の 0 番） | 6 項目の出どころ、骨格の了承、原稿の文体 |
 | textlint | `node kit/textlint.mjs 原稿.md [--slides]`（両方の組み立てが回す） | 数値の単位・指標・条件、略語の初出、強い言葉、説明の説明、結論になっていない表題、文字の量、文体の混ざり |
-| patterns・layoutcheck | make.py の 2・2a | スライドの型の欄、出典の帯、核の図の印、種類の無い大きな 1 枚絵（下書きでも止まる）、絵 1 枚だけの枚の割合、同じレイアウトの続き |
+| patterns・explode・layoutcheck | make.py の 2・2s・2a | スライドの型の欄、出典の帯、核の図の印、種類の無い大きな図を部品に分ける、種類の無い大きな 1 枚絵（分けても残る大きな線画を含む。下書きでも止まる）、絵 1 枚だけの枚の割合、同じレイアウトの続き |
 | check.mjs | make.py の 5（`node kit/slides/check.mjs page.html --out check` で単独でも） | 入りきらない文字、舞台の外、空の枠、豊かさ（核の図・静止画・段階表示・切り替え）。1 枚ずつ撮る |
 | verify.js | make.mjs の 3 | 3 つの画面幅で、10px 未満の文字・重なり・はみ出し・横スクロール・凡例・色だけの区別・図の番号・数式・ページのエラー・豊かさ |
 | dataplots の check | 図ごとの `check(fig)` と、FIGURE_RULES §8〜§10 の 3 層 | 題の位置、単位、色の数、白黒での見分け、凡例の位置 |

@@ -1,7 +1,7 @@
 ---
 title: 1 枚絵の検査の試し
 style: 常体
-footer: layoutcheck の試し
+footer: layoutcheck と explode の試し
 file: onepic
 ---
 # 1 枚絵の検査の試し
@@ -18,8 +18,12 @@ kicker: 止まるはずの原稿
 <!-- image#body: illust/body.png | 胸の電極と指先のセンサー | 64,164,700,484 | kind=illust -->
 
 ---
-## 真ん中に図だけ（止まる：種類が無い）
+## 真ん中に図だけ（通る：組み立てで箱・線・文字の部品に分かれる）
 <!-- fig: ppg_parts -->
+
+---
+## 波形の図だけ（止まる：分けても大きな線画が残る。軸のあるグラフなら kind=plot）
+<!-- fig: ecg -->
 
 ---
 ## 写真は大きく置いてよい（通る）
