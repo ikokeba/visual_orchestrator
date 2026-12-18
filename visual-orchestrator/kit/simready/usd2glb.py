@@ -25,8 +25,8 @@ def tone_put(col, name, V, faces):
     if col is None:
         low = name.lower(); col = next((v for k, v in NAMED.items() if k in low), (.55, .56, .58))
     lum = 0.2126 * col[0] + 0.7152 * col[1] + 0.0722 * col[2]; tone = 0.2 if lum < 0.18 else 0.5 if lum < 0.5 else 0.8   # 明るさの段（色は抜く）
-    key = (tone, tone, tone); g = groups.setdefault(key, {"v": [], "f": [], "n": 0})
-    g["f"].append(faces + g["n"]); g["v"].append(V); g["n"] += len(V)
+    key = (tone, tone, tone); g = groups.setdefault(key, {"p": []})
+    g["p"].append((V, np.asarray(faces)))   # 部分ごとに持つ（減らすときに小さい部分が消えないように）
 if a.src.lower().endswith(MESH):
     # SimReady 以外（Sketchfab・NIH 3D・Khronos のサンプルなど）：trimesh で読み、置かれた位置のまま 1 つにまとめる
     import trimesh
@@ -109,8 +109,8 @@ else:
             if col is None:
                 low = name.lower(); col = next((v for k, v in NAMED.items() if k in low), (.55, .56, .58))
             lum = 0.2126 * col[0] + 0.7152 * col[1] + 0.0722 * col[2]; tone = 0.2 if lum < 0.18 else 0.5 if lum < 0.5 else 0.8   # 明るさの段（色は抜く）
-            key = (tone, tone, tone); g = groups.setdefault(key, {"v": [], "f": [], "n": 0})
-            g["f"].append(faces + g["n"]); g["v"].append(V); g["n"] += len(V)
+            key = (tone, tone, tone); g = groups.setdefault(key, {"p": []})
+            g["p"].append((V, np.asarray(faces)))   # 部分ごとに持つ（減らすときに小さい部分が消えないように）
         subs = UsdShade.MaterialBindingAPI(p).GetMaterialBindSubsets(); done = np.zeros(len(F), bool)
         for sb in subs:   # 面ごとに材質が分かれている形は、材質ごとに分ける
             ii = sb.GetIndicesAttr().Get()
@@ -119,16 +119,21 @@ else:
             if sel.any(): put(sb.GetPrim(), F[sel]); done |= sel
         if (~done).any(): put(p, F[~done])
 if not groups: sys.exit("形（メッシュ）が見つからない")
-total = sum(sum(len(f) for f in g["f"]) for g in groups.values()); meshes = []
+total = sum(len(f) for g in groups.values() for _, f in g["p"]); meshes = []
+def shrink(V, F, want):
+    """1 つの部分（脚・布など）だけを減らす。部分ごとに減らし、外形が 2% 以上縮んだら元のまま使う（脚のような細い部分が消えないように）。"""
+    tm = trimesh.Trimesh(V, F, process=False); tm.remove_unreferenced_vertices(); tm.merge_vertices()
+    if len(tm.faces) <= want * 1.15: return tm
+    try:
+        import fast_simplification
+        # 穴を空けないように、ゆるめ（agg=5）で 1 回だけ減らす。目標まで減らなくてもよい（形を優先する）
+        v2, f2 = fast_simplification.simplify(np.asarray(tm.vertices, dtype=np.float32), np.asarray(tm.faces), target_count=want, agg=5)
+        t2 = trimesh.Trimesh(v2, f2, process=False); t2.remove_unreferenced_vertices()
+        if len(t2.faces) and (t2.extents >= tm.extents * 0.98 - 1e-6).all(): return t2
+    except Exception as e: print("減らせなかった：", e, file=sys.stderr)
+    return tm
 for key, g in groups.items():
-    V = np.vstack(g["v"]); F = np.vstack(g["f"]); tm = trimesh.Trimesh(V, F, process=False); tm.remove_unreferenced_vertices(); tm.merge_vertices()
-    want = max(200, int(a.tris * len(F) / total))
-    if len(tm.faces) > want * 1.15:
-        try:
-            import fast_simplification
-            # 穴を空けないように、ゆるめ（agg=5）で 1 回だけ減らす。目標まで減らなくてもよい（形を優先する）
-            v2, f2 = fast_simplification.simplify(np.asarray(tm.vertices, dtype=np.float32), np.asarray(tm.faces), target_count=want, agg=5); tm = trimesh.Trimesh(v2, f2, process=False)
-        except Exception as e: print("減らせなかった：", e, file=sys.stderr)
+    tm = trimesh.util.concatenate([shrink(V, F, max(60, int(a.tris * len(F) / total))) for V, F in g["p"]])
     tm.remove_unreferenced_vertices(); _ = tm.vertex_normals   # 法線を付けて、面の継ぎ目が目立たないようにする
     tm.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(baseColorFactor=[*key, 1.0], roughnessFactor=0.65, metallicFactor=0.05)); meshes.append(tm)
 allv = np.vstack([m.vertices for m in meshes]); lo, hi = allv.min(0), allv.max(0); off = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
