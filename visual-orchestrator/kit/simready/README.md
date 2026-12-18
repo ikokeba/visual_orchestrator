@@ -52,13 +52,13 @@ python3 ../scene3d/build_page.py --def 配置.json --assets 作業フォルダ/a
 - **量**：配布の全体は 1 個で数十〜900 MB あるが、ほとんどがテクスチャ。`fetch` は形と定義だけ（多くは 1〜70 MB）を一時フォルダに取り、GLB にしたあと消す。形だけで 150 MB を超えるものは止まるので、利用者に確かめてから `--yes` を付ける。
 - **配布元に届かない環境**（社内のネットワークなど）：`fetch` が、利用者が自分で取得する手順（開く URL、保存するファイル、`import` のコマンド）を出す。利用者に落として置いてもらい、`import` で取り込む。
   ```bash
-  python3 simready.py import 保存したフォルダ --name desk_a01 --license cc-by-4.0 --source https://huggingface.co/datasets/…/desk_a01
+  python3 simready.py import 保存したフォルダ --name desk_a01 --license cc-by-4.0 --source https://huggingface.co/datasets/…/desk_a01   # 作者・題名は出どころの URL（提供元・名前）から補う
   ```
 - **再配布できない許可**（Universal Robots の図形データなど）：`import … --local-only` で取り込む。`<名前>.json` に「公開不可」が付き、`build_page.py` は `--local-only` を付けないとページを作らない。作ったページには「公開・共有しない」の帯が出る。**Artifact に公開しない。スキルの zip や資料にも入れない。**
 
 ## SimReady に無い物：ほかの CC BY 4.0 の 3D を取り込む（段階 7 の 7-6）
 
-`plan` で候補が無い物は、ほかの配布元の CC BY 4.0・Apache-2.0・BSD-3-Clause の形を、同じ `import` で取り込める。形式は .glb・.gltf・.obj・.stl・.ply と、それを入れた zip かフォルダ。取り込んだあとは SimReady と同じく `{"kind": "asset", "src": "名前"}` で置け、出典の文がページの下に出る。
+`plan` で候補が無い物は、ほかの配布元の CC BY 4.0・Apache-2.0・BSD-3-Clause の形を、同じ `import` で取り込める。形式は .glb・.gltf・.obj・.stl・.ply・.usd（.usda・.usdc・.usdz）と、それを入れた zip かフォルダ。取り込んだあとは SimReady と同じく `{"kind": "asset", "src": "名前"}` で置け、出典の文がページの下に出る。
 
 | 配布元 | 探し方 | 取り込み |
 |---|---|---|
@@ -75,6 +75,8 @@ python3 simready.py credits --dest assets/simready                              
 - **止まるとき**：CC BY 4.0 なのに作者か題名が無い。許可・作者・題名・出どころが、添付の許可の文と合わない。許可が CC BY 4.0・Apache-2.0・BSD-3-Clause でない（非営利 NC・改変禁止 ND・継承 SA・CC0・CC BY 3.0 などを含む）。.obj・.stl・.ply で `--unit` が無い。zip の中に外へ出るパスがある。止まったら、配布元のページで確かめてから取り込み直す。黙って別の物にしない。
 - 公開できない許可の物は、利用者が規約を読んだうえで `--local-only` を付けたときだけ取り込む（公開するページには入らない）。
 - 添付の許可の文は `<名前>.source-license.txt`、Apache-2.0・BSD-3-Clause の LICENSE は `<名前>.LICENSE.txt` として、`<名前>.glb` の横に写す。
+- USD は、ファイルに書かれた単位（metersPerUnit）と上の向き（upAxis）で読む。書かれていないときは USD の決まり（単位 cm・y が上）で読み、注意を出す。大きさが 100 倍違う・寝ているときは配布元の説明で確かめる。CC BY 4.0 なら USD でも作者と題名が要る。
+- 変換を直したら、リポジトリの `tools/simready_usd_check.py` で確かめる（SimReady と同じ並びの試験用 USD を作り、大きさ・入れない形・明るさの段・ルートの選び方・.usdz・出典を見る）。
 - 色は抜く（テクスチャは平均の色の明るさだけを見て 3 段に入れる）。三角形は `--tris` まで減らす。向きと大きさは、置いたあと上面図と横の図で確かめる。
 - 1 点ずつ、作者と許可を配布元のページで確かめてから取り込む。まとめて落とさない。
 
