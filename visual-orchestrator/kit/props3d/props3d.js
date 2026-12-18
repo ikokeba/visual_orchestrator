@@ -431,6 +431,7 @@ function createProps3D(THREE, opt) {
     wh.add(msh(new THREE.TorusGeometry(R, 1.7, 16, 64), smat(c, { rough: 0.5 })), cyl(5.5, 5, c, [0, 0, 1.5], {}, [90, 0, 0]));
     [[-1, 0], [1, 0], [0, -1]].forEach(([x, y]) => wh.add(rod([x * 4.5, y * 4.5, 0.8], [x * (R - 1), y * (R - 1), 0], 1.4, c, { r2: 1.9 })));
     wh.rotation.x = tilt; const col = rod([0, 0, 2], [0, -10, 30], 2.4, "#3a4048");                                      /* 軸（前の下へ） */
+    mark(g, "column_top", 0, -2.1, 14.6);   /* 軸の上の面（ハブから約 13 cm 奥）。DMS カメラの "mount" の先に使う */
     mark(wh, "grip_l", R * 0.866, R * 0.5, 0); mark(wh, "grip_r", -R * 0.866, R * 0.5, 0); mark(wh, "center", 0, 0, 0);   /* 握る所（運転者から見て 10 時・2 時。左は +x）。person の reach の目標 */
     [["grip_l", 1], ["grip_r", -1]].forEach(([n, sx]) => { const gx = sx * R * 0.866, gy = R * 0.5;                  /* 握る形：手のひらは奥（輪の面の向き）、指は輪の外へ伸びて、外側から奥へ巻く */
       mark(wh, n + "_palm", gx, gy, R); mark(wh, n + "_hand", gx * 1.5, gy * 1.5, 0); });                                 /* reach が「点名_palm」「点名_hand」を自動で使う */
@@ -586,6 +587,10 @@ function createProps3D(THREE, opt) {
     if (p.rot) g.rotation.set(p.rot[0] * Math.PI / 180, p.rot[1] * Math.PI / 180, p.rot[2] * Math.PI / 180, "YXZ");
     const tgt = p.look_at != null ? res(p.look_at) : p.aim ? V(p.aim) : null; if (tgt) { g.lookAt(tgt); g.userData.target = tgt; }
     /* カメラ：光軸・視野・寸法を足す（世界座標の部品は g.userData.extras に入れる。scene に足すのは呼ぶ側） */
+    if (k === "camera" && p.mount != null) { const m = Array.isArray(p.mount) ? V(p.mount) : res(p.mount);   /* 取り付け：カメラから mount の点（例 "wheel.column_top"）へ細い支柱と台座 */
+      if (m) { g.updateMatrixWorld(true); const a = g.worldToLocal(g.position.clone()), b = g.worldToLocal(m.clone()), d = b.clone().sub(a).normalize();
+        const mm = new THREE.MeshStandardMaterial({ color: "#3a4048", roughness: 0.6 }), rd = (u, v, r) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, u.distanceTo(v), 20), mm); m.position.copy(u).add(v).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().sub(u).normalize()); return m; };
+        const st = grp(rd(a, b, 0.006), rd(b.clone().addScaledVector(d, -0.004), b.clone().addScaledVector(d, 0.002), 0.014)); st.userData.part = "mount"; g.add(st); } }
     if (k === "camera") { const c = p.color || "ok", ex = new THREE.Group(), P = g.position.clone(), rng = (p.range ?? (tgt ? P.distanceTo(tgt) / U * 1.15 : 1000)) * U;
       /* 視野は、対象の少し先（距離の 1.12 倍）まで描く。届く距離（range）は判定に使い、fov_draw:"range" と書いたときだけそこまで描く */
       const drawR = p.fov_draw === "range" || !tgt ? rng : Math.min(rng, P.distanceTo(tgt) * 1.12);

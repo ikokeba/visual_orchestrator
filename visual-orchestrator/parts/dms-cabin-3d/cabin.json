@@ -54,9 +54,10 @@
    "kind": "camera",
    "pos": [
     3,
-    685,
-    400
+    675,
+    419
    ],
+   "mount": "wheel.column_top",
    "look_at": "eye",
    "fov": {
     "h": 50,

@@ -12,7 +12,7 @@
  *   scene3d では "人の id.finger" のように指せる（小道具の at、対象、挿絵の anchors）。
  * 向き：体の正面は +z、左は +x（本人から見て）、上は +y。
  * 手を届かせる：g.userData.reach("R"|"L", 世界の点, { by:"palm"|"tip"|"wrist", elbow:[x,y,z], hand:[x,y,z], palm:[x,y,z], grip:0〜1, gap:m }) → 届かなかった長さ（m、届けば 0）。
- *   palm（手のひらを向ける世界の向き）を渡すと、手首を回して手のひらをその向きにし、物の手前 gap（既定 0.04 m）に手のひらを置き、指を曲げて握る（grip、既定 1）。scene3d の person の "reach" が呼ぶ。 */
+ *   palm（手のひらを向ける世界の向き）を渡すと、手首を回して手のひらをその向きにし、物の手前 gap（既定 0.05 m）に手のひらを置き、指を曲げて握る（grip、既定 1）。scene3d の person の "reach" が呼ぶ。 */
 function createBioBody(THREE, o) {
   const { gltf, meta, SkeletonUtils } = o, POSES = meta.poses || {};
   const SEATED = { seat: 1, passenger: 1, desk: 1, sofa: 1 };
@@ -41,7 +41,7 @@ function createBioBody(THREE, o) {
           for (let i = 0; i < ps.count; i++) { let jh = -1; for (let j = 0; j < 4; j++) if (si.getComponent(i, j) === iH && sw.getComponent(i, j) > 0) jh = j; if (jh < 0) continue;
             v.fromBufferAttribute(ps, i).applyMatrix4(m.bindMatrix).sub(h); const al = v.dot(a), side = v.dot(md);
             if (side > 0.026 && al < 0.115) continue;                                                  /* 親指 */
-            const t1 = ss(kn - 0.008, kn + 0.008, al), t2 = ss(kn + 0.037, kn + 0.053, al); if (t1 <= 0) continue;
+            const t1 = ss(kn - 0.014, kn + 0.014, al), t2 = ss(kn + 0.030, kn + 0.060, al); if (t1 <= 0) continue;
             const wh = sw.getComponent(i, jh), want = [[iH, wh * (1 - t1)], [iF, wh * t1 * (1 - t2)], [i2, wh * t1 * t2]].filter(e => e[1] > 1e-4);
             const free = [jh, ...[0, 1, 2, 3].filter(j => j !== jh && sw.getComponent(i, j) === 0)];
             if (want.length > free.length) { want.sort((x, y) => y[1] - x[1]); const lost = want.splice(free.length).reduce((s, e) => s + e[1], 0); want[0][1] += lost; }
@@ -108,9 +108,9 @@ function createBioBody(THREE, o) {
       const f2 = B("finger2." + X), FX = FING[X]; if (fi && REST[fi.uuid]) fi.quaternion.copy(REST[fi.uuid]); if (f2 && REST[f2.uuid]) f2.quaternion.copy(REST[f2.uuid]); body.updateMatrixWorld(true);   /* 指をまっすぐに戻してから */
       const S = P(ua), E0 = P(fa), W0 = P(ha), T0 = AN["tip" + X] ? wp(AN["tip" + X]) : fi ? P(fi) : W0.clone(), a = S.distanceTo(E0), b = E0.distanceTo(W0), c = W0.distanceTo(T0);
       const V3 = v => v && v.isVector3 ? v.clone() : new THREE.Vector3(...v), pd = op.palm ? V3(op.palm).normalize() : null;
-      const k = op.by === "tip" ? 1 : op.by === "wrist" ? 0 : pd ? 0.35 : 0.5, h = op.hand ? V3(op.hand).normalize() : tw.clone().sub(S).normalize();
+      const k = op.by === "tip" ? 1 : op.by === "wrist" ? 0 : pd ? 0.3 : 0.5, h = op.hand ? V3(op.hand).normalize() : tw.clone().sub(S).normalize();
       if (pd) { const h2 = h.clone().addScaledVector(pd, -h.dot(pd)); if (h2.lengthSq() > 1e-6) h.copy(h2.normalize()); }    /* 手のひらの向きに直角な、手の伸びる向き */
-      const tp = pd ? tw.clone().addScaledVector(pd, -(op.gap ?? 0.04)) : tw;   /* 握る物の手前に手のひら（物の太さと手の厚みの分）。握るときは k を 0.35（指の付け根より少し手首寄り）にして、物を指で包む */
+      const tp = pd ? tw.clone().addScaledVector(pd, -(op.gap ?? 0.05)) : tw;   /* 握る物の手前に手のひら（物の太さと手の厚みの分）。握るときは k を 0.3（指の付け根より少し手首寄り）にして、物を指で包む */
       const W = tp.clone().sub(h.clone().multiplyScalar(c * k)), u = W.clone().sub(S); let L = u.length(); u.normalize();
       const far = Math.max(0, L - (a + b) * 0.999); L = Math.min(Math.max(L, Math.abs(a - b) * 1.001 + 1e-4), (a + b) * 0.999);
       const cA = (a * a + L * L - b * b) / (2 * a * L), sA = Math.sqrt(Math.max(0, 1 - cA * cA));
@@ -123,8 +123,8 @@ function createBioBody(THREE, o) {
         const pr = v => v.clone().addScaledVector(ax, -v.dot(ax)), c0 = pr(cur), c1 = pr(pd);
         if (c0.lengthSq() > 1e-8 && c1.lengthSq() > 1e-8) { c0.normalize(); c1.normalize(); turn(ha, new THREE.Quaternion().setFromAxisAngle(ax, Math.atan2(c0.clone().cross(c1).dot(ax), c0.dot(c1)))); } }
       const gr = Math.max(0, Math.min(1, op.grip === true ? 1 : op.grip === false ? 0 : op.grip ?? (pd ? 1 : 0)));
-      if (gr > 0 && FX && fi) { const qh = ha.getWorldQuaternion(new THREE.Quaternion()), kx = FX.a.clone().cross(FX.n).applyQuaternion(qh).normalize();   /* 指を手のひらの側へ曲げる（付け根 75 度・第 2 関節 85 度） */
-        turn(fi, new THREE.Quaternion().setFromAxisAngle(kx, gr * 75 * Math.PI / 180)); if (f2) turn(f2, new THREE.Quaternion().setFromAxisAngle(kx, gr * 85 * Math.PI / 180)); }
+      if (gr > 0 && FX && fi) { const qh = ha.getWorldQuaternion(new THREE.Quaternion()), kx = FX.a.clone().cross(FX.n).applyQuaternion(qh).normalize();   /* 指を手のひらの側へ曲げる（付け根 85 度・第 2 関節 95 度） */
+        turn(fi, new THREE.Quaternion().setFromAxisAngle(kx, gr * 85 * Math.PI / 180)); if (f2) turn(f2, new THREE.Quaternion().setFromAxisAngle(kx, gr * 95 * Math.PI / 180)); }
       body.updateMatrixWorld(true); refresh(); return far; };
     g.userData.pose = pose; g.userData.vessels = vessels; g.userData.bio = true;
     /* 3 面図：骨格の点の集まりを外形として描く（世界座標） */
