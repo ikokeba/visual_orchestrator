@@ -94,6 +94,12 @@ for p in props:
         if isinstance(at, list) and len(at) == 3: continue
         if not isinstance(at, str) or at.replace("anchor:", "").split(".")[0] not in _ids:
             sys.exit(f"人「{p.get('id')}」の reach.{s} の目標「{at}」が無い（部品か対象の id.点、または [x, y, z]）。ページは作っていない。")
+# カメラの取り付け（mount）：支柱の先の点。部品の id.点 か [x, y, z]（mm）
+for p in props:
+    m = p.get("mount")
+    if p.get("kind") != "camera" or m is None or (isinstance(m, list) and len(m) == 3): continue
+    if not isinstance(m, str) or m.split(".")[0] not in _ids:
+        sys.exit(f"カメラ「{p.get('id')}」の mount は取り付ける点（部品の id.点、例 \"wheel.column_top\"）か [x, y, z]。「{m}」が無い。ページは作っていない。")
 BIO = bio_code(props, d.get("pose_overrides"))
 srcs = sorted({p["src"] for p in props if p.get("kind") == "asset"})
 if srcs:   # 取り込んだ 3D モデル（kit/simready で GLB にしたもの）。許可を確かめてから入れる

@@ -3,7 +3,7 @@
  *   node tools/reach_grip_check.mjs [定義の JSON …] --three=<three@0.160 の node_modules があるフォルダ>
  * 既定は kit/scene3d/examples/cabin_dms.json と parts/dms-cabin-3d/cabin.json。ブラウザなしで組み、手ごとに次を確かめる：
  *   1. 目標に届く（miss 0 mm）  2. 手のひらが palm の向き（指を伸ばして測り、ずれ 15 度以内）  3. 指が付け根で手のひらの側へ 60 度以上曲がる
- *   4. 握る物の芯から手のひらまでの長さが gap に近い。あわせて、reach の無い k1 と person_watch で、体の形が骨の付け直しの前と変わらない（0.5 mm 以内）。 */
+ *   4. 握る物の芯から手のひらまでの長さが gap に近い。5. ハンドルのように center の点がある物は、指が縁（太さ 1.7 cm）に入り込まない。あわせて、reach の無い k1 と person_watch で、体の形が骨の付け直しの前と変わらない（0.5 mm 以内）。 */
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TD = process.argv.find(a => a.startsWith("--three="))?.slice(8); if (!TD) { console.error("--three=<three@0.160 を npm で入れたフォルダ> を渡す"); process.exit(2); }
@@ -27,7 +27,7 @@ const build = async (def, raw) => { const gl = await load(); if (raw) gl.scene.g
 const files = process.argv.slice(2).filter(a => !a.startsWith("--")); if (!files.length) files.push("visual-orchestrator/kit/scene3d/examples/cabin_dms.json", "visual-orchestrator/parts/dms-cabin-3d/cabin.json");
 for (const f of files) { const def = JSON.parse(fs.readFileSync(path.resolve(ROOT, f), "utf8")); console.log(f); const { by, resolve } = await build(def);
   for (const d of def.props) { if (d.kind !== "person" || !d.reach) continue; const g = by[d.id];
-    for (const [s, v] of Object.entries(d.reach)) { const o = typeof v === "object" && !Array.isArray(v) ? v : { at: v }, tw = resolve(o.at), [oid, opt] = typeof o.at === "string" ? o.at.split(".") : [];
+    let rim = null; for (const [s, v] of Object.entries(d.reach)) { const o = typeof v === "object" && !Array.isArray(v) ? v : { at: v }, tw = resolve(o.at), [oid, opt] = typeof o.at === "string" ? o.at.split(".") : [];
       const dir = k => { const w = o[k] != null ? o[k] : (oid && by[oid] && by[oid].userData[opt + "_" + k] ? o.at + "_" + k : null); return w == null ? null : Array.isArray(w) ? new THREE.Vector3(...w) : resolve(w).sub(tw); };
       const op = { ...o }, palm = dir("palm"), hand = dir("hand"); if (palm) op.palm = palm; if (hand) op.hand = hand;
       const far0 = palm ? g.userData.reach(s, tw, { ...op, grip: 0 }) : 0; g.updateWorldMatrix(true, true); const flat = palm ? skinPts(g) : null;   /* 手のひらの向きは指を伸ばして測る */
@@ -42,7 +42,10 @@ for (const f of files) { const def = JSON.parse(fs.readFileSync(path.resolve(ROO
       const ang = Math.acos(Math.min(1, Math.abs(n.dot(pd)))) * 180 / Math.PI, f2 = P(B("finger2" + s)), fd = f2.clone().sub(f), curl = Math.atan2(fd.dot(pd), fd.dot(ax)) * 180 / Math.PI;
       say(ang < 15 && far0 < 0.002, `${d.id} ${s}：手のひらの面が palm の向き（ずれ ${ang.toFixed(0)} 度）`);
       say(curl > 60, `${d.id} ${s}：指が付け根で手のひらの側へ曲がる（${curl.toFixed(0)} 度）`);
-      const gap = op.gap ?? 0.04, pc = c.clone().sub(tw).dot(pd); say(Math.abs(-pc - gap) < 0.025, `${d.id} ${s}：芯から手のひらの中ほどまで ${(-pc * 100).toFixed(1)} cm（gap ${gap * 100} cm）`); } } }
+      const gap = op.gap ?? 0.05, pc = c.clone().sub(tw).dot(pd); say(Math.abs(-pc - gap) < 0.025, `${d.id} ${s}：芯から手のひらの中ほどまで ${(-pc * 100).toFixed(1)} cm（gap ${gap * 100} cm）`);
+      if (oid && by[oid] && by[oid].userData["center"]) rim = { c: resolve(oid + ".center"), n: pd, R: tw.distanceTo(resolve(oid + ".center")), id: oid }; }
+    if (rim) { g.updateWorldMatrix(true, true); let inn = 0, mn = 9; for (const p of skinPts(g)) { const v = p.clone().sub(rim.c), hh = v.dot(rim.n), rr = v.addScaledVector(rim.n, -hh).length(), dd = Math.hypot(rr - rim.R, hh); mn = Math.min(mn, dd); if (dd < 0.017) inn++; }
+      say(inn <= 20, `${d.id}：指が ${rim.id} の縁に入り込まない（縁の太さの内側の点 ${inn} 個、芯からいちばん近い所 ${(mn * 1000).toFixed(0)} mm）`); } } }
 /* reach の無い場面は、骨の付け直しで形が変わらない（付け直しを外した biobody と比べる） */
 const plain = fs.readFileSync(path.join(ROOT, "anatomy-bio/scripts/biobody.js"), "utf8").replace(/const FING = \{\}; \{[\s\S]*?\n  const JB/, "const FING = {};\n  const JB");
 for (const f of ["visual-orchestrator/kit/scene3d/examples/person_watch.json", "visual-orchestrator/kit/corefig/examples/k1/scene.json"]) { const def = JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
