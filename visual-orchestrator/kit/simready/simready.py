@@ -53,7 +53,11 @@ def convert(root_usd, name, dest, tris, meta, extra=()):
     os.makedirs(dest, exist_ok=True); out = os.path.join(dest, name + ".glb")
     r = subprocess.run([sys.executable, os.path.join(H, "usd2glb.py"), root_usd, out, "--tris", str(tris), *extra], capture_output=True, text=True)
     if r.returncode: sys.exit("GLB にできなかった：" + (r.stderr or r.stdout)[-500:] + "\n（pip install usd-core trimesh fast-simplification numpy が要る）")
-    info = json.loads(r.stdout.strip().splitlines()[-1]); meta.update(info); meta["changes"] = CHANGES; meta["imported_at"] = datetime.date.today().isoformat()
+    info = json.loads(r.stdout.strip().splitlines()[-1]); meta.update(info)
+    ch = CHANGES if info.get("tris", 0) < info.get("tris_src", 0) else CHANGES.replace("三角形を減らし、", "")   # 減らしていないのに「減らした」と書かない
+    meta["changes"] = ch
+    if meta.get("credit"): meta["credit"] = meta["credit"].replace(CHANGES, ch)
+    meta["imported_at"] = datetime.date.today().isoformat()
     json.dump(meta, open(os.path.join(dest, name + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"取り込んだ：{out}（{info['bytes'] // 1024} KB、三角形 {info['tris']}、大きさ {' × '.join(str(round(v * 1000)) for v in info['size_m'])} mm〔幅・高さ・奥行〕）")
     ROT = {"-x": "[0, -90, 0]", "+x": "[0, 90, 0]", "+z": "[0, 180, 0]", "-z": "[0, 0, 0]"}
