@@ -1,0 +1,12 @@
+import { createRequire } from "node:module"; import http from "node:http"; import {readFile,writeFileSync} from "node:fs"; import {join,resolve} from "node:path";
+const require=createRequire(import.meta.url),{chromium}=require("playwright");
+const root=resolve(process.argv[2]);
+const srv=http.createServer((q,r)=>readFile(join(root,decodeURIComponent(q.url.split("?")[0])),(e,d)=>{if(e){r.writeHead(404);return r.end();}r.writeHead(200,{"content-type":q.url.endsWith(".html")?"text/html; charset=utf-8":"application/octet-stream"});r.end(d);}));
+await new Promise(r=>srv.listen(0,r));
+const b=await chromium.launch({args:["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]});
+const p=await b.newPage({viewport:{width:1400,height:1000}});const errs=[];p.on("pageerror",e=>errs.push(e.message));
+await p.goto(`http://localhost:${srv.address().port}/test.html`);
+await p.waitForFunction(()=>typeof window.__illust==="function"&&(window.__ready===undefined||window.__ready===true),null,{timeout:60000});await p.waitForTimeout(6000);
+const o=await p.evaluate(()=>({reach:window.__reach,notes:[...document.querySelectorAll("#stage .note")].map(n=>n.textContent)}));
+await p.screenshot({path:process.argv[3]});
+console.log(JSON.stringify({...o,errs}));await b.close();srv.close();
