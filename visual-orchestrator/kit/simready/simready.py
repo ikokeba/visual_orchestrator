@@ -43,7 +43,7 @@ def manual(x, why):
   1. ブラウザで開く：{b}
   2. .metadata/LICENSE.txt（または提供元の規約）を読み、使い方が許可に合うか確かめる。
   3. simready_usd/ の中の、ルートの .usd と payloads/ フォルダを、同じ並びのまま 1 つのフォルダに保存する（Textures と source_assets は要らない）。
-  4. python3 simready.py import <保存したフォルダ> --name {x['name']} --license <確かめた許可> --source {b}
+  4. python3 simready.py import <保存したフォルダ> --name {x['name']} --license <確かめた許可> --author {x['dataset'].split('/')[0]} --title {x['name']} --source {b}
      再配布できない許可のときは --local-only を付ける（公開するページには入らない）。
 """, file=sys.stderr)
 def credit(name, dataset, lic, src):
@@ -59,6 +59,7 @@ def convert(root_usd, name, dest, tris, meta, extra=()):
     if meta.get("credit"): meta["credit"] = meta["credit"].replace(CHANGES, ch)
     meta["imported_at"] = datetime.date.today().isoformat()
     json.dump(meta, open(os.path.join(dest, name + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if info.get("unit_guess"): print("  注意：この USD には " + "・".join(info["unit_guess"]) + " が書かれていない。USD の決まり（単位 cm・y が上）で読んだ。大きさが 100 倍違う・寝ているときは、配布元の説明で確かめる", file=sys.stderr)
     print(f"取り込んだ：{out}（{info['bytes'] // 1024} KB、三角形 {info['tris']}、大きさ {' × '.join(str(round(v * 1000)) for v in info['size_m'])} mm〔幅・高さ・奥行〕）")
     ROT = {"-x": "[0, -90, 0]", "+x": "[0, 90, 0]", "+z": "[0, 180, 0]", "-z": "[0, 0, 0]"}
     if info.get("tall_side"): print(f"  向き：背の高い部分（背もたれ・支柱など）は {info['tall_side']} 側。座席のように背の反対が正面なら、正面を +z に向けるには rot {ROT[info['tall_side']]}。置いたら上面図で向きを確かめる")
@@ -100,14 +101,15 @@ def model_of(folder):
 def root_of(folder):
     j = os.path.join(folder, ".metadata", "com.nvidia.simready.root_usds.json")
     if os.path.exists(j):
-        d = json.load(open(j)); c = d.get("root_usds") or d.get("roots") or (d if isinstance(d, list) else [])
+        d = json.load(open(j)); c = (d if isinstance(d, list) else d.get("entries") or d.get("root_usds") or d.get("roots") or [])   # いまの SimReady は "entries"
         for p in c:
             p = p if isinstance(p, str) else p.get("path", "")
             if os.path.exists(os.path.join(folder, p)): return os.path.join(folder, p)
-    for dp, dn, fn in os.walk(folder):
-        dn[:] = [d for d in dn if d not in ("payloads", "Textures", "source_assets", ".thumbs", ".metadata")]
-        for f in sorted(fn):
-            if f.endswith((".usd", ".usda", ".usdc")): return os.path.join(dp, f)
+    for exts in ((".usd", ".usda", ".usdc"), (".usdz",)):   # .usdz は 1 つにまとめた USD（Apple などの配布）。ばらの USD が無いときだけ使う
+        for dp, dn, fn in os.walk(folder):
+            dn[:] = [d for d in dn if d not in ("payloads", "Textures", "source_assets", ".thumbs", ".metadata")]
+            for f in sorted(fn):
+                if f.lower().endswith(exts): return os.path.join(dp, f)
     sys.exit("ルートの USD が見つからない：" + folder)
 ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
 p = sp.add_parser("search"); p.add_argument("word"); p.add_argument("--use"); p.add_argument("--license"); p.add_argument("--limit", type=int, default=40)
@@ -221,7 +223,10 @@ elif a.cmd == "import":
             sys.exit(f"許可「{lic_raw}」は、公開してよい許可（CC BY 4.0・Apache-2.0・BSD-3-Clause）ではない。非営利（NC）・改変禁止（ND）・継承（SA）・CC0 も含む。"
                      "手元で見るだけなら --local-only を付けて取り込む（公開するページには入らない）。")
         is_mesh = src_path.lower().endswith(MESH)
-        if lic == "cc-by-4.0" and is_mesh and not (author and title):   # CC BY は、作者・題名・出どころ・許可・変えた点を表示する決まり
+        hf = re.match(r"https://huggingface\.co/datasets/([^/]+)/[^/]+/(?:tree|resolve)/[^/]+/([^/?#]+)", source)
+        if lic == "cc-by-4.0" and not is_mesh and hf and not (author and title):   # SimReady を自分で落としたとき：fetch と同じく、提供元と名前を出典に使う
+            author = author or hf.group(1); title = title or hf.group(2); print(f"出典の作者・題名を出どころの URL から補った：{author}・{title}（違うときは --author・--title で渡す）")
+        if lic == "cc-by-4.0" and not (author and title):   # CC BY は、作者・題名・出どころ・許可・変えた点を表示する決まり（USD も同じ）
             sys.exit("CC BY 4.0 の素材は、出典の文に作者と題名が要る。配布元のページで確かめて --author と --title で渡す。")
         if is_mesh and src_path.lower().endswith((".obj", ".stl", ".ply")) and not a.unit:
             sys.exit("この形式（.obj・.stl・.ply）は単位が決まっていない。配布元の説明か、大きさの見当から --unit（m・cm・mm・in）を渡す。")

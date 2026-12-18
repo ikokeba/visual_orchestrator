@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """usd2glb.py — USD（SimReady など）の形を、図に置ける軽い GLB に変える（visual-orchestrator の kit）。
 
-  python3 usd2glb.py <root.usd> <out.glb> [--tris 60000] [--variant PhysX=disabled]
+  python3 usd2glb.py <root.usd|.usda|.usdc|.usdz> <out.glb> [--tris 60000] [--variant PhysX=disabled]
   python3 usd2glb.py <形.glb|.gltf|.obj|.stl|.ply> <out.glb> [--unit mm] [--up z]   # SimReady 以外（simready.py import が呼ぶ）
 
 - 形（メッシュ）だけを取り出す。テクスチャは読まない。**色は抜く**：材質の色（定数・名前から推した色）の明るさだけを見て、3 段（暗い・中・明るい）に分ける。
   図に置くときは、その段に、置く先のスキルの材質（anatomy-bio の座席・枠の色、scene3d の灰色）を当てる。元の色は使わない。
 - インスタンス・ペイロード・参照を展開し、置かれた位置のまま 1 つにまとめる。衝突用・案内用の形（purpose が proxy・guide）は入れない。
-- 座標は、y が上・単位 m にそろえる（USD の upAxis と metersPerUnit から直す）。原点は、底面の中心（床に置ける）。
+- 座標は、y が上・単位 m にそろえる（USD の upAxis と metersPerUnit から直す。書かれていなければ USD の決まりの cm・y が上で読み、JSON の unit_guess で知らせる）。原点は、底面の中心（床に置ける）。
 - 三角形の数を --tris まで減らす（図に置く部品は 2〜6 万で足りる。Artifact に埋め込むので軽くする）。
 - glb・gltf・obj・stl・ply は trimesh で読む。単位は --unit（glTF は決まりで m）、上は --up（glTF は決まりで y）。テクスチャは平均の色だけを見て、明るさの段に入れる。
 - 要るもの：pip install usd-core trimesh fast-simplification numpy（glb などだけなら usd-core は要らない）
@@ -68,6 +68,7 @@ else:
         for p in Usd.PrimRange(root):
             if p.GetVariantSets().HasVariantSet(k): p.GetVariantSets().GetVariantSet(k).SetVariantSelection(val)
     up = UsdGeom.GetStageUpAxis(st); mpu = UsdGeom.GetStageMetersPerUnit(st) or 1.0
+    guess = [n for n, ok in (("単位（metersPerUnit）", UsdGeom.StageHasAuthoredMetersPerUnit(st)), ("上の向き（upAxis）", st.HasAuthoredMetadata("upAxis"))) if not ok]   # 書かれていないと USD の決まり（cm・y が上）で読む
     xc = UsdGeom.XformCache(Usd.TimeCode.Default())
     def color_of(prim):
         """材質の単色を返す。テクスチャで色を付けている材質は、定数が既定値のままなので、材質とテクスチャの名前から色を推す。"""
@@ -146,4 +147,4 @@ top = allv[allv[:, 1] > lo[1] + (hi[1] - lo[1]) * 0.85] - np.array([(lo[0] + hi[
 if len(top):
     mx, mz = top[:, 0].mean(), top[:, 2].mean(); ex = max(abs(mx) / ((hi[0] - lo[0]) / 2 + 1e-9), abs(mz) / ((hi[2] - lo[2]) / 2 + 1e-9))
     if ex > 0.35: tall = ("+x" if mx > 0 else "-x") if abs(mx) / (hi[0] - lo[0]) > abs(mz) / (hi[2] - lo[2]) else ("+z" if mz > 0 else "-z")
-print(json.dumps({"tall_side": tall, "size_m": [round(float(x), 4) for x in (hi - lo)], "tris_src": int(total), "tris": int(sum(len(m.faces) for m in meshes)), "tones": len(meshes), "bytes": os.path.getsize(a.out), "up_src": up, "meters_per_unit": mpu}))
+print(json.dumps({**({"unit_guess": guess} if a.src.lower().endswith((".usd", ".usda", ".usdc", ".usdz")) and guess else {}), "tall_side": tall, "size_m": [round(float(x), 4) for x in (hi - lo)], "tris_src": int(total), "tris": int(sum(len(m.faces) for m in meshes)), "tones": len(meshes), "bytes": os.path.getsize(a.out), "up_src": up, "meters_per_unit": mpu}))
