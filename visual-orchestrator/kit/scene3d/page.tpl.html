@@ -116,7 +116,9 @@ const addT=t=>{const pos=t.at?resolve(t.at):P3.V(t.pos);targets.push({...t,pos})
 const REACH=[],REACHMISS=[];window.__reach=REACHMISS;
 const reachTry=()=>{for(let i=REACH.length-1;i>=0;i--){const{g,p}=REACH[i],ent=Object.entries(p.reach).map(([s,v])=>[s,v&&typeof v==="object"&&!Array.isArray(v)?v:{at:v}]);
   if(!ent.every(([,o])=>Array.isArray(o.at)||byId[String(o.at).replace(/^anchor:/,"").split(".")[0]]||targets.find(t=>t.id===o.at)))continue;
-  ent.forEach(([s,o])=>{const far=g.userData.reach(s,resolve(o.at),o);REACHMISS.push({id:p.id,side:s,miss_mm:Math.round(far*1000)});
+  ent.forEach(([s,o])=>{const tw=resolve(o.at),[oid,opt]=typeof o.at==="string"?o.at.split("."):[];   /* 手のひらの向き palm・手の伸びる向き hand：[x,y,z] の向きか向ける点。無ければ目標の「点名_palm」「点名_hand」（ハンドルの握る所など） */
+    const dir=k=>{const v=o[k]!=null?o[k]:(oid&&byId[oid]&&byId[oid].userData[opt+"_"+k]?o.at+"_"+k:null);return v==null?null:Array.isArray(v)?new THREE.Vector3(...v):resolve(v).sub(tw);};
+    const palm=dir("palm"),hand=dir("hand"),op={...o};if(palm)op.palm=palm;if(hand)op.hand=hand;const far=g.userData.reach(s,tw,op);REACHMISS.push({id:p.id,side:s,miss_mm:Math.round(far*1000)});
     if(far>0.02){const m=document.createElement("p");m.className="note";m.style.cssText="position:absolute;left:12px;bottom:12px;margin:0;background:#fff;padding:6px 10px";m.textContent=(p.label_ja||p.id)+"の"+(s==="L"?"左手":"右手")+"が目標に "+Math.round(far*100)+" cm 届かない（人の位置か目標を近づける）";document.getElementById("stage").appendChild(m);}});
   g.updateWorldMatrix(true,true);REACH.splice(i,1);}};
 first.forEach(p=>{if(p.kind==="person"&&!ctx.person)return;if(p.at){const v=resolve(p.at),o=p.offset||[0,0,0];p={...p,pos:[v.x/U+o[0],v.y/U+o[1],v.z/U+o[2]]};}const g=P3.build(p,ctx);if(EDGES&&p.edges!==false)P3.edges(g,typeof DEF.edges==="object"?DEF.edges:{});scene.add(g);g.updateWorldMatrix(true,true);if(p.id)byId[p.id]=g;objects.push(g);if(p.kind==="person"&&p.reach&&g.userData.reach)REACH.push({g,p});reachTry();});

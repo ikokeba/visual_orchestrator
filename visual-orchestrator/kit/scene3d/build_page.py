@@ -75,7 +75,7 @@ if named and not d.get("schematic"):
              "組み込みの小道具（build_page.py --catalog で一覧）か、取り込んだモデル（kind=asset）に置き換える。合う物が無ければ、自作で黙って埋めず利用者に確認する。"
              "模式図として見せると利用者が了承したときだけ、定義に \"schematic\": true を書く（ページに「形は模式」と出る）。ページは作っていない。")
 if named: d["__schematic_names"] = [p["label_ja"] for p in named]
-# 手を物に届かせる（段階 7 の 7-7）：person の "reach": {"R": "wheel.grip_r", "L": {"at": "wheel.grip_l", "by": "palm"}}。目標の id が定義に無ければ止める
+# 手を物に届かせる（段階 7 の 7-7）：person の "reach": {"R": "wheel.grip_r", "L": {"at": "wheel.grip_l", "by": "palm"}}。目標の id が定義に無ければ止める。握る形の palm・hand・grip・gap も確かめる
 _ids = {p.get("id") for p in props if p.get("id")} | {t.get("id") for t in d.get("targets", []) if t.get("id")}
 for p in props:
     if p.get("kind") != "person" or not p.get("reach"): continue
@@ -83,6 +83,14 @@ for p in props:
     for s, v in p["reach"].items():
         o = v if isinstance(v, dict) else {"at": v}; at = o.get("at")
         if o.get("by", "palm") not in ("palm", "tip", "wrist"): sys.exit(f"人「{p.get('id')}」の reach.{s}.by は palm・tip・wrist のどれか。ページは作っていない。")
+        g = o.get("grip")
+        if g is not None and not (isinstance(g, bool) or (isinstance(g, (int, float)) and 0 <= g <= 1)): sys.exit(f"人「{p.get('id')}」の reach.{s}.grip は 0〜1 の数か true・false（指の曲げ方）。ページは作っていない。")
+        if o.get("gap") is not None and not (isinstance(o["gap"], (int, float)) and 0 <= o["gap"] <= 0.2): sys.exit(f"人「{p.get('id')}」の reach.{s}.gap は手のひらと目標の間の長さ（m、0〜0.2）。ページは作っていない。")
+        for kk in ("palm", "hand"):
+            w = o.get(kk)
+            if w is None or (isinstance(w, list) and len(w) == 3): continue
+            if not isinstance(w, str) or w.replace("anchor:", "").split(".")[0] not in _ids:
+                sys.exit(f"人「{p.get('id')}」の reach.{s}.{kk} は向き [x, y, z] か、向ける先の点（部品か対象の id.点）。「{w}」が無い。ページは作っていない。")
         if isinstance(at, list) and len(at) == 3: continue
         if not isinstance(at, str) or at.replace("anchor:", "").split(".")[0] not in _ids:
             sys.exit(f"人「{p.get('id')}」の reach.{s} の目標「{at}」が無い（部品か対象の id.点、または [x, y, z]）。ページは作っていない。")

@@ -35,7 +35,7 @@ node ../illust.mjs site/index.html --out room --set '{"az":-32,"el":30}' --width
   {"id": "driver", "kind": "person", "pose": "seat", "pos": [0, 275, 0], "label_ja": "運転者"},
   {"id": "seat", "kind": "car_seat", "pos": [0, 0, -154], "base_h": 110, "back_tilt": 28, "opacity": 0.6, "label_ja": "座席"},
   {"id": "wheel", "kind": "steering_wheel", "pos": [3, 442, 377], "label_ja": "ハンドル"},
-  {"id": "dms", "kind": "camera", "pos": [3, 568, 363], "look_at": "eye", "fov": {"h": 50, "v": 38}, "range": 900,
+  {"id": "dms", "kind": "camera", "pos": [3, 685, 400], "scale": 1, "look_at": "eye", "fov": {"h": 50, "v": 38}, "range": 900,
    "res": [1280, 800], "color": "ok", "label_ja": "DMS カメラ（運転者の顔）", "short_ja": "DMS", "dims": ["distance", "elev", "height"]}],
  "targets": [{"id": "eye", "label_ja": "目", "at": "driver.eye", "face_w": 150}],
  "view": {"az": 58, "el": 12}, "grid": {"size": 2000, "step": 500},
@@ -138,7 +138,13 @@ node ../illust.mjs site/index.html --out room --set '{"az":-32,"el":30}' --width
 
 - 左右は `R`（本人の右手）と `L`。届かせる先は、ほかの部品の点（`"wheel.grip_r"`）・対象の id・座標 `[x, y, z]`（mm）。
 - 手のどこを合わせるかは `{"at": "wheel.grip_r", "by": "palm"}` の `by`：`palm`（既定、手のひらの中ほど）・`tip`（指先。電極に触れるとき）・`wrist`（手首）。
-- ハンドルは `grip_l`・`grip_r`（10 時と 2 時）・`center` の点を持つ。
+- ハンドルは `grip_l`・`grip_r`（10 時と 2 時）・`center` の点を持つ。ハンドルの握る所へ届かせると、**手は自動で握る形になる**（手のひらはハンドルの奥の向き、指は輪の外へ伸ばして巻く）。
+- 握る形を自分で決めるときは `{"at": …, "palm": …, "hand": …, "grip": 1, "gap": 0.04}`：
+  - `palm`：手のひらを向ける先。向き `[x, y, z]` か点（`"wheel.center"` など）。書くと手首を回してその向きにし、指を曲げる。
+  - `hand`：手の伸びる向き（手首から指の先へ）。向きか点。書かなければ肩から目標への向き。
+  - `grip`：指の曲げ方（0 は伸ばす・1 は握る）。`palm` があるときの既定は 1、無ければ 0。
+  - `gap`：目標（握る物の芯）から手のひらまでの長さ（m、既定 0.04）。太い物を握るときは大きく。
+  - 物の点に「点名_palm」「点名_hand」があれば、書かなくてもそれを使う（ハンドルの `grip_r_palm`・`grip_r_hand` など）。
 - 届かないときは、ページの左下に「運転者の右手が目標に N cm 届かない」と出る（人の位置か目標を近づける）。`build_page.py` は、先の id が定義に無いと止める。
 - 腕を動かした後の指先・手首の点（`driver.tipR` など）は新しい位置になる。手に持たせる物は、届かせる先より後に `at` で置く。
 - 体のほかの関節を変えたいときだけ、下の `pose_overrides` を使う。

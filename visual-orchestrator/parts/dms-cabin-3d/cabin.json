@@ -54,8 +54,8 @@
    "kind": "camera",
    "pos": [
     3,
-    568,
-    363
+    685,
+    400
    ],
    "look_at": "eye",
    "fov": {
@@ -75,7 +75,8 @@
     "elev",
     "height"
    ],
-   "emph": true
+   "emph": true,
+   "scale": 1
   }
  ],
  "targets": [
