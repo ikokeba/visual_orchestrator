@@ -426,12 +426,14 @@ function createProps3D(THREE, opt) {
   C.stand = p => { const { box } = S, [W, H, D] = (p.size || [300, 760, 300]).map(v => v / 10), c = p.color || "#cfd6df", c2 = "#b3bcc8", g = grp();
     g.add(box(W, 2, D, c2, [0, 1, 0], { round: 0.8 }), box(W * 0.9, H - 5, D * 0.9, c, [0, 2 + (H - 5) / 2, 0], { round: Math.min(W, D) * 0.12 }), box(W, 3, D, c, [0, H - 1.5, 0], { round: 1 }));
     mark(g, "top", 0, H, 0); return marks(fin(g, p)); };
-  /* 車のハンドル：輪（リム）・3 本のスポーク・中心・軸。運転する人の方（-z）を向き、tilt（度、既定 24）だけ上が奥へ傾く。原点は軸の根元の下 */
+  /* 車のハンドル：輪（リム）・3 本のスポーク・中心・軸。運転する人の方（-z）を向き、tilt（度、既定 24）だけ上が奥へ傾く（軸と直角）。原点は軸の根元の下 */
   C.steering_wheel = p => { const { cyl, rod, put } = S, c = p.color || "#2f343b", g = grp(), wh = grp(), R = 19, tilt = (p.tilt ?? 24) * Math.PI / 180;
     wh.add(msh(new THREE.TorusGeometry(R, 1.7, 16, 64), smat(c, { rough: 0.5 })), cyl(5.5, 5, c, [0, 0, 1.5], {}, [90, 0, 0]));
     [[-1, 0], [1, 0], [0, -1]].forEach(([x, y]) => wh.add(rod([x * 4.5, y * 4.5, 0.8], [x * (R - 1), y * (R - 1), 0], 1.4, c, { r2: 1.9 })));
-    wh.rotation.x = -tilt; const col = rod([0, 0, 2], [0, -10, 30], 2.4, "#3a4048");                                      /* 軸（前の下へ） */
+    wh.rotation.x = tilt; const col = rod([0, 0, 2], [0, -10, 30], 2.4, "#3a4048");                                      /* 軸（前の下へ） */
     mark(wh, "grip_l", R * 0.866, R * 0.5, 0); mark(wh, "grip_r", -R * 0.866, R * 0.5, 0); mark(wh, "center", 0, 0, 0);   /* 握る所（運転者から見て 10 時・2 時。左は +x）。person の reach の目標 */
+    [["grip_l", 1], ["grip_r", -1]].forEach(([n, sx]) => { const gx = sx * R * 0.866, gy = R * 0.5;                  /* 握る形：手のひらは奥（輪の面の向き）、指は輪の外へ伸びて、外側から奥へ巻く */
+      mark(wh, n + "_palm", gx, gy, R); mark(wh, n + "_hand", gx * 1.5, gy * 1.5, 0); });                                 /* reach が「点名_palm」「点名_hand」を自動で使う */
     g.add(wh, col); put(g, 0, R + 12, 0); return marks(fin(g, p)); };
   /* モニター：台・柱・枠・画面。wave:"ecg" で画面に心電図（青地に緑の線）。screen で画面の地の色。台の後ろの口は resolve("id.port") */
   C.monitor = p => { const scrCol = p.screen || (p.wave ? "#1b3f9e" : null), g = grp(A.cyl(0.11, 0.012, dk), at(A.box(0.03, 0.16, 0.03, dk), 0, 0.012, 0), at(A.rbox(0.54, 0.32, 0.03, dk, 0.008), 0, 0.15, 0));
