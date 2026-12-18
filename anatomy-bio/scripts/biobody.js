@@ -7,6 +7,7 @@
  *
  * 姿勢：rest（立位）・T（腕を横に）・seat（運転席）・passenger（助手席）・desk（机の前に座る）・sofa（ソファ）・stand（作業台の前に立つ）
  * vessels：false（既定。肌だけ。不透明な肌で、体の形を見せる）／true（肌を透かして、動脈・静脈・心臓を見せる。生体センシングを一緒に説明するとき）
+ *   true のときは体の奥を淡い肌色でふさぎ、体の後ろの物が人越しに見えない。backdrop:false で、後ろまで透ける前の見え方
  * anchor：体のどこを置き場所（pos）に合わせるか。"feet"（立った姿勢の足もとの中央。立位の既定）／"hip"（左右の股関節の中点。座った姿勢の既定）
  * 部位とセンサーの点：g.userData.heart・aorta・carotid・brachial・radial・elRA・elLA・elLL（胸の電極）・ear・finger（指先のクリップ）・tipR・tipL。
  *   scene3d では "人の id.finger" のように指せる（小道具の at、対象、挿絵の anchors）。
@@ -62,7 +63,9 @@ function createBioBody(THREE, o) {
     skinClear: rim(new THREE.MeshStandardMaterial({ color: 0xeadbcd, roughness: .7 }), [0.62, 0.50, 0.43], 0.10, 0.55, true),
     art: new THREE.MeshStandardMaterial({ color: 0xc23a3a, roughness: .42 }),
     vein: new THREE.MeshStandardMaterial({ color: 0x3d68bd, roughness: .45 }),
-    heart: new THREE.MeshStandardMaterial({ color: 0xb34a42, roughness: .5 }) };
+    heart: new THREE.MeshStandardMaterial({ color: 0xb34a42, roughness: .5 }),
+    /* 体の内側の面（裏面）。透ける肌の奥を淡い肌色でふさぎ、体の後ろの物（台・背もたれ・線）が人越しに見えないようにする。血管は体の中で手前にあるので隠れない */
+    skinBack: new THREE.MeshBasicMaterial({ color: 0xf3ebe4, side: THREE.BackSide, transparent: true, opacity: 0.9, depthWrite: true }) };
   function person(p) { p = p || {};
     const pose = p.pose || "rest"; if (!POSES[pose]) throw new Error("biobody：知らない姿勢「" + pose + "」（使えるのは " + Object.keys(POSES).join("・") + "）");
     const body = SkeletonUtils.clone(gltf.scene), bones = {}, meshes = {};
@@ -86,6 +89,8 @@ function createBioBody(THREE, o) {
     meshes.skin.material = vessels ? MAT.skinClear : MAT.skinSolid; if (meshes.joints) meshes.joints.material = meshes.skin.material;
     meshes.skin.renderOrder = vessels ? 5 : 0;
     for (const [k, m] of [["arteries", MAT.art], ["veins", MAT.vein], ["heart", MAT.heart]]) if (meshes[k]) { meshes[k].material = m; meshes[k].visible = vessels; }
+    if (vessels && p.backdrop !== false) for (const k of ["skin", "joints"]) { const m = meshes[k]; if (!m) continue;     /* 体の奥をふさぐ（backdrop:false で前の、後ろが透ける見え方） */
+      const b = m.clone(); b.name = k + "_back"; b.material = MAT.skinBack; b.renderOrder = 4; b.frustumCulled = false; b.userData.noEdges = true; m.parent.add(b); }
     /* 置き場所に合わせる点 */
     const anchor = p.anchor || (SEATED[pose] ? "hip" : "feet"), wp = q => q.getWorldPosition(new THREE.Vector3());
     const off = anchor === "hip" && J["hip.R"] && J["hip.L"] ? wp(J["hip.R"]).add(wp(J["hip.L"])).multiplyScalar(.5) : anchor === "eye" ? wp(eyeM) : new THREE.Vector3();

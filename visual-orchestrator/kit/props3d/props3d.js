@@ -436,13 +436,19 @@ function createProps3D(THREE, opt) {
     [["grip_l", 1], ["grip_r", -1]].forEach(([n, sx]) => { const gx = sx * R * 0.866, gy = R * 0.5;                  /* 握る形：手のひらは奥（輪の面の向き）、指は輪の外へ伸びて、外側から奥へ巻く */
       mark(wh, n + "_palm", gx, gy, R); mark(wh, n + "_hand", gx * 1.5, gy * 1.5, 0); });                                 /* reach が「点名_palm」「点名_hand」を自動で使う */
     g.add(wh, col); put(g, 0, R + 12, 0); return marks(fin(g, p)); };
-  /* モニター：台・柱・枠・画面。wave:"ecg" で画面に心電図（青地に緑の線）。screen で画面の地の色。台の後ろの口は resolve("id.port") */
-  C.monitor = p => { const scrCol = p.screen || (p.wave ? "#1b3f9e" : null), g = grp(A.cyl(0.11, 0.012, dk), at(A.box(0.03, 0.16, 0.03, dk), 0, 0.012, 0), at(A.rbox(0.54, 0.32, 0.03, dk, 0.008), 0, 0.15, 0));
+  /* モニター：台・柱・枠・画面。wave:"ecg" で画面に心電図（青地に緑の線）。trace:[数の並び] で、その波形を画面いっぱいに描く（高さは 12〜88 % にそろえる）。trace_color で線の色。
+     screen で画面の地の色。台の後ろの口は resolve("id.port") */
+  C.monitor = p => { const tr = Array.isArray(p.trace) && p.trace.length > 1 ? p.trace.map(Number) : null, scrCol = p.screen || (p.wave || tr ? "#1b3f9e" : null), g = grp(A.cyl(0.11, 0.012, dk), at(A.box(0.03, 0.16, 0.03, dk), 0, 0.012, 0), at(A.rbox(0.54, 0.32, 0.03, dk, 0.008), 0, 0.15, 0));
     if (p.wave === "ecg") { const sc = S.screen(0.5, 0.28, 1000, 560, (c, w, h) => { c.fillStyle = scrCol; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(255,255,255,.10)"; c.lineWidth = 2;
         for (let x = 50; x < w; x += 50) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 40; y < h; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
         c.strokeStyle = "#4be07f"; c.lineWidth = 6; c.lineJoin = "round"; c.beginPath(); const r = rnd(7), base = h * 0.58, beat = 190;
         for (let x = 0; x <= w; x += 2) { const u = (x + 40) % beat, bump = (a, m, s) => a * Math.exp(-Math.pow((u - m) / s, 2));
           const y = base - bump(22, 40, 9) + bump(28, 74, 3) - bump(190, 82, 4) + bump(55, 90, 4) - bump(45, 140, 14) + (r() - 0.5) * 5; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); });
+      sc.position.set(0, 0.31, 0.0165); g.add(sc); }
+    else if (tr) { const lo = Math.min(...tr), hi = Math.max(...tr), sp = hi - lo || 1, sc = S.screen(0.5, 0.28, 1000, 560, (c, w, h) => { c.fillStyle = scrCol; c.fillRect(0, 0, w, h);
+        c.strokeStyle = "rgba(255,255,255,.10)"; c.lineWidth = 2; for (let x = 50; x < w; x += 50) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 40; y < h; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+        c.strokeStyle = p.trace_color || "#4be07f"; c.lineWidth = 6; c.lineJoin = "round"; c.beginPath();
+        tr.forEach((v, i) => { const x = w * (0.04 + 0.92 * i / (tr.length - 1)), y = h * (0.88 - 0.76 * (v - lo) / sp); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); });
       sc.position.set(0, 0.31, 0.0165); g.add(sc); }
     else g.add(at(A.box(0.5, 0.28, 0.002, scrCol || "navy", { emissive: col(scrCol || "navy"), emissiveIntensity: 0.35 }), 0, 0.17, 0.016));
     g.userData.port = new THREE.Vector3(0, 0.012, -0.06); return g; };

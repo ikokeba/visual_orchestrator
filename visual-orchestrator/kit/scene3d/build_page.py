@@ -100,6 +100,12 @@ for p in props:
     if p.get("kind") != "camera" or m is None or (isinstance(m, list) and len(m) == 3): continue
     if not isinstance(m, str) or m.split(".")[0] not in _ids:
         sys.exit(f"カメラ「{p.get('id')}」の mount は取り付ける点（部品の id.点、例 \"wheel.column_top\"）か [x, y, z]。「{m}」が無い。ページは作っていない。")
+# モニターの画面の波形（trace）：数の並び。画面いっぱいに描くので、2 つ以上の数が要る
+for p in props:
+    t = p.get("trace")
+    if p.get("kind") != "monitor" or t is None: continue
+    if not isinstance(t, list) or len(t) < 2 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in t):
+        sys.exit(f"モニター「{p.get('id')}」の trace は画面に描く波形の数の並び（2 つ以上）。ページは作っていない。")
 BIO = bio_code(props, d.get("pose_overrides"))
 srcs = sorted({p["src"] for p in props if p.get("kind") == "asset"})
 if srcs:   # 取り込んだ 3D モデル（kit/simready で GLB にしたもの）。許可を確かめてから入れる

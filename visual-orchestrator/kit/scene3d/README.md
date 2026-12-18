@@ -52,7 +52,7 @@ node ../illust.mjs site/index.html --out room --set '{"az":-32,"el":30}' --width
 - **人（person）**：箱や円柱の人形は使わない。**anatomy-bio の人体**（BodyParts3D の肌・動脈・静脈・心臓。anatomy-bio の `scripts/biobody.js`）を置く。`{"kind": "person", "pose": "seat", "pos": [0, 275, 0]}`。anatomy-bio がスキルの並ぶフォルダにあれば自動で読み込む（別の場所なら `--bio`）。
   - `pose`：`rest`（立つ）・`T`（腕を横に）・`stand`（作業台の前に立つ）・`seat`（運転席）・`passenger`（助手席）・`desk`（机に向かって座る）・`sofa`。正面は +z、本人の左は +x（`rot` で向きを変える）。
   - `pos` に合わせる点（`anchor`）：座った姿勢は**左右の股関節の中点**（`"hip"`。座面の上面より 15〜30 mm ほど上）、立った姿勢は**足もとの中央**（`"feet"`）。`"eye"` も書ける。
-  - `vessels`：`false`（既定。肌だけを不透明に描く）／`true`（肌を透かし、動脈・静脈・心臓を見せる）。**聞き取りで毎回決める**。生体センシング（脈・PPG・心電図など）を一緒に説明するときだけ `true`。
+  - `vessels`：`false`（既定。肌だけを不透明に描く）／`true`（肌を透かし、動脈・静脈・心臓を見せる）。**聞き取りで毎回決める**。生体センシング（脈・PPG・心電図など）を一緒に説明するときだけ `true`。`true` のときは体の奥を淡い肌色でふさぎ、体の後ろの台や背もたれが人越しに見えない（`"backdrop": false` で後ろまで透ける）。
   - 目・頭・胸・股関節の位置は `"driver.eye"`・`"driver.head"`・`"driver.chest"`・`"driver.hip"` で指せる（カメラの `look_at`、対象の `at`）。体の寸法は標準の成人 1 種類。
   - 体のデータ（6.9 MB）は、ページとは別のファイル `data/body.glb.txt` に書く。**公開するときは、このファイルも一緒に載せる**（Artifact の `files` に `data/body.glb.txt`）。
   - ページの下に、人体の出典の文（BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International）が自動で出る。消さない。
@@ -90,7 +90,7 @@ node ../illust.mjs site/index.html --out room --set '{"az":-32,"el":30}' --width
 | `lead_wire` | 電極からモニターへの線。下にたるむ | `from`・`to`・`sag`（既定は長さの 0.18 倍）・`via`・`r`（既定 2.5） |
 
 - **名前の付いた点**：`bench_seat`・`car_seat`・`stand` は上面の中心に `top` を持つ。`{"kind":"monitor","at":"st.top"}` のように、ほかの部品の上に載せられる。
-- **モニターの画面**：`monitor` に `"wave":"ecg"` で心電図の波形（青い画面・方眼・緑の波）を描く。`screen` で画面の色を変える。線の差し込み口は `port`（`"mon.port"`）。
+- **モニターの画面**：`monitor` に `"wave":"ecg"` で心電図の波形（青い画面・方眼・緑の波）を描く。`"trace": [数の並び]` なら、その波形を画面いっぱいに描く（高さは画面の 12〜88 % にそろえる、`trace_color` で線の色）。画面の前に線（cable）を浮かせて波形を描かない（向きを変えるとつぶれる）。`screen` で画面の色を変える。線の差し込み口は `port`（`"mon.port"`）。
 - **`lead_wire` の端**：部品の id（底面の中心）・`"id.名前"`（`mon.port`・`p.elRA` など人の電極の点）・mm の座標 `[x,y,z]` のどれか。端が見つからないと、描くときにエラーを出して止まる（黙って線を省かない）。
 
 ## 場面の部品（42 種）
