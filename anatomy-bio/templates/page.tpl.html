@@ -182,7 +182,7 @@ const MATS={
 };
 const LEDON=new THREE.MeshBasicMaterial({color:0x66ffaa});
 const CLIP=new THREE.MeshStandardMaterial({color:0x9fb3c4,roughness:.25,transparent:true,opacity:.45,depthWrite:false});
-let body, skel, bones={}, meshes={}, devices=[], leds={};
+let body, skel, bones={}, meshes={}, devices=[], leds={}; const HEARTM={};
 const b64=t=>Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)).buffer;
 const gltf=await fetch("data/body.glb.txt").then(r=>r.text()).then(t=>new GLTFLoader().parseAsync(b64(t),"")).catch(e=>{$("load").textContent="読み込めませんでした（"+e.message+"）";throw e});
 body=gltf.scene; scene.add(body);
@@ -211,7 +211,8 @@ function applyLook(){const M=MATS[look];meshes.skin.material=M.skin;if(meshes.jo
   for(const d of devices)d.traverse(o=>{if(o.isMesh&&o.userData.dev&&o.geometry.parameters&&o.geometry.parameters.radiusTop!==.005)o.material=M.dev});
   /* 血管を見せないとき（CFG.vessels=false。配置の説明の既定）：動脈・静脈・心臓を隠し、肌を不透明にする */
   if(CFG.vessels===false){const S=SOLID[look]||(SOLID[look]=look==="plate"?new THREE.MeshToonMaterial({color:0xf3e7da,gradientMap:grad}):new THREE.MeshStandardMaterial({color:look==="cinema"?0x2a3a4c:0xe3d2c3,roughness:.7}));meshes.skin.material=S;if(meshes.joints)meshes.joints.material=S;for(const k of ["arteries","veins","heart"])meshes[k].visible=false;for(const d of devices)d.visible=false}
-  for(const k in OUT)OUT[k].visible=look==="plate"&&CFG.vessels!==false;stage.classList.toggle("plate",look==="plate");stage.classList.toggle("cinema",look==="cinema");hemi.intensity=look==="plate"?1.5:look==="cinema"?.45:1.1;key.intensity=look==="cinema"?.8:1.6;rim.intensity=look==="cinema"?2.2:.7;rim.color.set(look==="cinema"?0x6fa0ff:0xcfe0ff);
+  if(CFG.organ_view){for(const k of ["arteries","veins"])meshes[k].visible=false;meshes.heart.visible=!!CFG.heart;if(CFG.heart)meshes.heart.material=HEARTM[look]||(HEARTM[look]=new THREE.MeshStandardMaterial({color:new THREE.Color(CFG.heart.color),roughness:.5}));for(const d of devices)d.visible=false}
+  for(const k in OUT)OUT[k].visible=look==="plate"&&CFG.vessels!==false&&!CFG.organ_view;stage.classList.toggle("plate",look==="plate");stage.classList.toggle("cinema",look==="cinema");hemi.intensity=look==="plate"?1.5:look==="cinema"?.45:1.1;key.intensity=look==="cinema"?.8:1.6;rim.intensity=look==="cinema"?2.2:.7;rim.color.set(look==="cinema"?0x6fa0ff:0xcfe0ff);
   scene.background=look==="cinema"?new THREE.Color(0x020812):null;if(typeof PM!=="undefined"){PM.seat.color.set(look==="cinema"?0x2c3a4a:0x8c96a3);PM.floor.color.set(look==="cinema"?0x16202b:0xb9c0c8);PM.frame.color.set(look==="cinema"?0x3a4552:0x6c7682);PM.seatDark.color.set(look==="cinema"?0x223040:0x5f6873)}DUST.visible=look==="cinema";
   if(look==="cinema"&&!COMP){COMP=new EffectComposer(R);COMP.addPass(new RenderPass(scene,cam));COMP.addPass(new UnrealBloomPass(new THREE.Vector2(512,320),CFG.bloom??.25,.45,.8));COMP.addPass(new OutputPass());fit()}
   R.toneMapping=look==="cinema"?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;draw()}
@@ -252,9 +253,9 @@ function RoundedBox([x,y,z]){const g=new THREE.BoxGeometry(x,y,z,1,1,1);return g
 // ---------- カメラ：本体・光軸・視野・寸法（共通の部品 props3d。定義は mm で渡す） ----------
 const CFG=%%CFG%%;
 // 臓器（CFG より後に置く。前に置くと読み込みが止まる。2026-12-19。build_page.py の --scene に {"kind":"organ","id":"kidney_L"}。assets/organs の GLB は body.glb と同じ座標なので、そのまま骨に付けて姿勢に付いてくる）
-const ORG={};for(const id in (CFG.organs||{})){const o=CFG.organs[id];const g=(await new GLTFLoader().parseAsync(b64(o.b64),"")).scene;const op=o.opacity??.92;
+const ORG={};for(const id in (CFG.organs||{})){const o=CFG.organs[id];const g=(await new GLTFLoader().parseAsync(b64(o.b64),"")).scene;const op=o.opacity??1;
   const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(o.color),roughness:.55,metalness:0,transparent:op<.99,opacity:op,depthWrite:op>=.99});
-  g.traverse(m=>{if(m.isMesh){m.material=mat;m.renderOrder=3;m.userData.organ=id}});scene.add(g);g.updateMatrixWorld(true);B(o.bone).attach(g);g.visible=false;ORG[id]={g,places:o.places||[]}}
+  g.traverse(m=>{if(m.isMesh){if(!m.geometry.attributes.normal)m.geometry.computeVertexNormals();m.material=mat;m.renderOrder=3;m.userData.organ=id}});/* 法線が無いと光が当たらず黒く写る（2026-12-19） */scene.add(g);g.updateMatrixWorld(true);B(o.bone).attach(g);g.visible=false;ORG[id]={g,places:o.places||[]}}
 /* 配置の数値（距離・角度）は、頼まれたときだけ出す。CFG.measure: "none"（既定）／"dims"（図に寸法、左上に値）／"full"（さらに 3 面図と一覧表） */
 const MEAS=["dims","full"].includes(CFG.measure)?CFG.measure:"none";
 const P3=createProps3D(THREE,{unit:"mm"}),MM=a=>a.map(v=>v*1000);
@@ -424,5 +425,5 @@ else if(CFG.lead){const h=document.querySelector(".head .hint");if(h)h.textConte
 setPose(CFG.start);pt=1;stepPose(0);/* 初めは動かさず、小道具もすぐ出す */$("load").remove();applyLook();fitStage(stage,{ratio:10/16,min:340,side:document.querySelector(".side")});fit();
 if(reduce){tReal=TB*3+PEP+model().tf+30}else{tReal=TB*3+PEP+model().tf+30}
 frame();requestAnimationFrame(loop);
-window.__msptt={seek(ms){tReal=TB*4+ms;frame()},pause(){playing=false},pose:setPose,look:n=>{look=n;applyLook()},model,tour:showTour,az:a=>{az=a;draw()}};
+window.__msptt={state:()=>({organ_view:!!CFG.organ_view,arteries:meshes.arteries.visible,veins:meshes.veins.visible,heart:meshes.heart.visible,organs:Object.fromEntries(Object.entries(ORG).map(([k,o])=>{let n=true;o.g.traverse(m=>{if(m.isMesh&&!m.geometry.attributes.normal)n=false});return [k,{normals:n}]}))}),seek(ms){tReal=TB*4+ms;frame()},pause(){playing=false},pose:setPose,look:n=>{look=n;applyLook()},model,tour:showTour,az:a=>{az=a;draw()}};
 </script>

@@ -27,7 +27,7 @@ jobs:
         # 臓器を足したとき、ページが「読み込み中」のまま止まった（2026-12-19）。見本の場面を組んで、モジュールを最後まで走らせる
         run: |
           npm install --no-save --no-package-lock jsdom@24 three@0.160.0
-          mkdir -p /tmp/organs && cd /tmp/organs && python3 "$GITHUB_WORKSPACE/anatomy-bio/scripts/build_page.py" --places rest --mode layout --vessels on --scene "$GITHUB_WORKSPACE/tools/examples/organs/scene.json"
+          mkdir -p /tmp/organs && cd /tmp/organs && python3 "$GITHUB_WORKSPACE/anatomy-bio/scripts/build_page.py" --places rest --mode layout --scene "$GITHUB_WORKSPACE/tools/examples/organs/scene.json"
           cd "$GITHUB_WORKSPACE" && node tools/page3d_check.mjs /tmp/organs/site/index.html
       - name: 臓器を球で代わりに描くと止まるか
         run: |

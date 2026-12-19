@@ -56,6 +56,13 @@ for (const page of pages) {
   await new Promise((r) => setTimeout(r, 1500)); process.off("unhandledRejection", onRej);
   const L = w.document.getElementById("load");
   if (L || err) { bad++; console.log(`止まった：${page}（${L ? L.textContent.trim().slice(0, 60) : "読み込み中の表示は消えた"}）${err ? "\n  エラー：" + String(err.message || err).slice(0, 200) : ""}`); }
-  else console.log(`最後まで読み込めた：${page}`);
+  else {
+    // 臓器の場面：法線のない臓器（光が当たらず黒く写る）と、強調していない中身（血管・心臓）が出ていないか
+    const st = w.__msptt && w.__msptt.state ? w.__msptt.state() : null; const why = [];
+    if (st) { for (const [k, o] of Object.entries(st.organs || {})) if (!o.normals) why.push(`臓器 ${k} に法線が無い（黒く写る）`);
+      if (st.organ_view && (st.arteries || st.veins)) why.push("臓器の場面で血管が出ている（強調する臓器だけを描く）"); }
+    if (why.length) { bad++; console.log(`見た目の問題：${page}\n  ` + why.join("\n  ")); }
+    else console.log(`最後まで読み込めた：${page}${st && Object.keys(st.organs || {}).length ? `（臓器 ${Object.keys(st.organs).join("・")}、他の中身は${st.organ_view && !st.arteries ? "出さない" : "出す"}）` : ""}`);
+  }
 }
 process.exit(bad ? 1 : 0);

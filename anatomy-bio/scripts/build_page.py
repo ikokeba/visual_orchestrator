@@ -61,7 +61,13 @@ if a.scene:   # 依頼で足す小道具・カメラ（props3d の書き方、mm
     for e in ex:
         for p in e.get("props", []):
             if p.get("kind") == "organ" and p["id"] in OC["organs"]:
-                w = want.setdefault(p["id"], {"places": [], "color": p.get("color") or OC["organs"][p["id"]]["color"], "opacity": p.get("opacity", 0.92)}); w["places"].append(e["place"])
+                w = want.setdefault(p["id"], {"places": [], "color": p.get("color") or OC["organs"][p["id"]]["color"], "opacity": p.get("opacity", 1.0)}); w["places"].append(e["place"])
+            if p.get("kind") == "organ" and p["id"] in OC.get("builtin", {}):
+                CFG["heart"] = {"color": p.get("color") or "#b34a42", "opacity": p.get("opacity", 1.0)}
+    # 臓器を出す場面では、強調する臓器（"organ" で並べたもの）だけを色付きで描き、血管・心臓など他の中身は描かない（2026-12-19 の要望「関係ない臓器が黒く写って見にくい」）。
+    # 肌は透ける見た目のまま。血管も一緒に見せたいときだけ --vessels on を明示する。
+    if (want or "heart" in CFG) and a.vessels != "on":
+        CFG["organ_view"] = True; CFG["vessels"] = True
     if want:
         import base64
         CFG["organs"] = {}
