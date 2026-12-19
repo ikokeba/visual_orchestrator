@@ -111,7 +111,7 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,16/9,.1,2000);
 const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.screenSpacePanning=true;
 const hemi=new THREE.HemisphereLight(0xffffff,0x8090a0,1.2);scene.add(hemi);const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(-8,12,22);scene.add(key);
 const rim=new THREE.DirectionalLight(0x6fa0ff,0);rim.position.set(8,4,-10);scene.add(rim);
-const comp=new EffectComposer(R);comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(512,288),.8,.5,.55);comp.addPass(bloom);comp.addPass(new OutputPass());
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(512,288),.25,.5,.55);comp.addPass(bloom);comp.addPass(new OutputPass());
 let G=new THREE.Group();scene.add(G);let BOX={},EDGES=[],PULSES=[],PANELS=[],XL=[],home=null;
 const P3=createProps3D(THREE,{unit:"m"});   // 小道具（定義の props）。大きさは層に合わせて拡大縮小する
 // 中身の絵（SVG）を画像にして面に貼る。読み込みは非同期なので、届いたら貼り替える

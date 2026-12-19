@@ -10,7 +10,7 @@ export const Q = new URLSearchParams(location.search);
 export const NARROW = Q.get("n") === "1";
 export const SIZE = NARROW ? {W: 600, H: 1060} : {W: 1400, H: 800};
 
-export function stage({bloom = 0.42, bg = 0x01040a, fov = 31, thr = 0.24} = {}) {
+export function stage({bloom = 0.25, bg = 0x01040a, fov = 31, thr = 0.24} = {}) {
   const {W, H} = SIZE, st = document.querySelector("#stage");
   st.style.width = W + "px"; st.style.height = H + "px";
   const R = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});

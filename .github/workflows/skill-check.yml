@@ -1,0 +1,19 @@
+name: skill-check
+# スキルの説明文と、3D の見た目の既定値を検査する。マージはしない。
+# - check_skill_docs.py：md の行数・リンク切れ・索引・写しの一致
+# - check_bloom.py：3D の映像用のブルームの既定の強さが 0.3 以下か（利用者の直し「ブルームが強すぎる」）
+on:
+  pull_request: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 説明文を検査する
+        run: python3 tools/check_skill_docs.py
+      - name: ブルームの強さを検査する
+        run: python3 tools/check_bloom.py

@@ -16,7 +16,7 @@
 
 | フォルダ | 中身 |
 |---|---|
-| `lib_k2_5_10/` | 共通ライブラリ v1：`nhk_lib.js`（ブルーム 0.42・しきい値 0.24、X 線風の材質、光の粒・管、名札）、`nhk.css`、`build_site.sh`、`make_final.sh`、`shoot.mjs`、`run.sh`。k2・k5・k10 用 |
+| `lib_k2_5_10/` | 共通ライブラリ v1：`nhk_lib.js`（ブルーム 0.25・しきい値 0.24、X 線風の材質、光の粒・管、名札）、`nhk.css`、`build_site.sh`、`make_final.sh`、`shoot.mjs`、`run.sh`。k2・k5・k10 用 |
 | `lib_k11_13/` | 共通ライブラリ v2：`nhk_lib.js`（`stage()` の既定のブルーム 0.24）、`build.sh`、`shoot.mjs`、`index.tpl.html`。k11・k12・k13 用。**新しく作るときはこちら** |
 | `inject_k9/` | scene3d のページに差し込む方式：`nhk_inject.js`（ブルーム既定 0.25）、`build_nhk.py`、`make_defs.py`。k1・k3・k9 の形（人体・部屋） |
 | `samples/` | 代表 3 枚（1500px 以下に縮小）：`k1_s1.jpg`（人体と心電図の板）、`k9_s1.jpg`（部屋とロボット）、`k13_s1.jpg`（3D の軌道） |
