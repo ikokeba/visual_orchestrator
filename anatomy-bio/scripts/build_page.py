@@ -1,4 +1,5 @@
-"""page.tpl.html と scene_meta.json から、回せるページ（site/index.html）を作る。作業フォルダで実行する。
+"""page.tpl.html と scene_meta.json から、回せるページ（site/index.html）と人体のデータ（site/data/body.glb.txt）を作る。
+作業フォルダにそれらが無ければ、このスキルの templates/・assets/ のものを使う（どのフォルダからでも回せる）。
 
 成果物：依頼に出てくる場所と姿勢だけを入れる。
     python3 build_page.py --places seat            # 運転席だけ（場所の選択は出さない）
@@ -22,7 +23,9 @@ ap.add_argument("--mode", choices=["pulse", "layout"], default="pulse", help="pu
 a = ap.parse_args()
 if not a.places and not a.samples:
     ap.error("成果物なら --places で入れる場所を渡す（例 --places seat）。見本帳なら --samples")
-t = open("page.tpl.html").read(); meta = json.load(open("scene_meta.json"))
+_S = os.path.dirname(H)   # スキルのフォルダ
+_pick = lambda n, sub: n if os.path.exists(n) else os.path.join(_S, sub, n)
+t = open(_pick("page.tpl.html", "templates"), encoding="utf-8").read(); meta = json.load(open(_pick("scene_meta.json", "assets"), encoding="utf-8"))
 keys = list(meta["places"].keys()) if a.samples else [k.strip() for k in a.places.split(",") if k.strip()]
 bad = [k for k in keys if k not in meta["places"]]
 if bad: ap.error("無い場所：" + ", ".join(bad) + "（ある場所：" + ", ".join(meta["places"]) + "）")
@@ -58,4 +61,9 @@ if a.title:
     import re; out = re.sub(r'(<h1 id="t">)[^<]*(</h1>)', lambda m: m.group(1) + a.title + m.group(2), out, count=1); out = re.sub(r"<title>[^<]*</title>", "<title>" + a.title + "</title>", out, count=1)
 os.makedirs("site", exist_ok=True); open("site/index.html", "w").write(out)
 open("site/test.html", "w").write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' + out + '</body></html>')
+# 人体のデータ（Artifact は .glb を配れないので base64 の文字にする。ページは data/body.glb.txt を読む）
+import base64 as _b64
+_glb = _pick("body.glb", "assets"); os.makedirs("site/data", exist_ok=True)
+if os.path.exists(_glb): open("site/data/body.glb.txt", "w").write(_b64.b64encode(open(_glb, "rb").read()).decode())
+else: print("注意：body.glb が見つからない。site/data/body.glb.txt を書けなかった（ページは人体を読み込めない）", file=sys.stderr)
 print("page", round(len(out) / 1e3), "KB", "場所:", ", ".join(keys))
