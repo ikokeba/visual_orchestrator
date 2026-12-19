@@ -73,6 +73,10 @@ if (run(process.execPath, bargs)) process.exit(2);
   if (tl) { step("2b", "文章の検査（textlint）"); const c = run(process.execPath, [tl, md]);
     if (c === 3) { console.error(`\n文体（常体・敬体）が混ざっている。front matter の style に合わせて直す${draft ? "（--draft なので続ける）" : ""}`); if (!draft) process.exit(2); } } }
 
+// 2c. 組み上がりの検査（jsdom で本文を組み、囲みの中身が空でないか・外へのリンクが新しいタブか。ブラウザが無くても回る）
+{ step("2c", "組み上がりの検査（jsdom）"); const c = run(process.execPath, [join(HERE, "render_check.mjs"), out]);
+  if (c === 1) { console.error("\n囲み（補足・限界・計算など）の中身が空、または外へのリンクが同じタブで開く。テンプレートか本文を直す"); process.exit(2); } }
+
 // 3. 検査
 if (noVerify) { console.log("\n検査は飛ばした（--no-verify）"); process.exit(0); }
 step(3, "検査（3 つの画面幅）");

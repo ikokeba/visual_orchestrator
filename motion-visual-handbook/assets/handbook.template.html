@@ -757,6 +757,11 @@ let stepIdx=0;
 $$("blockquote",content).forEach(bq=>{
   const p0=bq.firstElementChild;if(!p0||p0.tagName!=="P")return;
   const st=p0.firstElementChild;if(!st||st.tagName!=="STRONG"||p0.firstChild!==st)return;
+  // 見出し（太字）だけを外す。「> **限界**」の次の行に本文を続けて書くと、marked は見出しと本文を 1 つの段落にする。
+  // 段落ごと消すと本文まで消えるので、太字と直後の改行だけを消し、何も残らないときだけ段落を消す
+  const dropHead=()=>{st.remove();while(p0.firstChild&&(p0.firstChild.nodeName==="BR"||(p0.firstChild.nodeType===3&&!p0.firstChild.textContent.trim())))p0.firstChild.remove();
+    if(p0.firstChild&&p0.firstChild.nodeType===3)p0.firstChild.textContent=p0.firstChild.textContent.replace(/^\s*[：:]?\s*/,"");
+    if(!p0.textContent.trim()&&!p0.querySelector("img,svg,code,a"))p0.remove();};
   const raw=st.textContent.trim();
   const onlyLabel=p0.textContent.trim()===raw;
   const [kind,...rest]=raw.split("：");const title=rest.join("：");
@@ -768,7 +773,7 @@ $$("blockquote",content).forEach(bq=>{
     bx=el("aside","box steps reveal"+(inTrack?" track":""));
     const key="rm.steps."+(stepIdx++);
     bx.innerHTML=`<div class="box-head"><span class="tag">${esc(kind)}</span><span class="box-title">${title||"上から順に進める"}</span><span class="count"></span></div><div class="bar"><i></i></div>`;
-    p0.remove();
+    dropHead();
     const ol=bq.querySelector("ol");
     if(ol){
       ol.className="stepper";const lis=[...ol.children];let saved={};try{saved=JSON.parse(store.get(key)||"{}")}catch(e){}
@@ -784,24 +789,24 @@ $$("blockquote",content).forEach(bq=>{
     }
   }else if(type==="calc"){
     bx=el("aside","box calc reveal");bx.innerHTML=`<div class="box-head"><span class="tag">${esc(kind)}</span><span class="box-title">${title}</span></div>`;
-    p0.remove();
+    dropHead();
     const ans=[...bq.children].find(c=>c.tagName==="P"&&/^(答え|期待される出力|解答)[：:]/.test(c.textContent.trim()));
     if(ans){const d=el("details","answer");d.innerHTML=`<summary>${esc(PROFILE.answerSummary||"紙で解いてから答えを見る")}</summary>`;const a=el("div","ans");
       ans.firstChild.textContent=ans.firstChild.textContent.replace(/^(答え|期待される出力|解答)[：:]\s*/,"");a.appendChild(ans);d.appendChild(a);bq.appendChild(d);}
   }else if(type==="column"){
     bx=el("aside","box column reveal");bx.innerHTML=`<div class="box-head"><span class="tag">${kind==="コラム"?"COLUMN":esc(kind)}</span><span class="box-title">${title}</span></div>`;
-    p0.remove();
+    dropHead();
   }else if(/^時系列課題/.test(kind)){
     const data=(kind.match(/（(.+)）/)||[])[1]||"";
     bx=el("aside","box ts reveal");bx.innerHTML=`<div class="box-head">${pulse}<span class="tag">時系列課題</span><span class="data">${data}</span></div>`;
     st.remove();if(p0.firstChild&&p0.firstChild.nodeType===3)p0.firstChild.textContent=p0.firstChild.textContent.replace(/^\s*[：:]\s*/,"");
   }else if(type==="check"||type==="warn"||type==="note"){
     bx=el("aside","box "+type+" reveal");bx.innerHTML=`<div class="box-head"><span class="tag">${esc(kind)}</span>${title?`<span class="box-title">${title}</span>`:""}</div>`;
-    p0.remove();
+    dropHead();
   }else if(kind&&onlyLabel){
     // 型に無い独自のラベル: ワインの枠にする
     bx=el("aside","box warn reveal");bx.innerHTML=`<div class="box-head"><span class="tag">${esc(kind)}</span>${title?`<span class="box-title">${title}</span>`:""}</div>`;
-    p0.remove();
+    dropHead();
   }else return;
   while(bq.firstChild)bx.appendChild(bq.firstChild);bq.replaceWith(bx);
 });
