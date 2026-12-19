@@ -76,6 +76,12 @@ if (run(process.execPath, bargs)) process.exit(2);
 // 3. 検査
 if (noVerify) { console.log("\n検査は飛ばした（--no-verify）"); process.exit(0); }
 step(3, "検査（3 つの画面幅）");
+// 撮影の道具（Playwright と Chromium）が無い作業場所では、英語の例外で落ちずに理由を 1 行出す（steps/4-build.md の「撮影の検査を回せなかった」）
+{ const probe = spawnSync(process.execPath, ["-e", "try{const{chromium}=require('playwright');process.exit(require('fs').existsSync(chromium.executablePath())?0:3)}catch(e){process.exit(4)}"], { cwd: HERE });
+  if (probe.status !== 0) {
+    console.warn(`撮影の検査を回せなかった（${probe.status === 4 ? "Playwright が無い" : "Chromium が無い"}）。はみ出し・文体・編集画面は確かめていない。撮れる PC で make をもう一度回すか、報告に「確かめていない」と書く`);
+    process.exit(draft ? 0 : 1);
+  } }
 const shots = cfg.shots || "shots", vargs = [join(HERE, "verify.js"), out, shots];
 if (cfg.widths) vargs.push("--widths", cfg.widths);
 if (noShot) vargs.push("--no-shot");
