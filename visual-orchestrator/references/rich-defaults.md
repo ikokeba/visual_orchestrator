@@ -66,6 +66,7 @@
 | 表現 | 担当 | 埋め込み | 静止の代替 |
 |---|---|---|---|
 | 人体・血管・脈 | anatomy-bio | 資料：iframe（`ext-*`）／スライド：`embed` | `kit/illust.mjs --width 2400`、`kit/still.js` |
+| 臓器（脳・目・肺・肝臓・膵臓・脾臓・腎臓・腸・膀胱） | anatomy-bio の `assets/organs`（HRA、CC BY 4.0）。`--scene` に `{"kind":"organ","id":"kidney_L"}` | 資料：iframe（`ext-*`）／スライド：`embed` | 臓器を球や箱で代わりに描かない（build_page.py が止める） |
 | 脳 | brain-bio | 同上 | 同上 |
 | 皮膚と光 | bio-micro | 同上 | 同上 |
 | AI モデルの構造 | nn-arch（層の構成。解説はブロック図を段ごとに強調する） | 同上 | `scripts/export.mjs` |

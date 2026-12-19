@@ -1,0 +1,345 @@
+{
+ "about": "臓器の 3D の台帳。build_page.py の --scene に {\"kind\":\"organ\",\"id\":\"kidney_L\"} と書くと読み込む。座標は body.glb と同じ（m、y が上、+x が体の左、+z が前）",
+ "align": {
+  "scale": 0.95,
+  "translate_m": [
+   0.00363,
+   0.77455,
+   0.08767
+  ],
+  "how": "HRA の心臓の外接箱の中心を body.glb の心臓に合わせ、倍率で体の前後の厚みに収める"
+ },
+ "credit": "臓器の 3D：HuBMAP CCF 3D Reference Object Library v1.2（Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K（3D の制作：Kristen Browne、NIAID 3D Printing and Biovisualization））、CC BY 4.0。形を軽くし、人体に合わせて位置と大きさを変えた。出どころ https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+ "builtin": {
+  "heart": {
+   "ja": "心臓",
+   "from": "body.glb の heart（BodyParts3D 4.0）"
+  }
+ },
+ "organs": {
+  "brain": {
+   "ja": "脳",
+   "file": "brain.glb",
+   "bone": "head",
+   "color": "#d9a7b0",
+   "faces": 21577,
+   "from_faces": 656268,
+   "parts": 283,
+   "center_mm": [
+    3.2,
+    1562.5,
+    86.6
+   ],
+   "size_mm": [
+    130.2,
+    138.6,
+    159.2
+   ],
+   "hra_file": "Allen_M_Brain.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Allen Human Reference Atlas – 3D（2020）。GLB への変換：Jim Gee（University of Pennsylvania）。HuBMAP CCF 3D Reference Object Library v1.2 に収録",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 656268 から 21577 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  },
+  "eye_L": {
+   "ja": "目（左）",
+   "file": "eye_L.glb",
+   "bone": "head",
+   "color": "#e9edf2",
+   "faces": 8093,
+   "from_faces": 455294,
+   "parts": 23,
+   "center_mm": [
+    39.7,
+    1543.4,
+    166.5
+   ],
+   "size_mm": [
+    26.2,
+    23.7,
+    24.1
+   ],
+   "hra_file": "VH_M_Eye_L.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K（3D の制作：Kristen Browne、NIAID 3D Printing and Biovisualization）",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 455294 から 8093 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  },
+  "eye_R": {
+   "ja": "目（右）",
+   "file": "eye_R.glb",
+   "bone": "head",
+   "color": "#e9edf2",
+   "faces": 8057,
+   "from_faces": 455086,
+   "parts": 23,
+   "center_mm": [
+    -29.9,
+    1546.4,
+    167.3
+   ],
+   "size_mm": [
+    25.0,
+    27.0,
+    24.5
+   ],
+   "hra_file": "VH_M_Eye_R.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K（3D の制作：Kristen Browne、NIAID 3D Printing and Biovisualization）",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 455086 から 8057 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  },
+  "lungs": {
+   "ja": "肺",
+   "file": "lungs.glb",
+   "bone": "chest",
+   "color": "#9ec3e0",
+   "faces": 16182,
+   "from_faces": 288463,
+   "parts": 67,
+   "center_mm": [
+    8.0,
+    1291.0,
+    90.0
+   ],
+   "size_mm": [
+    245.9,
+    299.0,
+    182.5
+   ],
+   "hra_file": "VH_M_Lung.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K（3D の制作：Kristen Browne、NIAID 3D Printing and Biovisualization）",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 288463 から 16182 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  },
+  "liver": {
+   "ja": "肝臓",
+   "file": "liver.glb",
+   "bone": "spine",
+   "color": "#8b4a32",
+   "faces": 8086,
+   "from_faces": 60369,
+   "parts": 26,
+   "center_mm": [
+    -31.9,
+    1123.4,
+    98.4
+   ],
+   "size_mm": [
+    182.2,
+    166.7,
+    191.7
+   ],
+   "hra_file": "VH_M_Liver.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K（3D の制作：Kristen Browne、NIAID 3D Printing and Biovisualization）",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 60369 から 8086 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  },
+  "pancreas": {
+   "ja": "膵臓",
+   "file": "pancreas.glb",
+   "bone": "spine",
+   "color": "#e0a040",
+   "faces": 4996,
+   "from_faces": 14170,
+   "parts": 5,
+   "center_mm": [
+    24.3,
+    1097.1,
+    96.3
+   ],
+   "size_mm": [
+    105.9,
+    68.5,
+    79.5
+   ],
+   "hra_file": "VH_M_Pancreas.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K（3D の制作：Kristen Browne、NIAID 3D Printing and Biovisualization）",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 14170 から 4996 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  },
+  "spleen": {
+   "ja": "脾臓",
+   "file": "spleen.glb",
+   "bone": "spine",
+   "color": "#7b4f9d",
+   "faces": 2989,
+   "from_faces": 16872,
+   "parts": 5,
+   "center_mm": [
+    80.6,
+    1126.0,
+    53.0
+   ],
+   "size_mm": [
+    105.1,
+    112.4,
+    84.2
+   ],
+   "hra_file": "VH_M_Spleen.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K（3D の制作：Kristen Browne、NIAID 3D Printing and Biovisualization）",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 16872 から 2989 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  },
+  "kidney_L": {
+   "ja": "腎臓（左）",
+   "file": "kidney_L.glb",
+   "bone": "spine",
+   "color": "#a8323e",
+   "faces": 7230,
+   "from_faces": 83692,
+   "parts": 22,
+   "center_mm": [
+    71.5,
+    1062.9,
+    61.4
+   ],
+   "size_mm": [
+    72.4,
+    103.0,
+    79.4
+   ],
+   "hra_file": "VH_M_Kidney_L.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K（3D の制作：Kristen Browne、NIAID 3D Printing and Biovisualization）",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 83692 から 7230 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  },
+  "kidney_R": {
+   "ja": "腎臓（右）",
+   "file": "kidney_R.glb",
+   "bone": "spine",
+   "color": "#a8323e",
+   "faces": 7216,
+   "from_faces": 84088,
+   "parts": 24,
+   "center_mm": [
+    -57.3,
+    1045.7,
+    75.0
+   ],
+   "size_mm": [
+    63.2,
+    107.6,
+    73.2
+   ],
+   "hra_file": "VH_M_Kidney_R.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K（3D の制作：Kristen Browne、NIAID 3D Printing and Biovisualization）",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 84088 から 7216 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  },
+  "small_intestine": {
+   "ja": "小腸",
+   "file": "small_intestine.glb",
+   "bone": "hips",
+   "color": "#d9a77a",
+   "faces": 8989,
+   "from_faces": 33524,
+   "parts": 10,
+   "center_mm": [
+    34.5,
+    995.8,
+    147.6
+   ],
+   "size_mm": [
+    179.3,
+    252.3,
+    116.0
+   ],
+   "hra_file": "VH_M_Small_Intestine.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K（3D の制作：Kristen Browne、NIAID 3D Printing and Biovisualization）",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 33524 から 8989 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  },
+  "large_intestine": {
+   "ja": "大腸",
+   "file": "large_intestine.glb",
+   "bone": "hips",
+   "color": "#b48a5e",
+   "faces": 7986,
+   "from_faces": 34178,
+   "parts": 10,
+   "center_mm": [
+    16.5,
+    951.1,
+    112.9
+   ],
+   "size_mm": [
+    246.8,
+    429.1,
+    214.2
+   ],
+   "hra_file": "SBU_M_Intestine_Large.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Arie Kaufman（Stony Brook University）。HuBMAP CCF 3D Reference Object Library v1.2 に収録",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 34178 から 7986 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  },
+  "bladder": {
+   "ja": "膀胱",
+   "file": "bladder.glb",
+   "bone": "hips",
+   "color": "#e1c14b",
+   "faces": 2555,
+   "from_faces": 10073,
+   "parts": 6,
+   "center_mm": [
+    -0.9,
+    803.4,
+    105.4
+   ],
+   "size_mm": [
+    60.2,
+    37.5,
+    68.7
+   ],
+   "hra_file": "VH_M_Urinary_Bladder.glb",
+   "title": "HuBMAP CCF 3D Reference Object Library v1.2",
+   "author": "Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K（3D の制作：Kristen Browne、NIAID 3D Printing and Biovisualization）",
+   "source": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "publish": true,
+   "changes": "面を 10073 から 2555 に減らし、人体（body.glb）の座標に合わせた（倍率 0.95、移動 [0.0036, 0.7746, 0.0877] m）"
+  }
+ }
+}

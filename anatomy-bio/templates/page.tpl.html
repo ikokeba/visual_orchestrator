@@ -131,6 +131,8 @@ import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
 import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
 import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
+// 読み込みの途中で失敗したら、「読み込み中」のまま止めずに理由を出す
+{const show=e=>{const L=document.getElementById("load");if(L)L.textContent="読み込めませんでした（"+String((e&&(e.reason||e.error||e.message))||e).slice(0,160)+"）"};addEventListener("error",show);addEventListener("unhandledrejection",show)}
 %%PROPS3D%%
 const META=%%META%%;
 const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
@@ -180,7 +182,7 @@ const MATS={
 };
 const LEDON=new THREE.MeshBasicMaterial({color:0x66ffaa});
 const CLIP=new THREE.MeshStandardMaterial({color:0x9fb3c4,roughness:.25,transparent:true,opacity:.45,depthWrite:false});
-let body, skel, bones={}, meshes={}, devices=[], leds={};
+let body, skel, bones={}, meshes={}, devices=[], leds={}; const HEARTM={};
 const b64=t=>Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)).buffer;
 const gltf=await fetch("data/body.glb.txt").then(r=>r.text()).then(t=>new GLTFLoader().parseAsync(b64(t),"")).catch(e=>{$("load").textContent="読み込めませんでした（"+e.message+"）";throw e});
 body=gltf.scene; scene.add(body);
@@ -209,7 +211,8 @@ function applyLook(){const M=MATS[look];meshes.skin.material=M.skin;if(meshes.jo
   for(const d of devices)d.traverse(o=>{if(o.isMesh&&o.userData.dev&&o.geometry.parameters&&o.geometry.parameters.radiusTop!==.005)o.material=M.dev});
   /* 血管を見せないとき（CFG.vessels=false。配置の説明の既定）：動脈・静脈・心臓を隠し、肌を不透明にする */
   if(CFG.vessels===false){const S=SOLID[look]||(SOLID[look]=look==="plate"?new THREE.MeshToonMaterial({color:0xf3e7da,gradientMap:grad}):new THREE.MeshStandardMaterial({color:look==="cinema"?0x2a3a4c:0xe3d2c3,roughness:.7}));meshes.skin.material=S;if(meshes.joints)meshes.joints.material=S;for(const k of ["arteries","veins","heart"])meshes[k].visible=false;for(const d of devices)d.visible=false}
-  for(const k in OUT)OUT[k].visible=look==="plate"&&CFG.vessels!==false;stage.classList.toggle("plate",look==="plate");stage.classList.toggle("cinema",look==="cinema");hemi.intensity=look==="plate"?1.5:look==="cinema"?.45:1.1;key.intensity=look==="cinema"?.8:1.6;rim.intensity=look==="cinema"?2.2:.7;rim.color.set(look==="cinema"?0x6fa0ff:0xcfe0ff);
+  if(CFG.organ_view){for(const k of ["arteries","veins"])meshes[k].visible=false;meshes.heart.visible=!!CFG.heart;if(CFG.heart)meshes.heart.material=HEARTM[look]||(HEARTM[look]=new THREE.MeshStandardMaterial({color:new THREE.Color(CFG.heart.color),roughness:.5}));for(const d of devices)d.visible=false}
+  for(const k in OUT)OUT[k].visible=look==="plate"&&CFG.vessels!==false&&!CFG.organ_view;stage.classList.toggle("plate",look==="plate");stage.classList.toggle("cinema",look==="cinema");hemi.intensity=look==="plate"?1.5:look==="cinema"?.45:1.1;key.intensity=look==="cinema"?.8:1.6;rim.intensity=look==="cinema"?2.2:.7;rim.color.set(look==="cinema"?0x6fa0ff:0xcfe0ff);
   scene.background=look==="cinema"?new THREE.Color(0x020812):null;if(typeof PM!=="undefined"){PM.seat.color.set(look==="cinema"?0x2c3a4a:0x8c96a3);PM.floor.color.set(look==="cinema"?0x16202b:0xb9c0c8);PM.frame.color.set(look==="cinema"?0x3a4552:0x6c7682);PM.seatDark.color.set(look==="cinema"?0x223040:0x5f6873)}DUST.visible=look==="cinema";
   if(look==="cinema"&&!COMP){COMP=new EffectComposer(R);COMP.addPass(new RenderPass(scene,cam));COMP.addPass(new UnrealBloomPass(new THREE.Vector2(512,320),CFG.bloom??.25,.45,.8));COMP.addPass(new OutputPass());fit()}
   R.toneMapping=look==="cinema"?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;draw()}
@@ -245,10 +248,14 @@ function buildProps(list,g){for(const p of list){let m;
   else if(p.type==="cyl"){const a=new THREE.Vector3(...p.a),b=new THREE.Vector3(...p.b);m=new THREE.Mesh(new THREE.CylinderGeometry(p.r,p.r,a.distanceTo(b),20),PM[p.kind]);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize())}
   m.userData.builtin=p.kind;g.add(m)}}
 for(const k in PLACES){const g=new THREE.Group();g.visible=false;scene.add(g);buildProps(PLACES[k].props,g);PG[k]=g}
-const props={get visible(){return PG[pose]?PG[pose].visible:false},set visible(v){for(const k in PG)PG[k].visible=k===pose&&v}};
+const props={get visible(){return PG[pose]?PG[pose].visible:false},set visible(v){for(const k in PG)PG[k].visible=k===pose&&v;for(const id in ORG)ORG[id].g.visible=v&&ORG[id].places.includes(pose)}};
 function RoundedBox([x,y,z]){const g=new THREE.BoxGeometry(x,y,z,1,1,1);return g}
 // ---------- カメラ：本体・光軸・視野・寸法（共通の部品 props3d。定義は mm で渡す） ----------
 const CFG=%%CFG%%;
+// 臓器（CFG より後に置く。前に置くと読み込みが止まる。2026-12-19。build_page.py の --scene に {"kind":"organ","id":"kidney_L"}。assets/organs の GLB は body.glb と同じ座標なので、そのまま骨に付けて姿勢に付いてくる）
+const ORG={};for(const id in (CFG.organs||{})){const o=CFG.organs[id];const g=(await new GLTFLoader().parseAsync(b64(o.b64),"")).scene;const op=o.opacity??1;
+  const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(o.color),roughness:.55,metalness:0,transparent:op<.99,opacity:op,depthWrite:op>=.99});
+  g.traverse(m=>{if(m.isMesh){if(!m.geometry.attributes.normal)m.geometry.computeVertexNormals();m.material=mat;m.renderOrder=3;m.userData.organ=id}});/* 法線が無いと光が当たらず黒く写る（2026-12-19） */scene.add(g);g.updateMatrixWorld(true);B(o.bone).attach(g);g.visible=false;ORG[id]={g,places:o.places||[]}}
 /* 配置の数値（距離・角度）は、頼まれたときだけ出す。CFG.measure: "none"（既定）／"dims"（図に寸法、左上に値）／"full"（さらに 3 面図と一覧表） */
 const MEAS=["dims","full"].includes(CFG.measure)?CFG.measure:"none";
 const P3=createProps3D(THREE,{unit:"mm"}),MM=a=>a.map(v=>v*1000);
@@ -267,7 +274,7 @@ for(const pk in PLACES){CAMV[pk]=[];const eyeC=eyeOf(pk),fl=floorOf(pk);for(cons
   // 依頼で足した小道具（build_page.py --scene。props3d の書き方、mm）。hide：組み込みの小道具を種類で隠す（"seat"・"wheel"・"frame"・"floor"）。cams:false で組み込みのカメラを全部隠す。cams:["dms"] のように名前を並べると、そのカメラだけ残す
   const X=(CFG.extra||{})[pk];if(X){for(const m of [...PG[pk].children])if(m.userData&&m.userData.builtin&&(X.hide||[]).includes(m.userData.builtin))m.visible=false;
     if(X.cams===false||Array.isArray(X.cams)){const keep=Array.isArray(X.cams)?X.cams:[];CAMV[pk]=CAMV[pk].filter(v=>{const on=keep.includes(v.c.name);if(!on){v.group.visible=false;if(v.group.userData.extras)v.group.userData.extras.visible=false}return on})}const byId={},rs=n=>Array.isArray(n)?P3.V(n):n==="eye"&&eyeC?P3.V(MM(eyeC)):byId[n]?byId[n].getWorldPosition(new THREE.Vector3()):null;
-    for(const d0 of X.props||[]){const d=d0.kind==="camera"?{...d0,dims:MEAS==="none"?[]:(d0.dims||["distance","elev"])}:d0;const g=P3.build(d,{resolve:rs,floor:fl*1000,facing:[0,0,1],asset:n=>AOBJ[n],assetMaterial:t=>t==="dark"?PM.seatDark:PM.seat});PG[pk].add(g);g.updateWorldMatrix(true,true);if(d.id)byId[d.id]=g;if(g.userData.extras)PG[pk].add(g.userData.extras);
+    for(const d0 of X.props||[]){if(d0.kind==="organ")continue;const d=d0.kind==="camera"?{...d0,dims:MEAS==="none"?[]:(d0.dims||["distance","elev"])}:d0;const g=P3.build(d,{resolve:rs,floor:fl*1000,facing:[0,0,1],asset:n=>AOBJ[n],assetMaterial:t=>t==="dark"?PM.seatDark:PM.seat});PG[pk].add(g);g.updateWorldMatrix(true,true);if(d.id)byId[d.id]=g;if(g.userData.extras)PG[pk].add(g.userData.extras);
       if(d.kind==="camera"){const t=g.userData.target,info=t?P3.cameraInfo({...d,aim:null},{pos:[t.x*1000,t.y*1000,t.z*1000],facing:[0,0,1]}):null;CAMV[pk].push({c:{label:d.label_ja||d.id,color:"#"+P3.col(d.color||"ok").toString(16).padStart(6,"0"),hfov:(d.fov||{}).h,vfov:(d.fov||{}).v},ok:info?info.inView&&info.inRange:false,d:info?info.distance/1000:0,up:info?info.elev:0,spec:d,group:g,info,target_ja:"目"})}}}}
 // ---------- 3 面図と一覧表（カメラのある場所だけ）。体は関節を結んだ外形で描く ----------
 const SEG=[["pelvis","thorax",.14],["thorax","neck",.12],["shoulder.R","elbow.R",.05],["elbow.R","wrist.R",.04],["shoulder.L","elbow.L",.05],["elbow.L","wrist.L",.04],["hip.R","knee.R",.075],["knee.R","ankle.R",.055],["hip.L","knee.L",.075],["knee.L","ankle.L",.055],["pelvis","hip.R",.11],["pelvis","hip.L",.11],["thorax","shoulder.R",.08],["thorax","shoulder.L",.08]];
@@ -281,7 +288,7 @@ window.__threeViewSVG=sheetSVG;addEventListener("DOMContentLoaded",()=>{});
 function camCheck(){const el=$("camcheck");if(!el)return;const L=CAMV[pose]||[];if(!L.length||MEAS==="none"){el.hidden=true;return}el.hidden=false;const pk=PLACES[pose].pkg;
   el.innerHTML=(pk?`<div class="pkg">座席（SAE J1100 の定義）：座面の高さ H30 ${pk.H30} mm（乗用車 ${pk.range.H30[0]}〜${pk.range.H30[1]}）・背の角度 A40 ${pk.A40}°（${pk.range.A40[0]}〜${pk.range.A40[1]}）・座面の角度 ${pk.cushion}°（${pk.range.cushion[0]}〜${pk.range.cushion[1]}）</div>`:"")+L.map(v=>`<div><i style="background:${v.c.color||"#37c871"}"></i><b>${v.c.label}</b> 画角 ${v.c.hfov}°×${v.c.vfov}°・目まで ${Math.round(v.d*1000)} mm・${Math.abs(v.up)<.5?"水平":(v.up>0?"見上げ ":"見下ろし ")+Math.abs(v.up).toFixed(0)+"°"}　${v.ok?"両目が視野の中":"目が視野の外"}</div>`).join("")}
 let pose=CFG.start,from=null,to=PQ[PLACES[pose].pose],pt=1;for(const n of CHAIN)B(n).quaternion.copy(to[n]);
-function setPose(n){PX=0;PY=0;ZK=1;setTimeout(camCheck,0);setTimeout(sheetDraw,reduce?60:1100);pose=n;if($("place"))$("place").value=n;from={};for(const k of CHAIN)from[k]=B(k).quaternion.clone();to=PQ[PLACES[n].pose];pt=reduce?1:0;az=VIEWS[n].az;for(const k in PG)PG[k].visible=false;if(reduce)stepPose(0);frame();fit()}
+function setPose(n){PX=0;PY=0;ZK=1;setTimeout(camCheck,0);setTimeout(sheetDraw,reduce?60:1100);pose=n;if($("place"))$("place").value=n;from={};for(const k of CHAIN)from[k]=B(k).quaternion.clone();to=PQ[PLACES[n].pose];pt=reduce?1:0;az=VIEWS[n].az;for(const k in PG)PG[k].visible=false;for(const id in ORG)ORG[id].g.visible=false;if(reduce)stepPose(0);frame();fit()}
 function stepPose(dt){if(pt>=1&&from===null)return;pt=Math.min(1,pt+dt/900);const e=pt<.5?2*pt*pt:1-((-2*pt+2)**2)/2;for(const k of CHAIN)B(k).quaternion.copy(from?from[k]:to[k]).slerp(to[k],from?e:1);if(PG[pose]&&pt>=.7)props.visible=true;if(pt>=1)from=null}
 // ---------- カメラ ----------
 let az=0,targetY=1.05,dist=6,cx=0,cz=0,ZK=1,PX=0,PY=0;
@@ -409,7 +416,7 @@ if(!/^(file:|https?:\/\/(localhost|127\.))/.test(location.href))$("sheetdl").hid
 $("sheetdl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([sheetSVG()],{type:"image/svg+xml"}));a.download="camera-layout-"+pose+"-3view.svg";a.click()};
 vkStage({root:document.querySelector("article.card"),cap:document.querySelector(".cap")});
 {const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/(https?:\/\/[^\s,）]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
-  $("credits").innerHTML="出典："+["人体：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",...(CFG.asset_credits||[])].map(esc).join("<br>");
+  $("credits").innerHTML="出典："+["人体：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",...(CFG.organ_credits||[]),...(CFG.asset_credits||[])].map(esc).join("<br>");
   if(CFG.local_only){const w=document.createElement("p");w.className="localonly";w.textContent="このページには、再配布できない素材が入っています。手元で見るだけにし、公開・共有しないでください。";document.querySelector("article.card .head").after(w)}}
 if(CFG.mode==="layout"){const card=document.querySelector("article.card");card.classList.add("layout");notesOn=false;for(const id of ["notes","tourBtn","play","zoom","zoomcap"]){const e=$(id);if(e)e.hidden=true}
   const sd=document.querySelector(".side");if(sd)sd.hidden=true;document.querySelector(".main").style.gridTemplateColumns="minmax(0,1fr)";const h=document.querySelector(".head .hint");if(h)h.textContent=CFG.lead||"左右にドラッグで回る。右ドラッグで動かし、ホイールかピンチで拡大する。";
@@ -418,5 +425,5 @@ else if(CFG.lead){const h=document.querySelector(".head .hint");if(h)h.textConte
 setPose(CFG.start);pt=1;stepPose(0);/* 初めは動かさず、小道具もすぐ出す */$("load").remove();applyLook();fitStage(stage,{ratio:10/16,min:340,side:document.querySelector(".side")});fit();
 if(reduce){tReal=TB*3+PEP+model().tf+30}else{tReal=TB*3+PEP+model().tf+30}
 frame();requestAnimationFrame(loop);
-window.__msptt={seek(ms){tReal=TB*4+ms;frame()},pause(){playing=false},pose:setPose,look:n=>{look=n;applyLook()},model,tour:showTour,az:a=>{az=a;draw()}};
+window.__msptt={state:()=>({organ_view:!!CFG.organ_view,arteries:meshes.arteries.visible,veins:meshes.veins.visible,heart:meshes.heart.visible,organs:Object.fromEntries(Object.entries(ORG).map(([k,o])=>{let n=true;o.g.traverse(m=>{if(m.isMesh&&!m.geometry.attributes.normal)n=false});return [k,{normals:n}]}))}),seek(ms){tReal=TB*4+ms;frame()},pause(){playing=false},pose:setPose,look:n=>{look=n;applyLook()},model,tour:showTour,az:a=>{az=a;draw()}};
 </script>
