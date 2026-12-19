@@ -667,6 +667,8 @@ function phraseWrap(root){
 const content=$("#content");
 if(!window.marked){content.innerHTML='<p class="boot">本文を表示するライブラリを読み込めませんでした。ページを再読み込みしてください。</p>';return;}
 content.innerHTML=marked.parse($("#md").textContent,{gfm:true});
+// 出典などの外へのリンクは新しいタブで開く（Artifact の枠の中で開こうとして止まらないように）
+content.querySelectorAll('a[href^="http"]').forEach(a=>{a.target="_blank";a.rel="noopener noreferrer"});
 
 // 数式：組み立てのときに SVG にしてあればそれを置く。無いものだけ、外部の配信（MathJax）で組む
 const MSVG=(()=>{try{return JSON.parse(document.getElementById("mathsvg").textContent)}catch(_){return {}}})();
