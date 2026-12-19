@@ -1,0 +1,7 @@
+{"place":"rest","cams":false,"props":[
+ {"kind":"organ","id":"pancreas"},
+ {"kind":"organ","id":"kidney_L"},{"kind":"organ","id":"kidney_R","opacity":0.6},
+ {"kind":"organ","id":"brain","color":"#d9a441"},
+ {"kind":"label","text":"膵臓","pos":[300,1100,100],"px":13},
+ {"kind":"label","text":"腎臓","pos":[-300,1050,60],"px":13}
+]}

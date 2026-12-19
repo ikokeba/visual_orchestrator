@@ -56,7 +56,7 @@ if a.scene:   # 依頼で足す小道具・カメラ（props3d の書き方、mm
             txt = p.get("text") or p.get("label_ja") or ""
             for n, ks in names.items():
                 if txt.startswith(n) and prims and not (ks & ids) and not (ks & set(OC.get("builtin", {}))):
-                    ap.error("名札「%s」の%sを、球や箱で代わりに描かない。{\"kind\":\"organ\",\"id\":\"%s\"} で本物の形を読む（模式でよいなら、その部品に \"stand_in\": true）" % (txt[:20], n, "・".join(sorted(ks))))
+                    ap.error("名札「%s」の%sを、球や箱で代わりに描かない。{\"kind\":\"organ\",\"id\":\"%s\"} で本物の形を読む（使える id：%s。模式でよいなら、その部品に \"stand_in\": true）" % (txt[:20], n, sorted(ks)[0], "・".join(sorted(ks))))
     want = {}
     for e in ex:
         for p in e.get("props", []):
@@ -90,6 +90,10 @@ out = (t.replace("%%META%%", json.dumps(meta, ensure_ascii=False)).replace("%%CF
        .replace("%%PROPS3D%%", open(os.path.join(H, "props3d.js"), encoding="utf-8").read().replace('if (typeof module !== "undefined") module.exports = { createProps3D };', "")))
 if a.title:
     import re; out = re.sub(r'(<h1 id="t">)[^<]*(</h1>)', lambda m: m.group(1) + a.title + m.group(2), out, count=1); out = re.sub(r"<title>[^<]*</title>", "<title>" + a.title + "</title>", out, count=1)
+# 外の 3D ファイルを読まない（claude.ai のページは外の取得が止まることがある。形はページの中か site/data/ に置く）
+import re as _re
+_ext = _re.findall(r"""(?:fetch|\.load(?:Async)?)\(\s*["'](https?://[^"']+\.(?:glb|gltf|obj|fbx|usdz?)(?:\.txt)?)["']""", out)
+if _ext: ap.error("外の 3D ファイルを読もうとしている：" + "、".join(sorted(set(_ext))[:3]) + "。assets/ に取り込み、ページの中か site/data/ に置く")
 os.makedirs("site", exist_ok=True); open("site/index.html", "w").write(out)
 open("site/test.html", "w").write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' + out + '</body></html>')
 # 人体のデータ（Artifact は .glb を配れないので base64 の文字にする。ページは data/body.glb.txt を読む）
