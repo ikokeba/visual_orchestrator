@@ -1,0 +1,25 @@
+name: skill-check
+# スキルの説明文と、3D の見た目の既定値を検査する。マージはしない。
+# - check_skill_docs.py：md の行数・リンク切れ・索引・写しの一致
+# - check_bloom.py：3D の映像用のブルームの既定の強さが 0.3 以下か（利用者の直し「ブルームが強すぎる」）
+on:
+  pull_request: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 説明文を検査する
+        run: python3 tools/check_skill_docs.py
+      - name: ブルームの強さを検査する
+        run: python3 tools/check_bloom.py
+      - name: 本文の囲みと外へのリンクを検査する（jsdom で本当に組む）
+        # 「> **限界**」の次の行に本文を続けると、囲みの中身が空で表示された（2026-12-19）。見本を組んで確かめる
+        run: |
+          npm install --no-save --no-package-lock jsdom@24 marked@12.0.2
+          node motion-visual-handbook/scripts/build.mjs --md tools/examples/callouts/source.md --out /tmp/callouts.html --no-register
+          node motion-visual-handbook/scripts/render_check.mjs /tmp/callouts.html
