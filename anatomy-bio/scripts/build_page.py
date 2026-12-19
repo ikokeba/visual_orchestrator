@@ -39,6 +39,37 @@ if a.scene:   # 依頼で足す小道具・カメラ（props3d の書き方、mm
     for e in ex:
         if e.get("place") not in keys: ap.error("--scene の place「%s」が --places に無い" % e.get("place"))
         CFG["extra"][e["place"]] = {"props": e.get("props", []), "hide": e.get("hide", []), "cams": e.get("cams", True)}
+    # 臓器（assets/organs。organs_import.py で HRA から作ったもの）。{"kind":"organ","id":"kidney_L","color":"#a8323e","opacity":0.9}
+    oc_path = _pick("organs.json", os.path.join("assets", "organs")); OC = json.load(open(oc_path, encoding="utf-8")) if os.path.exists(oc_path) else {"organs": {}, "builtin": {}}
+    names = {}
+    for k, v in list(OC["organs"].items()) + list(OC.get("builtin", {}).items()): names.setdefault(v["ja"].split("（")[0], set()).add(k)
+    PRIM = {"sphere", "ellipsoid", "box", "cylinder", "capsule", "cone"}
+    for e in ex:
+        ids = {p.get("id") for p in e.get("props", []) if p.get("kind") == "organ"}
+        for p in e.get("props", []):
+            if p.get("kind") == "organ" and p.get("id") not in OC["organs"] and p.get("id") not in OC.get("builtin", {}):
+                ap.error("臓器「%s」は台帳（assets/organs/organs.json）に無い。ある臓器：%s" % (p.get("id"), "・".join(OC["organs"])))
+        # 臓器を球や箱で代わりに描かない（2026-12-19 の試運転で、腎臓・脳・目を球で描いていた）。名札に臓器の名前があり、その臓器を "organ" で読んでいないのに、
+        # 同じ場所に形だけの部品（球・箱など）があれば止める。わざと模式にするときは、その部品に "stand_in": true を書く
+        prims = [p for p in e.get("props", []) if p.get("kind") in PRIM and not p.get("stand_in")]
+        for p in e.get("props", []):
+            txt = p.get("text") or p.get("label_ja") or ""
+            for n, ks in names.items():
+                if txt.startswith(n) and prims and not (ks & ids) and not (ks & set(OC.get("builtin", {}))):
+                    ap.error("名札「%s」の%sを、球や箱で代わりに描かない。{\"kind\":\"organ\",\"id\":\"%s\"} で本物の形を読む（模式でよいなら、その部品に \"stand_in\": true）" % (txt[:20], n, "・".join(sorted(ks))))
+    want = {}
+    for e in ex:
+        for p in e.get("props", []):
+            if p.get("kind") == "organ" and p["id"] in OC["organs"]:
+                w = want.setdefault(p["id"], {"places": [], "color": p.get("color") or OC["organs"][p["id"]]["color"], "opacity": p.get("opacity", 0.92)}); w["places"].append(e["place"])
+    if want:
+        import base64
+        CFG["organs"] = {}
+        for k, w in want.items():
+            o = OC["organs"][k]; g = os.path.join(os.path.dirname(oc_path), o["file"])
+            if not o.get("publish"): ap.error(f"臓器「{k}」は再配布できない素材（{o.get('license')}）")
+            CFG["organs"][k] = {"b64": base64.b64encode(open(g, "rb").read()).decode(), "bone": o["bone"], **w}
+        CFG["organ_credits"] = [OC["credit"]] + sorted({"脳の 3D：" + OC["organs"][k]["author"] for k in want if k == "brain"} | {"大腸の 3D：" + OC["organs"][k]["author"] for k in want if k == "large_intestine"})
     # 取り込んだ 3D モデル（visual-orchestrator の kit/simready で GLB にしたもの）。許可を確かめてから入れる
     srcs = sorted({p["src"] for e in ex for p in e.get("props", []) if p.get("kind") == "asset"})
     if srcs:
