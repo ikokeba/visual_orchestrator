@@ -20,7 +20,8 @@ SKIP_DIRS = {".git", "node_modules", "upstream", "examples", "__pycache__", "eva
 INDEX_REL = "visual-orchestrator/references/INDEX.md"
 ROOTS_REL = ["README.md", INDEX_REL]
 # 6 の検査：zip はスキルごとに分かれるので、同じスクリプトを両方に置く。直すときは両方を同じに直す
-COPIES = [("visual-orchestrator/kit/brief.mjs", "motion-visual-handbook/scripts/brief.mjs")]
+COPIES = [("visual-orchestrator/kit/brief.mjs", "motion-visual-handbook/scripts/brief.mjs"),
+          ("visual-orchestrator/kit/dbsave/overwrite.js", "motion-visual-handbook/scripts/overwrite.js")]
 
 FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.S | re.M)
 INLINE = re.compile(r"`[^`\n]*`")

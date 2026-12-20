@@ -126,7 +126,7 @@ put("__DOCID__", docId);
 // 編集モード（hbedit.js・hbedit.css）：直したことの記録（#hb-edits）と、保存のための元の姿（#hb-snap）を本文の直後に、編集の本体を最後に入れる。--no-edit で外す
 {
   const noEdit = argv.includes("--no-edit");
-  const css = readFileSync(join(SKILL, "scripts/hbedit.css"), "utf8"), js = readFileSync(join(SKILL, "scripts/hbedit.js"), "utf8");
+  const css = readFileSync(join(SKILL, "scripts/hbedit.css"), "utf8"), js = readFileSync(join(SKILL, "scripts/overwrite.js"), "utf8") + "\n" + readFileSync(join(SKILL, "scripts/hbedit.js"), "utf8");  // overwrite.js＝上書き保存（Ctrl+S）
   if (/<\/script/i.test(js)) { console.error("hbedit.js に </script が含まれている"); process.exit(1); }
   const snap = `<script id="hb-snap">(function(){var e=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")};var k=[].slice.call(document.body.childNodes);
 window.__hbSnap={html:[].slice.call(document.documentElement.attributes).filter(function(a){return !/^(data-theme|class|style)$/.test(a.name)}).map(function(a){return " "+a.name+'="'+a.value.replace(/"/g,"&quot;")+'"'}).join(""),

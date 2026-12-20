@@ -8,7 +8,8 @@
 ## 6-1. 公開する
 
 - Artifact で公開するページの書き方は [../references/common-rules.md](../references/common-rules.md) §3（`<title>` と `<style>` から始める、題は 2〜4 語、動画・画像は `files` で同梱し相対パスで参照）。公開の前に artifact-design スキルを読む。
-- スライドは capabilities に `{"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}` を渡す。3D・動く図のページ（`figs/…/index.html` と `data/…`）も `files` で一緒に載せる。
+- スライドも資料も capabilities に `{"artifact":{},"downloads":true}` を渡す（Ctrl+S の上書き保存。新しいページは公開してから宣言、宣言の無い既存のページは宣言してから再公開）。
+- **公開中のページを作り直す前に、ページで上書き保存された直しを読み戻す**（`_saved/edits.json`・`_saved/deck.json`。手順は motion-visual-handbook の verify-publish.md §9）。読まずに作り直すと利用者の直しが消える。3D・動く図のページ（`figs/…/index.html` と `data/…`）も `files` で一緒に載せる。
 - 資料（hbedit つき）の公開は [../../motion-visual-handbook/references/verify-publish.md](../../motion-visual-handbook/references/verify-publish.md) §9。
 - ファイルで渡すもの（MP4・GIF・PNG・PDF・PPTX）は SendUserFile で送る。
 - 宣伝やクレジットは入れない。

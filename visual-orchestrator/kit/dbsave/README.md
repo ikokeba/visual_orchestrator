@@ -1,13 +1,37 @@
-# kit/dbsave — 公開ページで「他の人にも見える保存」をする層（編集の本体ではない）
+# kit/dbsave — 保存の層（編集の本体ではない）
 
-編集の操作は別にある：スライドは `kit/slides/editor.js`（PowerPoint 型）、レポート・資料は motion-visual-handbook の hbedit。ここは、公開した Artifact の db に保存するだけの層。簡易編集の report_editor は廃止した。
+編集の操作は別にある：スライドは `kit/slides/editor.js`（PowerPoint 型）、レポート・資料は motion-visual-handbook の hbedit。ここは保存の層だけ。簡易編集の report_editor は廃止した。
+
+## 上書き保存（overwrite.js、Ctrl+S）
+
+| 開いている場所 | 保存先 |
+|---|---|
+| Claude のページ（capabilities に `"artifact":{}`、編集できる人） | 同じ URL の新しい版。files の形で `index.html` と `_saved/edits.json`（資料）／`_saved/deck.json`（スライド）を出し、ほかのファイルは残す。files の形が使えない所は html の形 |
+| Chrome・Edge で開いた手元の HTML | 同じファイル（File System Access API。最初の 1 回だけ選ぶ。保存先は IndexedDB に覚える） |
+| それ以外（Firefox・Safari・書けない人など） | 今までどおりダウンロード |
+
+```
+公開のとき： capabilities = {"artifact":{},"downloads":true}
+（新しいページは公開してから宣言。宣言の無い既存のページは宣言してから再公開）
+```
+
+- 入れ方：スライドは `kit/slides/build.py`、資料は motion-visual-handbook の `build.mjs`・`add_hbedit.py` が入れる（何もしなくてよい）。
+- ほかの所で先に保存されていたら（conflict）、画面は最新の版に読み直される。今回の内容は sessionStorage に控え、保存メニューから取り出せる。
+- 出す HTML は呼び出し側が「元の姿＋記録」から組む（hbedit の snapshotHTML、スライドの VK.htmlFile）。画面の DOM をそのまま出さない。
+- 写し：`motion-visual-handbook/scripts/overwrite.js` と同じ中身（tools/check_skill_docs.py が確かめる）。直すときは両方を直す。
+- 検査：`tools/overwrite_check.mjs`（jsdom。使い方はファイルの冒頭）。
+- **作り直す前の読み戻し**：Claude が原稿から作り直す前に `_saved/` を読み、原稿に当てる（motion-visual-handbook の verify-publish.md §9）。
+
+## 公開に保存（db、前の方式）
+
+上書き保存が使えないページでだけ、保存メニューに出る。読み込み（保存した内容を開いた人全員に見せる）は今までどおり。
 
 | 使う所 | 入れ方 |
 |---|---|
-| スライド | `kit/slides/build.py` が `dbsave.js`・`deck_share.js` を入れる（何もしなくてよい）。editor.js の道具帯に「公開に保存」が足される |
+| スライド | `kit/slides/build.py` が `dbsave.js`・`deck_share.js` を入れる。editor.js の道具帯に「公開に保存」が足される |
 
 ```
-公開のとき： capabilities = {"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{},"downloads":true}
+db を使うとき： capabilities に {"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}} を足す
 ```
 
 ## ファイル
