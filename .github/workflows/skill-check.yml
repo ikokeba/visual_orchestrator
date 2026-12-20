@@ -41,3 +41,9 @@ jobs:
         run: |
           mkdir -p /tmp/standin && cd /tmp/standin
           if python3 "$GITHUB_WORKSPACE/anatomy-bio/scripts/build_page.py" --places rest --mode layout --vessels on --scene "$GITHUB_WORKSPACE/tools/examples/organs/standin.json"; then echo "球の腎臓で止まらなかった"; exit 1; fi
+      - name: bob の器具の形が組めるか（kit/bob）
+        run: |
+          sh visual-orchestrator/kit/bob/get_bob.sh "$RUNNER_TEMP/bob"
+          for f in visual-orchestrator/kit/bob/devices/*.pipe; do
+            "$RUNNER_TEMP/bob" eval --json "$f" | python3 -c "import json,sys;d=json.load(sys.stdin);assert d['ok'],d;print('ok',sys.argv[1],len(d['parts']))" "$f"
+          done

@@ -60,6 +60,7 @@ description: "LP、静止・動くサムネイル、動画、解説資料とそ�
 - landing-page-design → motionsites-web-builder：LP
 - design-to-motion：静止デザインを動画にする
 - plot-atlas・scipilot-figure：データの図の選び方と検査（描くのは kit/dataplots）
+- 器具と小物（CGM・測定器・採血管・プローブなど）の写真のような絵：[kit/bob](kit/bob/README.md)（bob、MIT。人体と臓器は今の 3D のまま）
 - experiment-atlas・story-atlas：主張と反証の条件、冒頭の語り
 - dataviz：グラフの作法（組み込み）
 - yomiyasu：日本語の推敲（必ず通す）

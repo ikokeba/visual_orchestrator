@@ -1,0 +1,11 @@
+# CGM のセンサー（汎用の円い形、径 35 mm）。裏から見て、皮膚に入る細い線（金）が見える向き
+_body = revolve(spline([(0,0),(0.0170,0),(0.0178,0.0012),(0.0175,0.0035),(0.0150,0.0050),(0.0,0.0052)], 10), segs=96)
+sensor = _body | mat("plastic", color=(0.86,0.87,0.88), roughness=0.35, clearcoat=0.6)
+pad = cyl(0.0215, 0.0012, segs=96, z0=-0.0010) | bevel(outer_rim, 0.0005, segs=3) | mat("fabric", color=(0.93,0.93,0.92), roughness=0.9)
+ring = torus(0.0125, 0.0007, segs=96) | move(0,0,0.0054) | mat("aluminum", roughness=0.25)
+wire = tube([(0,0,-0.001),(0.0002,0,-0.003),(0.0008,0,-0.006)], r=0.00025, segs=10) | mat("gold", roughness=0.25)
+light("area", at=(-0.25,-0.20,0.30), look=(0,0,0), power=0.9, size=0.15, color=(0.9,0.94,1.0))
+light("area", at=(0.25,0.22,0.08), look=(0,0,0), power=0.8, size=0.06, color=(0.45,0.8,1.0))
+light("area", at=(0.05,-0.3,-0.05), look=(0,0,0), power=0.25, size=0.1, color=(1.0,0.85,0.7))
+camera((0.05,-0.075,-0.025), (0,0,0.0), fov=34)
+render(size=(900,900), spp=96, ground=false, transparent=true, tonemap=aces, bloom=0.05)
