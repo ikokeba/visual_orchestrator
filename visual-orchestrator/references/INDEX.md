@@ -11,7 +11,7 @@
 | 作業 | 読むファイル |
 |---|---|
 | 作る順の 6 つの手順（各段で 1 つだけ開く） | [../steps/1-hearing.md](../steps/1-hearing.md)・[../steps/2-plan.md](../steps/2-plan.md)・[../steps/3-figures.md](../steps/3-figures.md)・[../steps/4-build.md](../steps/4-build.md)・[../steps/5-check.md](../steps/5-check.md)・[../steps/6-report.md](../steps/6-report.md) |
-| 最初に（どの成果物でも） | [../SKILL.md](../SKILL.md)、[rich-defaults.md](rich-defaults.md)、[common-rules.md](common-rules.md)（§3.0 基本の考え方）、[writing.md](writing.md)、[../parts/INDEX.md](../parts/INDEX.md)、[../parts/AVOID.md](../parts/AVOID.md) |
+| 最初に（どの成果物でも） | [../SKILL.md](../SKILL.md)、[rich-defaults.md](rich-defaults.md)、[figure-craft.md](figure-craft.md)（拡大図・チープさを避ける・見直し・形の手がかり）、[common-rules.md](common-rules.md)（§3.0 基本の考え方）、[writing.md](writing.md)、[../parts/INDEX.md](../parts/INDEX.md)、[../parts/AVOID.md](../parts/AVOID.md) |
 | 論文・概念・手法の紹介 | [policy-paper-intro.md](policy-paper-intro.md)、[../kit/corefig/README.md](../kit/corefig/README.md)、[../parts/nhk-entry-scene/README.md](../parts/nhk-entry-scene/README.md)、[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) |
 | 実験結果の説明・解説 | [policy-experiment-report.md](policy-experiment-report.md)、[experiment-plot-checklist.md](experiment-plot-checklist.md)、[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)、[../kit/dataplots/README.md](../kit/dataplots/README.md) |
 | 入口の図・実データの図 | [entry-and-realdata.md](entry-and-realdata.md)、[../kit/illust.md](../kit/illust.md) |
@@ -39,7 +39,6 @@
 motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](../../motion-visual-handbook/SKILL.md) の「必読」の表に対応を書いてある（§2・§2a・§2b＝design-defaults、§3〜§7＝figures-and-motion、§8〜§10＝verify-publish、§11＝external-skills、§12＝slides-mode）。anatomy-bio の設計書の §3.10 は [../../anatomy-bio/references/design-callouts.md](../../anatomy-bio/references/design-callouts.md)。
 
 ## 全ファイル（スキル別）
-
 
 ### リポジトリ直下
 
@@ -138,6 +137,7 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 | [visual-orchestrator/references/common-rules.md](common-rules.md) | 基本の考え方・共通の決まり・文章の推敲（§3.0・§3・§3.5） |
 | [visual-orchestrator/references/dimensions-fallbacks.md](dimensions-fallbacks.md) | 寸法の早見表・スキルが無いときの代わり（§5・§6） |
 | [visual-orchestrator/references/entry-and-realdata.md](entry-and-realdata.md) | 入口の図と実データの図（§3.7） |
+| [visual-orchestrator/references/figure-craft.md](figure-craft.md) | 図の作法：原理の拡大図・濃さの 4 段と線・チープに見える癖・見直し（5 秒・等倍と拡大）・形の手がかり・色と文字の検査 |
 | [visual-orchestrator/references/rich-defaults.md](rich-defaults.md) | リッチな既定の組（入口・動く図・操作できる図・3D・静止の代替）、物のない題材の入口、採点 |
 | [visual-orchestrator/references/experiment-plot-checklist.md](experiment-plot-checklist.md) | 実験結果解説の plot の網羅チェックリストと枚数の目安 |
 | [visual-orchestrator/references/math-graphs.md](math-graphs.md) | 数式とグラフ（§3.6） |

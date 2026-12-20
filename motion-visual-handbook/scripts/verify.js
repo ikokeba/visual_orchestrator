@@ -16,6 +16,9 @@
  *   豊かさ  rich-defaults.md の既定の組がそろっているか（1 つ目の幅で数える）：冒頭のヒーローの絵・その poster、動く図、操作できる図、
  *           最初の画面に結論の文（lead・arch）があるか、動きを減らす設定（prefers-reduced-motion）で動きが止まるか。
  *           利用者が減らすと言ったときは --plain-ok "理由" を付ける（豊かさの指摘を問題に数えず、理由を verify.json に残す）。
+ *   色と文字 SVG の図（1 つ目の幅）で、文字と下地の明るさの比 4.5 未満（大きな字は 3）・資料の色（:root の --navy など）に無い色・
+ *           彩りの強い塗りが図の 25% 超・字の大きさが 5 種類以上（visual-orchestrator/references/figure-craft.md §6）。
+ *           --strict（新しい資料。make.mjs が聞き取りシートの plan.rules を見て付ける）のときだけ問題に数える。付けないときは「注意」だけ。
  * 確かめたうえで残す指摘は、figs.js の図に verifyOk:"凡例,色だけ" のように書くと外れる。
  * 外部の図（iframe）の中身は調べない（それぞれのスキルの検査で調べる）。
  * CDN に届かない環境では、marked だけ手元のファイルに差し替える（http で開く）。
@@ -23,7 +26,7 @@
 const { chromium } = require("playwright"); const fs = require("fs"); const path = require("path"); const http = require("http");
 const args = process.argv.slice(2); const flag = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
 const pos = args.filter((a, i) => !a.startsWith("--") && !(i && ["--widths", "--plain-ok"].includes(args[i - 1])));
-const page = pos[0], out = pos[1] || "shots", noShot = args.includes("--no-shot"), plainOk = flag("--plain-ok");
+const page = pos[0], out = pos[1] || "shots", noShot = args.includes("--no-shot"), plainOk = flag("--plain-ok"), strict = args.includes("--strict");
 if (!page) { console.error("usage: node verify.js page.html [outdir] [--widths 1920x1080,1366x768,390x844] [--no-shot]"); process.exit(2); }
 const VP = (flag("--widths") || "1920x1080,1366x768,390x844").split(",").map(s => s.split("x").map(Number));
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".css": "text/css; charset=utf-8" };
@@ -63,6 +66,36 @@ const inFig = i => {
   const okk = (f.dataset.vok || "").split(/[,、\s]+/).filter(Boolean); o.issues = o.issues.filter(([k]) => !okk.includes(k));
   return o;
 };
+/* 色と文字（figure-craft.md §6）。SVG の図だけ。図に verifyOk:"色と文字" と書くと外れる */
+const colorText = i => {
+  const f = document.querySelectorAll("figure.viz")[i], out = [];
+  if (!f || f.querySelector("iframe") || (f.dataset.vok || "").includes("色と文字")) return out;
+  const rgb = s => { const m = String(s || "").match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); return m && (m[4] === undefined || +m[4] > 0.5) ? [m[1] / 255, m[2] / 255, m[3] / 255] : null; };
+  const lin = v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, L = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+  const ratio = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const hue = c => { const mx = Math.max(...c), mn = Math.min(...c), d = mx - mn; if (!d) return 0; let h = mx === c[0] ? ((c[1] - c[2]) / d) % 6 : mx === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4; h *= 60; return h < 0 ? h + 360 : h; };
+  const chroma = c => Math.max(...c) - Math.min(...c), hd = (a, b) => { const d = Math.abs(hue(a) - hue(b)); return Math.min(d, 360 - d); };
+  let bg = null; for (let e = f.querySelector(".viz-body") || f; e && !bg; e = e.parentElement) bg = rgb(getComputedStyle(e).backgroundColor);
+  bg = bg || [1, 1, 1];
+  const root = getComputedStyle(document.documentElement), pal = [];
+  for (const v of ["--navy", "--wine", "--ok", "--gold", "--ink", "--muted"]) { let h = root.getPropertyValue(v).trim(); if (/^#[0-9a-f]{3}$/i.test(h)) h = h.replace(/#(.)(.)(.)/, "#$1$1$2$2$3$3"); if (/^#[0-9a-f]{6}$/i.test(h)) pal.push([1, 3, 5].map(k => parseInt(h.substr(k, 2), 16) / 255)); }
+  const cpal = pal.filter(c => chroma(c) > .12);
+  const svg = f.querySelectorAll(".viz-body svg"); if (!svg.length) return out;
+  const low = [], sizes = new Set(), off = new Set(); let loud = 0, area = 0;
+  f.querySelectorAll(".viz-body svg text").forEach(t => { const s = t.textContent.trim(); if (!s || !t.getBoundingClientRect().width) return;
+    const st = getComputedStyle(t), c = rgb(st.fill), px = parseFloat(st.fontSize) * (t.getScreenCTM() ? Math.hypot(t.getScreenCTM().a, t.getScreenCTM().b) : 1); sizes.add(Math.round(px));
+    if (c) { const r = ratio(c, bg), need = px >= 24 || (+st.fontWeight >= 600 && px >= 19) ? 3 : 4.5; if (r < need) low.push(`「${s.slice(0, 8)}」${r.toFixed(1)}`); } });
+  f.querySelectorAll(".viz-body svg rect, .viz-body svg circle, .viz-body svg path, .viz-body svg polygon, .viz-body svg ellipse, .viz-body svg line, .viz-body svg polyline").forEach(e => {
+    const st = getComputedStyle(e), r = e.getBoundingClientRect(), a = r.width * r.height;
+    for (const k of ["fill", "stroke"]) { const c = rgb(st[k]); if (c && chroma(c) > .18 && cpal.length && Math.min(...cpal.map(p => hd(c, p))) > 25) off.add(st[k]); }
+    if (e.tagName === "rect") { area += a; const c = rgb(st.fill); if (c && chroma(c) > .35 && +st.fillOpacity > .5) loud += a; } });
+  const fr = (f.querySelector(".viz-body") || f).getBoundingClientRect(), fa = fr.width * fr.height;
+  if (low.length) out.push(["色と文字", `文字と下地の明るさの比が足りない ${low.length} 個（${low.slice(0, 3).join("・")}。4.5 以上、大きな字は 3 以上）`]);
+  if (off.size) out.push(["色と文字", `資料の色（:root の --navy など）に無い色 ${off.size} 種類（${[...off].slice(0, 3).join("・")}）`]);
+  if (fa && loud / fa > .25) out.push(["色と文字", `彩りの強い塗りが図の ${Math.round(loud / fa * 100)}%（25% まで）。塗りは淡く、強い色は鍵の部品だけに`]);
+  if (sizes.size >= 5) out.push(["色と文字", `字の大きさが ${sizes.size} 種類（${[...sizes].sort((a, b) => a - b).join("・")} px）。4 種類までに`]);
+  return out;
+};
 (async () => {
   await new Promise(r => srv.listen(0, r)); const port = srv.address().port, url = `http://localhost:${port}/${path.basename(page)}`;
   let marked = null; try { marked = require.resolve("marked/marked.min.js"); } catch (_) { try { const d = path.dirname(require.resolve("marked/package.json")); if (fs.existsSync(path.join(d, "marked.min.js"))) marked = path.join(d, "marked.min.js"); } catch (_) {} }
@@ -79,6 +112,8 @@ const inFig = i => {
     const n = await p.locator("figure.viz").count(), W = { w, h, figures: n, issues: [] }; const add = (fig, kind, msg) => { W.issues.push({ fig, kind, msg }); rep.issues.push({ w, fig, kind, msg }); };
     for (let i = 0; i < n; i++) { const l = p.locator("figure.viz").nth(i); await l.scrollIntoViewIfNeeded(); await p.waitForTimeout(noShot ? 500 : 1400);
       const r = await p.evaluate(inFig, i); r.issues.forEach(([k, m]) => add(`${r.no}「${r.title.slice(0, 22)}」`, k, m));
+      if (w === VP[0][0]) { let ct = []; try { ct = await p.evaluate(colorText, i); } catch (e) { ct = [["色と文字", "検査を回せなかった（" + String(e.message).slice(0, 80) + "）"]]; }
+        ct.forEach(([k, m]) => strict ? add(`${r.no}「${r.title.slice(0, 22)}」`, k, m) : (rep.lintNotes = rep.lintNotes || []).push(`${r.no}「${r.title.slice(0, 22)}」${m}`)); }
       if (!noShot) await l.screenshot({ path: `${out}/${w}-${String(i + 1).padStart(2, "0")}.png` }).catch(() => {}); }
     const g = await p.evaluate(() => ({ hscroll: document.documentElement.scrollWidth > innerWidth + 1,
       tables: [...document.querySelectorAll(".table-wrap")].filter(wr => wr.scrollWidth > wr.clientWidth + 2).length,
@@ -126,5 +161,6 @@ const inFig = i => {
   const rows = Object.values(by); console.log(`図 ${rep.widths[0].figures} 枚 ・ 幅 ${VP.map(v => v[0]).join("/")} ・ 問題 ${rows.length} 件`);
   if (rep.richness) { const R = rep.richness; console.log(`  豊かさ：ヒーロー ${R.hero ? "あり" : "なし"}${R.hero ? (R.heroPoster ? "（poster あり）" : "（poster なし）") : ""} ・ 動く図 ${R.moving} ・ 操作できる図 ${R.interactive}（うち iframe ${R.three}）・ 最初の画面に結論 ${R.leadInFirstScreen ? "あり" : "なし"} ・ 動きを減らす設定で止まらない動き ${R.reducedRunning}${rep.plainOk ? `（減らした理由：${rep.plainOk}）` : ""}`); (rep.richNotes || []).forEach(m => console.log("    （認めた）" + m)); }
   rows.forEach(r => console.log(`  [${r.kind}] ${r.fig}（幅 ${r.ws.join("・")}）${r.msg}`));
+  (rep.lintNotes || []).forEach(m => console.log(`  注意（色と文字・作りかけの資料なので問題に数えない）：${m}`));
   if (!rows.length) console.log("  問題なし"); process.exit(rows.length ? 1 : 0);
 })();

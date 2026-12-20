@@ -1,5 +1,17 @@
 # 変更履歴
 
+## 2026.12.20-2（図の作法：4 つのリポジトリの考え方を取り入れる）
+
+利用者（ka）が 1 問ずつ選んだ 6 つの方針で入れた（比喩を先に選ぶ決まりは、利用者の判断で入れていない）。
+- **原理の拡大図**：核の図の 3D に、2 つの状態を並べて変化そのものを描く拡大図を添える。corefig に塊 `zoom`（破線の橙の枠・場面の点と破線で結ぶ）。スライドでは部品に分かれ、SVG の中身は 2s で箱・線・文字になる（新しい図 `svgraw`、explode の `explode:true`）。手で置く部品は `| zoom=1`。layoutcheck・corefig.mjs が見る。箱の破線の枠（`dash`）を deck.js・PPTX に足した。
+- **新しい文書** references/figure-craft.md：濃さの 4 段と線の決まり、チープに見える癖の表、見直し（灰色で先に・5 秒テスト・等倍と拡大・定義を直す）、形の手がかり、検査、出どころ。
+- **形の手がかり**：骨格の図の一覧に列を足し、写真の無い自作の器具は作る前に利用者に写真を頼む。kit/bob/render.sh は `<名前>.ref.json` が無いと止まる（前からの 5 つは devices/PENDING.txt で注意だけ）。
+- **色と文字の検査**：kit/slides/figlint.py（make.py の 2d）と verify.js（1 つ目の幅）。front matter の `palette:`。
+- **新しい資料だけ止める**：聞き取りシートの `plan.rules`（雛形に 2026-12-20）。無い資料（作りかけ）は注意だけ。brief.mjs が `strictRules` を返す。
+- 細かい技：FIGURE_RULES §11（注目点・軸・良い方向・OKLab・個別の値）、slide-patterns §1 の 13〜15（7 対 3・同じ形を続けない・色は 1 組）、visual-tones §4（強調を変えた 3 案）。
+- tools/review_sheet.py：置く幅で並べ、白黒・3 倍・50 mm の物差しで見る。
+- 直した不具合：corefig2deck.py を単独で回すと塊が読めずに落ちた。
+
 ## 2026.12.20（上書き保存。VERSION は変えない）
 
 - **Ctrl+S を上書き保存にした**（資料の hbedit とスライドの editor の両方）。新しい `kit/dbsave/overwrite.js`（window.VKOW）が保存先を選ぶ：Claude のページは capability `artifact` の publish で同じ URL の新しい版（files の形で `index.html` と `_saved/edits.json`・`_saved/deck.json`。前の版は版の履歴に残る）、Chrome・Edge で開いた手元のファイルは File System Access API で同じファイル（最初の 1 回だけ選ぶ。保存先は IndexedDB に覚える）、どちらも使えない所は今までどおりダウンロード。保存メニューに「HTML をダウンロード」「上書きするファイルを選び直す」「保存できなかった内容」を足した。

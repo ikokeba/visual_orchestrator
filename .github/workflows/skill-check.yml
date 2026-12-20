@@ -48,6 +48,17 @@ jobs:
         run: |
           mkdir -p /tmp/standin && cd /tmp/standin
           if python3 "$GITHUB_WORKSPACE/anatomy-bio/scripts/build_page.py" --places rest --mode layout --vessels on --scene "$GITHUB_WORKSPACE/tools/examples/organs/standin.json"; then echo "球の腎臓で止まらなかった"; exit 1; fi
+      - name: 核の図の拡大図と色と文字の検査（新しい資料は止まり、拡大図があれば通る）
+        # 2026-12-20：3D の核の図に、変化を描いた拡大図（corefig の zoom）を添える決まり。references/figure-craft.md
+        run: |
+          python3 visual-orchestrator/kit/slides/make.py tools/examples/zoom/ok.slides.md --out /tmp/zok/ok.html --no-check --no-pptx --no-poster
+          if python3 visual-orchestrator/kit/slides/make.py tools/examples/zoom/ng.slides.md --out /tmp/zok/ng.html --no-check --no-pptx --no-poster --draft; then echo "拡大図の無い核の図で止まらなかった"; exit 1; fi
+          python3 visual-orchestrator/kit/slides/corefig2deck.py visual-orchestrator/kit/corefig/examples/zoom/zoom.corefig.json zoom > /dev/null
+          node visual-orchestrator/kit/corefig/corefig.mjs tools/examples/zoom/hero.corefig.json --assets . --out /tmp/zcf --html-only --strict
+      - name: 形の手がかりの無い器具で止まるか（kit/bob）
+        run: |
+          mkdir -p /tmp/bobref && cp visual-orchestrator/kit/bob/devices/cgm.pipe /tmp/bobref/new_device.pipe
+          if BOB=/bin/false sh visual-orchestrator/kit/bob/render.sh /tmp/bobref/new_device.pipe /tmp/bobref/out 2>&1 | tee /tmp/bobref/log | grep -q "形の手がかりが無いので止めました"; then echo ok; else cat /tmp/bobref/log; exit 1; fi
       - name: bob の器具の形が組めるか（kit/bob）
         run: |
           sh visual-orchestrator/kit/bob/get_bob.sh "$RUNNER_TEMP/bob"

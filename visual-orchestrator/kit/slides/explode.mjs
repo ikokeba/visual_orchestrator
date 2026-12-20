@@ -22,11 +22,12 @@ deck.slides.forEach((s, i) => {
   const links = s.els.filter(e => e.type === "link");
   const out = [];
   for (const e of s.els) {
-    if (!VK.explodable(e, links) || (!a.includes("--all") && clip(e) / bodyA < 0.15)) { out.push(e); continue; }
+    if (!VK.explodable(e, links) || (!a.includes("--all") && !e.explode && clip(e) / bodyA < 0.15)) { out.push(e); continue; }   // explode:true（corefig の拡大図など）は大きさを問わず分ける
     let r; try { r = VK.explode(e, VK.figSVG(e)); } catch (err) { r = { els: [], why: err.message }; }
     if (!r.els.length) { console.log(`注意: ${i + 1} 枚目：図「${e.label || e.name}」を分けられません（${r.why}）`); out.push(e); continue; }
     const c = r.counts; n++;
     console.log(`${i + 1} 枚目：図「${e.label || e.name}」→ 箱 ${c.box}・線 ${c.line}・結ぶ線 ${c.link}・文字 ${c.text}・線画 ${c.blob}`);
+    if (e.zoom) r.els.forEach(p => { p.zoom = true; });   // 拡大図の印は分けた部品にも残す（layoutcheck が見る）
     out.push(...r.els);
   }
   s.els = out;

@@ -6,7 +6,9 @@
 使い方（原稿 slides.md の 1 枚に 1 行）：
   <!-- corefig: 図.corefig.json | hero -->            場面と名札・右の結果（塊 hero）
   <!-- corefig: 図.corefig.json | steps | rows=1-3 --> 段（塊 steps）の 1〜3 行目。入りきらなければ 2 枚に分ける
-  <!-- corefig: 図.corefig.json | panels -->          ほかの塊（panels・stats・result・formula）も 1 つ選べる
+  <!-- corefig: 図.corefig.json | panels -->          ほかの塊（panels・stats・result・formula・zoom）も 1 つ選べる
+hero の side に zoom（変化を描いた拡大図）を入れると、破線の橙の枠の中に 2 つの状態とプロットを部品で並べ、3D の点と破線で結ぶ。
+zoom の SVG は svgraw の図になり、組み立ての 2s（explode）で箱・線・文字に分かれる（references/figure-craft.md §1）。
   後ろに `| assets=フォルダ` を書くと、画像と点の JSON をそこから引く（無ければ corefig.json のあるフォルダ）。
 `## ` の見出しが無ければ corefig の title を見出しにする。`<!-- source: -->` が無ければ corefig の source を出典の帯にする。
 単独でも回せる：python3 corefig2deck.py 図.corefig.json hero [--assets フォルダ] → 部品の JSON を表示（画像は名前だけ）
@@ -245,6 +247,68 @@ def b_panels(ctx, b, x, y, w, h):
     return e, h
 
 
+def b_zoom(ctx, b, x, y, w, h=None):
+    """変化を描いた拡大図（references/figure-craft.md §1）。破線の橙の枠・見出し・2 つの状態（並べる）・プロット。
+    どの部品にも zoom の印を付ける（layoutcheck が見る）。SVG の中身は svgraw の図にして、組み立ての 2s で箱・線・文字に分ける。
+    戻り値は (要素, 使った高さ, 枠の要素)"""
+    e = []; pad = 12; iy = y + pad
+    if b.get('head'):
+        hh = th(pick(b['head']), 'small', w - 2 * pad); e.append(text(x + pad, iy, w - 2 * pad, hh, pick(b['head']), 'small', C['main'], True)); iy += hh + 4
+    items = b.get('items') or []; n = max(1, len(items))
+    side = w >= 900 and n > 1                     # 広いときは横に並べ、狭いときは 1 行ずつ（左に絵、右に見出しと文）
+    cw = (w - 2 * pad - (n - 1) * 16) / n if side else w - 2 * pad
+    gmax = 150 if side else 88                    # 絵の高さの上限
+    tops = iy; bottom = iy
+    for i, it in enumerate(items):
+        cx = x + pad + (i * (cw + 16) if side else 0); cy = tops if side else bottom
+        head = pick(it.get('head') or ''); lines_ = '\n'.join(it.get('lines') or [])
+        if side and head:
+            e.append(text(cx, cy, cw, 30, head, 'small', 'fg', True)); cy += 32
+        gw = cw if side else cw * 0.58
+        g = None; gh = 0; gw2 = 0
+        if it.get('svg'):
+            f = ctx.base / it['svg']
+            if f.exists():
+                svg = f.read_text(encoding='utf-8')
+                m = re.search(r'viewBox="\s*[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)', svg); ar = float(m.group(1)) / float(m.group(2)) if m else 2.0
+                gh = min(gmax, gw / ar); gw2 = gh * ar
+                g = dict(id=uid(), type='fig', name='svgraw', params={'svg': svg}, label=f'zoom{i + 1}', explode=True,
+                         x=round(cx, 1), y=round(cy, 1), w=round(gw2, 1), h=round(gh, 1))
+            else:
+                ctx.warn(f'corefig：拡大図の SVG が無い：{it["svg"]}')
+        elif it.get('image'):
+            im = ctx.image(pick(it['image']), 'illust', head)
+            if im:
+                bx, by, bw, bh = fit(cx, cy, gw, gmax, im['ar']); im.update(x=round(cx, 1), y=round(cy, 1), w=round(bw, 1), h=round(bh, 1)); g = im; gh, gw2 = bh, bw
+        if g: e.append(g)
+        if side:
+            if lines_:
+                lh = th(lines_, 'note', cw); e.append(text(cx, cy + gh + 4, cw, lh, lines_, 'note', 'fg')); cy += gh + 4 + lh
+            else: cy += gh
+        else:
+            tx = cx + (gw2 + 14 if g else 0); tw = x + w - pad - tx
+            hh = th(head, 'small', tw) if head else 0; lh = th(lines_, 'note', tw) if lines_ else 0
+            ty = cy + max(0, (gh - hh - lh) / 2)
+            if head: e.append(text(tx, ty, tw, hh, head, 'small', 'fg', True))
+            if lines_: e.append(text(tx, ty + hh, tw, lh, lines_, 'note', 'fg'))
+            cy += max(gh, hh + lh)
+        bottom = max(bottom, cy + 6)
+    if b.get('plot'):
+        im = ctx.image(pick(b['plot']), 'plot', b.get('plot_head', ''))
+        if im:
+            if b.get('plot_head'): e.append(text(x + pad, bottom, w - 2 * pad, 28, pick(b['plot_head']), 'small', 'fg', True)); bottom += 30
+            ph = 150 if side else 80
+            bx, by, bw, bh = fit(x + pad, bottom, w - 2 * pad, ph, im['ar']); im.update(x=round(x + pad, 1), y=round(bottom, 1), w=round(bw, 1), h=round(bh, 1)); e.append(im); bottom += bh + 8
+    if b.get('note'):
+        nh = th(pick(b['note']), 'note', w - 2 * pad); e.append(text(x + pad, bottom, w - 2 * pad, nh, pick(b['note']), 'note', 'mute')); bottom += nh
+    hgt = bottom - y + pad
+    frame = rect(x, y, w, hgt, 'none', C['main'], 2.5, 12); frame['dash'] = True; frame['name'] = 'zoom'
+    els = [frame] + e
+    g = 'gzoom' + frame['id']
+    for el in els: el['zoom'] = True; el.setdefault('grp', g)
+    return els, hgt, frame
+
+
 def side_text(b):
     """塊の中身を 1 行の文字に（外した塊をノートに入れるため）"""
     t = b.get('type'); out = []
@@ -263,6 +327,7 @@ def side_block(ctx, b, x, y, w):
     if t == 'formula': return b_formula(ctx, b, x, y, w)
     if t in ('conclusion', 'flow', 'source'): return b_line(b, x, y, w, t)
     if t == 'key': return b_key(b, x, y, w)
+    if t == 'zoom': els, h, _ = b_zoom(ctx, b, x, y, w); return els, h
     ctx.warn(f'corefig：右に置けない塊：{t}'); return [], 0
 
 
@@ -372,9 +437,18 @@ def hero(ctx, b, top, bot):
                 s = side[len(parts) - 1]; els, h = parts.pop(); total -= h + gap
                 ctx.note(side_text(s)); ctx.warn(f'corefig：入りきらない塊 {s.get("type")} を外して、ノートに入れました')
         y = top + max(0, (bot - top - total) / 2)
-        for els, h in parts:
+        for k, (els, h) in enumerate(parts):
             for el in els: el['y'] = round(el['y'] + y, 1)
             e += els; y += h + gap
+            if side[k].get('type') == 'zoom' and im:   # 拡大図の枠と、3D の点を破線で結ぶ（どの拡大図も同じ形の印）
+                fr = next(el for el in els if el.get('name') == 'zoom'); a = side[k].get('from')
+                ref = None
+                if isinstance(a, list): ref = f'{a[0]},{a[1]}'
+                elif a in pts: ref = a.split('.')[-1]
+                elif a: ctx.warn(f'corefig：拡大図の点が無い：{a}')
+                if ref:
+                    e.append({'id': uid(), 'type': 'link', 'from': f"{fr['id']}.l", 'to': f"{im['id']}.{ref}", 'stroke': C['main'], 'sw': 2.5, 'arrow': 'dot',
+                              'route': 'straight', 'dash': True, 'step': 0, 'x': 0, 'y': 0, 'w': 1, 'h': 1, 'zoom': True})
     return e
 
 
@@ -444,7 +518,8 @@ def steps(ctx, b, top, bot, rows=None, flow=None, key=None):
 def parts(spec_path, part, rows=None, assets=None, load_image=None, warn=print, bottom=BOT, notes=None):
     """1 枚分の部品 → (要素, 見出し, 出典)。外した塊の中身は notes（リスト）に足す"""
     ctx = Ctx(spec_path, assets, load_image, warn); S = ctx.spec
-    if notes is not None: ctx.notes = notes; bl = S.get('blocks') or []
+    if notes is not None: ctx.notes = notes
+    bl = S.get('blocks') or []   # 単独で回すとき（notes が None）も塊を読む
     kinds = [x.get('type') for x in bl]
     nxt = lambda t, after: next((x for x in bl[after + 1:] if x.get('type') == t), None)
     if part not in kinds:
@@ -459,6 +534,9 @@ def parts(spec_path, part, rows=None, assets=None, load_image=None, warn=print, 
         e = steps(ctx, b, top, bottom, rows, flow, nxt('key', k))
     elif part == 'panels':
         e, _ = b_panels(ctx, b, M, top, W - 2 * M, bottom - top)
+    elif part == 'zoom':
+        e, h, _ = b_zoom(ctx, b, M, top, W - 2 * M)
+        if h > bottom - top: warn(f'corefig：拡大図が入りきりません（{int(h)} px／{bottom - top} px）。状態の文や絵を減らす')
     else:
         e, h = side_block(ctx, b, M, top, W - 2 * M)
         if h > bottom - top: warn(f'corefig：塊 {part} が入りきりません')

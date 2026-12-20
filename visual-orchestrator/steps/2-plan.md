@@ -9,7 +9,7 @@
 
 | 場合 | 読むファイル |
 |---|---|
-| いつも | [../references/rich-defaults.md](../references/rich-defaults.md)（既定の組）、[../references/entry-and-realdata.md](../references/entry-and-realdata.md)（必ず入れる図の行）、[../parts/INDEX.md](../parts/INDEX.md)・[../parts/AVOID.md](../parts/AVOID.md)、[../references/recipes.md](../references/recipes.md)（用途の工程） |
+| いつも | [../references/rich-defaults.md](../references/rich-defaults.md)（既定の組）、[../references/figure-craft.md](../references/figure-craft.md)（原理の拡大図・チープさを避ける・形の手がかり）、[../references/entry-and-realdata.md](../references/entry-and-realdata.md)（必ず入れる図の行）、[../parts/INDEX.md](../parts/INDEX.md)・[../parts/AVOID.md](../parts/AVOID.md)、[../references/recipes.md](../references/recipes.md)（用途の工程） |
 | 論文・概念・手法の紹介 | [../references/policy-paper-intro.md](../references/policy-paper-intro.md)（方針 A） |
 | 自分たちの実験結果の説明 | [../references/policy-experiment-report.md](../references/policy-experiment-report.md)（方針 B）、[../references/experiment-plot-checklist.md](../references/experiment-plot-checklist.md) |
 | 資料（page・both） | [../../motion-visual-handbook/references/draft.md](../../motion-visual-handbook/references/draft.md)（下書きの枠）、[interview.md](../../motion-visual-handbook/references/interview.md) の 3（図の一覧の列と、3D の細部の選択肢） |
@@ -31,6 +31,7 @@
 | 示すこと | その場所の主張から、図で伝えること 1 つ |
 | 形 | 担当のスキルと種類（下の表）。例「slide-patterns・flow」「diagram-design・ガント」「kit/dataplots・fig_cases」 |
 | 使う部品・見本・素材 | parts のフォルダ名、材料の図の番号、使うアセット。**無ければ「無い」と書く** |
+| 形の手がかり | 自作の 3D の器具・小道具の形の元（利用者の写真・材料の図・部品庫や SimReady の物）。**無ければ「無い」と書く**（figure-craft.md §5） |
 | 動き・操作 | 静止／自動で動く／触って動かす |
 | 置き方 | 本文の横（左・右）／全幅／スライドの位置 |
 
@@ -42,6 +43,8 @@
   - 3D にする理由は **配置**（物と物の位置・距離・向き）・**形**（立体の形そのもの）・**体**（体のどこに付けるか・どこを通るか）のどれか。一覧の 3D の行に理由を書き、了承をもらったら brief.yaml の `content.three_d` に `使う：配置` のように書く（出どころは asked）。どれにも当たらなければ 2D の図にする。
   - 原稿に 3D（`kind=3d`・核の図の hero）があるのに `content.three_d` が「使う：理由」でないと、組み立ての 0 番（brief.mjs）で止まる。
   - 核の図の枚に 3D の絵 1 枚だけを置かない。名札・式・結果の箱・グラフを部品で置いて 3D と結ぶ（AVOID.md 2。部品が 2 個未満だと layoutcheck が止める）。
+  - 核の図の 3D には、変化そのものを描いた拡大図を添える。一覧の核の図の行に「拡大図：何と何を並べ、何が変わるか」を書く（figure-craft.md §1。新しい資料は拡大図が無いと組み立てで止まる）。
+- **形の手がかりが「無い」自作の器具**（bob の器具・手で組む小道具）は、推測で作らない。一覧の後で、利用者に実物の写真（サンプル画像）を 1 問で頼む（figure-craft.md §5）。
 - 部品・見本・素材が「無い」図は、表の後で 1 つずつ聞く。選択肢の例：SimReady の別の物・小道具の一覧から近い物・材料や論文の図を引用する・作る（作ったら報告と出典の帯に書く）。推奨を付けるが、自作を黙って選ばない。
 - 3D の細部（人を置くか・血管・強調する物・寸法を出すか・SimReady で置き換える物）は、一覧の列に推奨で書いて見せる。細部の選択肢は interview.md の 3-4。
 

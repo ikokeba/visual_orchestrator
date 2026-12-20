@@ -25,6 +25,7 @@
 //   plan:
 //     file: storyboard.md | default
 //     approved: no | default          # 骨格を見せて了承をもらったら yes | asked
+//     rules: 2026-12-20 | default      # 決まりの版。この日付以降なら「新しい資料」として新しい検査で止める（無ければ作りかけ＝注意だけ）
 // 出どころ：asked（聞いて答えをもらった）・user_said（依頼文・材料に書いてあった）・default（既定）・inferred（推測）
 import fs from "node:fs";
 
@@ -54,6 +55,12 @@ export function threeDReasons(v) {
   return m ? m[1].split(/[・、,，\s]+/).filter(Boolean) : [];
 }
 const SRC = ["asked", "user_said", "default", "inferred"];
+// 新しい決まり（拡大図・色と文字・形の手がかり。references/figure-craft.md）で止める日付。plan.rules がこの日付以降なら「新しい資料」
+export const STRICT_SINCE = "2026-12-20";
+export function strictRules(b) {
+  const v = (b["plan.rules"] || {}).value || "";
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= STRICT_SINCE;
+}
 
 export function parseBrief(text) {
   const out = {}; let sec = null;
@@ -131,10 +138,11 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
   const b = parseBrief(fs.readFileSync(file, "utf8"));
   const srcPath = opt("--source");
   const errs = checkBrief(b, { stage: opt("--stage") || "plan", source: srcPath ? fs.readFileSync(srcPath, "utf8") : null });
-  if (args.includes("--json")) console.log(JSON.stringify({ ok: !errs.length, errors: errs, brief: b }, null, 1));
+  if (args.includes("--json")) console.log(JSON.stringify({ ok: !errs.length, errors: errs, strict: strictRules(b), brief: b }, null, 1));
   else {
     if (args.includes("--print")) console.log(summary(b));
     for (const e of errs) console.log(`[聞き取り] ${e}`);
+    console.log(strictRules(b) ? `新しい資料（plan.rules ${b["plan.rules"].value}）：拡大図・色と文字・形の手がかりの検査で止まる` : "作りかけの資料（plan.rules が無い）：拡大図・色と文字・形の手がかりの検査は注意だけ");
     console.log(errs.length ? `聞き取りシートで止まる：${errs.length} 件` : "聞き取りシート：通った");
   }
   process.exit(errs.length ? 2 : 0);

@@ -86,7 +86,7 @@ VK.renderEl=function(e,deck,o){
  const d=el('div','el t-'+e.type);d.dataset.id=e.id;
  d.style.cssText='left:'+e.x+'px;top:'+e.y+'px;width:'+e.w+'px;height:'+e.h+'px;'+(e.rot?'transform:rotate('+e.rot+'deg);':'');
  if(e.type==='box'){
-  if(e.shape&&e.shape!=='none'){const s=el('div','shape');s.style.background=col(e.fill);s.style.border=e.stroke!=='none'?e.sw+'px solid '+col(e.stroke):'0';
+  if(e.shape&&e.shape!=='none'){const s=el('div','shape');s.style.background=col(e.fill);s.style.border=e.stroke!=='none'?e.sw+'px '+(e.dash?'dashed':'solid')+' '+col(e.stroke):'0';
    s.style.borderRadius=e.shape==='ellipse'?'50%':e.shape==='round'?(e.radius||12)+'px':'0';d.append(s)}
   const empty=!e.text;const t=el('div','tx v-'+e.valign+(e.list?' list':''));
   const pad=(e.shape&&e.shape!=='none')?Math.max(12,Math.round(SIZES[e.size]*.6)):0;

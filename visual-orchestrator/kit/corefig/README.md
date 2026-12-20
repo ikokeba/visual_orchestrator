@@ -56,6 +56,7 @@ node corefig.mjs 図.corefig.json --assets 素材のフォルダ --out 出力の
 | `stats` | 大きな数を横に並べる | `items[{label, value, unit, sub, tone, bar}]` |
 | `result` | 手法と比べる相手を同じ形のカードで | `head`、`cards[{title, value, unit, lines[], bar:[値, 最大], tone}]`、`note` |
 | `panels` | 状態のこま・前と後 | `items[{badge, head, meta, image, lines[], note}]`、`arrow`、`arrow_text` |
+| `zoom` | 変化を描いた拡大図（破線の橙の枠。場面の点と破線で結ぶ） | `from`（場面の点の名前か `[横, 縦]`）、`head`、`items[{head, svg, image, lines[]}]`（2 つの状態）、`plot`・`plot_head`（変化のグラフ）、`note`。hero の `side` の中か、上の段に置く |
 | `formula` | 式の箱 | `head`、`tex[]`、`text` |
 | `steps` | 番号つきの段（左に見出し・説明・式、右にプロット） | `items[{n, head, desc, tex[], tex_note, plot}]`（`n` が無い段は「入」の印） |
 | `flow` | 段へ流れる 1 行 | `text` |
@@ -133,3 +134,19 @@ bash examples/k1/build.sh 作業のフォルダ
 
 - 見本と並べる：[../../steps/5-check.md](../../steps/5-check.md) の `check/core_compare.html`。
 - 違いを 3 つ書き出し、直すか理由を書く（[../../steps/6-report.md](../../steps/6-report.md) 8）。
+
+## 7. 拡大図（塊 zoom）
+
+3D の場面には、変化そのものを描いた拡大図を添える（[../../references/figure-craft.md](../../references/figure-craft.md) §1）。例は [examples/zoom/](examples/zoom/zoom.corefig.json)（皮膚の断面の SVG 2 枚と、波長ごとの戻る光のプロット。プロットは `make_plot.py` で作る）。
+
+```json
+{"type": "hero", "scene": {"image": "scene.png", "anchors": "scene.anchors.json"},
+ "side": [{"type": "zoom", "from": "probe.tip", "head": "皮膚の中を拡大（差は誇張）",
+           "items": [{"head": "糖が少ないとき", "svg": "skin_low.svg", "lines": ["戻る光：ほぼそのまま"]},
+                     {"head": "糖が多いとき", "svg": "skin_high.svg", "lines": ["戻る光：わずかに減る"]}],
+           "plot": "spectrum.png", "plot_head": "戻る光の強さ（波長ごと）"}]}
+```
+
+- 2 つの状態は同じ形・同じ大きさの絵にし、変わる所だけを変える。
+- `svg` の絵は、スライドでは箱・線・文字の部品に分かれ（組み立ての 2s）、編集画面で 1 つずつ動かせる。`image` は 1 枚の挿絵のまま。
+- `--strict`（新しい資料。聞き取りシートの `plan.rules` が 2026-12-20 以降）を付けると、3D の場面に zoom が無いと止まる。付けないときは注意だけ。

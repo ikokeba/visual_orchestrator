@@ -78,7 +78,7 @@ function addText(slide,it){
 }
 function addShape(pptx,slide,it){
  const kind=it.shape==='ellipse'?'ellipse':it.shape==='round'?'roundRect':'rect';
- const o={x:inch(it.x),y:inch(it.y),w:inch(it.w),h:inch(it.h),fill:fillOf(it.fill),line:it.stroke?{color:it.stroke.hex,width:pt(it.sw)}:{type:'none'},rotate:it.rot||0};
+ const o={x:inch(it.x),y:inch(it.y),w:inch(it.w),h:inch(it.h),fill:fillOf(it.fill),line:it.stroke?{color:it.stroke.hex,width:pt(it.sw),dashType:it.dash?'dash':'solid'}:{type:'none'},rotate:it.rot||0};
  if(kind==='roundRect')o.rectRadius=inch(Math.min(it.radius||12,Math.min(it.w,it.h)/2));
  slide.addShape(pptx.ShapeType[kind],o);
 }
@@ -123,7 +123,7 @@ async function readSlide(deck,i,holder,warn){
   try{
    if(e.type==='box'){
     const shape=n.querySelector('.shape'),tx=n.querySelector('.tx');
-    if(shape){const c=getComputedStyle(shape);items.push({kind:'shape',...base,shape:e.shape,radius:e.radius||12,fill:rgb(c.backgroundColor),stroke:parseFloat(c.borderTopWidth)>0?rgb(c.borderTopColor):null,sw:parseFloat(c.borderTopWidth)})}
+    if(shape){const c=getComputedStyle(shape);items.push({kind:'shape',...base,shape:e.shape,radius:e.radius||12,fill:rgb(c.backgroundColor),stroke:parseFloat(c.borderTopWidth)>0?rgb(c.borderTopColor):null,sw:parseFloat(c.borderTopWidth),dash:c.borderTopStyle==='dashed'})}
     if(tx&&e.text){const lines=[...tx.querySelectorAll('.ln')].map(l=>({text:l.textContent.replace(/​/g,''),sub:l.classList.contains('sub'),bullet:tx.classList.contains('list')&&!l.classList.contains('blank'),gap:parseFloat(getComputedStyle(l).marginBottom)||0,...style(l)}));
      items.push({kind:'text',...base,align:e.align,valign:e.valign,pad:parseFloat(getComputedStyle(tx).paddingLeft)||0,lines})}
    }else if(e.type==='line'){items.push({kind:'line',...base,stroke:rgb(getComputedStyle(n.querySelector('line')).stroke),sw:e.sw,arrow:e.arrow,dash:!!e.dash})}
