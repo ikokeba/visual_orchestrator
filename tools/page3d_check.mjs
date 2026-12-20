@@ -9,6 +9,7 @@
  *
  * 2026-12-19：臓器を足したとき、CFG を宣言より前で使って「読み込み中」のまま止まった（Android の画面で報告）。
  * ブラウザが無い作業場所でも、この止まり方を見つけるための検査。見た目（色・位置・光）は確かめない。
+ * 埋め込み（スライドの embed の #stage）の見え方を試すときは、環境変数 PAGE3D_HASH=#stage を付ける。
  * 終了コード：0 すべて最後まで／1 止まったページがある／4 道具（jsdom・three）が無い。
  */
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url"; import { createRequire } from "node:module";
@@ -42,7 +43,7 @@ for (const page of pages) {
   for (const n of ["EffectComposer", "RenderPass", "UnrealBloomPass", "OutputPass"]) code = code.replace(new RegExp(`from "three/addons/postprocessing/${n}.js";`), `from "${pathToFileURL(path.join(tmp, n + ".mjs")).href}";`);
   html = html.replace(m[0], "");
   const before = (w) => { w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {}, removeEventListener() {} }); w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }; w.IntersectionObserver = class { observe() {} disconnect() {} }; w.HTMLCanvasElement.prototype.getContext = function () { return new Proxy({}, { get: () => () => ({ data: [] }) }); }; };
-  const dom = new JSDOM(html, { pretendToBeVisual: true, runScripts: "dangerously", url: "https://page.invalid/" + path.basename(page), beforeParse: before }); const w = dom.window;
+  const dom = new JSDOM(html, { pretendToBeVisual: true, runScripts: "dangerously", url: "https://page.invalid/" + path.basename(page) + (process.env.PAGE3D_HASH || ""), beforeParse: before }); const w = dom.window;
   for (const k of Object.getOwnPropertyNames(w)) { if (!(k in globalThis) || k === "window" || k === "document") try { const v = w[k]; globalThis[k] = typeof v === "function" && !/^[A-Z]/.test(k) ? v.bind(w) : v; } catch (e) {} }
   for (const k of ["addEventListener", "removeEventListener", "dispatchEvent", "getComputedStyle", "requestAnimationFrame", "cancelAnimationFrame"]) globalThis[k] = w[k].bind(w);
   globalThis.window = w; globalThis.document = w.document; globalThis.self = w; globalThis.devicePixelRatio = 1;

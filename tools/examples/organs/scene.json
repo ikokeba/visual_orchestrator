@@ -1,4 +1,4 @@
-{"place":"rest","cams":false,"props":[
+{"place":"rest","cams":false,"view":{"y":1.2,"h":0.9,"w":0.6},"props":[
  {"kind":"organ","id":"pancreas"},
  {"kind":"organ","id":"heart"},
  {"kind":"organ","id":"kidney_L"},{"kind":"organ","id":"kidney_R","opacity":0.6},
