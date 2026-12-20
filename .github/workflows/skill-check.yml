@@ -23,3 +23,9 @@ jobs:
           npm install --no-save --no-package-lock jsdom@24 marked@12.0.2
           node motion-visual-handbook/scripts/build.mjs --md tools/examples/callouts/source.md --out /tmp/callouts.html --no-register
           node motion-visual-handbook/scripts/render_check.mjs /tmp/callouts.html
+      - name: bob の器具の形が組めるか（kit/bob）
+        run: |
+          sh visual-orchestrator/kit/bob/get_bob.sh "$RUNNER_TEMP/bob"
+          for f in visual-orchestrator/kit/bob/devices/*.pipe; do
+            "$RUNNER_TEMP/bob" eval --json "$f" | python3 -c "import json,sys;d=json.load(sys.stdin);assert d['ok'],d;print('ok',sys.argv[1],len(d['parts']))" "$f"
+          done

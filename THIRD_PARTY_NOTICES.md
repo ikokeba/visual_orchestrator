@@ -28,6 +28,7 @@
 | 吸光係数・皮膚の光学の式 | bio-micro/assets/data.json ほか | S. Prahl（OMLC）、S. L. Jacques、Hale & Querry | 出典つきの数値・式。再配布の条件は個別に未確認 | [bio-micro/LICENSES.md](bio-micro/LICENSES.md) の出典を図に書く |
 | 図表の作法 | visual-orchestrator/kit/dataplots/FIGURE_RULES.md | 荒瀬康司「科学論文での図表作成のルール」人間ドック 38(5), 2024 | 要約と確認項目のみ（本文の転載ではない） | 出典を書く |
 | PptxGenJS 4.0.1（中に JSZip を含む） | visual-orchestrator/kit/slides/vendor/ | gitbrent/PptxGenJS（JSZip は Stuk/jszip） | MIT（JSZip は MIT か GPLv3 の選択で、MIT を使う） | 著作権表示と許可文（vendor/pptxgenjs-LICENSE.txt）を残す。組んだスライドの HTML にも入る |
+| bob v0.1.9（形を作り光の通り道を計算して描く道具） | リポジトリに入れない。visual-orchestrator/kit/bob/get_bob.sh が配布元から指紋つきで取る | bndrwe/bob（Copyright (c) 2026 Andrew） | MIT | 取った物を配るときは著作権表示と許可文を残す。kit/bob/devices の形の定義は自作 |
 
 ## 3. 実行時に外から読み込むもの（リポジトリには入っていない）
 

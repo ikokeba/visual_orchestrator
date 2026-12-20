@@ -16,7 +16,7 @@
 | 実験結果の説明・解説 | [policy-experiment-report.md](policy-experiment-report.md)、[experiment-plot-checklist.md](experiment-plot-checklist.md)、[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)、[../kit/dataplots/README.md](../kit/dataplots/README.md) |
 | 入口の図・実データの図 | [entry-and-realdata.md](entry-and-realdata.md)、[../kit/illust.md](../kit/illust.md) |
 | 資料（HTML）・スライドを作る | [../../motion-visual-handbook/SKILL.md](../../motion-visual-handbook/SKILL.md)、[../kit/slides/README.md](../kit/slides/README.md)、[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)、[../../visual-tones/SKILL.md](../../visual-tones/SKILL.md) |
-| 3D・生体・AI モデルの図 | [../../anatomy-bio/SKILL.md](../../anatomy-bio/SKILL.md)、[../../bio-micro/SKILL.md](../../bio-micro/SKILL.md)、[../../brain-bio/SKILL.md](../../brain-bio/SKILL.md)、[../../nn-arch/SKILL.md](../../nn-arch/SKILL.md)、[../kit/scene3d/README.md](../kit/scene3d/README.md)、[../kit/simready/README.md](../kit/simready/README.md) |
+| 3D・生体・AI モデルの図 | [../../anatomy-bio/SKILL.md](../../anatomy-bio/SKILL.md)、[../../bio-micro/SKILL.md](../../bio-micro/SKILL.md)、[../../brain-bio/SKILL.md](../../brain-bio/SKILL.md)、[../../nn-arch/SKILL.md](../../nn-arch/SKILL.md)、[../kit/scene3d/README.md](../kit/scene3d/README.md)、[../kit/simready/README.md](../kit/simready/README.md)、[../kit/bob/README.md](../kit/bob/README.md) |
 | 式・グラフ | [math-graphs.md](math-graphs.md)、[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) |
 | 図を選ぶ・論文投稿用の図・描いた後の検査・主張と反証条件・語りの型 | [../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md)（§8〜§10）、[../../plot-atlas/SKILL.md](../../plot-atlas/SKILL.md)、[../../scipilot-figure/SKILL.md](../../scipilot-figure/SKILL.md)、[../../experiment-atlas/SKILL.md](../../experiment-atlas/SKILL.md)、[../../story-atlas/SKILL.md](../../story-atlas/SKILL.md) |
 | 録画・書き出し・配布 | [capture-and-kit.md](capture-and-kit.md)、[dimensions-fallbacks.md](dimensions-fallbacks.md) |
@@ -66,6 +66,7 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 | [visual-orchestrator/README.md](../README.md) | visual-orchestrator：指揮役。kit・部品庫・方針・レシピ |
 | [visual-orchestrator/SKILL.md](../SKILL.md) | 指揮役の入口（6 つの手順のチェックリスト・関所・止まる考え） |
 | [steps/1-hearing.md](../steps/1-hearing.md)・[steps/2-plan.md](../steps/2-plan.md)・[steps/3-figures.md](../steps/3-figures.md)・[steps/4-build.md](../steps/4-build.md)・[steps/5-check.md](../steps/5-check.md)・[steps/6-report.md](../steps/6-report.md) | 6 つの手順：聞き取り（1 問ずつ・brief.yaml）・骨格の了承・図・本番・検査・報告 |
+| [visual-orchestrator/kit/bob/README.md](../kit/bob/README.md) | kit/bob：器具と小物を bob で作って描く（人体と臓器には使わない） |
 | [visual-orchestrator/kit/corefig/README.md](../kit/corefig/README.md) | 核の図の雛形（JSON から見本の形の 1 枚） |
 | [visual-orchestrator/kit/illust.md](../kit/illust.md) | 挿絵の共通の型（illust） |
 | [visual-orchestrator/kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) | 図表の決まり（論文の作法）— 確かめる項目 |
