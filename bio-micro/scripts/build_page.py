@@ -1,4 +1,5 @@
-"""page.tpl.html にデータ・3D・文章を入れて site/index.html を作る。作業フォルダで実行する。
+"""page.tpl.html にデータ・3D・文章を入れて site/index.html を作る。site/ は今いるフォルダに書く。
+作業フォルダに page.tpl.html・copy.json などを置けばそれを使い、無ければスキルの templates・scripts・assets の元を使う。
 
 成果物：依頼の題材だけを入れる。  python3 build_page.py --modes face        （finger・wrist・face から選ぶ。1 つなら切り替えを出さない）
 見本帳：3 つとも入れる。          python3 build_page.py --samples
@@ -11,8 +12,13 @@ ap = argparse.ArgumentParser(); ap.add_argument("--modes"); ap.add_argument("--t
 if not A.modes and not A.samples: ap.error("成果物なら --modes で題材を渡す（例 --modes face）。見本帳なら --samples")
 MODES = ["finger", "wrist", "face"] if A.samples else [m.strip() for m in A.modes.split(",") if m.strip()]
 if any(m not in ("finger", "wrist", "face") for m in MODES): ap.error("題材は finger・wrist・face")
-t = open("page.tpl.html").read(); C = json.load(open("copy.json"))
-out = t.replace("%%MICRO3D%%", open("micro3d.js").read().replace("%%SCENE%%", open("../cg/scene.json").read()).replace("%%VIZ%%", open("viz_traces.json").read())).replace("%%SVGZOOM%%", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "svgzoom.js")).read()).replace("%%HB%%", open("hb.js").read().replace("%%HBTXT%%", json.dumps(C["hb"], ensure_ascii=False))).replace("%%DATA%%", open("data.json").read()).replace("%%TOUR%%", json.dumps(C["tour"], ensure_ascii=False)).replace("%%MODES%%", json.dumps(MODES)).replace("%%FIT%%", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fit.js")).read() + _stage(os.path.dirname(os.path.abspath(__file__))))
+_SK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def _f(n, *alt):   # 作業フォルダに置いた版を先に使い、無ければスキルの中の元を使う（どこからでも作れる）
+    for c in (n,) + tuple(os.path.join(_SK, a) for a in alt):
+        if os.path.exists(c): return c
+    raise SystemExit(f"{n} が見つからない（作業フォルダにも、スキルの {', '.join(alt)} にも無い）")
+t = open(_f("page.tpl.html", "templates/page.tpl.html")).read(); C = json.load(open(_f("copy.json", "scripts/copy.json")))
+out = t.replace("%%MICRO3D%%", open(_f("micro3d.js", "scripts/micro3d.js")).read().replace("%%SCENE%%", open(_f("../cg/scene.json", "assets/scene.json")).read()).replace("%%VIZ%%", open(_f("viz_traces.json", "assets/viz_traces.json")).read())).replace("%%SVGZOOM%%", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "svgzoom.js")).read()).replace("%%HB%%", open(_f("hb.js", "scripts/hb.js")).read().replace("%%HBTXT%%", json.dumps(C["hb"], ensure_ascii=False))).replace("%%DATA%%", open(_f("data.json", "assets/data.json")).read()).replace("%%TOUR%%", json.dumps(C["tour"], ensure_ascii=False)).replace("%%MODES%%", json.dumps(MODES)).replace("%%FIT%%", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fit.js")).read() + _stage(os.path.dirname(os.path.abspath(__file__))))
 for k in ("CAPF", "CAPR", "CAPW", "CAPM", "CAPS"): out = out.replace(f"%%{k}%%", C[k])
 import os, re as _re
 os.makedirs("site", exist_ok=True)

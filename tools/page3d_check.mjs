@@ -9,6 +9,8 @@
  *
  * 2026-12-19：臓器を足したとき、CFG を宣言より前で使って「読み込み中」のまま止まった（Android の画面で報告）。
  * ブラウザが無い作業場所でも、この止まり方を見つけるための検査。見た目（色・位置・光）は確かめない。
+ * 埋め込み（スライドの embed の #stage）の見え方を試すときは、環境変数 PAGE3D_HASH=#stage を付ける。
+ * --look で決めた見た目で開くかを試すときは、環境変数 PAGE3D_LOOK=cinema を付ける。
  * 終了コード：0 すべて最後まで／1 止まったページがある／4 道具（jsdom・three）が無い。
  */
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url"; import { createRequire } from "node:module";
@@ -42,7 +44,7 @@ for (const page of pages) {
   for (const n of ["EffectComposer", "RenderPass", "UnrealBloomPass", "OutputPass"]) code = code.replace(new RegExp(`from "three/addons/postprocessing/${n}.js";`), `from "${pathToFileURL(path.join(tmp, n + ".mjs")).href}";`);
   html = html.replace(m[0], "");
   const before = (w) => { w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {}, removeEventListener() {} }); w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }; w.IntersectionObserver = class { observe() {} disconnect() {} }; w.HTMLCanvasElement.prototype.getContext = function () { return new Proxy({}, { get: () => () => ({ data: [] }) }); }; };
-  const dom = new JSDOM(html, { pretendToBeVisual: true, runScripts: "dangerously", url: "https://page.invalid/" + path.basename(page), beforeParse: before }); const w = dom.window;
+  const dom = new JSDOM(html, { pretendToBeVisual: true, runScripts: "dangerously", url: "https://page.invalid/" + path.basename(page) + (process.env.PAGE3D_HASH || ""), beforeParse: before }); const w = dom.window;
   for (const k of Object.getOwnPropertyNames(w)) { if (!(k in globalThis) || k === "window" || k === "document") try { const v = w[k]; globalThis[k] = typeof v === "function" && !/^[A-Z]/.test(k) ? v.bind(w) : v; } catch (e) {} }
   for (const k of ["addEventListener", "removeEventListener", "dispatchEvent", "getComputedStyle", "requestAnimationFrame", "cancelAnimationFrame"]) globalThis[k] = w[k].bind(w);
   globalThis.window = w; globalThis.document = w.document; globalThis.self = w; globalThis.devicePixelRatio = 1;
@@ -60,7 +62,8 @@ for (const page of pages) {
     // 臓器の場面：法線のない臓器（光が当たらず黒く写る）と、強調していない中身（血管・心臓）が出ていないか
     const st = w.__msptt && w.__msptt.state ? w.__msptt.state() : null; const why = [];
     if (st) { for (const [k, o] of Object.entries(st.organs || {})) if (!o.normals) why.push(`臓器 ${k} に法線が無い（黒く写る）`);
-      if (st.organ_view && (st.arteries || st.veins)) why.push("臓器の場面で血管が出ている（強調する臓器だけを描く）"); }
+      if (st.organ_view && (st.arteries || st.veins)) why.push("臓器の場面で血管が出ている（強調する臓器だけを描く）");
+      if (process.env.PAGE3D_LOOK && st.look !== process.env.PAGE3D_LOOK) why.push(`見た目が ${st.look}（--look ${process.env.PAGE3D_LOOK} で開くはず）`); }
     if (why.length) { bad++; console.log(`見た目の問題：${page}\n  ` + why.join("\n  ")); }
     else console.log(`最後まで読み込めた：${page}${st && Object.keys(st.organs || {}).length ? `（臓器 ${Object.keys(st.organs).join("・")}、他の中身は${st.organ_view && !st.arteries ? "出さない" : "出す"}）` : ""}`);
   }
