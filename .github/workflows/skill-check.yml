@@ -33,6 +33,10 @@ jobs:
           # --look cinema（NHK 風）で開くか
           mkdir -p /tmp/cinema && cd /tmp/cinema && python3 "$GITHUB_WORKSPACE/anatomy-bio/scripts/build_page.py" --places rest --mode layout --look cinema --scene "$GITHUB_WORKSPACE/tools/examples/organs/scene.json"
           cd "$GITHUB_WORKSPACE" && PAGE3D_LOOK=cinema PAGE3D_HASH=#stage node tools/page3d_check.mjs /tmp/cinema/site/index.html
+      - name: bio-micro のページをスキルの外のフォルダから作れるか
+        # 作業フォルダに元のファイルを並べないと page.tpl.html が無いと止まった（2026-12-20）
+        run: |
+          mkdir -p /tmp/bm && cd /tmp/bm && python3 "$GITHUB_WORKSPACE/bio-micro/scripts/build_page.py" --modes finger --title "指先" && test -s site/index.html
       - name: 臓器を球で代わりに描くと止まるか
         run: |
           mkdir -p /tmp/standin && cd /tmp/standin
