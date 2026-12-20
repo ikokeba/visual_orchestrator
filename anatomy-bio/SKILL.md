@@ -41,6 +41,13 @@ BodyParts3D 4.0（CC BY 4.0）の人体から作った**可動式のマネキン
 
 `assets/` に、組み上げ済みの `body.glb`（マネキン・血管・心臓、τ と太さの属性つき）と `scene_meta.json`（注記の位置・姿勢・カメラの枠・小道具）を入れてある。ページを作るだけなら、BodyParts3D と Blender がなくても `templates/page.tpl.html` と `scripts/build_page.py` で足りる。
 
+**臓器の 3D**（`assets/organs/`）：脳・目（左右）・肺・肝臓・膵臓・脾臓・腎臓（左右）・小腸・大腸・膀胱の 12 個。HuBMAP の HRA 3D 参照臓器 v1.2（CC BY 4.0）を、`scripts/organs_import.py` で人体と同じ座標に合わせて軽くしたもの（全部で約 2 MB）。心臓は `body.glb` にもともとある。台帳は `assets/organs/organs.json`（日本語名・付ける骨・中心と大きさ（mm）・出典の文）。
+- 使い方：`--scene` の小道具に `{"kind":"organ","id":"kidney_L","color":"#a8323e","opacity":0.9}` と書く。骨の子として付くので、姿勢を変えても付いてくる。名札は `center_mm` の近くに置く。出典の文はページの末尾に自動で入る。
+- **強調する臓器だけを色付きで描く**（2026-12-19 の要望）。場面に `organ` が 1 つでもあれば、並べた臓器だけを描き、血管・心臓など他の中身は描かない（肌は透けたまま）。心臓も見せたいときは `{"kind":"organ","id":"heart"}`。血管も一緒に見せたいときだけ `--vessels on` を明示する。臓器の濃さは既定で不透明（`opacity` 1）。奥の臓器を隠す大きな臓器（小腸など）だけ `"opacity": 0.4` くらいに下げる。
+- 臓器の形には法線が無い。ページが読み込むときに法線を作る（無いと光が当たらず黒く写る）。`tools/page3d_check.mjs` が、法線の無い臓器と、臓器の場面で出ている血管を見つけると止まる。
+- **臓器を球や箱で代わりに描かない**。名札に臓器の名前があるのに、その臓器を `organ` で読まず、同じ場所に球・箱などがあると、`build_page.py` が止まる。わざと模式にする部品には `"stand_in": true` を書く。
+- 足りない臓器（胃など。HRA に無い）は、CC BY 4.0 の形を探して `organs_import.py` の台帳に 1 行足す。許可の関所は visual-orchestrator の kit/simready と同じ（CC BY 4.0 は作者と題名が要る。SA・NC・ND・CC0 は使わない）。
+
 ## しくみ（パイプライン）
 
 `scripts/` の順に走らせる。Blender は `pip install bpy`（5.x）で入る。BodyParts3D 4.0 の OBJ（IS-A、99 % 削減版）を `src/bp3d/` に置く（別の場所なら環境変数 `BP3D_DIR`・`BP3D_INDEX`）（ネットからは取れないので、利用者に取ってきてもらう）。

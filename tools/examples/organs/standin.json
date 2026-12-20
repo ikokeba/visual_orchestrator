@@ -1,0 +1,4 @@
+{"place":"rest","cams":false,"props":[
+ {"kind":"sphere","id":"k","pos":[60,1020,60],"r":22,"color":"wine"},
+ {"kind":"label","text":"腎臓：腎症","pos":[-300,1050,60],"px":13}
+]}
