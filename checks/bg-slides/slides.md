@@ -12,11 +12,16 @@ kicker: 他部門・新人向けの解説
 ## 体への負担を軽くするほど、測る物が血液から遠くなり、精度を示しにくくなります
 <!-- core -->
 <!-- fig: s_core | 64,150,1152,520 -->
-<!-- image#vein: figs/core/vein.jpg | 腕の静脈から採血する所 | 64,196,216,350 -->
-<!-- image#finger: figs/core/finger.jpg | 指先に出た血の 1 滴 | 298,196,216,350 -->
-<!-- image#cgm: figs/core/cgm.jpg | 二の腕の後ろに貼った円い器具 | 532,196,216,350 -->
-<!-- image#optic: figs/core/optic.jpg | 指先の輪切りの中を通る光 | 766,196,216,350 -->
-<!-- image#face: figs/core/face.jpg | 顔をカメラで撮る所 | 1000,196,216,350 -->
+<!-- image#vein: figs/bc/place_vein.jpg | 腕の静脈から採血する所と採血管 | 64,250,216,128 | kind=3d -->
+<!-- image#pvein: figs/bc/prin_vein.jpg | 血漿のブドウ糖に酵素が付いて、量を正確に量る図 | 64,386,216,150 | kind=illust -->
+<!-- image#finger: figs/bc/place_finger.jpg | 指先と血糖の測定器 | 298,250,216,128 | kind=3d -->
+<!-- image#pfinger: figs/bc/prin_finger.jpg | 血の 1 滴が試験紙の酵素と反応し、電子の流れが数字になる図 | 298,386,216,150 | kind=illust -->
+<!-- image#cgm: figs/bc/place_cgm.jpg | 二の腕に貼った CGM のセンサー | 532,250,216,128 | kind=3d -->
+<!-- image#pcgm: figs/bc/prin_cgm.jpg | 毛細血管から皮膚の下の液へ糖が染み出し、刺した電極の先の酵素が量る図 | 532,386,216,150 | kind=illust -->
+<!-- image#optic: figs/bc/place_optic.jpg | 指先の輪切りの中を通る光と、光のプローブ | 766,250,216,128 | kind=3d -->
+<!-- image#poptic: figs/bc/prin_optic.jpg | 光が水・脂肪・ごく少しの糖の中を通って戻る図 | 766,386,216,150 | kind=illust -->
+<!-- image#face: figs/bc/place_face.jpg | 顔をスマートフォンのカメラで撮る所 | 1000,250,216,128 | kind=3d -->
+<!-- image#pface: figs/bc/prin_face.jpg | 顔色のわずかな変化の波から AI が推し量る図。糖そのものは見ていない | 1000,386,216,150 | kind=illust -->
 ---
 ## 血糖値は、血液 100 mL に溶けたブドウ糖の重さ（mg/dL）です
 <!-- image: figs/core/teaspoon.jpg | 血液 5 L の入ったフラスコと、小さじ 1 杯ほどのブドウ糖 | kind=illust -->
@@ -24,41 +29,35 @@ kicker: 他部門・新人向けの解説
 
 ---
 ## すい臓のインスリンが下げ、グルカゴンが上げて、70〜140 mg/dL に保ちます
-<!-- pattern: scene -->
 <!-- embed: figs/body/organs.html#stage | 血糖値を上げ下げする臓器（膵臓・肝臓・小腸・腎臓） | posters/organs.jpg | kind=3d -->
-- 食べると上がり、インスリンが下げます
-- おなかがすくと、グルカゴンが上げます（ドラッグで回せます）
+- インスリンが下げ、グルカゴンが上げます（3D はドラッグで回せます）
+<!-- image#loop: figs/bc/loop.jpg | 食後はすい臓のβ細胞がインスリンを出し、肝臓・筋肉が糖を取り込んで下げる。空腹ではα細胞がグルカゴンを出し、肝臓が糖を出して上げる | 64,340,416,272 | kind=illust -->
 <!-- source: 臓器の 3D：HuBMAP HRA 3D 参照臓器 v1.2（CC BY 4.0）／ 人体：BodyParts3D（CC BY 4.0） -->
 
 ---
 ## ヘモグロビンに付いた糖の割合（HbA1c）は、1〜2 か月の平均の血糖値を映します
-<!-- embed: figs/plots/a1c.html | HbA1c と推定の平均血糖値 | figs/plots/a1c.png | kind=plot -->
+<!-- image: figs/bc/a1c.jpg | HbA1c と推定の平均血糖値。HbA1c 7.0% は約 154 mg/dL | kind=plot -->
 - 赤血球は約 120 日で入れ替わります
 - 限界：貧血や腎臓の病気でずれます
+<!-- image#glyc: figs/bc/glyc.jpg | 赤血球のヘモグロビンに糖が付く。血糖値が高いほど多く付き、約 120 日残る | 64,372,440,250 | kind=illust -->
 <!-- source: Nathan ら 2008 ／ n = 507 人 ／ 推定の平均血糖値 ＝ 28.7 × HbA1c − 46.7 -->
 
 ---
 ## 血糖値の物差しは、空腹時と食後 2 時間で区切りが違います
-<!-- image: figs/plots/ruler.png | 空腹時と食後 2 時間の区切り | kind=plot -->
+<!-- image: figs/bc/ruler.jpg | 空腹時と食後 2 時間の区切り | kind=plot -->
 - 区切りは日本糖尿病学会と厚生労働省の基準です
 
 ---
 ## 低血糖はすぐに脳へ、高血糖は年単位で目・腎臓・神経・心臓へ響きます
-<!-- pattern: scene -->
 <!-- embed: figs/body/effects.html#stage | 血糖値の異常で体に起きること（脳・目・心臓・腎臓） | posters/effects.jpg | kind=3d -->
-- 低血糖：冷や汗・ふるえ → 意識が遠のく
-- 高血糖：何年も続くと細い血管が傷む
+- 低血糖は分の単位ですぐ脳へ、高血糖は年の単位で細い血管を傷めます
+<!-- image#time: figs/bc/timescale.jpg | 時間の物差し：低血糖は分の単位で冷や汗から意識が遠のく。高血糖は何年もかけて細い血管が傷み、目・腎臓・神経・心臓へ | 64,340,416,272 | kind=illust -->
 <!-- source: MSD マニュアル ／ 臓器の 3D：HuBMAP HRA（CC BY 4.0） -->
 
 ---
 ## 数字の意味は、学会・国・国際規格がそれぞれ決めています
-| 決めた所 | 何の基準か | 値 |
-|---|---|---|
-| 日本糖尿病学会 | 糖尿病の診断 | 空腹時 126 mg/dL 以上、HbA1c 6.5% 以上 |
-| 厚生労働省（特定健診） | 健診で注意 | 空腹時 100 mg/dL 以上、HbA1c 5.6% 以上 |
-| 国際合意（2019） | CGM の 1 日の目標 | 70〜180 mg/dL の時間が 70% 超 |
-| ISO 15197:2013 | 指先の測定器 | ±15 mg/dL か ±15% に 95% |
-| 米国 FDA | CGM で薬の量を決める承認 | 大きな試験での精度 |
+<!-- image#std: figs/bc/standards.jpg | 血糖値と HbA1c の物差しに、厚生労働省（100 mg/dL・5.6%）と日本糖尿病学会（126 mg/dL・6.5%）の区切り、国際合意の 70〜180、ISO と FDA の精度の決まり | 64,160,1152,500 | kind=plot -->
+<!-- source: 日本糖尿病学会・厚生労働省（特定健診）・国際合意 2019・ISO 15197:2013・米国 FDA ／ 決まりの値 5 件（試験の結果ではない） -->
 
 ---
 ## どの方式も「拾う → 直す → 採点する」の同じ流れで、違うのは「拾う」だけです
@@ -77,7 +76,7 @@ kicker: 他部門・新人向けの解説
 
 ---
 ## 家庭の測定器の許容幅は、100 mg/dL を境に「幅」から「割合」へ変わります
-<!-- embed: figs/plots/iso.html | ISO 15197:2013 の許容の帯 | figs/plots/iso.png | kind=plot -->
+<!-- image: figs/bc/iso.jpg | ISO 15197:2013 の許容の帯 | kind=plot -->
 - 国際標準化機構（ISO）の規格 15197:2013 です
 - 限界：95% なので、20 回に 1 回は帯の外もあり得ます
 
@@ -88,15 +87,14 @@ kicker: 他部門・新人向けの解説
 
 ---
 ## CGM（持続血糖測定）は、皮膚の下の液を数分ごとに測り続けます
-<!-- pattern: scene -->
 <!-- image: figs/skin/cgm.jpg | 皮膚の模型に刺した CGM の細い針。針の先で皮膚の下の液に触れる | kind=illust -->
-- 平均の誤差の割合は約 10%（主に会社の試験）
-- 限界：寝て体の下に敷くと、偽の低血糖が出ます
+- 誤差の割合は約 10%（主に会社の試験）。限界：体の下に敷くと偽の低血糖が出ます
+<!-- image#elec: figs/bc/electrode.jpg | 電極の先の酵素がブドウ糖と反応し、糖が多いほど大きな電流が流れる。数分ごとに読む | 64,340,416,272 | kind=illust -->
 <!-- source: 絵：皮膚の 3D の模型（層の厚さは見やすく伸ばした）・針の長さは模式 -->
 
 ---
 ## 皮膚の下の液の値は、血液より 5〜10 分遅れます
-<!-- embed: figs/plots/lag.html | 血液と皮膚の下の液の遅れ | figs/plots/lag.png | kind=plot -->
+<!-- image: figs/bc/lag.jpg | 血液と皮膚の下の液の遅れ | kind=plot -->
 - 食後の急な上がりや運動中の下がりで、差が開きます
 - 限界：遅れは人・場所・運動で変わります
 <!-- source: 一次遅れの式で計算したシミュレーション ／ τ は約 6 分以内（レポートが引いた研究の範囲） -->
@@ -111,13 +109,13 @@ kicker: 他部門・新人向けの解説
 
 ---
 ## 光音響・ラマンは、針なしで人での結果が出始めています
-<!-- image: figs/plots/pas.png | 針なしの方式を人で試した数 | kind=plot -->
+<!-- image: figs/bc/pas.jpg | 針なしの方式を人で試した数：光音響 1 人、ラマン 230 人 | kind=plot -->
 - 光音響は 1 人で、値ではなく「140 の上下」の正しさです
 <!-- source: 東北大学 2025 ／ n = 1 人（光音響）・230 人（ラマン、Nature Metabolism 2025） -->
 
 ---
 ## 顔のカメラでは、血糖値の誤差の報告はまだありません
-<!-- image: figs/plots/camera.png | 顔の動画のモデルと年齢などだけのモデルの誤差 | kind=plot -->
+<!-- image: figs/bc/camera.jpg | 顔の動画のモデルと年齢などだけのモデルの誤差 | kind=plot -->
 - 推定したのは HbA1c で、年齢などだけのモデルに勝てませんでした
 <!-- source: Abdullah ら、Frontiers in Digital Health 2026 ／ n = 90 人・106 人 ／ 開発に使っていない 2 群 -->
 
@@ -125,10 +123,10 @@ kicker: 他部門・新人向けの解説
 ## 精度は、平均の誤差の割合と、ずれた向きの危なさで採点します
 <!-- pattern: evidence -->
 <!-- key -->
-<!-- fig: s_clarke {"x":50,"y":200} | kind=plot -->
-- 斜めの線の近く（区域 A）は正確です | @0.47,0.30
-- 本物 50 を 200 と読むと区域 E（逆の手当て） | @0.22,0.40
-- 格子は Clarke らが 1987 年に作りました | @0.03,0.03
+<!-- image: figs/bc/clarke.jpg | Clarke の誤差の格子。区域 A〜E と、本物 50・測定 200 の点 | kind=plot -->
+- 斜めの線の近く（区域 A）は正確です | @0.46,0.37
+- 本物 50 を 200 と読むと区域 E（逆の手当て） | @0.17,0.47
+- 格子は Clarke らが 1987 年に作りました | @0.11,0.10
 <!-- source: 区域：Clarke ら 1987 ／ 点は説明のための 1 例（模式） -->
 
 ---
