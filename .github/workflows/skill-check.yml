@@ -23,6 +23,24 @@ jobs:
           npm install --no-save --no-package-lock jsdom@24 marked@12.0.2
           node motion-visual-handbook/scripts/build.mjs --md tools/examples/callouts/source.md --out /tmp/callouts.html --no-register
           node motion-visual-handbook/scripts/render_check.mjs /tmp/callouts.html
+      - name: 臓器入りの 3D のページが最後まで読み込めるか（jsdom と本物の GLTFLoader）
+        # 臓器を足したとき、ページが「読み込み中」のまま止まった（2026-12-19）。見本の場面を組んで、モジュールを最後まで走らせる
+        run: |
+          npm install --no-save --no-package-lock jsdom@24 three@0.160.0
+          mkdir -p /tmp/organs && cd /tmp/organs && python3 "$GITHUB_WORKSPACE/anatomy-bio/scripts/build_page.py" --places rest --mode layout --scene "$GITHUB_WORKSPACE/tools/examples/organs/scene.json"
+          cd "$GITHUB_WORKSPACE" && node tools/page3d_check.mjs /tmp/organs/site/index.html
+          PAGE3D_HASH=#stage node tools/page3d_check.mjs /tmp/organs/site/index.html
+          # --look cinema（NHK 風）で開くか
+          mkdir -p /tmp/cinema && cd /tmp/cinema && python3 "$GITHUB_WORKSPACE/anatomy-bio/scripts/build_page.py" --places rest --mode layout --look cinema --scene "$GITHUB_WORKSPACE/tools/examples/organs/scene.json"
+          cd "$GITHUB_WORKSPACE" && PAGE3D_LOOK=cinema PAGE3D_HASH=#stage node tools/page3d_check.mjs /tmp/cinema/site/index.html
+      - name: bio-micro のページをスキルの外のフォルダから作れるか
+        # 作業フォルダに元のファイルを並べないと page.tpl.html が無いと止まった（2026-12-20）
+        run: |
+          mkdir -p /tmp/bm && cd /tmp/bm && python3 "$GITHUB_WORKSPACE/bio-micro/scripts/build_page.py" --modes finger --title "指先" && test -s site/index.html
+      - name: 臓器を球で代わりに描くと止まるか
+        run: |
+          mkdir -p /tmp/standin && cd /tmp/standin
+          if python3 "$GITHUB_WORKSPACE/anatomy-bio/scripts/build_page.py" --places rest --mode layout --vessels on --scene "$GITHUB_WORKSPACE/tools/examples/organs/standin.json"; then echo "球の腎臓で止まらなかった"; exit 1; fi
       - name: bob の器具の形が組めるか（kit/bob）
         run: |
           sh visual-orchestrator/kit/bob/get_bob.sh "$RUNNER_TEMP/bob"
