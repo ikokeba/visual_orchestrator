@@ -427,8 +427,9 @@ if(CFG.mode==="layout"){const card=document.querySelector("article.card");card.c
   const sd=document.querySelector(".side");if(sd)sd.hidden=true;document.querySelector(".main").style.gridTemplateColumns="minmax(0,1fr)";const h=document.querySelector(".head .hint");if(h)h.textContent=CFG.lead||"左右にドラッグで回る。右ドラッグで動かし、ホイールかピンチで拡大する。";
   const cp=document.querySelector(".vk-cap");if(cp)cp.hidden=true;}
 else if(CFG.lead){const h=document.querySelector(".head .hint");if(h)h.textContent=CFG.lead;}
+if(CFG.look&&MATS[CFG.look]){look=CFG.look;document.querySelectorAll("[data-look]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.look===look))}
 setPose(CFG.start);pt=1;stepPose(0);/* 初めは動かさず、小道具もすぐ出す */$("load").remove();applyLook();if(!document.documentElement.classList.contains("only"))fitStage(stage,{ratio:10/16,min:340,side:document.querySelector(".side")});fit();
 if(reduce){tReal=TB*3+PEP+model().tf+30}else{tReal=TB*3+PEP+model().tf+30}
 frame();requestAnimationFrame(loop);
-window.__msptt={state:()=>({organ_view:!!CFG.organ_view,arteries:meshes.arteries.visible,veins:meshes.veins.visible,heart:meshes.heart.visible,organs:Object.fromEntries(Object.entries(ORG).map(([k,o])=>{let n=true;o.g.traverse(m=>{if(m.isMesh&&!m.geometry.attributes.normal)n=false});return [k,{normals:n}]}))}),seek(ms){tReal=TB*4+ms;frame()},pause(){playing=false},pose:setPose,look:n=>{look=n;applyLook()},model,tour:showTour,az:a=>{az=a;draw()}};
+window.__msptt={state:()=>({look,organ_view:!!CFG.organ_view,arteries:meshes.arteries.visible,veins:meshes.veins.visible,heart:meshes.heart.visible,organs:Object.fromEntries(Object.entries(ORG).map(([k,o])=>{let n=true;o.g.traverse(m=>{if(m.isMesh&&!m.geometry.attributes.normal)n=false});return [k,{normals:n}]}))}),seek(ms){tReal=TB*4+ms;frame()},pause(){playing=false},pose:setPose,look:n=>{look=n;applyLook()},model,tour:showTour,az:a=>{az=a;draw()}};
 </script>

@@ -30,6 +30,9 @@ jobs:
           mkdir -p /tmp/organs && cd /tmp/organs && python3 "$GITHUB_WORKSPACE/anatomy-bio/scripts/build_page.py" --places rest --mode layout --scene "$GITHUB_WORKSPACE/tools/examples/organs/scene.json"
           cd "$GITHUB_WORKSPACE" && node tools/page3d_check.mjs /tmp/organs/site/index.html
           PAGE3D_HASH=#stage node tools/page3d_check.mjs /tmp/organs/site/index.html
+          # --look cinema（NHK 風）で開くか
+          mkdir -p /tmp/cinema && cd /tmp/cinema && python3 "$GITHUB_WORKSPACE/anatomy-bio/scripts/build_page.py" --places rest --mode layout --look cinema --scene "$GITHUB_WORKSPACE/tools/examples/organs/scene.json"
+          cd "$GITHUB_WORKSPACE" && PAGE3D_LOOK=cinema PAGE3D_HASH=#stage node tools/page3d_check.mjs /tmp/cinema/site/index.html
       - name: 臓器を球で代わりに描くと止まるか
         run: |
           mkdir -p /tmp/standin && cd /tmp/standin

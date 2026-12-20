@@ -19,7 +19,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--places", help="入れる場所（カンマ区切り）")
 ap.add_argument("--start", help="最初に見せる場所（既定は --places の先頭）")
 ap.add_argument("--samples", action="store_true", help="場所を全部入れた見本帳を作る")
-ap.add_argument("--mode", choices=["pulse", "layout"], default="pulse", help="pulse（既定。脈の到着時刻の説明）／layout（配置の説明。脈のモニター・注記・解説を出さず、体・小道具・カメラ・寸法と 3 面図だけにする）"); ap.add_argument("--lead", help="題の下の説明文"); ap.add_argument("--vessels", choices=["on", "off"], help="血管（動脈・静脈・心臓）を見せるか。既定は layout で off（肌だけ）、pulse で on。生体センシングを一緒に説明するときだけ on"); ap.add_argument("--measure", choices=["none", "dims", "full"], default="none", help="カメラの配置の数値。none（既定。出さない）／dims（図に距離と角度）／full（さらに 3 面図と一覧表）。頼まれたときだけ付ける"); ap.add_argument("--assets", help="取り込んだ 3D モデルの置き場所（既定は --scene のあるフォルダの assets/simready）"); ap.add_argument("--local-only", action="store_true", help="再配布できない素材を、手元で見るだけのページに入れる"); ap.add_argument("--scene", help="足す小道具・カメラの定義（JSON。props3d の書き方、mm）"); ap.add_argument("--title", help="ページの題（既定は見本帳の題）")
+ap.add_argument("--mode", choices=["pulse", "layout"], default="pulse", help="pulse（既定。脈の到着時刻の説明）／layout（配置の説明。脈のモニター・注記・解説を出さず、体・小道具・カメラ・寸法と 3 面図だけにする）"); ap.add_argument("--lead", help="題の下の説明文"); ap.add_argument("--vessels", choices=["on", "off"], help="血管（動脈・静脈・心臓）を見せるか。既定は layout で off（肌だけ）、pulse で on。生体センシングを一緒に説明するときだけ on"); ap.add_argument("--measure", choices=["none", "dims", "full"], default="none", help="カメラの配置の数値。none（既定。出さない）／dims（図に距離と角度）／full（さらに 3 面図と一覧表）。頼まれたときだけ付ける"); ap.add_argument("--assets", help="取り込んだ 3D モデルの置き場所（既定は --scene のあるフォルダの assets/simready）"); ap.add_argument("--local-only", action="store_true", help="再配布できない素材を、手元で見るだけのページに入れる"); ap.add_argument("--scene", help="足す小道具・カメラの定義（JSON。props3d の書き方、mm）"); ap.add_argument("--title", help="ページの題（既定は見本帳の題）"); ap.add_argument("--look", choices=["screen", "plate", "cinema"], help="開いたときの見た目（既定 screen）。cinema は暗い背景・縁の光・弱いブルーム（NHK 風。スライドの入口の絵に）")
 a = ap.parse_args()
 if not a.places and not a.samples:
     ap.error("成果物なら --places で入れる場所を渡す（例 --places seat）。見本帳なら --samples")
@@ -34,6 +34,7 @@ start = a.start or ("T" if a.samples else keys[0])
 vessels = (a.vessels or ("off" if a.mode == "layout" else "on")) == "on"
 if a.mode == "pulse" and not vessels: print("注意：pulse は血管の脈を見せるページ。--vessels off だと脈が見えない", file=sys.stderr)
 CFG = {"start": start, "order": keys, "mode": a.mode, "lead": a.lead, "measure": a.measure, "vessels": vessels}
+if a.look: CFG["look"] = a.look
 if a.scene:   # 依頼で足す小道具・カメラ（props3d の書き方、mm）。{"place": "lab", "props": [...]} か、その配列
     ex = json.load(open(a.scene, encoding="utf-8")); ex = ex if isinstance(ex, list) else [ex]; CFG["extra"] = {}
     for e in ex:
