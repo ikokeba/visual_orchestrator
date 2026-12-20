@@ -12,6 +12,9 @@
 """
 import argparse, json, os, sys
 H = os.path.dirname(os.path.abspath(__file__))
+def _props3d():   # 小道具の部品は visual-orchestrator の kit が元（部品が多い）。隣に無いときだけ手元の写しを使う
+    for c in (os.path.join(H, "..", "..", "visual-orchestrator", "kit", "props3d", "props3d.js"), os.path.join(H, "props3d.js")):
+        if os.path.exists(c): return c
 def _stage(d):   # 共通の決まり（stage.css・stage.js）を、fit.js のあとに足す
     import json as _j
     return "\n" + open(os.path.join(d, "stage.js"), encoding="utf-8").read() + "\n(function(){const s=document.createElement('style');s.textContent=" + _j.dumps(open(os.path.join(d, "stage.css"), encoding="utf-8").read()) + ";document.head.appendChild(s)})();"
@@ -101,7 +104,7 @@ if a.scene:   # 依頼で足す小道具・カメラ（props3d の書き方、mm
         CFG["asset_credits"] = [("" if pub else "【公開不可】") + "3D モデル " + "・".join("「" + n + "」" for n, _ in ns) + "：" + body + "出どころ " + " , ".join(u for _, u in ns) for (body, pub), ns in grp.items()]
 out = (t.replace("%%META%%", json.dumps(meta, ensure_ascii=False)).replace("%%CFG%%", json.dumps(CFG))
        .replace("%%SVGZOOM%%", open(os.path.join(H, "svgzoom.js")).read()).replace("%%FIT%%", open(os.path.join(H, "fit.js")).read() + _stage(H))
-       .replace("%%PROPS3D%%", open(os.path.join(H, "props3d.js"), encoding="utf-8").read().replace('if (typeof module !== "undefined") module.exports = { createProps3D };', "")))
+       .replace("%%PROPS3D%%", open(_props3d(), encoding="utf-8").read().replace('if (typeof module !== "undefined") module.exports = { createProps3D };', "")))
 if a.title:
     import re; out = re.sub(r'(<h1 id="t">)[^<]*(</h1>)', lambda m: m.group(1) + a.title + m.group(2), out, count=1); out = re.sub(r"<title>[^<]*</title>", "<title>" + a.title + "</title>", out, count=1)
 # 外の 3D ファイルを読まない（claude.ai のページは外の取得が止まることがある。形はページの中か site/data/ に置く）
