@@ -89,6 +89,9 @@ step(3, "検査（3 つの画面幅）");
 const shots = cfg.shots || "shots", vargs = [join(HERE, "verify.js"), out, shots];
 if (cfg.widths) vargs.push("--widths", cfg.widths);
 if (noShot) vargs.push("--no-shot");
+{ /* 新しい資料（聞き取りシートの plan.rules が 2026-12-20 以降）は、色と文字の検査も問題に数える（visual-orchestrator/references/figure-craft.md §6） */
+  const bf = resolve(dir, optVal("--brief") || cfg.brief || "brief.yaml"), m = existsSync(bf) ? readFileSync(bf, "utf8").match(/^\s+rules:\s*(\d{4}-\d{2}-\d{2})/m) : null;
+  if (m && m[1] >= "2026-12-20") vargs.push("--strict"); }
 const bad = run(process.execPath, vargs);
 if (bad === 2) process.exit(2);
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""スライドを組む道はこれ 1 本：md2deck → patterns（型と検査） → explode（図を部品に） → layoutcheck（並び方） → poster（3D の静止画） → build → トーン → check（撮影・はみ出し・文章・豊かさ） → PPTX。
+"""スライドを組む道はこれ 1 本：md2deck → patterns（型と検査） → explode（図を部品に） → layoutcheck（並び方） → figlint（色と文字） → poster（3D の静止画） → build → トーン → check（撮影・はみ出し・文章・豊かさ） → PPTX。
 使い方:
   python3 <kit>/slides/make.py slides.md [--out slides.html] [--tone standard|editorial|blueprint|sketch]
                                [--figs figs.js …] [--dark] [--no-check] [--no-pptx] [--draft]
@@ -12,6 +12,8 @@
 - 編集は editor.js（PowerPoint 型）に一本化。公開ページの db に保存する層（kit/dbsave）は build.py が入れる。公開の capabilities は {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。
 - 2s は、種類（kind）の無い大きな図（fig。本文域の 15% 以上）を、編集画面で動かせる箱・線・文字に分ける（explode.mjs）。曲線や波形は小さな線画に残る。分けたくない図には kind を付ける。
 - 2a は、種類（kind）の無い大きな 1 枚絵があると下書き・骨格でも止まる（終了コード 2。layoutcheck.py）。
+  新しい資料（brief.yaml の plan.rules が 2026-12-20 以降）では、核の図の 3D に変化を描いた拡大図が無い枚でも止まる（無い資料は注意だけ）。
+- 2d は色と文字の検査（figlint.py）：コントラスト・組の外の色・派手すぎ・字の大きさの種類・つながらない箱。新しい資料では止まり、作りかけの資料は注意だけ。
 - 最後に「注意」の件数をまとめて出す。1 件でも残ると終了コード 1（失敗）で終わる。途中の確認だけなら --draft（件数を出して 0 で終わる）。
 - front matter の style（常体・敬体）は必須。無いと md2deck で止まる。
 """
@@ -52,6 +54,11 @@ def main():
         bf = pathlib.Path(a.brief).resolve() if a.brief else md.parent / 'brief.yaml'
         c, o = run('0 聞き取りシート（' + ('骨格' if a.skeleton else '本番') + '）', ['node', str(KIT / 'brief.mjs'), str(bf), '--stage', 'plan' if a.skeleton else 'build', '--source', str(md)])
         if c: sys.exit('聞き取りシートで止まりました（上の [聞き取り] を直す。利用者に聞く項目は、聞いてから書く）')
+    strict = False   # 新しい資料（聞き取りシートの plan.rules が 2026-12-20 以降）は、拡大図・色と文字の検査で止める。無ければ注意だけ
+    if not a.no_brief:
+        bf = pathlib.Path(a.brief).resolve() if a.brief else md.parent / 'brief.yaml'
+        mr = re.search(r'^\s+rules:\s*(\d{4}-\d{2}-\d{2})', bf.read_text(encoding='utf-8'), re.M) if bf.exists() else None
+        strict = bool(mr and mr.group(1) >= '2026-12-20')
     todo = len(re.findall(r'<!--\s*todo', src))
     if todo and not a.skeleton:
         sys.exit(f'骨格の箱（<!-- todo -->）が {todo} 個残っています。図や部品に置き換えてから本番を組む')
@@ -66,9 +73,12 @@ def main():
     c, o = run('2s 図を部品に分ける（種類の無い大きな図を、箱・線・文字に）', ['node', str(K / 'explode.mjs'), str(deck), '--figs', *a.figs] if a.figs else ['node', str(K / 'explode.mjs'), str(deck)])
     if c: sys.exit('図を部品に分けるところで止まりました')
     notes += o.count('注意:')
-    c, o = run('2a 並び方（大きな 1 枚絵・絵 1 枚の枚・同じレイアウトの続き）', [py, str(K / 'layoutcheck.py'), str(deck)])
+    c, o = run('2a 並び方（大きな 1 枚絵・絵 1 枚の枚・同じレイアウトの続き・核の図の拡大図）', [py, str(K / 'layoutcheck.py'), str(deck)] + (['--strict'] if strict and not a.skeleton else []))
     notes += o.count('注意:')
-    if c == 2: sys.exit('大きな 1 枚絵で止まりました（上の「止める:」を直す。構造・流れ・比べる図は型の部品で組む。下書きでも止まる）')
+    if c == 2: sys.exit('並び方で止まりました（上の「止める:」を直す。構造・流れ・比べる図は型の部品で組む。核の図の 3D には変化を描いた拡大図を添える。下書きでも止まる）')
+    c, o = run('2d 色と文字（コントラスト・組の外の色・派手すぎ・字の大きさの種類・つながらない箱）', [py, str(K / 'figlint.py'), str(deck)] + (['--strict'] if strict else []) + (['--dark'] if a.dark else []))
+    notes += o.count('注意:')
+    if c == 2 and not a.skeleton: sys.exit('色と文字で止まりました（上の「止める:」を直す。references/figure-craft.md §6。確かめて残す所は要素に lintOk）')
     c, o = run('2c 文章（文体の混ざりは数える。撮影の検査が回らなくても止める）', ['node', str(KIT / 'textlint.mjs'), str(deck), '--slides'])
     notes += sum(1 for ln in o.splitlines() if ln.strip().startswith('[文体]'))
     if not a.no_poster:  # embed（3D・動く図）に poster が無ければ撮る。一覧・PDF・動きを減らす設定で出る（rich-defaults.md）

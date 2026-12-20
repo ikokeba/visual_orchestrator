@@ -3,6 +3,8 @@
 //   画像・点の JSON の相対パスは --assets のフォルダ（無ければ JSON のあるフォルダ）から引く。
 //   → <id>.png（横 1400）・<id>_n.png（横 600 のスマホ用）・<id>.html・<id>_n.html・<id>.layout.json
 // 書き方と塊の種類は README.md。字は撮った幅で 22 px 以上、塊どうしの重なり・はみ出し・画像の欠けがあれば止まる（終了 2）。
+//   --strict：新しい資料（聞き取りシートの plan.rules が 2026-12-20 以降）。3D の場面（hero）に、変化を描いた拡大図（zoom）が無いと止まる。
+//             付けないときは注意だけ（references/figure-craft.md §1）。
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve, isAbsolute } from "node:path";
@@ -13,7 +15,7 @@ const SPEC = argv.find((a, i) => !a.startsWith("--") && !["--out", "--assets"].i
 if (!SPEC) { console.error("使い方：node corefig.mjs 図.corefig.json [--assets 素材のフォルダ] [--out 出力フォルダ] [--html-only]"); process.exit(1); }
 const S = JSON.parse(readFileSync(SPEC, "utf8")), BASE = resolve(opt("--assets") || dirname(resolve(SPEC)));
 const OUT = resolve(opt("--out") || join(BASE, "out")); mkdirSync(OUT, { recursive: true });
-const HTML_ONLY = argv.includes("--html-only");
+const HTML_ONLY = argv.includes("--html-only"), STRICT = argv.includes("--strict");
 const MIN_PX = S.min_font_px || 22;
 const P = p => (isAbsolute(p) ? p : join(BASE, p));
 const problems = [];
@@ -35,8 +37,10 @@ const katexCss = KX ? `file://${KX}/dist/katex.min.css` : "https://cdnjs.cloudfl
 const katexJs = KX ? `file://${KX}/dist/katex.min.js` : "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js";
 
 /* ── 塊（block）ごとの HTML ── */
+let PTS = {};   // 場面の点（hero が読み、拡大図 zoom の from に使う）
 function hero(b, lay, W) {
   const sc = b.scene || {}, AJ = sc.anchors ? JSON.parse(readFileSync(P(sc.anchors), "utf8")) : {}, A = AJ.pts || {};
+  PTS = A;
   /* 名札がよける物の外形（illust.mjs の boxes）。絵の 3 割を超える物（人など）は囲みが粗いので除く（corefig2deck.py の BIG_BOX と同じ） */
   const BX = Object.fromEntries(Object.entries(AJ.boxes || {}).filter(([, v]) => (v[2] - v[0]) * (v[3] - v[1]) <= 0.3));
   const at = a => Array.isArray(a) ? a : (A[a] || (problems.push(`点が無い：${a}`), [0.5, 0.5]));
@@ -66,6 +70,19 @@ ${p.image ? img(pick(p.image, lay), "pimg") : ""}${(p.lines || []).map(l => `<di
   const join_ = b.arrow ? `<div class="parr">→${b.arrow_text ? `<span>${esc(b.arrow_text)}</span>` : ""}</div>` : "";
   return `<div class="panels chk" id="${id}" style="${lay === "wide" ? `grid-template-columns:${items.map(() => "1fr").join(b.arrow ? " auto " : " ")}` : ""}">${items.join(join_)}</div>`;
 }
+/* 変化を描いた拡大図（references/figure-craft.md §1）。破線の橙の枠・見出し・2 つの状態・プロット。場面の点（from）と破線で結ぶ */
+function zoom(b, lay, W, id) {
+  const inSide = id.startsWith("side"), across = lay === "wide" && !inSide && (b.items || []).length > 1;
+  const at = b.from == null ? null : Array.isArray(b.from) ? b.from : (PTS[b.from] || (problems.push(`拡大図の点が無い：${b.from}`), null));
+  const items = (b.items || []).map(it => {
+    const pic = it.svg ? img(it.svg, "zimg") : it.image ? img(pick(it.image, lay), "zimg") : "";
+    const txt = `<div class="zt">${it.head ? `<b>${esc(pick(it.head, lay))}</b>` : ""}${(it.lines || []).map(l => `<span>${esc(l)}</span>`).join("")}</div>`;
+    return `<div class="zi${across ? " col" : ""}">${across ? txt + pic : pic + txt}</div>`;
+  }).join("");
+  return `<div class="zoom chk" id="${id}"${at ? ` data-from='${JSON.stringify(at)}'` : ""}>${b.head ? `<div class="zh">${esc(pick(b.head, lay))}</div>` : ""}
+<div class="zg" style="${across ? `grid-template-columns:repeat(${(b.items || []).length},1fr)` : ""}">${items}</div>
+${b.plot ? `${b.plot_head ? `<div class="zph">${esc(pick(b.plot_head, lay))}</div>` : ""}${img(pick(b.plot, lay), "zplot")}` : ""}${b.note ? `<div class="pnote">${esc(pick(b.note, lay))}</div>` : ""}</div>`;
+}
 function formula(b, lay, W, id) {
   return `<div class="fbox chk" id="${id}">${b.head ? `<div class="fh">${esc(b.head)}</div>` : ""}<div class="fb2">${(b.tex || []).map(t => `<div class="fm">${tex(t)}</div>`).join("")}</div>${b.text ? `<div class="ft">${esc(b.text)}</div>` : ""}</div>`;
 }
@@ -84,7 +101,7 @@ const flow = (b, lay, W, id) => `<div class="flow chk" id="${id}">↓ ${esc(pick
 const key = (b, lay, W, id) => `<div class="key chk" id="${id}">${(b.items || []).map(k => `<span><i style="color:${tone(k.tone)}">${esc(k.mark)}</i> ${esc(k.text)}</span>`).join("")}</div>`;
 const source = (b, lay, W, id) => `<div class="src chk" id="${id}">${esc(b.text)}</div>`;
 const conclusion = (b, lay, W, id) => `<div class="concl chk" id="${id}">→ ${esc(b.text)}</div>`;
-const KINDS = { hero, stats, result, panels, formula, steps, flow, key, source, conclusion };
+const KINDS = { hero, stats, result, panels, zoom, formula, steps, flow, key, source, conclusion };
 function block(b, lay, W, id) {
   const f = KINDS[b.type]; if (!f) { problems.push(`知らない塊：${b.type}（使えるのは ${Object.keys(KINDS).join("・")}）`); return ""; }
   return f(b, lay, W, id);
@@ -114,6 +131,9 @@ function page(lay) {
 .panels{display:grid;gap:16px;align-items:stretch}.pn{border:1px solid ${C.line};border-radius:12px;padding:12px 14px;background:#fff}.ph{display:flex;gap:10px;align-items:center;font-size:24px;margin-bottom:8px}.pm{margin-left:auto;color:${C.sub};font-size:22px}
 .pimg{display:block;width:100%;border-radius:6px}.pl2{font-size:22px;line-height:1.45;margin-top:6px}.pnote{font-size:22px;color:${C.sub};margin-top:6px;line-height:1.45}
 .parr{align-self:center;font-size:44px;font-weight:700;color:${C.ink};text-align:center}.parr span{display:block;font-size:22px;color:${C.sub};font-weight:400;max-width:120px}
+.zoom{border:3px dashed ${C.main};border-radius:14px;padding:12px 16px 14px;background:#fff}.zh{font-size:24px;font-weight:700;color:${C.main};margin-bottom:8px;line-height:1.35}
+.zg{display:grid;gap:10px}.zi{display:flex;gap:14px;align-items:center}.zi.col{flex-direction:column;align-items:stretch}.zimg{display:block;width:58%;flex:none}.zi.col .zimg{width:100%}
+.zt b{display:block;font-size:23px;line-height:1.35}.zt span{display:block;font-size:22px;line-height:1.45;color:${C.ink}}.zph{font-size:23px;font-weight:700;margin-top:10px}.zplot{display:block;width:100%;margin-top:4px}
 .fbox{border:2px solid ${C.ink};border-radius:12px;padding:14px 20px;display:flex;gap:28px;align-items:center;flex-wrap:wrap}.fh{font-size:24px;font-weight:700;color:${C.aux};flex-basis:100%}.ft{flex:1;min-width:260px;font-size:22px;color:${C.sub};line-height:1.5}
 .fm{font-size:24px;line-height:1.5;overflow-x:hidden}.tex.raw{font-family:monospace;font-size:22px;color:${C.sub}}
 .nc{flex:none;width:42px;height:42px;border-radius:50%;background:${C.aux};color:#fff;font-weight:700;font-size:25px;display:inline-flex;align-items:center;justify-content:center;z-index:1}.nc.in{background:${C.ink};font-size:22px}
@@ -142,6 +162,9 @@ function lines(){const sc=document.getElementById('scn');if(!sc)return;const R=s
   const cx=r.left-R.left+r.width/2,cy=r.top-R.top+r.height/2;let x0=cx,y0=cy;const dx=x1-cx,dy=y1-cy;
   if(Math.abs(dx)/r.width>Math.abs(dy)/r.height){x0=dx>0?r.right-R.left:r.left-R.left;}else{y0=dy>0?r.bottom-R.top:r.top-R.top;}
   h+='<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y1+'" stroke="'+col+'" stroke-width="3"/><circle cx="'+x1+'" cy="'+y1+'" r="6" fill="#fff" stroke="'+col+'" stroke-width="3"/>';}
+ for(const z of document.querySelectorAll('.zoom[data-from]')){const r=z.getBoundingClientRect(),p=JSON.parse(z.dataset.from),x1=p[0]*R.width,y1=p[1]*R.height,col=getComputedStyle(z).borderTopColor;   /* 拡大図の枠と場面の点を破線で結ぶ */
+  const x0=r.left-R.left>x1?r.left-R.left:r.right-R.left,y0=Math.min(Math.max(y1,r.top-R.top+24),r.bottom-R.top-24);
+  h+='<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y1+'" stroke="'+col+'" stroke-width="3" stroke-dasharray="10 7"/><circle cx="'+x1+'" cy="'+y1+'" r="7" fill="none" stroke="'+col+'" stroke-width="3"/>';}
  sv.innerHTML=h;}
 function math(){const ts=[...document.querySelectorAll('.tex')];if(!ts.length)return;if(!window.katex){ts.forEach(e=>e.classList.add('raw'));window.__mathRaw=1;return;}
  for(const e of ts){try{katex.render(e.dataset.tex,e,{throwOnError:true,output:'html'});}catch(err){e.classList.add('raw');(window.__mathErr=window.__mathErr||[]).push(e.dataset.tex+'：'+err.message);}}}
@@ -153,6 +176,9 @@ Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catc
 /* ── 書き出しと検査 ── */
 const name = S.id || "corefig", jobs = [["wide", name], ["narrow", name + "_n"]];
 const pages = jobs.map(([lay, n]) => { const p = page(lay); writeFileSync(join(OUT, n + ".html"), p.html); return { lay, n, ...p }; });
+{ /* 3D の場面があるのに、変化を描いた拡大図（zoom）が無い（references/figure-craft.md §1） */
+  const bl = S.blocks || [], has3d = bl.some(b => b.type === "hero" && (b.scene || {}).image), hasZoom = bl.some(b => b.type === "zoom" || (b.side || []).some(s => s.type === "zoom"));
+  if (has3d && !hasZoom) { const m = "3D の場面に、変化そのものを描いた拡大図（塊 zoom）が無い。2 つの状態を並べ、場面の点と破線で結ぶ"; if (STRICT) problems.push(m); else console.log("注意: " + m + "（作りかけの資料なので注意だけ。新しい資料は --strict で止まる）"); } }
 if (problems.length) { console.error("止めた：\n- " + [...new Set(problems)].join("\n- ")); process.exit(2); }
 if (HTML_ONLY) { console.log(`HTML だけ書いた：${pages.map(p => join(OUT, p.n + ".html")).join("・")}（撮影と検査はしていない）`); process.exit(0); }
 

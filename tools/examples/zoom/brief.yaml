@@ -1,0 +1,15 @@
+# 拡大図と色と文字の検査を確かめる見本（skill-check）。plan.rules があるので「新しい資料」として止まる
+job:
+  form: slides | asked
+reader:
+  role: 担当者 | asked
+  scope: 社内 | asked
+  expertise: 担当者 | asked
+voice:
+  style: 常体 | asked
+content:
+  subjects: 手首と光の装置 | asked
+  three_d: 使う：体 | asked
+plan:
+  approved: yes | asked
+  rules: 2026-12-20 | default

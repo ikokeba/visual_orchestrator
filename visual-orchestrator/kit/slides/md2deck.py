@@ -3,7 +3,7 @@
 使い方: python3 md2deck.py slides.md --out deck.json [--html page.html [--standalone] [--figs 図.js …]]
 
 原稿の書き方（README.md に例）
-- 先頭の front matter: title / style（常体か敬体。必須。無いと止まる）/ footer / file / library（3D の候補。「名前 | 場所」を , で区切る）/ transition（ページの切り替えの動き。既定は fade、外すなら none）/ plain（リッチな既定の組を減らした理由。check.mjs の豊かさの指摘を問題に数えない）
+- 先頭の front matter: title / style（常体か敬体。必須。無いと止まる）/ footer / file / library（3D の候補。「名前 | 場所」を , で区切る）/ transition（ページの切り替えの動き。既定は fade、外すなら none）/ palette（資料で使う色の組。#hex を , で区切る。figlint.py が組の外の色を数える）/ plain（リッチな既定の組を減らした理由。check.mjs の豊かさの指摘を問題に数えない）
 - スライドは 1 行だけの `---` で区切る
 - `# 題` は表紙、`## 題` はふつうのスライドの表題
 - `<!-- layout: content -->` でレイアウトを指定（title section content two figtext full titleonly blank）。
@@ -23,7 +23,7 @@
 - 挿絵つきの流れ：`<!-- flow -->`（`<!-- flow: step -->` で 1 段ずつ）のあとに `- 一言 | 挿絵のパス`（`fig:名前 {値}` も可）。箱の間に矢印が入る
 - 並べて比べる：`<!-- cards -->` のあとに `- 見出し | 挿絵のパス | 一言`。矢印なし
 - 自由に置く：`<!-- image#名前: パス | 代わりの文 | x,y,w,h -->`、`<!-- fig#名前: 図 {値} | x,y,w,h -->`（名前は置き場所の名前 label。図の種類は「図」の側）。挿絵の点（<名前>.anchors.json）も読む
-- 核の図の雛形を部品で：`<!-- corefig: 図.corefig.json | hero | rows=1-3 | assets=フォルダ -->`（corefig2deck.py。塊は hero・steps・panels・stats・result・formula・conclusion）
+- 核の図の雛形を部品で：`<!-- corefig: 図.corefig.json | hero | rows=1-3 | assets=フォルダ -->`（corefig2deck.py。塊は hero・steps・panels・stats・result・formula・conclusion・zoom）
 - 結ぶ線：`<!-- link: 名前.点 -> 名前.点 | route=elbow | color=ok | arrow=end | step=1 -->`。点は挿絵の anchors・図の anchors・箱の辺（c・t・b・l・r・tl・tr・bl・br）・比の数（`名前.1,0.4`）。点を書かないと相手を向いた縁に付く。arrow は end・both・none・dot（既定）、gap=8 で両端を離す、bend=40 でかぎ形の折れる所を始まりから 40px 先にする
 """
 import argparse, base64, json, mimetypes, pathlib, re, struct, subprocess, sys, uuid
@@ -154,6 +154,7 @@ def slide(chunk, base_dir, assets, warn, credits):
                 if nm: e['label' if e['type'] == 'fig' else 'name'] = nm  # 図の name は図の種類なので、置き場所の名前は label に入れる（結ぶ線の端に使える）
                 if o.get('step'): e['step'] = int(o['step'])
                 if kind: e['kind'] = kind
+                if o.get('zoom') not in (None, '', '0'): e['zoom'] = True   # 変化を描いた拡大図の印（layoutcheck・references/figure-craft.md §1）
                 x, y, w, h = o.get('box') or (536, 148, 680, 500); e.update(x=x, y=y, w=w, h=h)
                 if e['type'] == 'image' and e.get('ar') and not o.get('box'): pass
                 d['placed'].append(e); continue
@@ -292,6 +293,8 @@ def main():
     deck['style'] = style
     deck['transition'] = meta.get('transition', 'fade')
     if meta.get('plain'): deck['plain'] = meta['plain']
+    if meta.get('palette'):   # 資料で使う色の組（色と文字の検査 figlint.py が、これ以外の色を数える）。「#c8571b, #1f4e8c」のように , で区切る
+        deck['palette'] = [c.strip() for c in meta['palette'].split(',') if c.strip()]
     if meta.get('library'):
         deck['library'] = [dict(zip(('title', 'src'), [s.strip() for s in it.split('|')])) for it in meta['library'].split(',') if '|' in it]
     credits = set()

@@ -29,3 +29,14 @@ sh kit/bob/render.sh kit/bob/devices/cgm.pipe out/cgm             # 本番（透
 | cgm.pipe | CGM のセンサー（径 35 mm、裏に皮膚に入る細い線） |
 | probe.pipe | 光のプローブ（先から光が出る） |
 | phone.pipe | スマートフォン（裏のカメラ） |
+
+## 形の手がかり（写真）
+
+形を知らない器具を推測で作らない（[../../references/figure-craft.md](../../references/figure-craft.md) §5）。作る前に利用者に実物の写真を頼み、器具の隣に `<名前>.ref.json` を書く。
+
+```json
+{"photo": "写真のパス（利用者がくれた物）", "from": "利用者の写真", "note": "正面と横。画面の位置を見る"}
+```
+
+- `render.sh` は `.ref.json` が無いと止まる。写真のパスが手元に無いときは注意を出す。
+- 前から置いてある 5 つ（tube・meter・cgm・probe・phone）は [devices/PENDING.txt](devices/PENDING.txt) にあり、写真待ちの注意だけ出して描く。資料に使う前に写真を頼んで形を直し、行を消す。新しい器具をここに足さない。

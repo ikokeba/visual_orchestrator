@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """スライドの並び方の検査：「真ん中に図 1 枚」の枚が続いていないか、部品で直せる枚がどれだけあるかを数える。
-使い方: python3 layoutcheck.py deck.json [--json]   （make.py が patterns のあとに回す。撮影は要らない）
+使い方: python3 layoutcheck.py deck.json [--json] [--strict]   （make.py が patterns のあとに回す。撮影は要らない）
 
 見るもの（表紙と章扉は数えない）：
 - 絵 1 枚の枚：画像・図・embed（中を編集できない要素）が本文域の 60% 以上を占め、部品（箱・線・表）が 1 個以下の枚。
@@ -12,6 +12,8 @@
   大きく置いてよいのは写真（photo）・3D（3d）・軸のあるグラフ（plot：波形・散布・棒など）だけ。構造・流れ・比べる図は型の部品で組む。
 - 3D の絵 1 枚だけの核の図（止める）：核の図の枚で、3D（kind=3d）が本文域の 4 割以上を占め、部品（名札・式・結果の箱・線）が 2 個未満の枚。
   3D は名札・式・グラフと結んで初めて意味が伝わる（parts/AVOID.md 2）。
+- 拡大図の無い核の図：核の図の枚に 3D（kind=3d）があるのに、変化を描いた拡大図（zoom の印の付いた部品）が無い枚。
+  --strict（聞き取りシートの plan.rules が 2026-12-20 以降＝新しい資料。make.py が付ける）では止める。無ければ注意だけ（references/figure-craft.md §1）。
 「注意:」の行の数を make.py が数える。「止める:」の行があると終了コード 2（make.py は --draft・--skeleton でも止まる）。それ以外は 0。
 """
 import json, pathlib, sys
@@ -78,7 +80,19 @@ def lone_3d(s):
     return None
 
 
-def check(deck):
+def missing_zoom(s):
+    """核の図の枚に 3D があるのに、変化を描いた拡大図（zoom の印の付いた部品）が無ければ 3D の説明。あれば None
+    （references/figure-craft.md §1。拡大図は corefig の zoom 塊か、原稿の `| zoom=1` で印を付けた部品）"""
+    if not s.get('core'): return None
+    els = s.get('els', [])
+    if any(e.get('zoom') for e in els): return None
+    for e in els:
+        if e.get('type') in OPAQUE and e.get('kind') == '3d':
+            return f"{NAMES[e['type']]}「{e.get('name') or e.get('alt') or e.get('src') or e.get('id')}」"
+    return None
+
+
+def check(deck, strict=False):
     rows = [(i + 1, measure(s)) for i, s in enumerate(deck.get('slides', [])) if (s.get('layout') or '') not in COVER]
     notes = []; stops = []
     for i, s in enumerate(deck.get('slides', []), 1):
@@ -87,6 +101,11 @@ def check(deck):
         if lone:
             stops.append(f'{i} 枚目：核の図が 3D の絵 1 枚だけ（{lone[0]} が本文域の {lone[1]:.0%}、部品 {measure(s)["parts"]} 個）。'
                          '名札・式・結果の箱・グラフを部品で置いて 3D と結ぶ（parts/AVOID.md 2、雛形は kit/corefig）')
+        mz = missing_zoom(s)
+        if mz:
+            m = (f'{i} 枚目：核の図に 3D（{mz}）があるのに、変化そのものを描いた拡大図が無い。'
+                 '2 つの状態を並べた拡大図を部品で置き、3D の点と破線で結ぶ（corefig の zoom 塊か、部品に `| zoom=1`。references/figure-craft.md §1）')
+            (stops if strict else notes).append(m + ('' if strict else '（作りかけの資料なので注意だけ。新しい資料では止まる）'))
         for what, r, why in big_pictures(s):
             stops.append(f'{i} 枚目：{what} が本文域の {r:.0%} を占め、{why}。構造・流れ・比べる図なら型の部品（箱・線・表）で組み直す。'
                          '写真・3D・軸のあるグラフなら `| kind=photo` `| kind=3d` `| kind=plot` を書く')
@@ -115,9 +134,9 @@ def check(deck):
 def main():
     a = sys.argv[1:]
     if not a:
-        sys.exit('usage: python3 layoutcheck.py deck.json [--json]')
+        sys.exit('usage: python3 layoutcheck.py deck.json [--json] [--strict]')
     deck = json.loads(pathlib.Path(a[0]).read_text(encoding='utf-8'))
-    summary, notes, rows, stops = check(deck)
+    summary, notes, rows, stops = check(deck, strict='--strict' in a)
     if '--json' in a:
         print(json.dumps({'summary': summary, 'notes': notes, 'stops': stops, 'slides': [dict(page=i, **r) for i, r in rows]}, ensure_ascii=False, indent=1))
     else:

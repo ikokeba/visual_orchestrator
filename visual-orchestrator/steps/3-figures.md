@@ -9,7 +9,7 @@
 
 | 場合 | 読むファイル |
 |---|---|
-| いつも | [../parts/INDEX.md](../parts/INDEX.md)・[../parts/AVOID.md](../parts/AVOID.md)、[../references/parts-library.md](../references/parts-library.md)、[../references/common-rules.md](../references/common-rules.md) §3 |
+| いつも | [../references/figure-craft.md](../references/figure-craft.md)（拡大図・濃さの 4 段・チープに見える癖・形の手がかり）、[../parts/INDEX.md](../parts/INDEX.md)・[../parts/AVOID.md](../parts/AVOID.md)、[../references/parts-library.md](../references/parts-library.md)、[../references/common-rules.md](../references/common-rules.md) §3 |
 | 核の図（論文・仕組み） | [../kit/corefig/README.md](../kit/corefig/README.md)（JSON を書けば見本の形の 1 枚。重なり・小さい字で止まる。スライドでは同じ JSON を `<!-- corefig: … -->` で部品に分けて置く：§6） |
 | 入口の絵・実データの図 | [../references/entry-and-realdata.md](../references/entry-and-realdata.md)、[../kit/illust.md](../kit/illust.md) |
 | データの図・式とグラフ | [../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md)、[../kit/dataplots/README.md](../kit/dataplots/README.md)、[../references/math-graphs.md](../references/math-graphs.md) |
@@ -24,6 +24,8 @@
 - **部品庫から始める。** 一覧に parts のフォルダがあれば、その README の「生成元」と「作り直す手順」をたどる。定義ファイル（JSON・md・py・js）を写し、「ベースにして変えてよい所」だけを変える。「印が付いた所」は崩さない。
 - **部品に分けて置く。** 図は、箱・線・文字・挿絵・グラフを別々の要素にする。1 枚の大きな画像にして真ん中に置かない。利用者が編集画面で 1 つずつ動かせるようにする。大きく置く画像・図・embed には種類（`kind=photo`・`3d`・`plot`・`illust`）を書く。種類が無い大きな 1 枚絵と、核の図・構造の型の枚の大きな挿絵は、組み立てで止まる（下書きでも）。種類の無い大きな図（fig）は、組み立てで箱・線・文字に分かれる（make.py の 2s）。波形やグラフの図は `kind=plot` を書いて 1 枚のまま置く。
 - **材料の図を使う。** 材料（レポート・論文・仕様書・README）に図やグラフがあれば、その図を流用するか、同じデータで描き直す。スキルの部品で作る図は、概念や読み方の説明に回す。
+- **核の図は灰色で先に組む。** 色を付ける前に灰色だけで組み、主の流れと濃さの 4 段が読めるかを確かめてから色を付ける（figure-craft.md §2・§4）。
+- **核の図の 3D には拡大図を添える。** 2 つの状態を同じ形で並べ、変化そのものを描く。corefig の塊 `zoom` で書くと、スライドでは部品に分かれて 1 つずつ動かせる（figure-craft.md §1、corefig README）。
 - **見本を混ぜない。** 配下のスキルの見本（nn-arch の雛形、anatomy-bio の 9 つの場所、bio-micro の 3 つの題材、作例）を、依頼に無いまま入れない。成果物用のオプションで作る（nn-arch `--def`、anatomy-bio `--places`、bio-micro `--modes`）。`--samples` は試すときと見本帳だけ。
 
 ## 3-2. スライドの図（kit/slides）
@@ -55,6 +57,7 @@
 - 3D は 3D のスキルで作る。手描きの SVG にしない。人体は anatomy-bio、脳は brain-bio、機器・部屋・車の配置は scene3d、AI モデルは nn-arch、皮膚と光は bio-micro、そのほかの装置は scene3d の小道具。人を置くときは必ず anatomy-bio の人体を使う。箱や円柱の人形は使わない。
 - 灰色でのっぺりした人形・家具は作らない。部品庫の「回せる 3D のページ」「入口の絵・挿絵」と既存のアセットから組む。
 - 3D の配置では、小道具を置く前に `python3 kit/simready/simready.py plan 配置.json` で候補を探す。SimReady に無い物は、ほかの CC BY 4.0 の形（Sketchfab・NIH 3D など）を `simready.py import` で取り込める（作者・題名・出どころが要る。kit/simready/README.md）。
+- **形の手がかりの無い器具を作らない。** bob の器具は、隣に `<名前>.ref.json`（利用者の写真など）が無いと `render.sh` が止まる。写真をもらってから作る（figure-craft.md §5）。
 - **アセットも部品も無い物を、それらしく自作して埋めない。** 骨格の時点で「無い」と書いた物は、了承した答え（引用する・近い物・作る）のとおりにする。ここで新たに無いと分かった物は、手を止めて 1 問で聞く。作ったときは、報告と出典の帯に書く。
 - 3D は回せるまま置き（資料は iframe、スライドは `embed`）、開いた直後は主張の見える角度で止める。印刷と PDF 用の静止画（`kit/illust.mjs --width 2400`）を添える。
 

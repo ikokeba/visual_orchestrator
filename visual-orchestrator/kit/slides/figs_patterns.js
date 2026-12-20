@@ -3,6 +3,7 @@
  * num  … 揃えて置く数値。値 text・unit・color・align。箱の高さが文字の高さになる
  * frame … 図の一部を囲む枠（拡大の型で、全体の図のどこを拡大したかを示す）。値 color
  * leader … 図の点（x1,y1 に点）から名札・注記（x2,y2）への引き出し線。値は枠の中の px（w・h は枠の大きさ）
+ * svgraw … 手で描いた SVG をそのまま置く（corefig の拡大図の中身）。値 svg（SVG の文字列）。組み立ての 2s で箱・線・文字に分かれる
  * あわせて、型のレイアウト（p-evidence など）を編集画面の「レイアウト ▾」の一覧に足す */
 (function(){
  const em=s=>[...String(s)].reduce((a,c)=>a+(/[0-9]/.test(c)?.58:/[%％]/.test(c)?.82:/[mwMW]/.test(c)?.92:/[A-Z]/.test(c)?.7:/[a-z]/.test(c)?.6:/[\s]/.test(c)?.28:/[.,:〜~\-−+]/.test(c)?.4:1),0);
@@ -15,6 +16,8 @@
    return '<svg viewBox="0 0 '+W.toFixed(0)+' 100" preserveAspectRatio="'+pa+' meet" style="width:100%;height:100%;overflow:visible">'+
     '<text x="0" y="86" font-size="100" font-weight="700" fill="'+VK.col(p.color||'fg')+'" style="font-family:var(--vk-font);font-variant-numeric:tabular-nums">'+esc(p.text)+
     (u?'<tspan font-size="45" dx="10" font-weight="500" fill="'+VK.col('mute')+'">'+esc(u)+'</tspan>':'')+'</text></svg>'}};
+ VK.figs.svgraw={label:'SVG の図',w:400,h:240,params:{svg:''},labels:{},
+  render:p=>String(p.svg||'').replace(/<svg\b(?![^>]*style=)/,'<svg style="width:100%;height:100%"')};
  VK.figs.frame={label:'囲みの枠',w:200,h:120,params:{color:'acc'},labels:{color:'色'},
   render:p=>'<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible"><rect x="0" y="0" width="100" height="100" fill="none" stroke="'+VK.col(p.color||'acc')+'" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>'};
  VK.figs.leader={label:'引き出し線',w:120,h:60,params:{x1:6,y1:54,x2:114,y2:6,w:120,h:60,color:'fg'},labels:{color:'色'},

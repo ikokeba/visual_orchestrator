@@ -39,6 +39,9 @@ description: "kit/slides のスライドに配置の型と出典の帯を当て�
 10. **指標は論文で使う名前か物理量で書く**（MAE・ME・SD・相関係数 r・mmHg など）。「外れ」「読み」のような独自の言い方にしない。初めて出るところで開く（例：MAE（平均絶対誤差））。独自に定義した指標は、数式で定義するスライドを 1 枚入れる。
 11. **表紙の次に核の図を置き、統計の前に個別の例を見せる**（visual-orchestrator [rich-defaults.md §0](../visual-orchestrator/references/rich-defaults.md)・[entry-and-realdata.md §3.7](../visual-orchestrator/references/entry-and-realdata.md)）：**どの資料にも、全体像を 1 枚にした核の図を表紙の次に置き、`<!-- core -->` を付ける。** 対象が生体・ロボット・実空間・物体・物理現象なら、その 3D（`scene`。`<!-- embed: … | kind=3d -->`、暗い場面は NHK 風）は、その物を説明する枚に置く。図の型（`evidence`・`case`・`figures`・`pair`・`zoom`・`flow`）は段階表示（`{step}`・`class="step"`）を既定にし、主張の順に出す。データの枚は、操作版のグラフ（mathplot のページ）を `embed` か `library:` で添える。結果の統計（`table`・`figures`）の前に、1 例の生データや良い例・中央・悪い例（`case`）を置く。図は `kit/dataplots` で作れる。
 12. **図と表は論文の図表の作法に合わせる**（visual-orchestrator `kit/dataplots/FIGURE_RULES.md`）：図の題は図の画像の下に「図 N　体言止め」で入れ、出てくる順に番号を振る。読み取りでは「図 2」のように番号で指す（「上の図」と書かない）。スライドの上の行は結論の 1 文のまま（図の題とは別）。色は役目で固定（真値＝墨・推定＝橙）、白黒でも見分けられること。
+13. **図と説明は半々にしない。** 図が主の枚は、図 7・説明 3（または 75 対 25・65 対 35）を基本にする。込んだ図は小さく押し込まず、切り出すか、枚を分ける。
+14. **同じ形の図を続けない。** 資料全体で、主な図の形（流れ・比べる表・散布など）が続けて同じにならないように並べる。
+15. **色は資料ごとに 1 組。** 最初の核の図で決めた色と印を、後の枚でも同じ意味で使う。組は front matter の `palette:` に書ける（色と文字の検査が組の外の色を数える。[figure-craft.md §6](../visual-orchestrator/references/figure-craft.md)）。
 
 **数値の書き方**（visual-orchestrator の references/writing.md §1b）：数値には指標の名前（MAE・ME・測定値など）と単位を必ず付ける。大きな数字の項目 `数値 | 単位 | 何の値か | 条件` は、単位を空けず、「何の値か」に指標の名前を入れる。ページの条件は、出典の帯の「条件」の欄に 1 回書く。表は列の見出しに「SBP の MAE [mmHg]」のように指標と単位を書く。
 

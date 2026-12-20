@@ -1,0 +1,47 @@
+{
+ "id": "zoom_check",
+ "title": "糖が増えると、戻る光の「糖が吸う色」だけがわずかに減る",
+ "blocks": [
+  {
+   "type": "hero",
+   "scene": {
+    "image": "visual-orchestrator/kit/slides/examples/illust/body.png",
+    "anchors": "visual-orchestrator/kit/slides/examples/illust/body.anchors.json",
+    "tags": []
+   },
+   "side": [
+    {
+     "type": "zoom",
+     "from": [
+      0.3,
+      0.62
+     ],
+     "head": "皮膚の中を拡大（差は誇張して描いています）",
+     "items": [
+      {
+       "head": "糖が少ないとき",
+       "svg": "visual-orchestrator/kit/corefig/examples/zoom/skin_low.svg",
+       "lines": [
+        "戻る光：ほぼそのまま"
+       ]
+      },
+      {
+       "head": "糖が多いとき",
+       "svg": "visual-orchestrator/kit/corefig/examples/zoom/skin_high.svg",
+       "lines": [
+        "戻る光：わずかに減る"
+       ]
+      }
+     ],
+     "plot": "visual-orchestrator/kit/corefig/examples/zoom/spectrum.png",
+     "plot_head": "戻る光の強さ（波長ごと）",
+     "note": "水や脂肪も光を吸うので、糖の分はごく小さい。色の帯が糖の吸う所"
+    }
+   ]
+  },
+  {
+   "type": "source",
+   "text": "見本（形は説明用。差は誇張）／ 人体は BodyParts3D（CC BY 4.0）"
+  }
+ ]
+}
