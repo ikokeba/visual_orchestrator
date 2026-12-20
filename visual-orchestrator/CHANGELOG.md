@@ -1,5 +1,14 @@
 # 変更履歴
 
+## 2026.12.20（上書き保存。VERSION は変えない）
+
+- **Ctrl+S を上書き保存にした**（資料の hbedit とスライドの editor の両方）。新しい `kit/dbsave/overwrite.js`（window.VKOW）が保存先を選ぶ：Claude のページは capability `artifact` の publish で同じ URL の新しい版（files の形で `index.html` と `_saved/edits.json`・`_saved/deck.json`。前の版は版の履歴に残る）、Chrome・Edge で開いた手元のファイルは File System Access API で同じファイル（最初の 1 回だけ選ぶ。保存先は IndexedDB に覚える）、どちらも使えない所は今までどおりダウンロード。保存メニューに「HTML をダウンロード」「上書きするファイルを選び直す」「保存できなかった内容」を足した。
+- 公開の capabilities は資料もスライドも `{"artifact":{},"downloads":true}`。db の「公開に保存」は、上書き保存が使えないページだけに出す（読み込みはそのまま）。
+- 書き出す HTML は「元の姿＋記録」から組む。hbedit は、元のページのスクリプトを読み込みの最中に控えるようにした（保存のときに画面から拾うと、Claude の画面が後から差し込むスクリプトまで入るため）。
+- **作り直す前の読み戻し**を手順に足した（steps/6-report.md、motion-visual-handbook の verify-publish.md §9）。
+- 検査：`tools/overwrite_check.mjs`（jsdom で Claude の画面と File System Access を代役にして、保存先・形・失敗のときの回り先を確かめる）。skill-check に足した。写し `motion-visual-handbook/scripts/overwrite.js` を check_skill_docs.py の写しの組に足した。
+- 比べた方法：TiddlyWiki の保存の仕組み（download・PUT/WebDAV・GitHub API など）、Feather Wiki の nests（PUT を受ける小さなサーバー）。小さなサーバーは毎回起動が要り、GitHub への直接の保存はページに鍵を置くことになるので採らなかった。実物のブラウザ・claude.ai での確認はまだ（初回に確かめる）。
+
 ## 2026.12.17（段階 4：入口を薄くし、6 つの手順に分ける。VERSION は変えない）
 
 - **入口を薄くした**：SKILL.md（23,820 バイト）を、写して使う 6 行のチェックリスト・関所（HARD-GATE）・「こう考えたら止まる」の表・配下のスキルの 1 行ずつの一覧だけにした（約 5,400 バイト）。

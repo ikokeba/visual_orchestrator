@@ -26,7 +26,7 @@
 | `build.py` | deck.json と図の登録（js）から HTML を組み立てる |
 | `pptx_export.js`・`vendor/` | 画面の「PPTX」ボタンの中身。同梱の PptxGenJS（MIT）で PPTX を組む（下の「PPTX に書き出す」） |
 | `to_pptx.mjs`・`pptx_check.ps1` | 同じ書き出しをコマンドで行う。PowerPoint で開いて確かめる |
-| `../dbsave/` | 公開ページの db に保存する層（`dbsave.js`・`deck_share.js`）。build.py が入れる。editor.js の「公開に保存」が使う。README は kit/dbsave/README.md |
+| `../dbsave/` | 保存の層。`overwrite.js`（Ctrl+S の上書き保存）・`dbsave.js`・`deck_share.js`（前の方式の「公開に保存」）。build.py が入れる。README は kit/dbsave/README.md |
 | `check.mjs` | 全スライドを描いて、入りきらない文字・舞台の外・空の枠を数え、1 枚ずつ撮影する |
 | `figs_glyphs.js` | 概要の模式図（kit/glyphs.js）を図として登録する（`fig:mlp` など） |
 | `figs_biosig.js` | 生体信号の図（`ecg`・`ppg`・`rppg`・`pat`）。kit/biosig.js を使う。点（anchors）を返す図の書き方の見本 |
@@ -46,7 +46,7 @@
 ```bash
 python3 kit/slides/make.py slides.md --out page.html [--tone editorial] [--figs figs.js]   # 型・トーン・検査まで 1 本で。「注意・指摘」が 0 になるまで直す（残ると失敗で終わる。途中の確認は --draft）
 # 編集は editor.js に一本化（別の編集機能は付けない）。公開ページの db に保存する層 kit/dbsave は build.py が入れる
-# Artifact に載せる：page.html を公開（capabilities: {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。downloads は HTML／JSON の保存、db は「公開に保存」、user は保存した人の id と編集の権限の確認）
+# Artifact に載せる：page.html を公開（capabilities: {"artifact":{},"downloads":true}。artifact は Ctrl+S の上書き保存、downloads は HTML／JSON／PPTX のダウンロード）
 # 3D・動く図のページ（figs/…/index.html と data/…）は files で一緒に載せる
 ```
 
@@ -167,9 +167,13 @@ Note: 発表者ノート（次のスライドまで）
 - **ドラッグしない操作の代わり**：位置・大きさ・回転は右のパネルに数字で入れられ、スライドの並べ替えは帯で Ctrl+↑↓ や右クリックのメニューでもできる（WCAG 2.5.7）。Tab で要素を順に選べる。
 - **誤りを防ぐ**：安全域の枠、はみ出しと入りきらない文字の印、削除は確認せずに取り消せるようにする。
 
-## 公開ページに保存（db）
+## 上書き保存（Ctrl+S）
 
-編集画面の「公開に保存」（Ctrl+Shift+S）。公開した Artifact の db（`edits`）に保存し、そのページを開く全員に、保存した内容で見える。
+保存メニューの一行目、または Ctrl+S。`kit/dbsave/overwrite.js` が保存先を選ぶ：Claude のページ（capabilities に `"artifact":{}`）では同じ URL の新しい版（files の形で `index.html` と `_saved/deck.json`。前の版は版の履歴に残る）、Chrome・Edge で開いた手元のファイルでは同じファイル（最初の 1 回だけ選ぶ）、どちらも使えない所はダウンロード。ほかの所で先に保存されていたら最新の版に読み直し、保存メニューの「保存できなかった内容を JSON でダウンロード」に残す。原稿から作り直す前は `_saved/deck.json` を読み戻す（motion-visual-handbook の verify-publish.md §9）。
+
+## 公開ページに保存（db、前の方式）
+
+上書き保存が使えないページだけに出る。編集画面の「公開に保存」（Ctrl+Shift+S）。公開した Artifact の db（`edits`）に保存し、そのページを開く全員に、保存した内容で見える。
 - 出る条件：db が使えて、編集の権限（Editor 以上）があるとき。ローカルで開いたとき・閲覧のみの人には出ない（閲覧のみの人にも保存した内容は見える。編集して HTML で保存するのは今までどおり誰でもできる）。
 - 1 枚 1 件（`s.<スライドの id>`）＋ 並び順（`deck`）＋ 新しく入れた画像（`a.<id>`）。1 件 256 KiB までなので、デッキ全体は 1 件にしない。元の原稿と同じ枚は保存しない。
 - 元の原稿が変わった（保存したときの元の枚と今の元の枚が違う）スライドの保存は適用せず、保存メニューの一行目で知らせる。「公開ページの保存を消して元に戻す」で全部消せる。
@@ -177,7 +181,7 @@ Note: 発表者ノート（次のスライドまで）
 
 ## 書き出し
 
-- **HTML**：編集画面の「保存 ▾」か Ctrl+S。開けばそのまま発表・編集できる。Artifact の中では、ブラウザの保存の確認が出る（`downloads` の機能を宣言しておく）。
+- **HTML**：編集画面の「保存 ▾」→「HTML をダウンロード」。開けばそのまま発表・編集できる（Ctrl+S は上書き保存）。Artifact の中では、ブラウザの保存の確認が出る（`downloads` の機能を宣言しておく）。
 - **JSON**：データだけ。Claude に渡して直してもらうとき、版を管理するときに使う。
 - **PDF**：保存した HTML をブラウザで開き、印刷で「PDF に保存」。1 枚 1 ページ（16:9）で、段階表示の要素もすべて出る。Artifact の中からは印刷の画面を開けない。
 - 3D・動く図（iframe）は PDF では `poster`（静止画）に替わる。`make.py` は poster の無い embed を `poster.mjs` で撮って `posters/` に置く（`--no-poster` で飛ばす）。

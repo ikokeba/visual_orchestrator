@@ -53,7 +53,7 @@ fc-cache -f
 - `kit/glyphs.js`：概要を伝える代表的な構造の模式図（機械学習 14 種・脈波と心電図の各部）。内部構造は nn-arch、概要はこちら（`references/writing.md` §5）。スライドの図と handbook の figs.js の両方で使える。
 - `kit/biosig.js`：心電図・脈波・rPPG の模式の波形（SVG と点）。スライドの図 `ecg`・`ppg`・`rppg`・`pat`。
 - `kit/textlint.mjs`：文章の共通ルールの検査（略語の初出・強い言葉・説明の説明・スライドの結論の表題と文字量）。handbook の make.mjs とスライドの check.mjs が使う。
-- `kit/dbsave/`：公開ページの db に保存する「保存の層」（編集の本体ではない）。`dbsave.js`（db・文のハッシュ id・消毒）、`deck_share.js`（スライドの「公開に保存」）。build.py が入れる。レポート・資料の編集は motion-visual-handbook の hbedit。
+- `kit/dbsave/`：「保存の層」（編集の本体ではない）。`overwrite.js`（Ctrl+S の上書き保存。資料とスライドで共通）、`dbsave.js`（db・文のハッシュ id・消毒）、`deck_share.js`（スライドの「公開に保存」。上書き保存が使えないときだけ出る前の方式）。build.py が入れる。レポート・資料の編集は motion-visual-handbook の hbedit。
 - `kit/slides/`：編集できる HTML スライド（R4b）。`deck.js`（描画・発表・保存）・`editor.js`（PowerPoint 型の編集）・`md2deck.py`（原稿→deck.json）・`build.py`・`check.mjs`（入りきらない文字・はみ出しの検査と撮影）。
 - `kit/fit.js`：操作できるページの図の高さを、画面に収まるように決める部品（§3「画面に収める」）。anatomy-bio・bio-micro・nn-arch のテンプレートに入っている。
 - anatomy-bio・bio-micro・nn-arch のページと §3.6 の作例は、同梱の `kit/record_page.js`（時刻を進める式を渡す）と `kit/still.js`（2 倍の解像度の静止画）で撮れる。three.js を手元から読ませるときは、環境変数 `THREE_DIR` に置き場所を渡す。

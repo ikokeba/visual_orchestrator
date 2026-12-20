@@ -289,7 +289,16 @@ VK.boot=function(opt){
   catch(e){console.error(e);say&&say('PPTX を作れませんでした（'+(e.message||e)+'）');return false}
   finally{making=false}
  };
- app.save=(kind,say)=>{if(kind==='pptx')return app.savePptx(say);const base=(deck.file||'slides');return kind==='json'?VK.download(base+'.json',JSON.stringify(deck,null,1),say):VK.download(base+'.html',VK.htmlFile(deck),say)};
+ app.save=(kind,say)=>{if(kind==='pptx')return app.savePptx(say);const base=(deck.file||'slides');
+  if(kind==='json')return VK.download(base+'.json',JSON.stringify(deck,null,1),say);
+  if(kind==='lost'){const p=app.lost();return p?VK.download(base+'.unsaved.json',JSON.stringify(JSON.parse(p.data),null,1),say):Promise.resolve(false)}
+  /* html＝上書き保存（kit/dbsave/overwrite.js。Claude のページは新しい版、手元のファイルは同じファイル、使えない所はダウンロード）。dl＝いつもダウンロード */
+  const html=VK.htmlFile(deck);
+  if(kind==='html'&&window.VKOW)return VKOW.save(html,{name:base+'.html',say,key:'vk',keep:VK.serialize(deck),download:(n,d)=>VK.download(n,d,say),extra:{'_saved/deck.json':JSON.stringify(deck)}});
+  return VK.download(base+'.html',html,say)};
+ /* 上書き保存できなかった内容（ほかの所で先に保存されたとき）。今の内容と同じなら保存できているので消す */
+ app.lost=()=>{if(!window.VKOW)return null;const p=VKOW.pending('vk');if(!p)return null;if(p.data===VK.serialize(deck)){VKOW.dropPending('vk');return null}return p};
+ app.where=()=>{const w=window.VKOW?VKOW.where():'download';return w==='art'?'このページ（新しい版）':w==='file'?'開いているファイル':w==='wait'?'準備中':'ダウンロード'};
  addEventListener('beforeprint',()=>printAll(app));
  if(window.VKS&&VKS.attachDeck)VKS.attachDeck(app);   /* 公開ページの db に保存する層（kit/dbsave）。無ければ何もしない */
  const start=(location.hash==='#edit'&&VK.Editor)?'edit':'present';

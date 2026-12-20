@@ -6,13 +6,19 @@
  *   1 回目のクリックでまとまり（グループ）、もう一度クリックで中の部品（PowerPoint と同じ）。Esc で 1 つ上のまとまりへ
  * - 並べ替え：節・段落・図・表を ↑↓・複製・削除。段落・見出し・箇条書き・注記・画像・白紙の図を足す
  * - 保存：直した HTML（記録を埋め込む。開くと同じ見た目になる）と、変更の記録（JSON。Claude に渡すと source.md・figs.js に反映できる）
- * - 公開に保存（任意）：公開した Artifact の db（コレクション edits、ドキュメント hb.<docId>）に記録を 1 件書く。開いた人全員に直した見た目で出る。
+ * - 上書き保存（Ctrl+S）：overwrite.js（window.VKOW。build.mjs・add_hbedit.py がこのファイルの前に入れる）で、Claude のページなら同じ URL の新しい版に、
+ *   Chrome・Edge で開いた手元のファイルなら同じファイルに書き戻す。どちらも使えない所ではダウンロード。VKOW が無い古いページもダウンロード
+ * - 公開に保存（db、前の方式。上書き保存が使えないときだけ出る）：公開した Artifact の db（コレクション edits、ドキュメント hb.<docId>）に記録を 1 件書く。開いた人全員に直した見た目で出る。
  *   使えるのは db・user を宣言して公開したときの Editor 以上だけ。無ければ何も出ない（HTML・JSON の保存は変わらない）
  * - 幅の 3 段切替（狭・標準・広）：道具帯のボタン、Alt+1／2／3。本文の幅を --hb-doc-w で切り替える（widthTarget）。選んだ幅は localStorage と、保存 HTML の data-hb-width に残す
  * - E キーで編集に入る（入力欄の外で）。#edit を付けて開いても入る
  */
 (function(){
 'use strict';
+/* 書き出す HTML に入れる、元のページのスクリプト：#hb-snap の後ろから、このスクリプト自身まで。読み込みの最中に控える
+   （保存のときに画面から拾うと、Claude の画面が後から差し込むスクリプトまで入るため） */
+const ME=document.currentScript,AFTER=(()=>{const sn=document.getElementById('hb-snap');if(!ME||!sn)return null;const out=[];let on=false;
+ for(const n of document.body.children){if(n===sn){on=true;continue}if(on&&/^(SCRIPT|TEMPLATE)$/.test(n.tagName)&&n.id!=='hb-edits')out.push(n.outerHTML);if(n===ME)break}return out})();
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 /* 場所の決まり。handbook は既定のまま。page＝編集の対象の範囲、content＝並べ替えの対象にする範囲（節・段落…）、
    text＝その場で直す文の要素、unit＝並べ替え・複製・削除の塊、notext＝直さない所、big＝節のような大きな塊（複製しない・＋は最後に足す）、
@@ -173,8 +179,13 @@ const fC=B_('色 ▾','塗り・線・文字の色',ev=>colorMenu(ev.currentTarg
 if(CFG.figs)SEP();else[fA,fT,fW,fC,fO,fD,fX].forEach(b=>b.remove());
 {const g=h('span','hb-wgrp');g.append(h('span','lbl','幅：'));bar.append(g);
  [['narrow','狭','読み物向けの幅（約 760px）'],['standard','標準','このページの今の幅'],['wide','広','ほぼ全幅（余白 24px）']].forEach((x,i)=>{const b=B_(x[1],'幅：'+x[1]+'（'+x[2]+'。Alt+'+(i+1)+'）',()=>{WID.set(x[0]);say('幅：'+x[1])},'hb-wbtn');b.setAttribute('aria-label','幅：'+x[1]);g.append(b);WID.btns.push([b,x[0]])});WID.sync();SEP()}
-B_('保存 ▾','保存（'+CTRL+'+S で HTML）',ev=>menu(ev.currentTarget,[{lb:'直した内容：'+LOG.length+' 件'+(DB.from==='db'?'（公開の保存を読み込み済み）':'')},{t:'HTML で保存（直した見た目のまま開ける）',f:()=>save('html')},{t:'変更の記録（JSON）を保存',f:()=>save('json')},{t:'変更の記録をコピー（チャットに貼る）',f:()=>save('copy')},
- ...(DB.r&&DB.r.can?[{lb:'公開ページ（開いた人全員に見える）'},{t:'公開に保存',f:()=>dbSave()},{t:'公開の保存を消して元に戻す',f:()=>dbClear()}]:[])]));
+/* 上書きの先の呼び名（保存メニューの一行目） */
+const owWhere=()=>{const w=window.VKOW?VKOW.where():'download';return w==='art'?'このページ（新しい版）':w==='file'?'開いているファイル':w==='wait'?'準備中':'ダウンロード'};
+const owLost=()=>{if(!window.VKOW)return null;const p=VKOW.pending('hb');if(!p)return null;if(p.data===JSON.stringify(LOG)){VKOW.dropPending('hb');return null}return p};
+B_('保存 ▾','保存（'+CTRL+'+S で上書き保存）',ev=>menu(ev.currentTarget,[{lb:'直した内容：'+LOG.length+' 件'+(DB.from==='db'?'（公開の保存を読み込み済み）':'')},{t:'上書き保存（'+owWhere()+'）　'+CTRL+'+S',f:()=>save('html')},{t:'HTML をダウンロード（別のファイルとして）',f:()=>save('dl')},
+ ...(window.VKOW&&VKOW.where()==='file'?[{t:'上書きするファイルを選び直す',f:async()=>{await VKOW.resetFile();save('html')}}]:[]),
+ ...(owLost()?[{t:'保存できなかった内容をコピー（'+JSON.parse(owLost().data).length+' 件）',f:()=>save('lost')}]:[]),{t:'変更の記録（JSON）を保存',f:()=>save('json')},{t:'変更の記録をコピー（チャットに貼る）',f:()=>save('copy')},
+ ...(DB.r&&DB.r.can&&!(window.VKOW&&VKOW.where()==='art')?[{lb:'公開ページ（開いた人全員に見える）'},{t:'公開に保存',f:()=>dbSave()},{t:'公開の保存を消して元に戻す',f:()=>dbClear()}]:[])]));
 B_('?','操作の一覧（?）',()=>help());
 const msg=h('span','hb-msg');msg.setAttribute('role','status');bar.append(msg);
 const say=t=>{msg.textContent=t;live.textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>msg.textContent='',5000)};
@@ -356,7 +367,7 @@ function closeDlg(){if(dlg){dlg.remove();dlg=null}}
 function dialog(title,html){closeDlg();dlg=h('div','hb-dlg hb-ui');dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-label',title);const b=h('div','','<h2>'+esc(title)+'</h2>'+html);const c=h('button','hb-btn','閉じる');c.type='button';c.style.marginTop='12px';c.onclick=closeDlg;b.append(c);dlg.append(b);dlg.onclick=e=>{if(e.target===dlg)closeDlg()};document.body.append(dlg);c.focus()}
 function help(){const rows=[['文字をクリック','その場で直す（見出し・段落・箇条書き・表のマス・図の題と説明）'],['Enter／Shift+Enter','段落を分ける／段落の中で改行'],['空の段落で Backspace','段落を消す'],['塊の上に出る帯','↑↓ で並べ替え・複製・削除・＋（後ろに段落）'],['Alt+Shift+↑↓','文字を直しているその塊を並べ替える'],
  ['図の部品をクリック','まとまりを選ぶ。もう一度クリックで 1 つ内側の部品（Esc で外側へ）'],['ドラッグ／□ をドラッグ','動かす（Shift で縦横だけ）／大きさ（Shift で比率を保つ。文字は常に保つ）'],['線の ○ をドラッグ','線・矢印の端を動かす'],['矢印キー','1 ずつ動かす（Shift で 10）'],['ダブルクリック／Enter','図の文字を直す'],
- [CTRL+'+D／Delete','部品の複製／削除'],[CTRL+'+Z／'+CTRL+'+Y','元に戻す／やり直し'],[CTRL+'+S','HTML で保存'],['Alt+1／2／3','幅を 狭／標準／広 に切り替える（編集の外でも。印刷と 480px 以下は標準）'],['Esc を 2 回','編集を終える']];
+ [CTRL+'+D／Delete','部品の複製／削除'],[CTRL+'+Z／'+CTRL+'+Y','元に戻す／やり直し'],[CTRL+'+S','上書き保存（Claude のページは新しい版に、手元のファイルは同じファイルに。使えない所はダウンロード）'],['Alt+1／2／3','幅を 狭／標準／広 に切り替える（編集の外でも。印刷と 480px 以下は標準）'],['Esc を 2 回','編集を終える']];
  dialog('操作の一覧','<table>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table><p style="font-size:12px;color:var(--muted)">直したことは「変更の記録」として残ります。HTML で保存すると、開いたときに同じ見た目になります。記録（JSON）を Claude に渡すと、元の原稿（source.md・figs.js）に反映できます。3D の模型・外から取り込んだ図・計算して描く図は、部品を直せません。</p>')}
 
 /* ── 保存 ── */
@@ -377,7 +388,7 @@ function report(){const out=[];const seen={};
  return out}
 function snapshotHTML(){const S=window.__hbSnap;if(!S)return null;const json=JSON.stringify(LOG).replace(/</g,'\\u003c');
  const body=S.body.map((x,i)=>i===S.logAt?'<script type="application/json" id="hb-edits">'+json+'<\/script>':x).join('');
- const snapEl=document.getElementById('hb-snap');const after=[];let on=false;[...document.body.children].forEach(n=>{if(n===snapEl){on=true;return}if(on&&/^(SCRIPT|TEMPLATE)$/.test(n.tagName)&&n.id!=='hb-edits')after.push(n.outerHTML)});
+ let after=AFTER;if(!after){const snapEl=document.getElementById('hb-snap');after=[];let on=false;[...document.body.children].forEach(n=>{if(n===snapEl){on=true;return}if(on&&/^(SCRIPT|TEMPLATE)$/.test(n.tagName)&&n.id!=='hb-edits')after.push(n.outerHTML)})}
  const wv=WID.get(),hh=S.html.replace(/ data-hb-width="[^"]*"/,'')+(wv==='standard'?'':' data-hb-width="'+wv+'"');
  return '<!doctype html>\n<html'+hh+'><head>'+S.head+'</head><body>'+body+'\n'+after.join('\n')+'\n</body></html>\n'}
 async function download(name,data,type){let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
@@ -385,7 +396,12 @@ async function download(name,data,type){let d=null;try{d=window.claude&&window.c
  if(window.claude&&window.claude.use){say('この画面では保存できません。「変更の記録をコピー」でチャットに貼ってください');return false}
  try{const a=h('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);say('保存しました：'+name);return true}catch(e){say('保存できませんでした');return false}}
 async function save(kind){flush();const title=(document.title||'資料').replace(/[\\/:*?"<>|]+/g,'_').trim()||'資料';
- if(kind==='html'){const s=snapshotHTML();if(!s){say('この資料は保存の準備がありません（作り直すと使えます）');return}if(await download(title+'.html',s,'text/html'))dirty=false;return}
+ if(kind==='html'||kind==='dl'){const s=snapshotHTML();if(!s){say('この資料は保存の準備がありません（作り直すと使えます）');return}
+  if(kind==='html'&&window.VKOW){const r=await VKOW.save(s,{name:title+'.html',say,key:'hb',keep:JSON.stringify(LOG),download:(n,d)=>download(n,d,'text/html'),
+   extra:{'_saved/edits.json':JSON.stringify({doc:document.title,docId:(CFG.docId||page.dataset.docid||''),saved:new Date().toISOString(),count:LOG.length,changes:report(),ops:LOG},null,1)}});if(r)dirty=false;return}
+  if(await download(title+'.html',s,'text/html'))dirty=false;return}
+ if(kind==='lost'){const p=window.VKOW&&VKOW.pending('hb');if(!p)return;const t2=JSON.stringify({doc:document.title,docId:(CFG.docId||page.dataset.docid||''),saved:p.at,note:'上書き保存できなかった内容（ほかの所で先に保存された）',ops:JSON.parse(p.data)},null,1);
+  try{await navigator.clipboard.writeText('この資料で、上書き保存できなかった変更の記録です。今の版に当て直してください。\n'+t2);say('保存できなかった内容をコピーしました（チャットに貼ってください）')}catch(e){dialog('保存できなかった内容','<textarea readonly style="width:100%;height:50vh;font:12px ui-monospace,monospace">'+esc(t2)+'</textarea>')}return}
  const rec={doc:document.title,docId:(CFG.docId||page.dataset.docid||''),saved:new Date().toISOString(),count:LOG.length,changes:report(),ops:LOG};const txt=JSON.stringify(rec,null,1);
  if(kind==='json'){await download(title+'.edits.json',txt,'application/json');return}
  try{await navigator.clipboard.writeText('この資料の変更の記録です。source.md と figs.js に反映してください。\n'+txt);say('変更の記録をコピーしました（チャットに貼ってください）')}catch(e){dialog('変更の記録','<textarea readonly style="width:100%;height:50vh;font:12px ui-monospace,monospace">'+esc(txt)+'</textarea>')}}
@@ -395,5 +411,5 @@ async function dbSave(){flush();const r=DB.r;if(!r||!r.can){say('公開に保存
  try{await r.coll.doc(DB.doc).set({base:SIG,ops,n:LOG.length,by:r.uid,at:new Date().toISOString()});dirty=false;DB.from='db';say('公開に保存しました（開いた人全員に、この見た目で出ます）')}catch(e){say('公開に保存できませんでした（'+((e&&e.code)||'不明')+'）')}}
 async function dbClear(){const r=DB.r;if(!r||!r.can)return;if(!confirm('公開の保存を消します。次に開いたとき、元のページに戻ります。よろしいですか？'))return;
  try{await r.coll.doc(DB.doc).delete();DB.from='';say('公開の保存を消しました')}catch(e){say('消せませんでした（'+((e&&e.code)||'不明')+'）')}}
-window.HBEDIT={width:WID,start,stop,log:()=>LOG,report,snapshotHTML,sig:SIG,db:DB,dbSave};
+window.HBEDIT={width:WID,start,stop,log:()=>LOG,report,snapshotHTML,sig:SIG,db:DB,dbSave,save};
 })();

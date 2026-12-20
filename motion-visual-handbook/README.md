@@ -76,7 +76,8 @@ motion-visual-handbook/
 - 図の部品：図の箱・文字・線・矢印を選んで、動かす・大きさ・文字・色・重ね順・複製・削除。1 回目のクリックでまとまり、もう一度で中の部品
 - 元に戻す・やり直し（Ctrl+Z／Ctrl+Y）、操作の一覧（?）
 - 保存：「HTML で保存」（直した見た目のまま開ける）と「変更の記録（JSON）」。JSON を Claude に渡すと、source.md・figs.js に反映できる
-- 公開ページへの保存（任意）：公開の `capabilities` に `{"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}` を付けると、Editor 以上の人に「公開に保存」が出て、開いた人全員に直した見た目で出る
+- 上書き保存（Ctrl+S）：Claude のページでは同じ URL の新しい版に（公開の `capabilities` に `{"artifact":{},"downloads":true}`）、Chrome・Edge で開いた手元のファイルでは同じファイルに書き戻す。どちらも使えない所はダウンロード。仕組みは `scripts/overwrite.js`（visual-orchestrator の kit/dbsave/overwrite.js の写し）。原稿から作り直す前の読み戻しは references/verify-publish.md §9
+- 公開ページへの保存（db、前の方式）：`{"db":…,"user":{}}` を付けたページでは、上書き保存が使えないときだけ「公開に保存」が出る。上書き保存の方を使う
 - 幅の 3 段切替：道具帯の「幅：狭／標準／広」（Alt+1／2／3。編集の外でも使える）。仕様は下の「幅の 3 段切替」
 - 外すとき：`build.mjs --no-edit`。build.mjs を通らない 1 本の HTML には `scripts/add_hbedit.py`（[verify-publish.md](references/verify-publish.md) §9）
 

@@ -28,7 +28,7 @@ if '</template' in src or re.search(r'<!--\s*hbedit', src):
     sys.exit('ページに予約の文字列がある')
 
 css = (HERE / 'hbedit.css').read_text(encoding='utf-8')
-js = (HERE / 'hbedit.js').read_text(encoding='utf-8')
+js = (HERE / 'overwrite.js').read_text(encoding='utf-8') + '\n' + (HERE / 'hbedit.js').read_text(encoding='utf-8')  # overwrite.js＝上書き保存（Ctrl+S）
 if re.search(r'</script', js, re.I): sys.exit('hbedit.js に </script が含まれている')
 extra_css = pathlib.Path(a.css).read_text(encoding='utf-8') if a.css else ''
 cfg = pathlib.Path(a.config).read_text(encoding='utf-8') if a.config else 'window.HB_CONFIG={page:document.body,content:document.body};'

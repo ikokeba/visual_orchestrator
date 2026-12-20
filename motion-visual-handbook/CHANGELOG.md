@@ -1,5 +1,12 @@
 # 変更履歴
 
+## 2026.12.20（hbedit：上書き保存）
+
+- Ctrl+S を上書き保存にした。Claude のページは同じ URL の新しい版、Chrome・Edge で開いた手元のファイルは同じファイル、どちらも使えない所はダウンロード。仕組みは `scripts/overwrite.js`（visual-orchestrator の kit/dbsave/overwrite.js の写し。build.mjs・add_hbedit.py が hbedit.js の前に入れる）。公開の capabilities は `{"artifact":{},"downloads":true}`。
+- 保存メニュー：「上書き保存（保存先）」「HTML をダウンロード」「上書きするファイルを選び直す」「保存できなかった内容をコピー」。db の「公開に保存」は上書き保存が使えないときだけ出す。
+- 書き出す HTML に入れる元のスクリプトは、読み込みの最中に控える（Claude の画面が後から差し込むスクリプトを入れない）。
+- 上書き保存したページを原稿から作り直す前に、`_saved/edits.json` を読み戻して原稿に当てる（verify-publish.md §9）。
+
 ## 2026.12.04（hbedit：幅の 3 段切替）
 
 - 編集の道具帯に「幅：狭／標準／広」を足した（Alt+1／2／3。編集の外でも使える）。狭は約 760px、標準はそのページの今の幅（既定）、広はほぼ全幅（余白 24px）。
