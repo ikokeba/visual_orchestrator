@@ -11,17 +11,17 @@ kicker: 他部門・新人向けの解説
 ---
 ## 体への負担を軽くするほど、測る物が血液から遠くなり、精度を示しにくくなります
 <!-- core -->
-<!-- fig: s_core | 64,150,1152,520 -->
-<!-- image#vein: figs/bc/place_vein.jpg | 腕の静脈から採血する所と採血管 | 64,250,216,128 | kind=3d -->
-<!-- image#pvein: figs/bc/prin_vein.jpg | 血漿のブドウ糖に酵素が付いて、量を正確に量る図 | 64,386,216,150 | kind=illust -->
-<!-- image#finger: figs/bc/place_finger.jpg | 指先と血糖の測定器 | 298,250,216,128 | kind=3d -->
-<!-- image#pfinger: figs/bc/prin_finger.jpg | 血の 1 滴が試験紙の酵素と反応し、電子の流れが数字になる図 | 298,386,216,150 | kind=illust -->
-<!-- image#cgm: figs/bc/place_cgm.jpg | 二の腕に貼った CGM のセンサー | 532,250,216,128 | kind=3d -->
-<!-- image#pcgm: figs/bc/prin_cgm.jpg | 毛細血管から皮膚の下の液へ糖が染み出し、刺した電極の先の酵素が量る図 | 532,386,216,150 | kind=illust -->
-<!-- image#optic: figs/bc/place_optic.jpg | 指先の輪切りの中を通る光と、光のプローブ | 766,250,216,128 | kind=3d -->
-<!-- image#poptic: figs/bc/prin_optic.jpg | 光が水・脂肪・ごく少しの糖の中を通って戻る図 | 766,386,216,150 | kind=illust -->
-<!-- image#face: figs/bc/place_face.jpg | 顔をスマートフォンのカメラで撮る所 | 1000,250,216,128 | kind=3d -->
-<!-- image#pface: figs/bc/prin_face.jpg | 顔色のわずかな変化の波から AI が推し量る図。糖そのものは見ていない | 1000,386,216,150 | kind=illust -->
+<!-- fig: s_core | 64,144,1152,470 -->
+<!-- image#vein: figs/bc/place_vein.jpg | 腕の静脈から採血する所と採血管 | 64,230,216,120 | kind=3d -->
+<!-- image#pvein: figs/bc/prin_vein.jpg | 血漿のブドウ糖に酵素が付いて、量を正確に量る図 | 64,356,216,140 | kind=illust -->
+<!-- image#finger: figs/bc/place_finger.jpg | 指先と血糖の測定器 | 298,230,216,120 | kind=3d -->
+<!-- image#pfinger: figs/bc/prin_finger.jpg | 血の 1 滴が試験紙の酵素と反応し、電子の流れが数字になる図 | 298,356,216,140 | kind=illust -->
+<!-- image#cgm: figs/bc/place_cgm.jpg | 二の腕に貼った CGM のセンサー | 532,230,216,120 | kind=3d -->
+<!-- image#pcgm: figs/bc/prin_cgm.jpg | 毛細血管から皮膚の下の液へ糖が染み出し、刺した電極の先の酵素が量る図 | 532,356,216,140 | kind=illust -->
+<!-- image#optic: figs/bc/place_optic.jpg | 指先の輪切りの中を通る光と、光のプローブ | 766,230,216,120 | kind=3d -->
+<!-- image#poptic: figs/bc/prin_optic.jpg | 光が水・脂肪・ごく少しの糖の中を通って戻る図 | 766,356,216,140 | kind=illust -->
+<!-- image#face: figs/bc/place_face.jpg | 顔をスマートフォンのカメラで撮る所 | 1000,230,216,120 | kind=3d -->
+<!-- image#pface: figs/bc/prin_face.jpg | 顔色のわずかな変化の波から AI が推し量る図。糖そのものは見ていない | 1000,356,216,140 | kind=illust -->
 ---
 ## 血糖値は、血液 100 mL に溶けたブドウ糖の重さ（mg/dL）です
 <!-- image: figs/core/teaspoon.jpg | 血液 5 L の入ったフラスコと、小さじ 1 杯ほどのブドウ糖 | kind=illust -->
