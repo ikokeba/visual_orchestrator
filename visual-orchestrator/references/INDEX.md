@@ -148,26 +148,26 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 | [visual-orchestrator/references/writing.md](writing.md) | 文章の書き方（読み手の段・指標の呼び方・絵の深さ） |
 
 ### slide-patterns
-
 | ファイル | 内容 |
 |---|---|
 | [slide-patterns/README.md](../../slide-patterns/README.md) | slide-patterns：根拠を主にしたスライドの配置の型 |
 | [slide-patterns/SKILL.md](../../slide-patterns/SKILL.md) | slide-patterns：根拠を主にしたスライドの配置の型 |
+| [slide-patterns/references/types.md](../../slide-patterns/references/types.md)・[complex-diagrams.md](../../slide-patterns/references/complex-diagrams.md)・[examples.md](../../slide-patterns/references/examples.md)・[editor-layouts.md](../../slide-patterns/references/editor-layouts.md) | slide-patterns の細部（SKILL.md から移した）：読み取りの 8 つの書き方・型の選び方・注意の一覧／込んだ図の型／原稿の例／編集画面の型のレイアウトと部品の中身 |
 
 ### visual-tones
-
 | ファイル | 内容 |
 |---|---|
 | [visual-tones/README.md](../../visual-tones/README.md) | visual-tones：資料・スライド・図の見た目のトーンと表現の技 |
 | [visual-tones/SKILL.md](../../visual-tones/SKILL.md) | visual-tones |
+| [visual-tones/references/cover-trials.md](../../visual-tones/references/cover-trials.md)・[figure-parts.md](../../visual-tones/references/figure-parts.md) | visual-tones の細部（SKILL.md から移した）：3 案の表紙を撮る（§4）・元にした考え方・作例／図の部品（§7.2 人形グラフ・路線図・拡大鏡・注記） |
 
 ### motion-visual-handbook
-
 | ファイル | 内容 |
 |---|---|
 | [motion-visual-handbook/CHANGELOG.md](../../motion-visual-handbook/CHANGELOG.md) | 変更履歴 |
 | [motion-visual-handbook/README.md](../../motion-visual-handbook/README.md) | motion-visual-handbook |
 | [motion-visual-handbook/SKILL.md](../../motion-visual-handbook/SKILL.md) | motion-visual-handbook |
+| [motion-visual-handbook/references/workflow.md](../../motion-visual-handbook/references/workflow.md)・[files.md](../../motion-visual-handbook/references/files.md) | 最初にやること（§0）とワークフロー（§1）の全文／同梱ファイルの一覧（SKILL.md から移した） |
 | [motion-visual-handbook/feedback/INDEX.md](../../motion-visual-handbook/feedback/INDEX.md) | 図のフィードバック（良い例・悪い例） |
 | [motion-visual-handbook/references/design-defaults.md](../../motion-visual-handbook/references/design-defaults.md) | 既定のデザイン・トーン・読み手に合わせる（§2・§2a・§2b） |
 | [motion-visual-handbook/references/draft.md](../../motion-visual-handbook/references/draft.md) | 下書き（本番の前に必ず提示する） |
@@ -204,7 +204,6 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 | [anatomy/SKILL.md](../../anatomy/SKILL.md) | anatomy（同梱版の入口） |
 
 ### anatomy-bio
-
 | ファイル | 内容 |
 | [anatomy-bio/CHANGELOG.md](../../anatomy-bio/CHANGELOG.md) | 変更履歴 |
 |---|---|
@@ -212,6 +211,7 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 | [anatomy-bio/LICENSES.md](../../anatomy-bio/LICENSES.md) | 基盤モデルの台帳（出典と許可） |
 | [anatomy-bio/README.md](../../anatomy-bio/README.md) | anatomy-bio：人体マネキンと血管網で生体センシングを見せる |
 | [anatomy-bio/SKILL.md](../../anatomy-bio/SKILL.md) | anatomy-bio |
+| [anatomy-bio/references/places-cameras.md](../../anatomy-bio/references/places-cameras.md)・[pipeline.md](../../anatomy-bio/references/pipeline.md)・[page-ops.md](../../anatomy-bio/references/page-ops.md) | anatomy-bio の細部（SKILL.md から移した）：場所とカメラ／しくみ（パイプライン）・車室の寸法・姿勢や場所を足す／拡大縮小・組織の図へのつなぎ・静止画と動画 |
 | [anatomy-bio/references/design-callouts.md](../../anatomy-bio/references/design-callouts.md) | anatomy-bio 設計書：コールアウト（§3.10） |
 
 ### bio-micro
@@ -234,12 +234,12 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 | [brain-bio/SKILL.md](../../brain-bio/SKILL.md) | brain-bio |
 
 ### nn-arch
-
 | ファイル | 内容 |
 |---|---|
 | [nn-arch/CHANGES.md](../../nn-arch/CHANGES.md) | nn-arch の 3D の拡張（2026-12-02、ka の決定「全部取り込む」） |
 | [nn-arch/README.md](../../nn-arch/README.md) | nn-arch：AI モデルの構造を層の直方体で描く |
 | [nn-arch/SKILL.md](../../nn-arch/SKILL.md) | nn-arch |
+| [nn-arch/references/definition.md](../../nn-arch/references/definition.md)・[attention-arcs.md](../../nn-arch/references/attention-arcs.md)・[example-rppg.md](../../nn-arch/references/example-rppg.md) | nn-arch の細部（SKILL.md から移した）：定義（JSON）・入出力の中身・3D の拡張・読みやすさ・プリセット／注意の重みの弧／作例（顔の rPPG） |
 | [nn-arch/copy.md](../../nn-arch/copy.md) | HINT |
 | [nn-arch/material.md](../../nn-arch/material.md) | material.md |
 

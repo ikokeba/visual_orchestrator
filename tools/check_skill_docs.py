@@ -8,6 +8,7 @@
   4. 到達：README.md と INDEX.md から、リンクをたどってどの md にも着く
   5. 分割ファイル：references/ の md（INDEX を除く）は先頭に「このファイルを読むとき」と「関連」がある
   6. 写し：2 つのスキルに同じ中身で置くスクリプト（COPIES）が、1 文字も違わない
+  8. SKILL.md の重さ：12,000 バイトまで（feedback-store を除く）
   7. zip の外：スキルのフォルダ（SKILL.md がある最上位のフォルダ）の md から、どのスキルでもない場所（リポジトリ直下の README・CHANGES・samples など）へのリンク。claude.ai に入れた版では先が無い
      （人が GitHub で読む README.md と、全 md を並べる索引 INDEX.md、ライセンスの案内 THIRD_PARTY_NOTICES.md へのリンクは除く）
 
@@ -134,6 +135,11 @@ def main():
             problems.append(("写し", f"{x} / {y}", "片方が無い"))
         elif open(px, "rb").read() != open(py, "rb").read():
             problems.append(("写し", f"{x} / {y}", "中身が違う。kit が正なので python3 tools/sync_copies.py で配る"))
+    # 8. SKILL.md の重さ：スキルが動くたびに全部読まれるので 12,000 バイトまで。細部は references/ に分ける（2026-12-21 の総点検）。feedback-store は生成物なので除く
+    for k in sorted(os.listdir(root)):
+        sk = os.path.join(root, k, "SKILL.md")
+        if k != "feedback-store" and os.path.isfile(sk) and os.path.getsize(sk) > 12000:
+            problems.append(("重さ", f"{k}/SKILL.md", f"{os.path.getsize(sk)} バイト（上限 12000）。細部を {k}/references/ に分け、SKILL.md には 1 行の案内を残す"))
     vers = {k: (open(os.path.join(root, k, "VERSION")).read().strip() if os.path.exists(os.path.join(root, k, "VERSION")) else "") for k in sync_copies.OWN if os.path.isdir(os.path.join(root, k))}
     if len(set(vers.values())) > 1:
         problems.append(("版", "VERSION", "自分たちのスキルの版がそろっていない（" + "・".join(f"{k} {v or '無し'}" for k, v in vers.items()) + "）。python3 tools/bump_version.py でそろえる"))
