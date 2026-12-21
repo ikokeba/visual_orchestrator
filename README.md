@@ -53,7 +53,7 @@
 
 ```bash
 # スライドの組み立て（サンプルの原稿。検査なし）
-python3 visual-orchestrator/kit/slides/make.py visual-orchestrator/kit/slides/examples/sample.slides.md --out /tmp/sample.html --no-check
+python3 visual-orchestrator/kit/slides/make.py visual-orchestrator/kit/slides/examples/sample.slides.md --out /tmp/sample.html --no-check --no-brief   # 見本を試すだけ（本番は聞き取りシート brief.yaml が要る）
 
 # 説明文（md）の検査：行数 300 以下・リンク切れ・索引・到達
 python3 tools/check_skill_docs.py

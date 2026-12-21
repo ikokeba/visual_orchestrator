@@ -1,5 +1,12 @@
 # 変更履歴
 
+## 2026.12.21-2（総点検 2：グラフの文書と検査）
+
+- **画像のグラフの検査**（layoutcheck）：軸のあるグラフ（kind=plot）を image・embed で置くと注意。聞き取りシートの plan.rules が 2026-12-21 以降の資料では止める（make.py が `--rules` を渡す。雛形の rules を 2026-12-21 に）。論文の図など材料の図をそのまま使うときは `| keep=理由`。作りかけの資料（血糖値など）は注意だけ。
+- **出典の帯**（patterns）：型の無い枚でも、グラフの枚に `<!-- source: -->` が無いと注意。
+- **corefig の段のプロット**：PNG の隣に 名前.chart.json か dataplots の 名前.json があれば、編集できるグラフ（chart）にする。無ければ今までどおり画像（keep 扱い）。
+- **文書**：「グラフは kind=plot の画像で置く」と書いていた所を、`chart` を正に書き直した（steps/2・3、kit/slides・dataplots・corefig の README、rich-defaults・recipes、handbook の slides-mode・draft、slide-patterns）。README の最小の使い方に `--no-brief`。「まだ無いもの」からグループ化を外した。
+
 ## 2026.12.21（編集できるグラフ：1 歩目）
 
 血糖値のスライドでグラフがほぼ画像になった（利用者 ka「グラフは編集可能な状態を維持したままリッチなテイストでプロットしてほしい」）。総点検で、kit/slides に「グラフの要素」が無く、軸のあるグラフは画像（kind=plot）で置く作りだったのが原因と分かった。

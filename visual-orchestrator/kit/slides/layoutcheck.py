@@ -10,6 +10,8 @@
 - 大きな 1 枚絵（止める）：本文域の 4 割以上を占める画像・図・embed に種類（kind）が無い枚。
   核の図の枚（<!-- core -->）と構造の型の枚（flow・matrix・roadmap・org など）では、種類が挿絵（illust）でも止める。
   大きく置いてよいのは写真（photo）・3D（3d）・軸のあるグラフ（plot：波形・散布・棒など）だけ。構造・流れ・比べる図は型の部品で組む。
+- 画像のグラフ：軸のあるグラフ（kind=plot）を画像・embed で置いた枚。グラフは `<!-- chart: … -->`（編集できるグラフ）で置く。
+  --rules（聞き取りシートの plan.rules。make.py が渡す）が 2026-12-21 以降なら止め、無ければ注意だけ。材料の図をそのまま使うときは `| keep=理由`。
 - 3D の絵 1 枚だけの核の図（止める）：核の図の枚で、3D（kind=3d）が本文域の 4 割以上を占め、部品（名札・式・結果の箱・線）が 2 個未満の枚。
   3D は名札・式・グラフと結んで初めて意味が伝わる（parts/AVOID.md 2）。
 - 拡大図の無い核の図：核の図の枚に 3D（kind=3d）があるのに、変化を描いた拡大図（zoom の印の付いた部品）が無い枚。
@@ -62,7 +64,7 @@ def big_pictures(s):
         k = e.get('kind')
         rest = str(e.get('name') or '').startswith('_')   # 図を部品に分けた残りの線画（explode.js）
         what = f"{NAMES[e['type']]}「{(e.get('label') if rest else None) or e.get('name') or e.get('alt') or e.get('title') or e.get('src') or e.get('label') or e.get('id')}」"
-        if not k and rest: out.append((what, r, '部品に分けても残る線画（曲線・波形など）が大きい。軸のあるグラフなら元の図に kind=plot を付ける'))
+        if not k and rest: out.append((what, r, '部品に分けても残る線画（曲線・波形など）が大きい。軸のあるグラフなら `<!-- chart: … -->` で置き直すか、元の図に kind=plot を付ける'))
         elif not k: out.append((what, r, '種類（kind）が無い'))
         elif strict and k not in FREE_KINDS: out.append((what, r, f'{"核の図" if s.get("core") else "構造の型"}の枚に挿絵（kind={k}）の 1 枚絵'))
     return out
@@ -92,7 +94,20 @@ def missing_zoom(s):
     return None
 
 
-def check(deck, strict=False):
+PLOT_SINCE = '2026-12-21'   # この日付以降の聞き取りシート（plan.rules）なら、画像のグラフで止める
+
+
+def plot_images(s):
+    """軸のあるグラフ（kind=plot）を画像・embed で置いた要素の説明の列（編集できない）。`| keep=理由` を書いた材料の図は除く。
+    登録した SVG の図（fig）は値をパネルで直せるので数えない。グラフは `<!-- chart: … -->`（kit/slides/README「編集できるグラフ」）"""
+    body = (BODY[2] - BODY[0]) * (BODY[3] - BODY[1]); out = []
+    for e in s.get('els', []):
+        if e.get('type') in ('image', 'embed') and e.get('kind') == 'plot' and not e.get('keep') and clip_area(e) / body >= 0.15:
+            out.append(f"{NAMES[e['type']]}「{e.get('name') or e.get('alt') or e.get('title') or e.get('src') or e.get('id')}」")
+    return out
+
+
+def check(deck, strict=False, rules=''):
     rows = [(i + 1, measure(s)) for i, s in enumerate(deck.get('slides', [])) if (s.get('layout') or '') not in COVER]
     notes = []; stops = []
     for i, s in enumerate(deck.get('slides', []), 1):
@@ -106,9 +121,13 @@ def check(deck, strict=False):
             m = (f'{i} 枚目：核の図に 3D（{mz}）があるのに、変化そのものを描いた拡大図が無い。'
                  '2 つの状態を並べた拡大図を部品で置き、3D の点と破線で結ぶ（corefig の zoom 塊か、部品に `| zoom=1`。references/figure-craft.md §1）')
             (stops if strict else notes).append(m + ('' if strict else '（作りかけの資料なので注意だけ。新しい資料では止まる）'))
+        for what in plot_images(s):
+            m = (f'{i} 枚目：グラフ（{what}）が画像で、編集画面でも PPTX でも値・色・軸を直せない。数値があるなら `<!-- chart: 名前.chart.json -->` で置く'
+                 '（kit/dataplots の操作版の JSON もそのまま読める。kit/slides/README「編集できるグラフ」）。論文の図など材料の図をそのまま使うときは `| keep=理由` を書く')
+            (stops if rules >= PLOT_SINCE else notes).append(m + ('' if rules >= PLOT_SINCE else '（作りかけの資料なので注意だけ。plan.rules が ' + PLOT_SINCE + ' 以降の資料では止まる）'))
         for what, r, why in big_pictures(s):
             stops.append(f'{i} 枚目：{what} が本文域の {r:.0%} を占め、{why}。構造・流れ・比べる図なら型の部品（箱・線・表）で組み直す。'
-                         '写真・3D・軸のあるグラフなら `| kind=photo` `| kind=3d` `| kind=plot` を書く')
+                         '写真・3D なら `| kind=photo` `| kind=3d`、軸のあるグラフは画像にせず `<!-- chart: … -->` で置く（材料の図をそのまま使うときだけ `| kind=plot`）')
     n = len(rows)
     pics = [i for i, r in rows if r['picture']]
     if n >= 3 and len(pics) > 0.3 * n:
@@ -134,9 +153,10 @@ def check(deck, strict=False):
 def main():
     a = sys.argv[1:]
     if not a:
-        sys.exit('usage: python3 layoutcheck.py deck.json [--json] [--strict]')
+        sys.exit('usage: python3 layoutcheck.py deck.json [--json] [--strict] [--rules YYYY-MM-DD]')
     deck = json.loads(pathlib.Path(a[0]).read_text(encoding='utf-8'))
-    summary, notes, rows, stops = check(deck, strict='--strict' in a)
+    rules = a[a.index('--rules') + 1] if '--rules' in a else ''
+    summary, notes, rows, stops = check(deck, strict='--strict' in a, rules=rules)
     if '--json' in a:
         print(json.dumps({'summary': summary, 'notes': notes, 'stops': stops, 'slides': [dict(page=i, **r) for i, r in rows]}, ensure_ascii=False, indent=1))
     else:

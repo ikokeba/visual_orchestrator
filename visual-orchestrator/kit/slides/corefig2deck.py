@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """核の図の雛形（kit/corefig の 図.corefig.json）を、スライドの部品（箱・線・文字）に組み直す。
-絵として残すのは 3D の場面（kind=3d）と実データのグラフ（kind=plot）だけ。名札・結果カード・段の見出し・式・矢印・凡例は
+絵として残すのは 3D の場面（kind=3d）と、定義の無い実データのグラフ（kind=plot）だけ。グラフの PNG の隣に 名前.chart.json か kit/dataplots の 名前.json があれば、編集できるグラフ（chart）にする。名札・結果カード・段の見出し・式・矢印・凡例は
 1 つずつ動かせる部品になり、名札と場面の点は結ぶ線（link）でつなぐので、名札を動かしても線が付いてくる。
 
 使い方（原稿 slides.md の 1 枚に 1 行）：
@@ -131,6 +131,16 @@ class Ctx:
     def image(self, rel, kind, alt=''):
         """画像の要素（位置は後で置く）と縦横比。load_image が None なら名前だけの要素"""
         f = self.base / rel
+        if kind == 'plot':   # 隣にグラフの定義（名前.chart.json か、dataplots の操作版の 名前.json）があれば、編集できるグラフ（chart）にする
+            for sp_f in (f.with_suffix('.chart.json'), f.with_suffix('.json')):
+                if sp_f.exists():
+                    try:
+                        sp = json.loads(sp_f.read_text(encoding='utf-8'))
+                        if 'type' not in sp and 'kind' in sp:
+                            import chart_spec; sp = chart_spec.from_dataplots(sp)
+                        sz = png_size(f) if f.exists() else None
+                        return dict(id=uid(), type='chart', spec=sp, kind='plot', alt=alt or sp.get('title', ''), x=0, y=0, w=1, h=1, ar=round(sz[0] / sz[1], 4) if sz else 1.5)
+                    except Exception as ex: self.warn(f'corefig：グラフの定義を読めない（画像で置く）：{sp_f.name}（{ex}）')
         if not f.exists(): self.warn(f'corefig：画像が無い：{rel}'); return None
         sz = png_size(f); ar = sz[0] / sz[1] if sz else None
         im = self.load(self.base, rel) if self.load else None
@@ -142,6 +152,7 @@ class Ctx:
         else:
             e.update(src=rel, ar=round(ar, 4) if ar else None)
         if not e.get('ar'): e['ar'] = 1.0
+        if kind == 'plot': e['keep'] = 'corefig の段のプロット（隣に 名前.chart.json か dataplots の 名前.json を置くと、編集できるグラフになる）'
         return e
 
 

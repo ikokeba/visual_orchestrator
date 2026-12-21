@@ -17,7 +17,7 @@
 ## 使い方（最小）
 
 ```bash
-python3 visual-orchestrator/kit/slides/make.py visual-orchestrator/kit/slides/examples/sample.slides.md --out /tmp/out.html --no-check
+python3 visual-orchestrator/kit/slides/make.py visual-orchestrator/kit/slides/examples/sample.slides.md --out /tmp/out.html --no-check --no-brief   # 見本を試すだけ（本番は聞き取りシート brief.yaml が要る）
 ```
 
 ## 関連スキル

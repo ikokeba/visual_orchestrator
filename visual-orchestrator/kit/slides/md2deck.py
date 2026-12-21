@@ -15,7 +15,7 @@
   3D・動く図：`<!-- embed: figs/cabin/index.html | 名前 [| poster.png] -->`（poster を省くと make.py が撮って入れる。PDF と一覧に出る静止画）
   画像：`<!-- image: path/to.png | 代わりの文 -->`（ファイルを読んで埋め込む）
   グラフ：`<!-- chart: 名前.chart.json -->`（編集できるグラフ。値・色・軸を編集画面で直せ、PPTX では本物のグラフ。軸のあるグラフは画像にせずこれで置く）
-  種類：image・fig・embed の後ろに `| kind=photo`（写真）・`kind=3d`・`kind=plot`（軸のあるグラフ：波形・散布・棒など）・`kind=illust`（挿絵）を書く。
+  種類：image・fig・embed の後ろに `| kind=photo`（写真）・`kind=3d`・`kind=plot`（材料の図のグラフ。`| keep=理由` で画像のグラフの注意を止める）・`kind=illust`（挿絵）を書く。
   本文域の 4 割以上を占めるのに種類が無いと、layoutcheck で止まる（構造・流れ・比べる図は 1 枚の絵にせず、型の部品で組む）
 - 表：Markdown の表（| a | b |）
 - 表紙では `kicker: …`（上の小さな文字）と `sub: …`（副題）
@@ -103,14 +103,19 @@ def load_chart(base_dir, rel, warn):
 
 KINDS = ('photo', '3d', 'plot', 'illust')   # 画像・図・embed の種類。構造・流れ・比べる図は種類を付けず、部品で組む
 def take_kind(parts, warn):
-    """「| kind=photo」を抜き出す（写真・3D・実データのグラフ・挿絵）。layoutcheck が大きな 1 枚絵を止めるときに見る"""
-    rest, kind = [], None
+    """「| kind=photo」を抜き出す（写真・3D・実データのグラフ・挿絵）。layoutcheck が大きな 1 枚絵を止めるときに見る。
+    「| keep=理由」（材料の図をそのまま使うグラフ）も抜き出して、kind の後ろに `|keep:理由` の形で返す"""
+    rest, kind, keep = [], None, None
     for q in parts:
+        mk = re.fullmatch(r'keep\s*=\s*(.+)', q)
+        if mk: keep = mk.group(1).strip(); continue
         m = re.fullmatch(r'kind\s*=\s*(\S+)', q)
         if not m: rest.append(q); continue
         kind = m.group(1).lower()
         if kind not in KINDS: warn(f'知らない種類 kind={kind}（{"・".join(KINDS)} のどれか）'); kind = None
+    _KEEP[0] = keep
     return rest, kind
+_KEEP = [None]   # 直前の take_kind が見つけた keep=理由（下の要素に移す）
 
 def opts(parts):
     """「| x,y,w,h | step=1 | anchors=…」のような後ろの指定を読む"""
@@ -180,6 +185,7 @@ def slide(chunk, base_dir, assets, warn, credits):
                 if nm: e['label' if e['type'] == 'fig' else 'name'] = nm  # 図の name は図の種類なので、置き場所の名前は label に入れる（結ぶ線の端に使える）
                 if o.get('step'): e['step'] = int(o['step'])
                 if kind: e['kind'] = kind
+                if _KEEP[0]: e['keep'] = _KEEP[0]
                 if o.get('zoom') not in (None, '', '0'): e['zoom'] = True   # 変化を描いた拡大図の印（layoutcheck・references/figure-craft.md §1）
                 x, y, w, h = o.get('box') or (536, 148, 680, 500); e.update(x=x, y=y, w=w, h=h)
                 if e['type'] == 'image' and e.get('ar') and not o.get('box'): pass
@@ -200,9 +206,11 @@ def slide(chunk, base_dir, assets, warn, credits):
                 mm = re.match(r'(\S+)\s*(\{.*\})?$', parts[0]); d['fig'] = {'type': 'fig', 'name': mm.group(1), 'params': json.loads(mm.group(2)) if mm.group(2) else {}}
                 if nm: d['fig']['name_'] = nm
                 if kind: d['fig']['kind'] = kind
+                if _KEEP[0]: d['fig']['keep'] = _KEEP[0]
             elif k == 'embed':
                 p = parts; d['fig'] = {'type': 'embed', 'src': p[0], 'title': p[1] if len(p) > 1 else '', 'poster': p[2] if len(p) > 2 else ''}
                 if kind: d['fig']['kind'] = kind
+                if _KEEP[0]: d['fig']['keep'] = _KEEP[0]
             elif k == 'image':
                 im = load_image(base_dir, parts[0], assets, warn)
                 if not im: continue
@@ -211,6 +219,7 @@ def slide(chunk, base_dir, assets, warn, credits):
                 if im['anchors']: d['fig']['anchors'] = im['anchors']
                 if nm: d['fig']['name'] = nm
                 if kind: d['fig']['kind'] = kind
+                if _KEEP[0]: d['fig']['keep'] = _KEEP[0]
             elif k == 'col': pass
             continue
         if re.match(r'^Note:\s*', ln): in_note = True; d['notes'].append(re.sub(r'^Note:\s*', '', ln)); continue
