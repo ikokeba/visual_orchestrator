@@ -14,6 +14,7 @@
 - 図：`<!-- fig: 名前 {"値":1} -->`（VK.figs に登録した図）
   3D・動く図：`<!-- embed: figs/cabin/index.html | 名前 [| poster.png] -->`（poster を省くと make.py が撮って入れる。PDF と一覧に出る静止画）
   画像：`<!-- image: path/to.png | 代わりの文 -->`（ファイルを読んで埋め込む）
+  グラフ：`<!-- chart: 名前.chart.json -->`（編集できるグラフ。値・色・軸を編集画面で直せ、PPTX では本物のグラフ。軸のあるグラフは画像にせずこれで置く）
   種類：image・fig・embed の後ろに `| kind=photo`（写真）・`kind=3d`・`kind=plot`（軸のあるグラフ：波形・散布・棒など）・`kind=illust`（挿絵）を書く。
   本文域の 4 割以上を占めるのに種類が無いと、layoutcheck で止まる（構造・流れ・比べる図は 1 枚の絵にせず、型の部品で組む）
 - 表：Markdown の表（| a | b |）
@@ -88,6 +89,18 @@ def _load_image(base_dir, rel, assets, warn):
     cr = f.with_name(f.stem + '.credits.txt')
     return {'asset': aid, 'ar': round(ar, 4) if ar else None, 'anchors': pts, 'credits': cr.read_text(encoding='utf-8').strip() if cr.exists() else ''}
 
+def load_chart(base_dir, rel, warn):
+    """グラフの定義（JSON）を読む。dataplots の操作版の JSON（kind が line・barh・hist・ba・multi）も、chart_spec.py で直して読む"""
+    rel, _, part = rel.partition('#'); f = base_dir / rel
+    if not f.exists(): warn(f'グラフの定義がありません: {rel}'); return None
+    try: sp = json.loads(f.read_text(encoding='utf-8'))
+    except Exception as ex: warn(f'グラフの定義を読めません: {rel}（{ex}）'); return None
+    if 'type' not in sp and 'kind' in sp:
+        try:
+            import chart_spec; sp = chart_spec.from_dataplots(sp, int(part or 0))
+        except Exception as ex: warn(f'dataplots の定義をグラフにできません: {rel}（{ex}）'); return None
+    return sp
+
 KINDS = ('photo', '3d', 'plot', 'illust')   # 画像・図・embed の種類。構造・流れ・比べる図は種類を付けず、部品で組む
 def take_kind(parts, warn):
     """「| kind=photo」を抜き出す（写真・3D・実データのグラフ・挿絵）。layoutcheck が大きな 1 枚絵を止めるときに見る"""
@@ -140,6 +153,19 @@ def slide(chunk, base_dir, assets, warn, credits):
                     if o.get('gap'): lk['gap'] = float(o['gap'])
                     if o.get('bend'): lk['bend'] = float(o['bend'])
                     d['links'].append(lk)
+                continue
+            if k == 'chart':  # 編集できるグラフ：<!-- chart: 名前.chart.json | x,y,w,h | look=broadcast | step=1 -->（chart.js が描き、PPTX では本物のグラフ）
+                sp = load_chart(base_dir, parts[0], warn)
+                if sp is None: continue
+                o = opts(parts[1:])
+                if o.get('look'): sp['look'] = o['look']
+                e = dict(id=uid(), type='chart', spec=sp, kind='plot', alt=sp.get('title', ''))
+                if nm: e['name'] = nm
+                if o.get('step'): e['step'] = int(o['step'])
+                if o.get('box') or nm:
+                    x, y, w, h = o.get('box') or (536, 164, 680, 484); e.update(x=x, y=y, w=w, h=h); d['placed'].append(e)
+                else:
+                    e.pop('id'); d['fig'] = e
                 continue
             if (k in ('image', 'fig') and nm) or (k in ('image', 'fig') and len(parts) > 1 and opts(parts[1:]).get('box')):
                 o = opts(parts[1:])

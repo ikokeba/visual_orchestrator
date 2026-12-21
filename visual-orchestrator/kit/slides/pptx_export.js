@@ -132,7 +132,7 @@ async function readSlide(deck,i,holder,warn){
      rows:trs.map(tr=>({h:tr.getBoundingClientRect().height,cells:[...tr.children].map(td=>{const c=getComputedStyle(td);return {text:td.textContent,...style(td),padX:parseFloat(c.paddingLeft),padY:parseFloat(c.paddingTop),border:rgb(c.borderBottomColor),bw:parseFloat(c.borderBottomWidth)}})}))})}
    else if(e.type==='image'){const src=(n.querySelector('img')||{}).getAttribute?n.querySelector('img').getAttribute('src'):'';if(src)items.push({kind:'picture',...await fitImage(src,base,e.fit),alt:e.alt||'画像',rot:e.rot||0})}
    else if(e.type==='link'){if(e._pts){const pth=n.querySelector('path');items.push({kind:'link',pts:e._pts.map(q=>[q[0]+e.x,q[1]+e.y]),stroke:pth?rgb(getComputedStyle(pth).stroke):null,sw:e.sw||2.5,arrow:e.arrow||'dot',dash:!!e.dash})}}
-   else if(e.type==='fig'){const shot=await shotSVG(n,o);if(shot)items.push({kind:'picture',...shot,alt:e.alt||'図：'+e.name})}
+   else if(e.type==='fig'||e.type==='chart'){const shot=await shotSVG(n,o);if(shot)items.push({kind:'picture',...shot,alt:e.alt||(e.type==='chart'?'グラフ：'+((e.spec||{}).title||''):'図：'+e.name)})}
    else if(e.type==='embed'){
     let pic=null;if(e.poster){try{pic=await fitImage(e.poster,base,'cover')}catch(err){}}
     if(pic)items.push({kind:'picture',...pic,alt:e.title||'3D・動く図',embed:true});

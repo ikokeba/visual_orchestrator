@@ -21,6 +21,7 @@
 | `layoutcheck.py` | 並び方の検査：種類の無い大きな 1 枚絵（止める）・絵 1 枚の枚の割合・同じレイアウトの続き・図だけの枚・核の図の 3D に拡大図が無い（make.py が呼ぶ） |
 | `figlint.py` | 色と文字の検査（make.py の 2d）：明るさの比・組の外の色・派手すぎ・字の大きさの種類・つながらない箱。新しい資料（brief の `plan.rules`）は止め、作りかけは注意だけ（[figure-craft.md](../../references/figure-craft.md) §6） |
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
+| `chart.js`・`chart_spec.py` | **編集できるグラフ**（要素 `chart`）。数値の定義（spec）から SVG を描く。`chart_spec.py` は kit/dataplots の操作版の JSON をこの定義に直す（下の「編集できるグラフ」） |
 | `corefig2deck.py` | 核の図の雛形（kit/corefig の JSON）を箱・線・文字に組み直す。md2deck が `<!-- corefig: … -->` で呼ぶ。絵のまま残すのは 3D の場面とプロットだけ |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
 | `diagrams.py` | 込んだ図の型（体制・指標の分解・事業の一覧・工程表・業務の流れ・階層の構成図・現状からあるべき姿・矢印で書く流れ図 `graph`）。patterns.py が読み込む。`graph` は「a → b」の行か Mermaid の flowchart を、段に分けて並べた箱と結ぶ線にする（並べ方は dagre と同じ 4 段を自前で書いたもの） |
@@ -128,15 +129,51 @@ Note: 発表者ノート（次のスライドまで）
   - 込んだ図の型（`diagrams.py`）の線と、図を部品に分けたとき（`explode.js`）両端が箱に付いている線は、結ぶ線になる
 - 挿絵は `kit/illust.md` の型で作る。出典（`<名前>.credits.txt`）は下の帯に自動で出る。
 
-## 図をスライドに入れる 3 つの道
+## 図をスライドに入れる 4 つの道
 
 | 道 | 向く図 | 書き方 |
 |---|---|---|
+| `chart` | **軸のあるグラフ**（折れ線・散布・縦棒・横棒・ヒストグラム・区切りの帯）。値・色・軸を後から直したいもの | `<!-- chart: 名前.chart.json -->`。下の「編集できるグラフ」 |
 | `fig` | 段階で出したい図、値を編集画面で直したい図 | `figs.js` に `VK.figs.名前={label,w,h,params,labels,render(p){return '<svg…'}}`。`class="step"` の部分は → で 1 段ずつ出る |
 | `embed` | 回せる 3D・動く図（anatomy・nn-arch・scene3d など） | 各スキルで作ったページを `figs/名前/index.html` に置く。編集中は枠ごと動き、「3D を操作する」で中を回せる |
-| `image` | 写真、実データのプロット、論文用の静止画 | 撮影した PNG（`verify.js` の撮影、`kit/still.js`） |
+| `image` | 写真、論文用の静止画、材料の図をそのまま使うとき | 撮影した PNG（`verify.js` の撮影、`kit/still.js`） |
 
 構造・流れ・比べる図は、3 つの道に入れず、slide-patterns の型で箱・線・表を別々の要素として組む（1 枚の画像にしない）。資料（handbook）と両方を作るときは、3D・写真・実データのプロットだけを使い回す（外部のページは同じ HTML を embed に、プロットは撮影を image に）。
+
+## 編集できるグラフ（chart）
+
+グラフは画像にせず、数値の定義（JSON）を要素に持たせる。画面では `chart.js` が描き（面の濃淡・角丸の棒・帯・吹き出し・強調の点）、値を直すと描き直す。
+
+```markdown
+<!-- chart: charts/a1c.chart.json -->                       ← 説明＋図の枠に入る
+<!-- chart#ruler: charts/ruler.chart.json | 64,164,1152,440 | look=broadcast | step=1 -->   ← 自由に置く
+<!-- chart: figs/f4.json#1 -->                               ← kit/dataplots の操作版の JSON（multi は # で枠を選ぶ）
+```
+
+```json
+{"type":"line","look":"broadcast","note":"推定の平均血糖値 ＝ 28.7 × HbA1c − 46.7",
+ "x":{"label":"HbA1c","unit":"%","min":4.5,"max":10,"ticks":[5,6,7,8,9,10]},
+ "y":{"label":"推定の平均血糖値","unit":"mg/dL","min":60,"max":260},
+ "series":[{"name":"推定の平均血糖値","role":"main","area":true,"data":[[4.5,82.5],[10,240.3]]}],
+ "bands":[{"axis":"y","from":70,"to":180,"label":"目標の範囲","tone":"ok"}],
+ "rules":[{"axis":"x","at":6.5,"to":139.9,"label":"6.5%：診断の基準","tone":"bad"}],
+ "marks":[{"id":"m7","x":7,"y":154,"big":"約 154","label":"mg/dL（HbA1c 7.0% のとき）","dx":70,"dy":40}],
+ "zones":[{"points":[[0,180],[70,180],[70,400],[0,400]],"label":"E","tone":"bad"}],
+ "legend":"top"}
+```
+
+| 項目 | 中身 |
+|---|---|
+| `type` | `line`（折れ線）・`scatter`（散布図）・`bar`（縦棒。`x.cats`）・`barh`（横棒。`y.cats`）・`hist`（`data` は `[[左, 右, 数], …]`）・`range`（区切りの帯。`rows:[{name, segs:[[から, まで, 名前, 色]]}]`） |
+| `look` | `rich`（既定。スライドの色・トーン・ダークに従う）・`broadcast`（紺の面に白い文字。放送の解説図風。光は弱い） |
+| `x`・`y` | `label`・`unit`（[ ] で書く）・`min`・`max`・`ticks`（数か `[値, "名札"]`）・`log`（対数）・`dec`（目盛りの小数の桁）・`cats`（棒の項目） |
+| `series` | `name`・`role`（`main` 青・`est` 橙・`aux` 緑・`fit`・`ref` 灰の点線・`ok`・`warn`・`bad`、または `#hex`）・`data`（`[[x, y]]`。棒は値の列）・`area`（線の下を濃淡で塗る）・`points`・`dash`・`colors`（棒ごとの色）・`labels`（棒の値の札）・`notes`（横棒の下の一言）・`dec`・`labelAt`（`legend:"inline"` で線の名前を置く x） |
+| 重ねる物 | `bands`（帯）・`rules`（基準の線。`to` で線を値の所で止める）・`marks`（強調の点と吹き出し。`big` で大きな数字）・`zones`（多角形の区域。`at` で名前の位置） |
+| `legend` | `top`（既定。系列が 2 つ以上）・`inline`（線の端に名前）・`right`・`none`。`legendItems` で自分で並べられる |
+
+- 結ぶ線の端にできる：`<!-- link: 挿絵.点 -> ruler.m7 -->`（`marks` の `id`）、`グラフ.v7_154`（データの座標 x=7, y=154）、`グラフ.plot`（描画域の中心）。
+- 色は役目で決める。文字の大きさはグラフの大きさから決まる（`font` で固定できる）。文字は 13px より小さくならない（本文は 14px 以上）。
+- 見本：`examples/charts.slides.md`（血糖値の解説の 6 枚を再現）。
 
 ## データの形（deck.json）
 
@@ -147,6 +184,7 @@ Note: 発表者ノート（次のスライドまで）
    {"type":"line","stroke":"fg","sw":3,"arrow":"end","dash":false},
    {"type":"image","asset":"a…","fit":"contain","alt":"…"},
    {"type":"fig","name":"pat","params":{"pat":220}},
+   {"type":"chart","spec":{"type":"line","series":[…]},"kind":"plot"},
    {"type":"embed","src":"figs/cabin/index.html","title":"…","poster":""},
    {"type":"table","rows":[["見出し","…"],["…","…"]],"size":"small"},
    {"type":"ph","ph":"figure","hint":"…"}]}]}
@@ -203,6 +241,7 @@ node <kit>/slides/to_pptx.mjs slides.html [--out slides.pptx] [--dark]
 | 表題・本文・出典の帯・表・線・四角 | PowerPoint の部品（そのまま直せる） |
 | 結ぶ線 | PowerPoint の線（かぎ形は折れ目ごとの線、矢印の先も付く） |
 | 図（SVG）・挿絵 | 3 倍の解像度の画像 |
+| グラフ（chart） | 3 倍の解像度の画像（本物のグラフにする作業を次の版で入れる） |
 | 3D・動く図（embed） | 静止画（poster）。押すと HTML 版が開く |
 | 発表者ノート | ノート |
 | 段階表示 | 全部を出した 1 枚 |

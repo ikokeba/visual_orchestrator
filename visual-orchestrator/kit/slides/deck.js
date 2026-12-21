@@ -60,7 +60,7 @@ VK.newSlide=function(lay){lay=VK.layouts[lay]?lay:'content';return {id:uid(),lay
 VK.defaults={
  box:{shape:'none',fill:'none',stroke:'none',sw:2,text:'',size:'body',color:'fg',bold:false,align:'left',valign:'top',list:false,radius:12},
  line:{stroke:'fg',sw:3,arrow:'end',dash:false},
- image:{fit:'contain',alt:''},fig:{params:{}},link:{stroke:'acc',sw:2.5,dash:false,route:'straight',arrow:'dot'},embed:{src:'',title:'',poster:''},table:{rows:[['見出し','見出し'],['',''],['','']],size:'small'},ph:{}
+ image:{fit:'contain',alt:''},fig:{params:{}},chart:{spec:{}},link:{stroke:'acc',sw:2.5,dash:false,route:'straight',arrow:'dot'},embed:{src:'',title:'',poster:''},table:{rows:[['見出し','見出し'],['',''],['','']],size:'small'},ph:{}
 };
 VK.norm=function(e){return Object.assign({rot:0,step:0},VK.defaults[e.type]||{},e)};
 
@@ -96,6 +96,7 @@ VK.renderEl=function(e,deck,o){
   d.append(t);
  }else if(e.type==='line'){d.innerHTML=lineSVG(e)}
  else if(e.type==='image'){const a=deck&&deck.assets&&deck.assets[e.asset];const i=el('img');i.alt=e.alt||'';i.src=a||'';i.style.objectFit=e.fit;i.draggable=false;d.append(i)}
+ else if(e.type==='chart'){if(!VK.chart){d.innerHTML='<div class="phbox">グラフの描き方（chart.js）がありません</div>'}else{try{d.innerHTML=VK.chart.render(e.spec||{},e.w,e.h,{id:e.id})}catch(err){d.innerHTML='<div class="phbox">グラフを描けません：'+esc(err.message)+'</div>'}}}
  else if(e.type==='fig'){d.innerHTML=figSVG(e);$$('.step',d).forEach(s=>{s.classList.add('fs');s.classList.remove('step')})}
  else if(e.type==='embed'){
   if(o.mode==='thumb'||o.mode==='print'||!e.src){const p=el('div','poster');if(e.poster){const i=el('img');i.src=e.poster;i.alt='';p.append(i)}else p.textContent=e.src?('3D・動く図：'+(e.title||'')):'3D・動く図（右のパネルで場所を指定）';d.append(p)}
@@ -125,7 +126,7 @@ VK.PORTS={c:[.5,.5],t:[.5,0],b:[.5,1],l:[0,.5],r:[1,.5],tl:[0,0],tr:[1,0],bl:[0,
    点を書かないときは、相手の方を向いた縁（四角は辺、楕円は円周）に付く。戻り値は [x,y]（舞台の座標）。o.toward があると縁に寄せる */
 VK.point=function(s,ref,toward){
  const [nm,pt]=String(ref||'').split(/\.(.+)/);const e=s.els.find(x=>x.label===nm||(x.type!=='fig'&&x.name===nm)||x.id===nm)||s.els.find(x=>x.name===nm);if(!e)return null;const n=VK.norm(e);
- let uv=null;if(pt){if(n.type==='image'&&n.anchors)uv=n.anchors[pt];else if(n.type==='fig'&&VK.figs[n.name]&&VK.figs[n.name].anchors){const f=VK.figs[n.name];uv=(f.anchors(Object.assign({},f.params||{},n.params||{}))||{})[pt]}
+ let uv=null;if(pt){if(n.type==='chart'&&VK.chart)uv=VK.chart.anchor(n.spec,n.w,n.h,pt);if(uv);else if(n.type==='image'&&n.anchors)uv=n.anchors[pt];else if(n.type==='fig'&&VK.figs[n.name]&&VK.figs[n.name].anchors){const f=VK.figs[n.name];uv=(f.anchors(Object.assign({},f.params||{},n.params||{}))||{})[pt]}
   if(!uv&&VK.PORTS[pt])uv=VK.PORTS[pt];if(!uv&&/^-?[\d.]+,-?[\d.]+$/.test(pt))uv=pt.split(',').map(Number)}
  let bx=n.x,by=n.y,bw=n.w,bh=n.h;
  const F=n.type==='fig'&&VK.figs[n.name];const ar=n.type==='image'?(n.fit!=='cover'&&n.ar):(F&&F.fit==='meet'&&F.w&&F.h&&F.w/F.h);
