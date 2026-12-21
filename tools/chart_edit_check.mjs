@@ -39,5 +39,18 @@ const det = E.panel.querySelector("details textarea"); det.value = JSON.stringif
 [...E.panel.querySelectorAll("details button")][0].click(); ok(E.slide().els.find((e) => e.id === ch.id).spec.title === "直した題", "JSON を当てると定義が替わる");
 d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true }));
 ok(E.slide().els.find((e) => e.id === ch.id).spec.title !== "直した題", "取り消しで前の定義に戻る");
+/* E1：グラフの部品を押して選ぶ（2026-12-21 案1） */
+{ const cl = E.slide().els.find((e) => e.id === ch.id); const sv = d.querySelector('.vk-canvas .el[data-id="' + ch.id + '"] svg');
+  ok(!!sv && sv.querySelector('[data-part="series"][data-i="0"]') && sv.querySelector('[data-part="axisy"]'), "描いたグラフに部品の印（data-part）がある");
+  w.Element.prototype.setPointerCapture = w.Element.prototype.setPointerCapture || function () {};
+  const down = (t) => t.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, button: 0, clientX: 10, clientY: 10 }));
+  const up = (t) => t.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true, button: 0, clientX: 10, clientY: 10 }));
+  E.select(null); let s0 = d.querySelector('.vk-canvas .el[data-id="' + ch.id + '"] [data-part="series"][data-i="0"]'); down(s0); up(s0);
+  ok(!E.part(), "1 回目はグラフ全体を選ぶ");
+  s0 = d.querySelector('.vk-canvas .el[data-id="' + ch.id + '"] [data-part="series"][data-i="0"]'); down(s0); up(s0);
+  ok(E.part() && E.part().p === "series" && E.part().i === 0, "2 回目は押した系列を選ぶ");
+  ok(/系列 1/.test(E.panel.querySelector(".vk-part")?.textContent || ""), "右に選んだ部品の名前が出る");
+  d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  ok(!E.part(), "Esc でグラフ全体に戻る"); }
 ok(!errs.filter((e) => !/ResizeObserver|scrollIntoView|getContext|elementsFromPoint/.test(e)).length, "スクリプトの誤りが無い" + (errs.length ? "（" + errs.slice(0, 3).join(" / ") + "）" : ""));
 console.log(bad ? `グラフの編集：合わない所 ${bad} 件` : "グラフの編集：すべて合う"); process.exit(bad ? 1 : 0);

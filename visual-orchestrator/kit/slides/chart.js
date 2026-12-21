@@ -19,7 +19,10 @@ const LOOKS={
  broadcast:{bg:['#0b1d36','#02070f'],dark:true,fg:'#eef3fa',sub:'#a9bad0',grid:'#ffffff',gridOp:.09,axis:'#6f829c',glow:.22,
   roles:{main:'#4fd1ff',est:'#ff8a4c',aux:'#a99bff',fit:'#4fe3a0',ref:'#a9bad0',ok:'#4fe3a0',warn:'#ffb547',bad:'#ff5a6a',acc:'#4fd1ff',mute:'#6f829c',fg:'#eef3fa'}}
 };
-C.LOOKS=LOOKS;C.ROLES=['main','est','aux','fit','ref','ok','warn','bad'];
+C.LOOKS=LOOKS;
+/* 部品（編集画面で押して選ぶ単位）。描いた SVG の <g data-part data-i> と同じ名前 */
+C.PARTS={chart:'グラフ全体',series:'系列',axisx:'横軸',axisy:'縦軸',xlabel:'横軸の名前',ylabel:'縦軸の名前',note:'注',legend:'凡例',band:'帯',rule:'基準の線',zone:'区域',mark:'強調の点',row:'行'};
+C.partName=function(s,p,i){const nm=C.PARTS[p]||p;if(i==null||isNaN(i))return nm;const L={series:s.series,band:s.bands,rule:s.rules,zone:s.zones,mark:s.marks,row:s.rows}[p]||[];const q=L[+i]||{};const t=q.name||q.label||(p==='mark'&&q.big)||'';return nm+' '+(+i+1)+(t?'「'+String(t).split('\n')[0]+'」':'')};C.ROLES=['main','est','aux','fit','ref','ok','warn','bad'];
 C.ROLE_NAMES={main:'主（青）',est:'推定（橙）',aux:'補助（青緑）',fit:'当てはめ',ref:'基準（灰の点線）',ok:'良い',warn:'注意',bad:'危ない'};
 const look=s=>LOOKS[s.look]||LOOKS.calm;C.DEFAULT_LOOK='calm';
 /* 色：役目（main など）か #hex。役目の色は look の表から */
@@ -87,35 +90,36 @@ C.points=se=>(se.data||[]).map(p=>Array.isArray(p)?p.map(Number):[NaN,+p]);
 /* ── SVG ── */
 C.render=function(s,w,h,o){s=s||{};o=o||{};const id=(o.id||'c')+'_';const g=C.geom(s,w,h);const {fs,P,X,Y}=g,L=g.look,t=g.type;
  const out=[],defs=[];const col=c=>C.color(s,c);
+ const gp=(p,i)=>out.push('<g data-part="'+p+'"'+(i!=null?' data-i="'+i+'"':'')+'>'),ge=()=>out.push('</g>');
  const T=(x,y,str,o2)=>{o2=o2||{};return '<text x="'+R(x)+'" y="'+R(y)+'" font-size="'+R(Math.max(13,o2.fs||fs))+'"'+(o2.anchor?' text-anchor="'+o2.anchor+'"':'')+(o2.base?' dominant-baseline="'+o2.base+'"':'')+(o2.bold?' font-weight="700"':'')+' fill="'+(o2.fill||L.fg)+'"'+(o2.op?' opacity="'+o2.op+'"':'')+'>'+esc(str)+'</text>'};
  const lines=(x,y,str,o2)=>String(str).split('\n').map((ln,i,a)=>T(x,y+(i-(a.length-1)/2)*(o2&&o2.fs||fs)*1.2,ln,o2)).join('');
  if(L.bg){defs.push('<linearGradient id="'+id+'bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+L.bg[0]+'"/><stop offset="1" stop-color="'+L.bg[1]+'"/></linearGradient>');
-  out.push('<rect class="vkc-bg" x="0" y="0" width="'+w+'" height="'+h+'" rx="'+Math.round(fs*.7)+'" fill="url(#'+id+'bg)"'+(L.border?' stroke="'+L.border+'" stroke-width="1"':'')+'/>')}
+  out.push('<rect class="vkc-bg" data-part="chart" x="0" y="0" width="'+w+'" height="'+h+'" rx="'+Math.round(fs*.7)+'" fill="url(#'+id+'bg)"'+(L.border?' stroke="'+L.border+'" stroke-width="1"':'')+'/>')}
  if(L.glow)defs.push('<filter id="'+id+'gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="'+R(fs*.22)+'"/></filter>');
  defs.push('<filter id="'+id+'sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="'+R(fs*.12)+'" stdDeviation="'+R(fs*.2)+'" flood-color="#000" flood-opacity="'+(L.dark?.35:L.bg?.08:.16)+'"/></filter>');
  defs.push('<clipPath id="'+id+'pa"><rect x="'+R(P.x)+'" y="'+R(P.y-2)+'" width="'+R(P.w)+'" height="'+R(P.h+4)+'"/></clipPath>');
  const sx=v=>X.pos(v),sy=v=>Y.pos(v);
  /* 区域（多角形）・帯 */
- (s.zones||[]).forEach(z=>{const pts=(z.points||[]).map(p=>R(sx(p[0]))+','+R(sy(p[1]))).join(' ');out.push('<polygon class="vkc-zone" points="'+pts+'" fill="'+col(z.tone||'ok')+'" fill-opacity="'+(z.op!=null?z.op:.2)+'" stroke="'+(z.line?col(z.tone):'none')+'" clip-path="url(#'+id+'pa)"/>')});
- (s.bands||[]).forEach(b=>{const ax=b.axis||'y';let x0,x1,y0,y1;if(ax==='y'){x0=P.x;x1=P.x+P.w;y0=sy(Math.max(+b.from,+b.to));y1=sy(Math.min(+b.from,+b.to))}else{y0=P.y;y1=P.y+P.h;x0=sx(Math.min(+b.from,+b.to));x1=sx(Math.max(+b.from,+b.to))}
+ (s.zones||[]).forEach((z,zi)=>{const pts=(z.points||[]).map(p=>R(sx(p[0]))+','+R(sy(p[1]))).join(' ');out.push('<polygon data-part="zone" data-i="'+zi+'" class="vkc-zone" points="'+pts+'" fill="'+col(z.tone||'ok')+'" fill-opacity="'+(z.op!=null?z.op:.2)+'" stroke="'+(z.line?col(z.tone):'none')+'" clip-path="url(#'+id+'pa)"/>')});
+ (s.bands||[]).forEach((b,bi)=>{gp('band',bi);const ax=b.axis||'y';let x0,x1,y0,y1;if(ax==='y'){x0=P.x;x1=P.x+P.w;y0=sy(Math.max(+b.from,+b.to));y1=sy(Math.min(+b.from,+b.to))}else{y0=P.y;y1=P.y+P.h;x0=sx(Math.min(+b.from,+b.to));x1=sx(Math.max(+b.from,+b.to))}
   const c=col(b.tone||'ok');out.push('<rect class="vkc-band" x="'+R(Math.max(P.x,x0))+'" y="'+R(Math.max(P.y,y0))+'" width="'+R(Math.max(0,Math.min(P.x+P.w,x1)-Math.max(P.x,x0)))+'" height="'+R(Math.max(0,Math.min(P.y+P.h,y1)-Math.max(P.y,y0)))+'" fill="'+c+'" fill-opacity="'+(b.op!=null?b.op:.14)+'"/>');
-  if(b.label)out.push(T(ax==='y'?P.x+fs*.5:Math.max(P.x,x0)+fs*.4,ax==='y'?Math.max(P.y,y0)+fs*1.2:P.y+fs*1.2,b.label,{fs:fs*.9,fill:c,bold:true}))});
+  if(b.label)out.push(T(ax==='y'?P.x+fs*.5:Math.max(P.x,x0)+fs*.4,ax==='y'?Math.max(P.y,y0)+fs*1.2:P.y+fs*1.2,b.label,{fs:fs*.9,fill:c,bold:true}));ge()});
  /* 格子と目盛り */
  const gl=(x1,y1,x2,y2)=>'<line x1="'+R(x1)+'" y1="'+R(y1)+'" x2="'+R(x2)+'" y2="'+R(y2)+'" stroke="'+L.grid+'" stroke-opacity="'+L.gridOp+'" stroke-width="1"/>';
- if(!Y.cat){Y.ticks.forEach(k=>{if(k.p<P.y-1||k.p>P.y+P.h+1)return;out.push(gl(P.x,k.p,P.x+P.w,k.p));out.push(T(P.x-fs*.5,k.p,k.t,{anchor:'end',base:'central',fill:L.sub}))})}
- else{Y.ticks.forEach(k=>out.push(lines(P.x-fs*.6,k.p,k.t,{anchor:'end',base:'central'})))}
- if(!X.cat){X.ticks.forEach(k=>{if(k.p<P.x-1||k.p>P.x+P.w+1)return;if(Y.cat)out.push(gl(k.p,P.y,k.p,P.y+P.h));out.push(T(k.p,P.y+P.h+fs*1.25,k.t,{anchor:'middle',fill:L.sub}))})}
+ gp('axisy');if(!Y.cat){Y.ticks.forEach(k=>{if(k.p<P.y-1||k.p>P.y+P.h+1)return;out.push(gl(P.x,k.p,P.x+P.w,k.p));out.push(T(P.x-fs*.5,k.p,k.t,{anchor:'end',base:'central',fill:L.sub}))})}
+ else{Y.ticks.forEach(k=>out.push(lines(P.x-fs*.6,k.p,k.t,{anchor:'end',base:'central'})))}ge();
+ gp('axisx');if(!X.cat){X.ticks.forEach(k=>{if(k.p<P.x-1||k.p>P.x+P.w+1)return;if(Y.cat)out.push(gl(k.p,P.y,k.p,P.y+P.h));out.push(T(k.p,P.y+P.h+fs*1.25,k.t,{anchor:'middle',fill:L.sub}))})}
  else{X.ticks.forEach(k=>out.push(lines(k.p,P.y+P.h+fs*1.3+(String(k.t).includes('\n')?fs*.6:0),k.t,{anchor:'middle'})))}
- if(!Y.cat)out.push('<line x1="'+R(P.x)+'" y1="'+R(P.y+P.h)+'" x2="'+R(P.x+P.w)+'" y2="'+R(P.y+P.h)+'" stroke="'+L.axis+'" stroke-width="1.5"/>');
- if(s.x&&s.x.label)out.push(T(P.x+P.w/2,P.y+P.h+fs*2.9+((X.cat&&X.cats.some(c=>String(c).includes('\n')))?fs*1.2:0),s.x.label+(s.x.unit?' ['+s.x.unit+']':''),{anchor:'middle',fill:L.sub}));
+ if(!Y.cat)out.push('<line x1="'+R(P.x)+'" y1="'+R(P.y+P.h)+'" x2="'+R(P.x+P.w)+'" y2="'+R(P.y+P.h)+'" stroke="'+L.axis+'" stroke-width="1.5"/>');ge();
+ if(s.x&&s.x.label){gp('xlabel');out.push(T(P.x+P.w/2,P.y+P.h+fs*2.9+((X.cat&&X.cats.some(c=>String(c).includes('\n')))?fs*1.2:0),s.x.label+(s.x.unit?' ['+s.x.unit+']':''),{anchor:'middle',fill:L.sub}));ge()}
  const legendTop=legendItems(s).length&&(s.legend||'top')==='top';
  let hy=g.pad+fs*1.3;const yl=s.y&&s.y.label&&!Y.cat;
- if(yl){out.push(T(Math.max(g.pad,P.x-fs*2),hy,s.y.label+(s.y.unit?' ['+s.y.unit+']':''),{fill:L.sub}));hy+=fs*1.6}
- if(s.note){out.push(T(P.x+fs*.2,hy,s.note,{fs:fs*.85,fill:L.sub}));hy+=fs*1.5}
+ if(yl){gp('ylabel');out.push(T(Math.max(g.pad,P.x-fs*2),hy,s.y.label+(s.y.unit?' ['+s.y.unit+']':''),{fill:L.sub}));ge();hy+=fs*1.6}
+ if(s.note){gp('note');out.push(T(P.x+fs*.2,hy,s.note,{fs:fs*.85,fill:L.sub}));ge();hy+=fs*1.5}
  const legY=hy+fs*.2;
  /* 系列 */
  const series=s.series||[];const nS=Math.max(1,series.length);const inl=[];
- series.forEach((se,i)=>{const c=col(se.color||se.role||(i?['est','aux','fit'][(i-1)%3]:'main'));const pts=C.points(se);const sid=id+'s'+i;const dash=se.dash||se.role==='ref';
+ series.forEach((se,i)=>{gp('series',i);const c=col(se.color||se.role||(i?['est','aux','fit'][(i-1)%3]:'main'));const pts=C.points(se);const sid=id+'s'+i;const dash=se.dash||se.role==='ref';
   if(t==='line'||t==='scatter'){const P2=pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map(p=>[sx(p[0]),sy(p[1])]);if(!P2.length)return;
    const showLine=(t==='line'&&se.line!==false)||se.line===true,showPts=se.points===true||(t==='scatter'&&se.points!==false&&se.line!==true);
    if(showLine){const d='M'+P2.map(p=>R(p[0])+' '+R(p[1])).join(' L');
@@ -124,7 +128,7 @@ C.render=function(s,w,h,o){s=s||{};o=o||{};const id=(o.id||'c')+'_';const g=C.ge
     const lw=se.width||(se.role==='ref'?fs*.11:fs*.2);
     if(L.glow&&!dash)out.push('<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+R(lw*3.2)+'" stroke-opacity="'+L.glow+'" filter="url(#'+id+'gl)" clip-path="url(#'+id+'pa)"/>');
     out.push('<path class="vkc-line" data-s="'+i+'" d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+R(lw)+'" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="'+R(lw*2.4)+' '+R(lw*2)+'"':'')+' clip-path="url(#'+id+'pa)"/>');
-    if(inlineLabels(s)&&se.name){let q=P2[P2.length-1];if(se.labelAt!=null){const k=pts.findIndex(p=>p[0]>=+se.labelAt);if(k>=0)q=[sx(pts[k][0]),sy(pts[k][1])]}inl.push({x:q[0]+fs*.45,y:q[1],t:se.name,c,anchor:se.labelAt!=null?'start':'start'})}}
+    if(inlineLabels(s)&&se.name){let q=P2[P2.length-1];if(se.labelAt!=null){const k=pts.findIndex(p=>p[0]>=+se.labelAt);if(k>=0)q=[sx(pts[k][0]),sy(pts[k][1])]}inl.push({i,x:q[0]+fs*.45,y:q[1],t:se.name,c,anchor:se.labelAt!=null?'start':'start'})}}
    if(showPts){const r=se.size||fs*(t==='scatter'?.28:.24);P2.forEach(p=>out.push('<circle class="vkc-pt" cx="'+R(p[0])+'" cy="'+R(p[1])+'" r="'+R(r)+'" fill="'+c+'" fill-opacity="'+(se.op!=null?se.op:.85)+'" stroke="'+(L.bg?L.bg[1]:'var(--c-bg)')+'" stroke-width="'+R(r*.35)+'"/>'))}}
   if(t==='bar'){const bw=X.band*.78/nS,gap=X.band*.11;pts.forEach((p,k)=>{const v=p[1];if(!isFinite(v))return;const x=X.a0+X.band*k+gap+bw*i,y0=sy(0),y1=sy(v),hh=Math.abs(y0-y1),rr=Math.min(bw*.18,hh,fs*.5);
     const cc=se.colors&&se.colors[k]?col(se.colors[k]):c;defs.push('<linearGradient id="'+sid+'b'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+cc+'"/><stop offset="1" stop-color="'+cc+'" stop-opacity="'+(L.dark?.55:.72)+'"/></linearGradient>');
@@ -136,34 +140,34 @@ C.render=function(s,w,h,o){s=s||{};o=o||{};const id=(o.id||'c')+'_';const g=C.ge
     if(se.values!==false&&s.values!==false)out.push(T(x0+ww+fs*.4,y+bh/2,se.labels&&se.labels[k]!=null?se.labels[k]:fmt(v,se.dec!=null?+se.dec:0),{base:'central',bold:true}));
     if(se.notes&&se.notes[k])out.push(T(x0,y+bh+fs*1.05,se.notes[k],{fs:fs*.82,fill:L.sub}))})}
   if(t==='hist'){(se.data||[]).forEach((d,k)=>{const x0=sx(+d[0]),x1=sx(+d[1]),y1=sy(+d[2]),y0=sy(0);out.push('<rect class="vkc-bar" x="'+R(x0+.6)+'" y="'+R(y1)+'" width="'+R(Math.max(0,x1-x0-1.2))+'" height="'+R(Math.max(0,y0-y1))+'" fill="'+c+'" fill-opacity="'+(se.op!=null?se.op:.75)+'"/>')})}
- });
- if(t==='range'){(s.rows||[]).forEach((r,k)=>{const bh=Y.band*.58,y=Y.a0+Y.band*k+(Y.band-bh)/2;(r.segs||[]).forEach((g2,j)=>{const x0=sx(+g2[0]),x1=sx(+g2[1]),c=col(g2[3]||'main');const first=j===0,last=j===r.segs.length-1,rr=Math.min(bh*.3,fs*.5);
+  ge()});
+ if(t==='range'){(s.rows||[]).forEach((r,k)=>{gp('row',k);const bh=Y.band*.58,y=Y.a0+Y.band*k+(Y.band-bh)/2;(r.segs||[]).forEach((g2,j)=>{const x0=sx(+g2[0]),x1=sx(+g2[1]),c=col(g2[3]||'main');const first=j===0,last=j===r.segs.length-1,rr=Math.min(bh*.3,fs*.5);
    out.push('<rect class="vkc-seg" x="'+R(x0+1)+'" y="'+R(y)+'" width="'+R(Math.max(0,x1-x0-2))+'" height="'+R(bh)+'" rx="'+R(first||last?rr:2)+'" fill="'+c+'" fill-opacity="'+(L.dark?.8:.85)+'" filter="url(#'+id+'sh)"/>');
    if(g2[2]&&tw(g2[2],fs*.9)<x1-x0-fs*.4)out.push(T((x0+x1)/2,y+bh/2,g2[2],{anchor:'middle',base:'central',fs:fs*.9,bold:true,fill:L.dark?'#06101d':'#ffffff'}));
-   })})}
+   });ge()})}
  /* 線の名前（重ならないよう上下にずらす） */
- inl.sort((a,b)=>a.y-b.y).forEach((q,k,a)=>{if(k&&q.y-a[k-1].y<fs*1.15)q.y=a[k-1].y+fs*1.15});inl.forEach(q=>out.push(T(q.x,q.y,q.t,{base:'central',fs:fs*.95,fill:q.c,bold:true})));
+ inl.sort((a,b)=>a.y-b.y).forEach((q,k,a)=>{if(k&&q.y-a[k-1].y<fs*1.15)q.y=a[k-1].y+fs*1.15});inl.forEach(q=>{gp('series',q.i);out.push(T(q.x,q.y,q.t,{base:'central',fs:fs*.95,fill:q.c,bold:true}));ge()});
  /* 基準の線 */
- (s.rules||[]).forEach(r=>{const ax=r.axis||'x',c=col(r.tone||'ref');let d;if(ax==='x'){const x=sx(+r.at);d=[x,r.to!=null?sy(+r.to):P.y,x,P.y+P.h]}else{const y=sy(+r.at);d=[P.x,y,P.x+P.w,y]}
+ (s.rules||[]).forEach((r,ri)=>{gp('rule',ri);const ax=r.axis||'x',c=col(r.tone||'ref');let d;if(ax==='x'){const x=sx(+r.at);d=[x,r.to!=null?sy(+r.to):P.y,x,P.y+P.h]}else{const y=sy(+r.at);d=[P.x,y,P.x+P.w,y]}
   out.push('<line class="vkc-rule" x1="'+R(d[0])+'" y1="'+R(d[1])+'" x2="'+R(d[2])+'" y2="'+R(d[3])+'" stroke="'+c+'" stroke-width="'+R(fs*.11)+'" stroke-dasharray="'+R(fs*.3)+' '+R(fs*.22)+'"/>');
-  if(r.label){if(ax==='x'){const right=r.side!=='left';out.push(T(d[0]+(right?fs*.4:-fs*.4),P.y+P.h-fs*.7,r.label,{anchor:right?'start':'end',fs:fs*.92,fill:L.fg}))}else out.push(T(P.x+P.w-fs*.2,d[1]-fs*.45,r.label,{anchor:'end',fs:fs*.92,fill:c}))}});
+  if(r.label){if(ax==='x'){const right=r.side!=='left';out.push(T(d[0]+(right?fs*.4:-fs*.4),P.y+P.h-fs*.7,r.label,{anchor:right?'start':'end',fs:fs*.92,fill:L.fg}))}else out.push(T(P.x+P.w-fs*.2,d[1]-fs*.45,r.label,{anchor:'end',fs:fs*.92,fill:c}))}ge()});
  /* 区域の名前 */
- (s.zones||[]).forEach(z=>{if(!z.label)return;let at=z.at;if(!at){const ps=z.points||[];at=[ps.reduce((a,p)=>a+p[0],0)/ps.length,ps.reduce((a,p)=>a+p[1],0)/ps.length]}out.push(T(sx(at[0]),sy(at[1]),z.label,{anchor:'middle',base:'central',fs:fs*1.15,bold:true}))});
+ (s.zones||[]).forEach((z,zi)=>{if(!z.label)return;gp('zone',zi);let at=z.at;if(!at){const ps=z.points||[];at=[ps.reduce((a,p)=>a+p[0],0)/ps.length,ps.reduce((a,p)=>a+p[1],0)/ps.length]}out.push(T(sx(at[0]),sy(at[1]),z.label,{anchor:'middle',base:'central',fs:fs*1.15,bold:true}));ge()});
  /* 強調の点と吹き出し */
- (s.marks||[]).forEach(m=>{const x=sx(+m.x),y=sy(+m.y),c=col(m.tone||'main'),r=fs*(m.big?.42:.32);
+ (s.marks||[]).forEach((m,mi)=>{gp('mark',mi);const x=sx(+m.x),y=sy(+m.y),c=col(m.tone||'main'),r=fs*(m.big?.42:.32);
   out.push('<circle cx="'+R(x)+'" cy="'+R(y)+'" r="'+R(r*2.1)+'" fill="'+c+'" fill-opacity="'+(L.dark?.22:.16)+'"/><circle class="vkc-mark" cx="'+R(x)+'" cy="'+R(y)+'" r="'+R(r)+'" fill="'+(L.bg?'#ffffff':'var(--c-bg)')+'" stroke="'+c+'" stroke-width="'+R(r*.55)+'"/>');
   if(m.label!=null||m.big!=null){const lx=m.at?sx(+m.at[0]):x+(m.dx!=null?+m.dx:fs*2.4)*(m.dx!=null?1:1),ly=m.at?sy(+m.at[1]):y+(m.dy!=null?+m.dy:fs*1.6);const anc=lx<x?'end':'start';
    out.push('<line x1="'+R(x+(lx>x?r:-r))+'" y1="'+R(y)+'" x2="'+R(lx+(lx>x?-fs*.3:fs*.3))+'" y2="'+R(ly-(m.big?fs*.9:fs*.35))+'" stroke="'+L.sub+'" stroke-width="1.2"/>');
    if(m.big!=null){out.push(T(lx,ly,m.big,{anchor:anc,fs:fs*2.6,bold:true}));if(m.label)out.push(T(lx,ly+fs*1.5,m.label,{anchor:anc,fs:fs*.95,fill:L.sub}))}
-   else out.push(lines(lx,ly,m.label,{anchor:anc,fs:fs*.95,bold:!!m.bold}))}});
+   else out.push(lines(lx,ly,m.label,{anchor:anc,fs:fs*.95,bold:!!m.bold}))}ge()});
  /* 凡例 */
  const LI=legendItems(s);
- if(LI.length){const pos=s.legend||'top';const sw=fs*1.3;let x=P.x,y=pos==='top'?legY:P.y+fs*.6;
+ if(LI.length){gp('legend');const pos=s.legend||'top';const sw=fs*1.3;let x=P.x,y=pos==='top'?legY:P.y+fs*.6;
   LI.forEach((it,k)=>{const c=col(it.color||'main');if(pos==='right'){x=P.x+P.w+fs*1.1+(inlineLabels(s)?0:0);y=P.y+fs*.6+k*fs*1.8}
    let mk;if(it.mark==='box'||it.mark==='zone')mk='<rect x="'+R(x)+'" y="'+R(y-fs*.45)+'" width="'+R(sw*.8)+'" height="'+R(fs*.9)+'" rx="'+R(fs*.18)+'" fill="'+c+'"'+(it.mark==='zone'?' fill-opacity=".55"':'')+'/>'+(it.letter?T(x+sw*.4,y,it.letter,{anchor:'middle',base:'central',fs:fs*.8,bold:true,fill:L.dark?'#06101d':'#ffffff'}):'');
    else if(it.mark==='dot')mk='<circle cx="'+R(x+sw*.4)+'" cy="'+R(y)+'" r="'+R(fs*.3)+'" fill="'+c+'"/>';
    else mk='<line x1="'+R(x)+'" y1="'+R(y)+'" x2="'+R(x+sw)+'" y2="'+R(y)+'" stroke="'+c+'" stroke-width="'+R(fs*.2)+'"'+(it.dash?' stroke-dasharray="'+R(fs*.3)+' '+R(fs*.22)+'"':'')+' stroke-linecap="round"/>';
-   out.push(mk+T(x+sw+fs*.4,y,it.label,{base:'central',fs:fs*.92}));if(pos==='top')x+=sw+fs*.4+tw(it.label,fs*.92)+fs*1.2})}
+   out.push(mk+T(x+sw+fs*.4,y,it.label,{base:'central',fs:fs*.92}));if(pos==='top')x+=sw+fs*.4+tw(it.label,fs*.92)+fs*1.2});ge()}
  const fam=' font-family="var(--vk-font, \'Noto Sans JP\', sans-serif)"';
  return '<svg class="vkc vkc-'+t+'" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" role="img" aria-label="'+esc(s.title||TYPES[t]||'グラフ')+'"'+fam+' style="overflow:visible">'+'<defs>'+defs.join('')+'</defs>'+out.join('')+'</svg>'};
 /* 点の名前（結ぶ線の端）：marks の id か、「x,y」の値（データの座標）。0〜1 の比で返す */

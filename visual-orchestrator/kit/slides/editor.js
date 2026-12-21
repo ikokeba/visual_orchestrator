@@ -12,7 +12,7 @@ const TYPE_NAMES={box:'文字・図形',link:'結ぶ線',line:'線',image:'画�
 
 VK.Editor=function(app){
  const E={};const D=()=>app.deck;
- let cur=0,sel=[],inner=null,editing=null,hist=[],redo=[],tx=null,clip=null,snapOn=true,showSafe=true,scale=1,lastNudge=0,announce='';
+ let cur=0,sel=[],inner=null,cpart=null,editing=null,hist=[],redo=[],tx=null,clip=null,snapOn=true,showSafe=true,scale=1,lastNudge=0,announce='';
  /* ── 画面 ── */
  const root=el('div','vk-ed');root.setAttribute('aria-label','スライドの編集');
  const tb=el('div','vk-tb');tb.setAttribute('role','toolbar');tb.setAttribute('aria-label','編集の道具');
@@ -76,6 +76,9 @@ VK.Editor=function(app){
    if(e.step>0){const n=el('div','stepn');n.textContent=e.step;n.style.left=(b.x-10/scale)+'px';n.style.top=(b.y-10/scale)+'px';ov.append(n)}
   });
   const list=sels();
+  if(cpart&&!(list.length===1&&list[0].id===cpart.id))cpart=null;
+  if(cpart){const e=norm(list[0]);const bb=partBox(e,cpart);if(bb){const f=el('div','selb part');f.style.cssText='left:'+(e.x+bb.x-3)+'px;top:'+(e.y+bb.y-3)+'px;width:'+(bb.w+6)+'px;height:'+(bb.h+6)+'px';
+   const t=el('div','partn');t.textContent=VK.chart.partName(e.spec||{},cpart.p,cpart.i);f.append(t);ov.append(f)}}
   if(list.length===1&&!list[0].locked){const e=norm(list[0]);const f=el('div','selb');f.style.cssText='left:'+e.x+'px;top:'+e.y+'px;width:'+e.w+'px;height:'+e.h+'px;'+(e.rot?'transform:rotate('+e.rot+'deg)':'');
    if(editing!==e.id&&e.type!=='link'){HANDLES.forEach(([hx,hy,c])=>{if(e.type==='line'&&hy!==0)return;const h=el('div','hd');h.dataset.hx=hx;h.dataset.hy=hy;h.style.left=((hx+1)/2*100)+'%';h.style.top=((hy+1)/2*100)+'%';h.style.cursor=cursorFor(c,e.rot);f.append(h)});
     const st=el('div','stem');st.style.top=(-26/scale)+'px';st.style.height=(26/scale)+'px';f.append(st);
@@ -115,16 +118,18 @@ VK.Editor=function(app){
   if(d&&!d.closest('.vk-thumb')){const id=d.dataset.id;const e=find(id);if(!e)return;
    if(e.type==='embed'&&d.classList.contains('live'))return;
    ev.preventDefault();canvas.focus({preventScroll:true});
-   const G=grpIds(e);let descend=null;
+   const G=grpIds(e);let descend=null;const wasOnly=sel.length===1&&sel[0]===id;
    if(ev.shiftKey){const all=G.every(x=>sel.includes(x));sel=all?sel.filter(x=>!G.includes(x)):[...new Set(sel.concat(G))]}
    else if(!sel.includes(id)){sel=G;if(e.grp!==inner)inner=null}
    else if(G.length>1&&sel.length===G.length)descend=id;
-   overlay();renderPanel();syncTools();announceSel();
+   /* グラフ：選んであるグラフをもう一度押すと、押した部品（系列・軸・凡例・帯など）を選ぶ（PowerPoint と同じ 2 段） */
+   cpart=null;if(e.type==='chart'&&wasOnly&&!ev.shiftKey){const q=ev.target.closest('[data-part]');if(q&&q.dataset.part!=='chart')cpart={id,p:q.dataset.part,i:q.dataset.i!=null?+q.dataset.i:null}}
+   overlay();renderPanel();syncTools();if(cpart)announcePart();else announceSel();
    if(!sel.includes(id)||sels().some(x=>x.locked))return;
    sw.setPointerCapture(ev.pointerId);
    ses={k:'move',p0:p,start:sels().filter(x=>x.type!=='link').map(x=>({id:x.id,x:x.x,y:x.y})),moved:false,dup:ev.ctrlKey||ev.metaKey,descend};return}
   ev.preventDefault();canvas.focus({preventScroll:true});
-  if(!ev.shiftKey){sel=[];overlay();renderPanel();syncTools()}
+  if(!ev.shiftKey){sel=[];cpart=null;overlay();renderPanel();syncTools()}
   sw.setPointerCapture(ev.pointerId);ses={k:'mq',p0:p,base:sel.slice()};
  });
  let raf=0,lastEv=null;
@@ -244,6 +249,7 @@ VK.Editor=function(app){
    if(mod&&(k==='v'||k==='V')&&clip&&clip.slides){ev.preventDefault();pasteSlides();focusThumb();return}
    return}
   if(mod&&(k==='a'||k==='A')){ev.preventDefault();inner=null;sel=S().els.filter(e=>!e.locked).map(e=>e.id);overlay();renderPanel();syncTools();announceSel();return}
+  if(k==='Escape'&&cpart){cpart=null;overlay();renderPanel();announceSel();return}
   if(k==='Escape'){if(inner){const g=inner;inner=null;const ids=S().els.filter(x=>x.grp===g).map(x=>x.id);if(ids.length&&sel.length&&sel.every(x=>ids.includes(x))){sel=ids;overlay();renderPanel();syncTools();announceSel();return}}if(sel.length){sel=[];overlay();renderPanel();syncTools();announceSel()}return}
   if(k==='Tab'&&t===canvas){ev.preventDefault();/* まとまりは 1 つと数える */const units=[],seen={};S().els.forEach(e=>{const key=e.grp&&e.grp!==inner?'g:'+e.grp:e.id;if(seen[key])return;seen[key]=1;units.push(grpIds(e))});if(!units.length)return;const last=sel[sel.length-1];const i=sel.length?units.findIndex(u=>u.includes(last)):-1;const j=((ev.shiftKey?i-1:i+1)+units.length)%units.length;sel=units[j];overlay();renderPanel();syncTools();announceSel();return}
   if(!sel.length)return;
@@ -449,6 +455,8 @@ VK.Editor=function(app){
  const rowsOf=t=>String(t).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split(/\s*[,，\t]\s*/));
  function chartPanel(e,n){const C=VK.chart;if(!C){panel.append(el('p','vk-warn','グラフの描き方（chart.js）がありません'));return}
   const sp=()=>{if(!e.spec)e.spec={};return e.spec};const s=sp();const t=s.type||'line';
+  if(cpart&&cpart.id===e.id){const b=el('div','vk-part');b.append(el('strong','',esc(C.partName(s,cpart.p,cpart.i))),el('span','vk-hint',' を選んでいます（Esc でグラフ全体）'));panel.append(b)}
+  else panel.append(el('p','vk-hint','グラフの中をもう一度押すと、系列・軸・凡例・帯などを 1 つずつ選べます。'));
   H3('グラフ');const ts=el('select','vk-in');Object.keys(C.TYPES).forEach(k=>{const o=el('option','',esc(C.TYPES[k]));o.value=k;o.selected=k===t;ts.append(o)});
   ts.onchange=()=>change('グラフの種類',()=>{sp().type=ts.value;C.fill(sp())},true);panel.append(fld('種類',ts));
   panel.append(seg([['calm','白・落ち着いた色'],['rich','スライドの色'],['broadcast','紺の面（放送風）']],s.look||VK.chart.DEFAULT_LOOK,v=>sp().look=v));
@@ -544,6 +552,11 @@ VK.Editor=function(app){
   const del=el('button','vk-btn','削除');del.type='button';del.onclick=()=>delSel();del.style.marginTop='12px';panel.append(del);
  }
  function orderRow(){const g=el('div','vk-grid4');[['front','最前面'],['fwd','前面'],['bwd','背面'],['back','最背面']].forEach(([k,t])=>{const b=el('button','vk-btn',t);b.type='button';b.style.padding='0 4px';b.onclick=()=>order(k);g.append(b)});return g}
+ /* グラフの部品の枠（描いた SVG の <g data-part> の外接の箱。回したグラフでは出さない） */
+ function partBox(e,c){if(e.rot||!slideEl)return null;const q='[data-part="'+c.p+'"]'+(c.i!=null?'[data-i="'+c.i+'"]':':not([data-i])');const ns=$$('.el[data-id="'+e.id+'"] '+q,slideEl);let b=null;
+  ns.forEach(n=>{let r;try{r=n.getBBox()}catch(_){return}if(!r||!(r.width||r.height))return;b=b?{x:Math.min(b.x,r.x),y:Math.min(b.y,r.y),x2:Math.max(b.x2,r.x+r.width),y2:Math.max(b.y2,r.y+r.height)}:{x:r.x,y:r.y,x2:r.x+r.width,y2:r.y+r.height}});
+  return b?{x:b.x,y:b.y,w:b.x2-b.x,h:b.y2-b.y}:null}
+ function announcePart(){const e=find(cpart.id);if(!e)return;speak(VK.chart.partName(e.spec||{},cpart.p,cpart.i)+'を選択。Esc でグラフ全体に戻る')}
  function announceSel(){const l=sels();if(!l.length){speak('選択なし');return}if(l.length>1){const fg=fullGroups();speak(fg.length===1&&l.every(e=>e.grp===fg[0])?'まとまり（'+l.length+'個）を選択。もう一度押すと中の1つ':l.length+'個を選択');return}const e=VK.norm(l[0]);speak(TYPE_NAMES[e.type]+(e.text?'「'+e.text.slice(0,20)+'」':'')+'、X '+Math.round(e.x)+'、Y '+Math.round(e.y)+'、幅 '+Math.round(e.w)+'、高さ '+Math.round(e.h))}
 
  /* ── ノート ── */
@@ -551,7 +564,7 @@ VK.Editor=function(app){
 
  /* ── 出し入れ ── */
  const ro=new ResizeObserver(()=>{fitCanvas();VK.thumbScale(strip)});
- E.go=i=>goSlide(i);E.select=id=>{sel=id?[id]:[];overlay();renderPanel();syncTools()};E.panel=panel;E.slide=()=>S();
+ E.part=()=>cpart;E.pickPart=(p,i)=>{if(sel.length===1){cpart={id:sel[0],p,i:i==null?null:i};overlay();renderPanel()}};E.go=i=>goSlide(i);E.select=id=>{sel=id?[id]:[];overlay();renderPanel();syncTools()};E.panel=panel;E.slide=()=>S();
  E.mount=function(at){cur=clamp(at||0,0,D().slides.length-1);sel=[];document.body.append(root);addEventListener('keydown',key);ro.observe(sw);drawAll();fitCanvas();syncUndo();canvas.focus({preventScroll:true});say('編集モード：? で操作の一覧')};
  E.unmount=function(){if(editing)exitText();if(tx)commit();closeMenu();removeEventListener('keydown',key);ro.disconnect();root.remove()};
  E.index=()=>cur;E.root=root;

@@ -113,6 +113,8 @@ textarea.vk-in{padding:6px 8px;min-height:60px;resize:vertical}
 .vk-ov .selb.multi{border-style:dashed}
 .vk-ov .selb.grpb{border-style:dashed;border-width:calc(1px*var(--k))}
 .vk-ov .selb.grpb.in{opacity:.55}
+.vk-ov .selb.part{border:calc(1.5px*var(--k)) dashed var(--ui-sel);border-radius:calc(4px*var(--k));background:color-mix(in srgb,var(--ui-sel) 6%,transparent)}
+.vk-ov .partn{position:absolute;left:0;bottom:100%;margin-bottom:calc(4px*var(--k));white-space:nowrap;font:500 calc(12px*var(--k))/1.4 var(--vk-font);color:#fff;background:var(--ui-sel);padding:calc(1px*var(--k)) calc(6px*var(--k));border-radius:calc(4px*var(--k))}
 .vk-ov .hd{position:absolute;width:calc(11px*var(--k));height:calc(11px*var(--k));background:var(--c-bg);border:calc(1.5px*var(--k)) solid var(--ui-sel);box-sizing:border-box;border-radius:2px;pointer-events:auto;transform:translate(-50%,-50%);touch-action:none}
 .vk-ov .hd.rot{border-radius:50%;cursor:grab}
 .vk-ov .stem{position:absolute;left:50%;width:0;border-left:calc(1.5px*var(--k)) solid var(--ui-sel)}
@@ -149,3 +151,6 @@ textarea.vk-in{padding:6px 8px;min-height:60px;resize:vertical}
  .vk-print .vk-s{break-after:page;page-break-after:always}
  .vk-print .step-pre{opacity:1!important;visibility:visible!important}
 }
+
+.vk-part{margin:0 0 10px;padding:8px 10px;border:1px solid var(--ui-sel);border-radius:6px;background:color-mix(in srgb,var(--ui-sel) 8%,transparent);font-size:13px}
+.vk-part .vk-hint{display:inline}
