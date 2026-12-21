@@ -23,5 +23,10 @@ D.slides.forEach((s, i) => {
   const miss = [...el.querySelectorAll(".phbox")].map((x) => x.textContent.trim()).filter((t) => /がありません|描けません/.test(t));
   if (miss.length) { n += miss.length; console.log(`  ${i + 1} 枚目：代わりの文字 ${miss.length}（${[...new Set(miss)].join("・")}）`); }
 });
+/* 点に留めた要素（pin）：描いた後、留めた点を中心に置かれているか（点が見つからないと元の位置のまま＝ずれる） */
+let pins = 0, pinBad = 0;
+D.slides.forEach((s, i) => { s.els.filter((e) => e.pin).forEach((e) => { pins++; const c = VK.point(s, e.pin); const n = VK.norm(e);
+  if (!c || c[3] || Math.abs(n.x + n.w / 2 - c[0]) > 1.5 || Math.abs(n.y + n.h / 2 - c[1]) > 1.5) { pinBad++; console.log(`  ${i + 1} 枚目：点に留めた要素が点に無い（${e.pin}）`); } }); });
+if (pins) console.log(`点に留めた要素：${pins} 個・ずれ ${pinBad} 個`); n += pinBad;
 console.log(`図の欠けの検査：${D.slides.length} 枚・代わりの文字 ${n} か所${n ? "（図の定義の js を build.py の --figs で渡す）" : ""}`);
 process.exit(n ? 1 : 0);

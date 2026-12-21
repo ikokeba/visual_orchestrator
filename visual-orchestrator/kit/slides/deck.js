@@ -139,6 +139,8 @@ VK.point=function(s,ref,toward){
  if(n.rot){const cx=n.x+n.w/2,cy=n.y+n.h/2,a=n.rot*Math.PI/180,dx=x-cx,dy=y-cy;x=cx+dx*Math.cos(a)-dy*Math.sin(a);y=cy+dx*Math.sin(a)+dy*Math.cos(a)}
  return [x,y,uv,free];
 };
+/* 点に留めた要素（pin：'要素.点'）：描くたびに、その点を中心に置き直す。番号の丸をグラフの値（@v50_200・強調の点の id）に留めるのに使う。点が見つからなければ今の位置のまま */
+VK.placePins=function(s){(s.els||[]).forEach(e=>{if(!e.pin)return;const c=VK.point(s,e.pin);if(!c||c[3])return;const n=VK.norm(e);e.x=Math.round(c[0]-n.w/2);e.y=Math.round(c[1]-n.h/2)})};
 /* 結ぶ線（link）：2 つの点を結ぶ。結んだ要素を動かすと、線もついてくる。位置と大きさは描くたびに決まる */
 VK.placeLink=function(e,s){const c0=VK.point(s,e.from),c1=VK.point(s,e.to);e._ok=!!(c0&&c1);if(!e._ok)return;
  let P;if(e.route!=='elbow'){const a=VK.point(s,e.from,c1);P=[a,VK.point(s,e.to,a)]}
@@ -158,7 +160,7 @@ VK.renderSlide=function(s,deck,o){
  if(L.foot&&deck){const f=el('div','deco');f.style.cssText='left:64px;right:64px;bottom:22px;height:24px;display:flex;justify-content:space-between;font-size:15px;color:var(--c-mute)';
   const cr=[...new Set(s.els.filter(e=>e.credit).map(e=>e.credit))].join('　');
   f.innerHTML='<span>'+esc(deck.footer||'')+(cr?'<span style="margin-left:1.5em;font-size:12px">'+esc(cr)+'</span>':'')+'</span><span style="font-variant-numeric:tabular-nums">'+(o.page||'')+'</span>';root.append(f)}
- s.els.forEach(e=>{if(e.type==='link')VK.placeLink(e,s);root.append(VK.renderEl(e,deck,o))});
+ VK.placePins(s);s.els.forEach(e=>{if(e.type==='link')VK.placeLink(e,s);root.append(VK.renderEl(e,deck,o))});
  return root;
 };
 /* 文字のはみ出し：文字サイズはそのまま、倍率で縮める（下限 16px）。描画のあと DOM に入ってから呼ぶ。 */
