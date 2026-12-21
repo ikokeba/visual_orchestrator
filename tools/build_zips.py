@@ -90,6 +90,9 @@ def inspect_zip(z):
 
 
 def main(only=None, check_only=False):
+    if not check_only:  # 共通の部品の写しを kit と同じにしてから zip にする
+        import sync_copies
+        print(f"共通の部品を配った：書き換え {sync_copies.sync()} 個")
     rules = json.loads((ROOT / "tools" / "zip_rules.json").read_text(encoding="utf-8"))
     out = ROOT / "dist"
     out.mkdir(exist_ok=True)

@@ -1,5 +1,13 @@
 # 変更履歴
 
+## 2026.12.21-3（総点検 3：部品の写しのずれを直す）
+
+総点検で、kit の部品の写し（スキルを 1 つずつ claude.ai に入れるため各スキルの scripts/ に置くもの）が古いままのものが見つかった。
+- **古かった写し**：nn-arch・anatomy-bio の props3d.js（kit の 7 段の部品が無かった）、motion-visual-handbook の textlint.mjs（数値と単位の検査が無かった）と terms.json（用語の追加が無かった）。kit と同じにした。
+- **表を 1 つに**：配る先の表を tools/sync_copies.py に置く（brief.mjs・dbsave/overwrite.js・terms.json も表に入れた）。`python3 tools/sync_copies.py` で配る、`--check` で調べる。release.py はこの表を使い（リポジトリの外では同じ中身の自分の表）、build_zips.py は zip を作る前に配る。
+- **検査**：check_skill_docs.py（CI）が表のすべての組（26 組）と、release.py の表が同じかを見る。写しを手で直すと CI で止まる。
+- claude.ai に入れたスキルは古い写しのままなので、新しい zip の入れ直しが要る（利用者の手順）。
+
 ## 2026.12.21-2（総点検 2：グラフの文書と検査）
 
 - **画像のグラフの検査**（layoutcheck）：軸のあるグラフ（kind=plot）を image・embed で置くと注意。聞き取りシートの plan.rules が 2026-12-21 以降の資料では止める（make.py が `--rules` を渡す。雛形の rules を 2026-12-21 に）。論文の図など材料の図をそのまま使うときは `| keep=理由`。作りかけの資料（血糖値など）は注意だけ。

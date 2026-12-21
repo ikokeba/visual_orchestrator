@@ -12,12 +12,16 @@
 import argparse, os, shutil, sys, zipfile, datetime, fnmatch
 ap = argparse.ArgumentParser(); ap.add_argument("--root", required=True); ap.add_argument("--version", required=True); ap.add_argument("--out", default="dist"); ap.add_argument("--note"); ap.add_argument("--base")
 a = ap.parse_args(); ROOT = os.path.abspath(a.root); KIT = os.path.join(ROOT, "visual-orchestrator", "kit")
-# 共通の部品 → 配る先（スキル名: scripts の中のファイル名）
+# 共通の部品 → 配る先。表はリポジトリの tools/sync_copies.py が正（CI もそれで写しのずれを止める）。
+# リポジトリの外（zip から）動かすときだけ、下の同じ表を使う。表を変えたら両方を同じに（check_skill_docs.py が見る）。
 SHARE = {
     "fit.js": ["nn-arch", "anatomy-bio", "bio-micro"], "stage/stage.js": ["nn-arch", "anatomy-bio", "bio-micro"], "stage/stage.css": ["nn-arch", "anatomy-bio", "bio-micro"],
     "props3d/props3d.js": ["nn-arch", "anatomy-bio"], "svgzoom.js": ["nn-arch", "anatomy-bio", "bio-micro"], "record_page.js": ["nn-arch", "anatomy-bio", "bio-micro"], "still.js": ["nn-arch", "anatomy-bio", "bio-micro"],
-    "textlint.mjs": ["motion-visual-handbook"], "glyphs.js": ["motion-visual-handbook"], "biosig.js": ["motion-visual-handbook"],
+    "textlint.mjs": ["motion-visual-handbook"], "terms.json": ["motion-visual-handbook"], "glyphs.js": ["motion-visual-handbook"], "biosig.js": ["motion-visual-handbook"],
+    "brief.mjs": ["motion-visual-handbook"], "dbsave/overwrite.js": ["motion-visual-handbook"],
 }
+if os.path.exists(os.path.join(ROOT, "tools", "sync_copies.py")):
+    sys.path.insert(0, os.path.join(ROOT, "tools")); import sync_copies; SHARE = sync_copies.SHARE
 OWN = ["visual-orchestrator", "motion-visual-handbook", "nn-arch", "anatomy-bio", "bio-micro"]
 SKIP_DIR = {"node_modules", "__pycache__", "site", "out", "shots", ".git"}; SKIP_PAT = [".hb-*", "shot-*.png", "*.zip", "*.pyc", ".DS_Store"]
 n = 0
