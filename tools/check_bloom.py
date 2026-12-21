@@ -7,6 +7,8 @@
 テンプレートやスクリプトにある UnrealBloomPass( 解像度, 強さ, … ) の「強さ」と、
 `CFG.bloom??x`・`bloom = x`（関数の既定値）の x を読み、0.3 を超えたら失敗にする。
 数字でなく変数（例：bloom）を渡している所は、その変数の既定値の行で見る。
+2026-12-21 の総点検で足した所：Python の後処理（`BLOOM = x`）と定義の JSON（`"bloom": x`）も読む。
+ページの引数（?bloom=）や定義で上書きされても、各ページの側で 0.3 を上限に丸める。
 
 使い方：python3 tools/check_bloom.py [--root リポジトリ] [--max 0.3]
 終了コード：強すぎる所が 1 件でもあれば 1。
@@ -14,15 +16,21 @@
 import argparse, os, re, sys
 
 SKIP_DIRS = {".git", "node_modules", "upstream", "__pycache__", "eval"}
-EXTS = (".html", ".js", ".mjs")
-PASS = re.compile(r"new\s+UnrealBloomPass\(\s*new\s+THREE\.Vector2\([^)]*\)\s*,\s*([^,]+?)\s*,")
+EXTS = (".html", ".js", ".mjs", ".py", ".json")
+PASS = re.compile(r"new\s+UnrealBloomPass\(\s*new\s+THREE\.Vector2\([^)]*\)\s*,\s*(Math\.min\([^)]*\)|[^,]+?)\s*,")
 NUM = re.compile(r"^\+?\(?\s*(?:[A-Za-z_.]+\s*\?\?\s*)?(\d*\.?\d+)\s*\)?$")
-DEFAULTS = re.compile(r"(?:CFG\.bloom\s*\?\?\s*|\bbloom\s*=\s*)(\d*\.\d+|\d+)")
+DEFAULTS = re.compile(r"(?:CFG\.bloom\s*\?\?\s*|\bbloom\s*=\s*|\bBLOOM\s*=\s*|\"bloom\"\s*:\s*)(\d*\.\d+|\d+)")
 
 
 def strength(expr):
-    """UnrealBloomPass の強さの式から数値を取る（`.25`・`CFG.bloom??.25` など）。数でなければ None。"""
-    m = NUM.match(expr.strip())
+    """UnrealBloomPass の強さの式から数値を取る（`.25`・`CFG.bloom??.25`・`Math.min(.3, CFG.bloom??.25)` など）。数でなければ None。"""
+    e = expr.strip()
+    mm = re.match(r"^Math\.min\((.*)\)$", e)
+    if mm:
+        vs = [strength(x) for x in mm.group(1).split(",")]
+        vs = [v for v in vs if v is not None]
+        return min(vs) if vs else None
+    m = NUM.match(e)
     return float(m.group(1)) if m else None
 
 
@@ -42,6 +50,7 @@ def main():
                 lines = open(p, encoding="utf-8").read().splitlines()
             except (UnicodeDecodeError, OSError):
                 continue
+            if f.endswith(".py") and os.path.basename(f) == "check_bloom.py": continue
             for i, line in enumerate(lines, 1):
                 vals = []
                 for m in PASS.finditer(line):

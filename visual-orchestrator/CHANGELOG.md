@@ -1,5 +1,12 @@
 # 変更履歴
 
+## 2026.12.21-17（残りの直し 7：光の強さ（ブルーム）の検査の穴をふさぐ）
+
+利用者 ka の決まり「ブルームは弱め（0.25 前後、上限 0.3）」の検査に、見ていない所があった。
+- **Python の後処理**：bio-micro/cg/post.py のにじみは 3 つの重みの和が 1.35 で強かった。強さを `BLOOM = 0.25` の 1 つにまとめ、重みをその割合にした（にじみは前よりかなり弱い）。
+- **ページの引数・定義での上書き**：`?bloom=`・`CFG.bloom`・`o.bloom` で何を渡しても、各ページで 0.3 を上限に丸める（nhk-entry-scene の 3 つ・anatomy-bio・brain-bio）。
+- **検査**（tools/check_bloom.py）：.py の `BLOOM = x` と定義の JSON の `"bloom": x`、`Math.min(…)` で丸めた式も読む（11 か所）。
+
 ## 2026.12.21-16（残りの直し 6：各スキルの版をそろえる）
 
 - 自分たちのスキル 6 つ（visual-orchestrator・motion-visual-handbook・nn-arch・anatomy-bio・bio-micro・brain-bio）の VERSION を 2026.12.21-16 にそろえた。配下の 5 つは 2026.12.04 のまま、中身（部品の写し・説明）だけ変わっていた。
