@@ -7,6 +7,7 @@
 - 原稿：`<!-- chart: 名前.chart.json -->`（md2deck.py）。kit/dataplots の操作版の JSON もそのまま読める（chart_spec.py。multi は `#番号`）。結ぶ線の端にグラフの点を使える。
 - 見本 examples/charts.slides.md（血糖値の 6 枚を再現）と検査 chart_check.mjs（CI）。
 - **編集画面の値の欄**（2 歩目）：種類・見た目・軸・系列の値・帯・基準の線・強調の点・凡例・JSON。「図」のボタンからグラフを足せる。検査 tools/chart_edit_check.mjs（jsdom、CI）。
+- **型の中のグラフ**（4 歩目）：slide-patterns の型（evidence・scene・pair など）がグラフを図として扱う（前は型を当てると消えた）。吹き出しの札の位置をデータの座標で書ける（`at`）。文字の大きさを幅と高さの両方から決める（横長の低いグラフで小さくなりすぎない）。血糖値のスライドの 8 枚を定義にして確かめた。
 - **PPTX の本物のグラフ**（3 歩目）：chart_pptx.js。データは本物のグラフ（散布・棒）、帯・区域・吹き出し・凡例・軸の名前は同じ位置の図形と文字。日本語の書体（a:ea）と横軸の目盛りは書き出し後に直す。検査 chart_pptx_check.mjs（CI）。LibreOffice で開いて HTML と同じ並びを確かめた。PowerPoint での見た目は PC で確かめる。
 
 ## 2026.12.20-2（図の作法：4 つのリポジトリの考え方を取り入れる）

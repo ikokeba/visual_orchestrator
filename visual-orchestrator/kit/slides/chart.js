@@ -73,7 +73,7 @@ C.geom=function(s,w,h){s=s||{};const fs=C.fontSize(s,w,h),t=s.type||'line',L=loo
  else if(t==='range'){Y=axisOf(Object.assign({},s,{y:{cats:(s.rows||[]).map(r=>r.name)}}),'y',P.y,P.y+P.h,true);X=axisOf(s,'x',P.x,P.x+P.w,false)}
  else{X=axisOf(s,'x',P.x,P.x+P.w,false);Y=axisOf(s,'y',P.y+P.h,P.y,false)}
  return {fs,pad,P,X,Y,type:t,look:L}};
-C.fontSize=(s,w,h)=>s.font?+s.font:Math.max(14,Math.min(22,Math.round(Math.min(w,h*1.5)/34)));
+C.fontSize=(s,w,h)=>s.font?+s.font:Math.max(14,Math.min(22,Math.round(Math.min(w/34,h/15))));
 function legendItems(s){if(s.legend==='none'||s.legend==='inline')return [];if(s.legendItems)return s.legendItems;
  const its=(s.series||[]).filter(se=>se.name&&se.legend!==false).map(se=>({label:se.name,color:se.color||se.role,mark:s.type==='bar'||s.type==='barh'||s.type==='hist'?'box':s.type==='scatter'?'dot':'line',dash:se.dash||se.role==='ref'}));
  return its.length>1||(s.legend&&s.legend!=='auto')?its:[]}
@@ -149,7 +149,7 @@ C.render=function(s,w,h,o){s=s||{};o=o||{};const id=(o.id||'c')+'_';const g=C.ge
  /* 強調の点と吹き出し */
  (s.marks||[]).forEach(m=>{const x=sx(+m.x),y=sy(+m.y),c=col(m.tone||'main'),r=fs*(m.big?.42:.32);
   out.push('<circle cx="'+R(x)+'" cy="'+R(y)+'" r="'+R(r*2.1)+'" fill="'+c+'" fill-opacity="'+(L.bg?.22:.16)+'"/><circle class="vkc-mark" cx="'+R(x)+'" cy="'+R(y)+'" r="'+R(r)+'" fill="'+(L.bg?'#ffffff':'var(--c-bg)')+'" stroke="'+c+'" stroke-width="'+R(r*.55)+'"/>');
-  if(m.label!=null||m.big!=null){const lx=x+(m.dx!=null?+m.dx:fs*2.4)*(m.dx!=null?1:1),ly=y+(m.dy!=null?+m.dy:fs*1.6);const anc=lx<x?'end':'start';
+  if(m.label!=null||m.big!=null){const lx=m.at?sx(+m.at[0]):x+(m.dx!=null?+m.dx:fs*2.4)*(m.dx!=null?1:1),ly=m.at?sy(+m.at[1]):y+(m.dy!=null?+m.dy:fs*1.6);const anc=lx<x?'end':'start';
    out.push('<line x1="'+R(x+(lx>x?r:-r))+'" y1="'+R(y)+'" x2="'+R(lx+(lx>x?-fs*.3:fs*.3))+'" y2="'+R(ly-(m.big?fs*.9:fs*.35))+'" stroke="'+L.sub+'" stroke-width="1.2"/>');
    if(m.big!=null){out.push(T(lx,ly,m.big,{anchor:anc,fs:fs*2.6,bold:true}));if(m.label)out.push(T(lx,ly+fs*1.5,m.label,{anchor:anc,fs:fs*.95,fill:L.sub}))}
    else out.push(lines(lx,ly,m.label,{anchor:anc,fs:fs*.95,bold:!!m.bold}))}});
