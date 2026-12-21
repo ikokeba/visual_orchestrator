@@ -65,5 +65,14 @@ ok(E.slide().els.find((e) => e.id === ch.id).spec.title !== "直した題", "取
   ok(E.slide().els.find((e) => e.id === ch.id).spec.bands.at(-1).tone === "warn", "帯の色を選べる（E2）");
   const delB = [...E.panel.querySelectorAll("button")].find((b) => b.textContent === "この帯を消す"); delB.click();
   ok((E.slide().els.find((e) => e.id === ch.id).spec.bands || []).length === nb0 && !E.part(), "帯を消すとグラフ全体に戻る（E2）"); }
+/* E3：グラフの横に浮くボタン（＋ 要素・見た目と種類・データ） */
+{ E.select(ch.id); const fab = d.querySelectorAll(".vk-cfab button"); ok(fab.length === 3, "グラフを選ぶと横に 3 つのボタンが浮く（E3）");
+  const pick = (k, txt) => { d.querySelector('.vk-cfab button[data-k="' + k + '"]').click(); const it = [...d.querySelectorAll(".vk-menu button")].find((b) => b.textContent.includes(txt)); if (it) it.click(); return !!it; };
+  const n0 = (E.slide().els.find((e) => e.id === ch.id).spec.rules || []).length;
+  ok(pick("add", "＋ 基準の線") && (E.slide().els.find((e) => e.id === ch.id).spec.rules || []).length === n0 + 1 && E.part()?.p === "rule", "＋ 要素から基準の線を足すと、その書式が出る（E3）");
+  E.select(ch.id); ok(pick("look", "紺の面") && E.slide().els.find((e) => e.id === ch.id).spec.look === "broadcast", "見た目のボタンで紺の面に替わる（E3）");
+  E.select(ch.id); ok(pick("look", "折れ線") && E.slide().els.find((e) => e.id === ch.id).spec.type === "line", "見た目のボタンで種類を替えられる（E3）");
+  E.select(ch.id); d.querySelector('.vk-cfab button[data-k="data"]').click(); ok(E.part()?.p === "series" && !!E.panel.querySelector('textarea[aria-label="系列 1 の値"]'), "データのボタンで系列の値が出る（E3）");
+  E.select(ch.id); const hadNote = !!E.slide().els.find((e) => e.id === ch.id).spec.note; ok(pick("add", "注") && !!E.slide().els.find((e) => e.id === ch.id).spec.note !== hadNote, "＋ 要素の「注」で注を出し入れできる（E3）"); }
 ok(!errs.filter((e) => !/ResizeObserver|scrollIntoView|getContext|elementsFromPoint/.test(e)).length, "スクリプトの誤りが無い" + (errs.length ? "（" + errs.slice(0, 3).join(" / ") + "）" : ""));
 console.log(bad ? `グラフの編集：合わない所 ${bad} 件` : "グラフの編集：すべて合う"); process.exit(bad ? 1 : 0);

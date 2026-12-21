@@ -159,3 +159,8 @@ textarea.vk-in{padding:6px 8px;min-height:60px;resize:vertical}
 .vk-part{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .vk-part .vk-btn{font-size:12px;padding:3px 8px}
 .vk-btn.danger{color:var(--ui-bad);margin-top:10px}
+.vk-ov .vk-cfab{position:absolute;display:flex;flex-direction:column;gap:calc(6px*var(--k));margin-left:calc(10px*var(--k));pointer-events:none}
+.vk-ov .vk-cfab button{pointer-events:auto;width:calc(30px*var(--k));height:calc(30px*var(--k));padding:calc(5px*var(--k));border-radius:calc(7px*var(--k));border:calc(1px*var(--k)) solid var(--ui-line);background:var(--ui-panel);color:var(--ui-fg);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center}
+.vk-ov .vk-cfab button:hover{border-color:var(--ui-sel);color:var(--ui-sel)}
+.vk-ov .vk-cfab button:focus-visible{outline:2px solid var(--ui-sel);outline-offset:2px}
+.vk-ov .vk-cfab svg{width:100%;height:100%}
