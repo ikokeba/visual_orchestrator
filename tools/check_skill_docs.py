@@ -20,8 +20,10 @@ SKIP_DIRS = {".git", "node_modules", "upstream", "examples", "__pycache__", "eva
 INDEX_REL = "visual-orchestrator/references/INDEX.md"
 ROOTS_REL = ["README.md", INDEX_REL]
 # 6 の検査：zip はスキルごとに分かれるので、同じスクリプトを両方に置く。直すときは両方を同じに直す
-COPIES = [("visual-orchestrator/kit/brief.mjs", "motion-visual-handbook/scripts/brief.mjs"),
-          ("visual-orchestrator/kit/dbsave/overwrite.js", "motion-visual-handbook/scripts/overwrite.js")]
+# 組は tools/sync_copies.py の表 SHARE から作る（kit が正。写しは python3 tools/sync_copies.py で配る）
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sync_copies  # noqa: E402
+COPIES = [(os.path.relpath(a, sync_copies.ROOT), os.path.relpath(b, sync_copies.ROOT)) for a, b in sync_copies.pairs() if b.parent.is_dir()]
 
 FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.S | re.M)
 INLINE = re.compile(r"`[^`\n]*`")
@@ -131,7 +133,11 @@ def main():
         if not (os.path.exists(px) and os.path.exists(py)):
             problems.append(("写し", f"{x} / {y}", "片方が無い"))
         elif open(px, "rb").read() != open(py, "rb").read():
-            problems.append(("写し", f"{x} / {y}", "中身が違う。両方を同じに直す"))
+            problems.append(("写し", f"{x} / {y}", "中身が違う。kit が正なので python3 tools/sync_copies.py で配る"))
+    rel = open(os.path.join(root, "visual-orchestrator/scripts/release.py"), encoding="utf-8").read()
+    m = re.search(r"^SHARE = (\{.*?^\})", rel, re.S | re.M)
+    if not m or eval(m.group(1)) != sync_copies.SHARE:
+        problems.append(("写し", "visual-orchestrator/scripts/release.py", "SHARE の表が tools/sync_copies.py と違う。同じに直す"))
 
     print(f"検査した md：{len(files)} 件（上限 {a.max_lines} 行）")
     for kind, f, msg in problems:
