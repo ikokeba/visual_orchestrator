@@ -154,3 +154,8 @@ textarea.vk-in{padding:6px 8px;min-height:60px;resize:vertical}
 
 .vk-part{margin:0 0 10px;padding:8px 10px;border:1px solid var(--ui-sel);border-radius:6px;background:color-mix(in srgb,var(--ui-sel) 8%,transparent);font-size:13px}
 .vk-part .vk-hint{display:inline}
+.vk-parts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.vk-parts .vk-btn{font-size:12px;padding:4px 8px}
+.vk-part{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vk-part .vk-btn{font-size:12px;padding:3px 8px}
+.vk-btn.danger{color:var(--ui-bad);margin-top:10px}
