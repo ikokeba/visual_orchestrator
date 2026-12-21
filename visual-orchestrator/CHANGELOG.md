@@ -1,5 +1,11 @@
 # 変更履歴
 
+## 2026.12.21-16（残りの直し 6：各スキルの版をそろえる）
+
+- 自分たちのスキル 6 つ（visual-orchestrator・motion-visual-handbook・nn-arch・anatomy-bio・bio-micro・brain-bio）の VERSION を 2026.12.21-16 にそろえた。配下の 5 つは 2026.12.04 のまま、中身（部品の写し・説明）だけ変わっていた。
+- `tools/bump_version.py`：版を全部に書く。スキルの一覧は tools/sync_copies.py の OWN（release.py も使う。brain-bio を足した）。
+- 検査：check_skill_docs.py（CI）が、6 つの版がそろっているかを見る。
+
 ## 2026.12.21-15（残りの直し 5：資料スキルの説明を入口経由に）
 
 - motion-visual-handbook の説明（description）を「visual-orchestrator の配下で組み立てるスキル。直接頼まれても、まず visual-orchestrator で聞き取りを通す」から始めた。前は「材料から資料を作る」で始まり、入口（聞き取り・brief.yaml の関所）を飛ばして呼ばれやすかった。

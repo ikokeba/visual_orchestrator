@@ -134,6 +134,9 @@ def main():
             problems.append(("写し", f"{x} / {y}", "片方が無い"))
         elif open(px, "rb").read() != open(py, "rb").read():
             problems.append(("写し", f"{x} / {y}", "中身が違う。kit が正なので python3 tools/sync_copies.py で配る"))
+    vers = {k: (open(os.path.join(root, k, "VERSION")).read().strip() if os.path.exists(os.path.join(root, k, "VERSION")) else "") for k in sync_copies.OWN if os.path.isdir(os.path.join(root, k))}
+    if len(set(vers.values())) > 1:
+        problems.append(("版", "VERSION", "自分たちのスキルの版がそろっていない（" + "・".join(f"{k} {v or '無し'}" for k, v in vers.items()) + "）。python3 tools/bump_version.py でそろえる"))
     rel = open(os.path.join(root, "visual-orchestrator/scripts/release.py"), encoding="utf-8").read()
     m = re.search(r"^SHARE = (\{.*?^\})", rel, re.S | re.M)
     if not m or eval(m.group(1)) != sync_copies.SHARE:

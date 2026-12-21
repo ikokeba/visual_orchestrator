@@ -70,7 +70,7 @@ cd motion-visual-handbook && node scripts/make.mjs 作業フォルダ
 
 - 基準になるのは、このリポジトリ（main）。スキルを直したら、ここを更新する（zip は更新しない）。
 - 直したら `python3 tools/check_skill_docs.py` を 0 件にしてから push する。新しい md は [INDEX.md](visual-orchestrator/references/INDEX.md) に 1 行足す。
-- 変更の記録：ルートの [CHANGES.md](CHANGES.md)、各スキルの CHANGELOG・VERSION（日付の版：2026.12.04 など）。
+- 変更の記録：ルートの [CHANGES.md](CHANGES.md)、各スキルの CHANGELOG・VERSION（日付の版：2026.12.21-16 など）。自分たちのスキル（visual-orchestrator・motion-visual-handbook・nn-arch・anatomy-bio・bio-micro・brain-bio）の版は 1 つにそろえる：`python3 tools/bump_version.py`（CI の check_skill_docs.py が見る）。
 - `upstream/` は台帳から取った本体で、リポジトリには入れない（`.gitignore`）。直さない。版を上げるときは [tools/UPSTREAMS.md](tools/UPSTREAMS.md)。週 1 回の Actions（`.github/workflows/upstream-sync.yml`）が、新しい版を検査して、通れば自動で台帳に取り込み（記録は [UPSTREAM_LOG.md](UPSTREAM_LOG.md)）、引っかかれば Issue で知らせる。
 
 ## ライセンス・出典

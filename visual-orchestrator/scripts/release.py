@@ -22,7 +22,8 @@ SHARE = {
 }
 if os.path.exists(os.path.join(ROOT, "tools", "sync_copies.py")):
     sys.path.insert(0, os.path.join(ROOT, "tools")); import sync_copies; SHARE = sync_copies.SHARE
-OWN = ["visual-orchestrator", "motion-visual-handbook", "nn-arch", "anatomy-bio", "bio-micro"]
+OWN = ["visual-orchestrator", "motion-visual-handbook", "nn-arch", "anatomy-bio", "bio-micro", "brain-bio"]
+if "sync_copies" in sys.modules: OWN = sys.modules["sync_copies"].OWN
 SKIP_DIR = {"node_modules", "__pycache__", "site", "out", "shots", ".git"}; SKIP_PAT = [".hb-*", "shot-*.png", "*.zip", "*.pyc", ".DS_Store"]
 n = 0
 for src, skills in SHARE.items():

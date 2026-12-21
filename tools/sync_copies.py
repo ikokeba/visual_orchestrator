@@ -11,6 +11,8 @@ import argparse, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 KIT = ROOT / "visual-orchestrator" / "kit"
+# 自分たちで作っているスキル。版（VERSION）を 1 つにそろえる（tools/bump_version.py が書き、check_skill_docs.py が見る）
+OWN = ["visual-orchestrator", "motion-visual-handbook", "nn-arch", "anatomy-bio", "bio-micro", "brain-bio"]
 # kit の中の場所 → 写しを置くスキル（<スキル>/scripts/<名前>）
 SHARE = {
     "fit.js": ["nn-arch", "anatomy-bio", "bio-micro"], "stage/stage.js": ["nn-arch", "anatomy-bio", "bio-micro"], "stage/stage.css": ["nn-arch", "anatomy-bio", "bio-micro"],
