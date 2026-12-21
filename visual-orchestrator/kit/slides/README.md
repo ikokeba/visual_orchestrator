@@ -146,12 +146,12 @@ Note: 発表者ノート（次のスライドまで）
 
 ```markdown
 <!-- chart: charts/a1c.chart.json -->                       ← 説明＋図の枠に入る
-<!-- chart#ruler: charts/ruler.chart.json | 64,164,1152,440 | look=broadcast | step=1 -->   ← 自由に置く
+<!-- chart#ruler: charts/ruler.chart.json | 64,164,1152,440 | step=1 -->   ← 自由に置く
 <!-- chart: figs/f4.json#1 -->                               ← kit/dataplots の操作版の JSON（multi は # で枠を選ぶ）
 ```
 
 ```json
-{"type":"line","look":"broadcast","note":"推定の平均血糖値 ＝ 28.7 × HbA1c − 46.7",
+{"type":"line","note":"推定の平均血糖値 ＝ 28.7 × HbA1c − 46.7",
  "x":{"label":"HbA1c","unit":"%","min":4.5,"max":10,"ticks":[5,6,7,8,9,10]},
  "y":{"label":"推定の平均血糖値","unit":"mg/dL","min":60,"max":260},
  "series":[{"name":"推定の平均血糖値","role":"main","area":true,"data":[[4.5,82.5],[10,240.3]]}],
@@ -165,7 +165,7 @@ Note: 発表者ノート（次のスライドまで）
 | 項目 | 中身 |
 |---|---|
 | `type` | `line`（折れ線）・`scatter`（散布図）・`bar`（縦棒。`x.cats`）・`barh`（横棒。`y.cats`）・`hist`（`data` は `[[左, 右, 数], …]`）・`range`（区切りの帯。`rows:[{name, segs:[[から, まで, 名前, 色]]}]`） |
-| `look` | `rich`（既定。スライドの色・トーン・ダークに従う）・`broadcast`（紺の面に白い文字。放送の解説図風。光は弱い） |
+| `look` | `calm`（既定。白い面に落ち着いた色。くすんだ青・赤茶・青緑・灰の点線。利用者 ka「色の主張が強すぎる・背景は白め基準」）・`rich`（スライドの色・トーン・ダークに従う）・`broadcast`（紺の面に白い文字。放送の解説図風。光は弱い。頼まれたときだけ） |
 | `x`・`y` | `label`・`unit`（[ ] で書く）・`min`・`max`・`ticks`（数か `[値, "名札"]`）・`log`（対数）・`dec`（目盛りの小数の桁）・`cats`（棒の項目） |
 | `series` | `name`・`role`（`main` 青・`est` 橙・`aux` 緑・`fit`・`ref` 灰の点線・`ok`・`warn`・`bad`、または `#hex`）・`data`（`[[x, y]]`。棒は値の列）・`area`（線の下を濃淡で塗る）・`points`・`dash`・`colors`（棒ごとの色）・`labels`（棒の値の札）・`notes`（横棒の下の一言）・`dec`・`labelAt`（`legend:"inline"` で線の名前を置く x） |
 | 重ねる物 | `bands`（帯）・`rules`（基準の線。`to` で線を値の所で止める）・`marks`（強調の点と吹き出し。`big` で大きな数字。札の位置は `at:[x, y]`（データの座標）か `dx`・`dy`（px））・`zones`（多角形の区域。`at` で名前の位置） |
