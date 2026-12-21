@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 2026.12.21-14（残りの直し 4：PPTX の書体を選べるように）
+
+- PowerPoint の書体を資料ごとに替えられる：front matter の `pptx_font:`、または編集画面の「資料全体」の「PPTX の書体」（Yu Gothic UI・Meiryo UI・BIZ UDPGothic・Hiragino Sans・Noto Sans JP）。前は Yu Gothic UI 決め打ちで、Mac で開くと別の書体に置き換わった。グラフの日本語の書体（a:ea）も同じ書体になる。
+- 検査 chart_pptx_check.mjs が、選んだ書体が a:ea に入るかを見る。
+
 ## 2026.12.21-13（残りの直し 3：漏れていた検査を CI に）
 
 - **explode_check**（図を箱・線・文字に分ける）を CI で回す。1 件落ちていた「SVG の図（svgraw）」は、既定の中身が空のためで、検査で確かめ用の中身を渡すようにした（図そのものは正しい）。

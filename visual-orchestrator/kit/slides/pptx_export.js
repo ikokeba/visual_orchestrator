@@ -6,7 +6,8 @@
 (function(){
 'use strict';
 const VK=window.VK=window.VK||{};
-const FONT='Yu Gothic UI';   /* Windows 標準。太字が効き、画面の字の幅に近い */
+/* PowerPoint の書体：資料の pptxFont（front matter の pptx_font、編集画面の「資料全体」）。既定は Windows 標準の Yu Gothic UI（太字が効き、画面の字の幅に近い） */
+const PPTX_FONTS=['Yu Gothic UI','Meiryo UI','BIZ UDPGothic','Hiragino Sans','Noto Sans JP'];let FONT='Yu Gothic UI';VK.PPTX_FONTS=PPTX_FONTS;
 const inch=px=>px/96,pt=px=>Math.round(px*.75*2)/2;
 
 /* ── 色：CSS の色を RRGGBB と不透明度にする ── */
@@ -150,6 +151,7 @@ async function readSlide(deck,i,holder,warn){
 
 /* ── 本体：deck を PPTX の Blob にする。戻り値 {blob, warnings, counts} ── */
 VK.pptx=async function(deck,say){
+ FONT=String(deck.pptxFont||'Yu Gothic UI').trim()||'Yu Gothic UI';
  if(!window.PptxGenJS)throw new Error('PptxGenJS が入っていません');
  const pptx=new window.PptxGenJS();pptx.defineLayout({name:'VK',width:inch(1280),height:inch(720)});pptx.layout='VK';pptx.title=deck.title||'スライド';
  const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-20000px;top:0;width:1280px;height:720px';document.body.append(holder);
