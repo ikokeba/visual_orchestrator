@@ -1,6 +1,6 @@
 /* kit/slides pptx_export.js — 開いているスライドを、PowerPoint で直せる PPTX にする。
    画面の「PPTX で保存」と、コマンドの to_pptx.mjs が同じこのコードを使う。PPTX の組み立ては同梱の PptxGenJS（vendor/）。
-   - 文字・表・線・四角は PowerPoint の部品になる。図（SVG）・挿絵・結ぶ線・3D の静止画は画像になる。
+   - 文字・表・線・四角は PowerPoint の部品になる。グラフ（chart）は本物のグラフ（chart_pptx.js）。図（SVG）・挿絵・3D の静止画は画像になる。
    - 発表者ノートはノートへ移す。段階表示は全部を出した 1 枚にする。アニメーションとページの切り替えは付けない。
    - スライドを画面の外に描いて、位置・字の大きさ・色を読み取るので、編集した内容とトーンがそのまま反映される。 */
 (function(){
@@ -132,6 +132,7 @@ async function readSlide(deck,i,holder,warn){
      rows:trs.map(tr=>({h:tr.getBoundingClientRect().height,cells:[...tr.children].map(td=>{const c=getComputedStyle(td);return {text:td.textContent,...style(td),padX:parseFloat(c.paddingLeft),padY:parseFloat(c.paddingTop),border:rgb(c.borderBottomColor),bw:parseFloat(c.borderBottomWidth)}})}))})}
    else if(e.type==='image'){const src=(n.querySelector('img')||{}).getAttribute?n.querySelector('img').getAttribute('src'):'';if(src)items.push({kind:'picture',...await fitImage(src,base,e.fit),alt:e.alt||'画像',rot:e.rot||0})}
    else if(e.type==='link'){if(e._pts){const pth=n.querySelector('path');items.push({kind:'link',pts:e._pts.map(q=>[q[0]+e.x,q[1]+e.y]),stroke:pth?rgb(getComputedStyle(pth).stroke):null,sw:e.sw||2.5,arrow:e.arrow||'dot',dash:!!e.dash})}}
+   else if(e.type==='chart'&&VK.chartPptx&&VK.chart){items.push({kind:'chart',...base,spec:e.spec||{}})}
    else if(e.type==='fig'||e.type==='chart'){const shot=await shotSVG(n,o);if(shot)items.push({kind:'picture',...shot,alt:e.alt||(e.type==='chart'?'グラフ：'+((e.spec||{}).title||''):'図：'+e.name)})}
    else if(e.type==='embed'){
     let pic=null;if(e.poster){try{pic=await fitImage(e.poster,base,'cover')}catch(err){}}
@@ -152,7 +153,9 @@ VK.pptx=async function(deck,say){
  if(!window.PptxGenJS)throw new Error('PptxGenJS が入っていません');
  const pptx=new window.PptxGenJS();pptx.defineLayout({name:'VK',width:inch(1280),height:inch(720)});pptx.layout='VK';pptx.title=deck.title||'スライド';
  const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-20000px;top:0;width:1280px;height:720px';document.body.append(holder);
- const warnings=[],counts={text:0,table:0,line:0,link:0,shape:0,picture:0};
+ const warnings=[],counts={text:0,table:0,line:0,link:0,shape:0,picture:0,chart:0},fixes=[];
+ /* グラフの色：役目の色は CSS の変数（トーン・ダークで替わる）なので、ここで RRGGBB にする */
+ const rootCS=getComputedStyle(document.documentElement);const colorOf=c=>{if(!c)return null;const m=/^var\((--[\w-]+)\)$/.exec(c);if(m)c=rootCS.getPropertyValue(m[1]).trim();const r=rgb(c);return r?r.hex:null};
  try{
   if(document.fonts)await document.fonts.ready;
   for(let i=0;i<deck.slides.length;i++){
@@ -160,13 +163,17 @@ VK.pptx=async function(deck,say){
    const r=await readSlide(deck,i,holder,warnings),slide=pptx.addSlide();
    slide.background=r.bgImage?{data:r.bgImage}:{color:r.bg.hex};
    for(const it of r.items){counts[it.kind]++;
-    if(it.kind==='text')addText(slide,it);else if(it.kind==='shape')addShape(pptx,slide,it);else if(it.kind==='line')addLine(pptx,slide,it);else if(it.kind==='link')addLink(pptx,slide,it);else if(it.kind==='table')addTable(slide,it);
+    if(it.kind==='chart'){try{VK.chartPptx(pptx,slide,it,{color:colorOf,font:FONT,fixes})}catch(err){counts.chart--;warnings.push((i+1)+' 枚目のグラフを本物のグラフにできなかった：'+(err.message||err))}}
+    else if(it.kind==='text')addText(slide,it);else if(it.kind==='shape')addShape(pptx,slide,it);else if(it.kind==='line')addLine(pptx,slide,it);else if(it.kind==='link')addLink(pptx,slide,it);else if(it.kind==='table')addTable(slide,it);
     else{const o={data:it.data,x:inch(it.x),y:inch(it.y),w:inch(it.w),h:inch(it.h),altText:it.alt,rotate:it.rot||0};if(it.embed)o.hyperlink={url:(deck.file||'slides')+'.html',tooltip:'HTML 版で動かす'};slide.addImage(o)}
    }
    if(r.notes)slide.addNotes(r.notes);
   }
  }finally{holder.remove()}
- const blob=await pptx.write({outputType:'blob'});
+ let blob;
+ /* 本物のグラフの中の日本語の書体・横軸の目盛りを直す（chart_pptx.js の VK.chartPptxFix）。JSZip は同梱の PptxGenJS の中にある */
+ if(fixes.length&&window.JSZip&&VK.chartPptxFix){try{const zip=await window.JSZip.loadAsync(await pptx.write({outputType:'arraybuffer'}));await VK.chartPptxFix(zip,fixes);blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation'})}catch(err){warnings.push('グラフの書体の直しができなかった：'+(err.message||err))}}
+ if(!blob)blob=await pptx.write({outputType:'blob'});
  return {blob,warnings,counts};
 };
 })();

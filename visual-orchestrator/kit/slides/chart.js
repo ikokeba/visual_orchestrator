@@ -45,14 +45,17 @@ function axisOf(s,name,a0,a1,isCat){const ax=s[name]||{};
  if(s.type==='range'&&name==='x')(s.rows||[]).forEach(r=>(r.segs||[]).forEach(g=>vals.push(+g[0],+g[1])));
  vals=vals.map(tf).filter(isFinite);
  let lo=ax.min!=null?tf(+ax.min):Math.min(...vals),hi=ax.max!=null?tf(+ax.max):Math.max(...vals);if(!isFinite(lo)){lo=0;hi=1}
- const nn=nice(lo,hi,ax.n||(Math.abs(a1-a0)>500?6:5));if(ax.min==null&&!lg)lo=nn.lo;if(ax.max==null&&!lg)hi=nn.hi;if(hi===lo)hi=lo+1;
+ const nn=nice(lo,hi,ax.n||(Math.abs(a1-a0)>500?6:5));const exact=s.type==='hist'&&name==='x';if(ax.min==null&&!lg&&!exact)lo=nn.lo;if(ax.max==null&&!lg&&!exact)hi=nn.hi;if(hi===lo)hi=lo+1;
  const pos=v=>a0+(tf(v)-lo)/(hi-lo)*(a1-a0);
  let ticks;if(ax.ticks)ticks=ax.ticks.map(t=>Array.isArray(t)?{v:+t[0],t:String(t[1])}:{v:+t,t:null});
  else if(lg){ticks=[];for(let k=Math.ceil(lo-1e-9);k<=Math.floor(hi+1e-9);k++)ticks.push({v:Math.pow(10,k),t:null})}
  else{ticks=[];const st=nice(lo,hi,ax.n||(Math.abs(a1-a0)>500?6:5)).step;for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+st*1e-6;v+=st)ticks.push({v:+v.toPrecision(12),t:null})}
  const dd=ax.dec!=null?ax.dec:(lg?0:Math.max(...ticks.map(t=>{const s2=String(t.v);return s2.includes('.')?s2.split('.')[1].length:0}),0));
- ticks.forEach(t=>{t.p=pos(t.v);if(t.t==null)t.t=fmt(t.v,Math.min(dd,4))});
- return {cat:false,lo,hi,log:lg,pos,ticks,a0,a1,tf}}
+ const A={cat:false,lo,hi,log:lg,pos,ticks,a0,a1,tf,dd:Math.min(dd,4)};ticks.forEach(t=>{t.p=pos(t.v);if(t.t==null)t.t=C.fmtTick(A,t.v)});
+ return A}
+/* 目盛りの名札の既定の書き方と、PowerPoint の数の書式（chart_pptx.js が使う） */
+C.fmtTick=(A,v)=>fmt(v,A.log?0:A.dd||0);
+C.formatCode=A=>A.cat?'General':(A.log||!A.dd)?'0':'0.'+'0'.repeat(A.dd);
 /* 描画域と軸。PPTX の書き出しも同じ値で本物のグラフと重ねる図形の位置を決める */
 C.geom=function(s,w,h){s=s||{};const fs=C.fontSize(s,w,h),t=s.type||'line',L=look(s);
  const pad=L.bg?Math.round(fs*1.1):0;

@@ -21,7 +21,7 @@
 | `layoutcheck.py` | 並び方の検査：種類の無い大きな 1 枚絵（止める）・絵 1 枚の枚の割合・同じレイアウトの続き・図だけの枚・核の図の 3D に拡大図が無い（make.py が呼ぶ） |
 | `figlint.py` | 色と文字の検査（make.py の 2d）：明るさの比・組の外の色・派手すぎ・字の大きさの種類・つながらない箱。新しい資料（brief の `plan.rules`）は止め、作りかけは注意だけ（[figure-craft.md](../../references/figure-craft.md) §6） |
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
-| `chart.js`・`chart_spec.py` | **編集できるグラフ**（要素 `chart`）。数値の定義（spec）から SVG を描く。`chart_spec.py` は kit/dataplots の操作版の JSON をこの定義に直す（下の「編集できるグラフ」） |
+| `chart.js`・`chart_spec.py`・`chart_pptx.js` | **編集できるグラフ**（要素 `chart`）。数値の定義（spec）から SVG を描く。`chart_spec.py` は kit/dataplots の操作版の JSON をこの定義に直す。`chart_pptx.js` は PPTX の本物のグラフにする（下の「編集できるグラフ」） |
 | `corefig2deck.py` | 核の図の雛形（kit/corefig の JSON）を箱・線・文字に組み直す。md2deck が `<!-- corefig: … -->` で呼ぶ。絵のまま残すのは 3D の場面とプロットだけ |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
 | `diagrams.py` | 込んだ図の型（体制・指標の分解・事業の一覧・工程表・業務の流れ・階層の構成図・現状からあるべき姿・矢印で書く流れ図 `graph`）。patterns.py が読み込む。`graph` は「a → b」の行か Mermaid の flowchart を、段に分けて並べた箱と結ぶ線にする（並べ方は dagre と同じ 4 段を自前で書いたもの） |
@@ -174,7 +174,11 @@ Note: 発表者ノート（次のスライドまで）
 - **編集画面**：グラフを選ぶと右のパネルに、種類・見た目・軸の名前と範囲（空なら自動）・系列ごとの名前と色と値（「x, y」を 1 行に 1 組。棒は項目の順に 1 つ）・帯・基準の線・強調の点・凡例が出る。直すとその場で描き直し、Ctrl+Z で戻せる。区域（zones）や吹き出しの位置は「定義（JSON）を直接直す」で。上の「図」のボタンから新しいグラフも足せる。
 - 結ぶ線の端にできる：`<!-- link: 挿絵.点 -> ruler.m7 -->`（`marks` の `id`）、`グラフ.v7_154`（データの座標 x=7, y=154）、`グラフ.plot`（描画域の中心）。
 - 色は役目で決める。文字の大きさはグラフの大きさから決まる（`font` で固定できる）。文字は 13px より小さくならない（本文は 14px 以上）。
-- 見本：`examples/charts.slides.md`（血糖値の解説の 6 枚を再現）。
+- **PPTX**：データは本物のグラフ（PptxGenJS の addChart）。描画域と軸の最小・最大を固定し、帯・区域・吹き出しなどは同じ計算の位置に図形で重ねる。書き出した後に日本語の書体（`a:ea`）と横軸の目盛りを直す（`VK.chartPptxFix`）。
+  - PowerPoint で値や軸の範囲を直すと、重ねた図形（帯・吹き出しなど）はついてこない。大きく直すときは、編集画面で直してから書き出し直す。
+  - 面の濃淡・角丸・柔らかい影は PowerPoint のグラフでは出せないので、塗りは単色になる。
+  - 目盛りが等間隔で最小から始まらない軸（例 0・70・180・240・400）は、目盛りの名札と格子を文字と線で置く。
+- 見本：`examples/charts.slides.md`（血糖値の解説の 6 枚を再現）。検査：`chart_check.mjs`（描画）・`chart_pptx_check.mjs`（PPTX）・tools/chart_edit_check.mjs（編集画面）。
 
 ## データの形（deck.json）
 
@@ -242,7 +246,7 @@ node <kit>/slides/to_pptx.mjs slides.html [--out slides.pptx] [--dark]
 | 表題・本文・出典の帯・表・線・四角 | PowerPoint の部品（そのまま直せる） |
 | 結ぶ線 | PowerPoint の線（かぎ形は折れ目ごとの線、矢印の先も付く） |
 | 図（SVG）・挿絵 | 3 倍の解像度の画像 |
-| グラフ（chart） | 3 倍の解像度の画像（本物のグラフにする作業を次の版で入れる） |
+| グラフ（chart） | **本物のグラフ**（散布図・棒。PowerPoint の「データの編集」で値を直せる）。帯・区域・線の下の濃淡・基準の線・強調の点・軸の名前・凡例は、同じ位置に重ねた図形と文字。区切りの帯（range）は四角と文字 |
 | 3D・動く図（embed） | 静止画（poster）。押すと HTML 版が開く |
 | 発表者ノート | ノート |
 | 段階表示 | 全部を出した 1 枚 |

@@ -63,6 +63,8 @@ jobs:
           python3 -c "import json;d=json.load(open('/tmp/charts.deck.json'));n=sum(e['type']=='chart' for s in d['slides'] for e in s['els']);assert n==6,n;print('chart',n)"
           npm install --no-save --no-package-lock jsdom@24
           node tools/chart_edit_check.mjs /tmp/charts.html
+          npm install --no-save --no-package-lock pptxgenjs@4.0.1 jszip@3
+          node visual-orchestrator/kit/slides/chart_pptx_check.mjs --out /tmp/charts.pptx
       - name: 形の手がかりの無い器具で止まるか（kit/bob）
         run: |
           mkdir -p /tmp/bobref && cp visual-orchestrator/kit/bob/devices/cgm.pipe /tmp/bobref/new_device.pipe
