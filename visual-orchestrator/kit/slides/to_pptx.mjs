@@ -22,7 +22,7 @@ const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1280, height: 780 }, colorScheme: a.includes("--dark") ? "dark" : "light", reducedMotion: "reduce" });
 await p.goto(`http://localhost:${srv.address().port}/.pptx.html`, { waitUntil: "load" });
 await p.waitForFunction(() => window.VK && VK.app && VK.app.deck, null, { timeout: 30000 });
-if (!(await p.evaluate(() => !!VK.pptx))) for (const f of ["vendor/pptxgen.bundle.js", "pptx_export.js"]) await p.addScriptTag({ content: fs.readFileSync(path.join(K, f), "utf8") });
+if (!(await p.evaluate(() => !!VK.pptx))) for (const f of ["vendor/pptxgen.bundle.js", "pptx_export.js", "chart.js", "chart_pptx.js"]) await p.addScriptTag({ content: fs.readFileSync(path.join(K, f), "utf8") });
 const r = await p.evaluate(async () => {
   const { blob, warnings, counts } = await VK.pptx(VK.app.deck);
   const data = await new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(blob); });
@@ -32,4 +32,4 @@ await b.close(); srv.close();
 fs.writeFileSync(out, Buffer.from(r.data, "base64"));
 r.warnings.forEach((w) => console.log("注意: " + w));
 const c = r.counts;
-console.log(`${out} ・ スライド ${r.n} 枚 ・ 直せる部品：文字 ${c.text}・表 ${c.table}・線 ${c.line + (c.link || 0)}・図形 ${c.shape} ／ 画像 ${c.picture}`);
+console.log(`${out} ・ スライド ${r.n} 枚 ・ 直せる部品：文字 ${c.text}・表 ${c.table}・線 ${c.line + (c.link || 0)}・図形 ${c.shape}・グラフ ${c.chart || 0} ／ 画像 ${c.picture}`);
