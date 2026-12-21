@@ -23,16 +23,22 @@ const w = dom.window, d = w.document; await new Promise((r) => setTimeout(r, 300
 const VK = w.VK; VK.app.edit(); const E = VK.app.editor();
 const si = VK.app.deck.slides.findIndex((s) => s.els.some((e) => e.type === "chart" && (e.spec || {}).type === "line"));
 E.go(si); const ch = E.slide().els.find((e) => e.type === "chart"); E.select(ch.id);
+E.pickPart("series", 0);
 const P = E.panel; const fire = (el, v) => { el.dispatchEvent(new w.Event("focus")); el.value = v; el.dispatchEvent(new w.Event("input")); el.dispatchEvent(new w.Event("change")); };
 const area = [...P.querySelectorAll("textarea")].find((t) => t.getAttribute("aria-label") === "系列 1 の値");
-ok(!!area, "グラフを選ぶと、系列の値の欄が出る");
+ok(!!area, "系列を選ぶと、その系列の値の欄が出る（E2）");
+ok(![...P.querySelectorAll("h3")].some((h) => h.textContent === "縦軸"), "系列を選んだときは軸の欄を出さない（E2）");
 const before = JSON.stringify(ch.spec.series[0].data);
 fire(area, "0, 100\n10, 150\n20, 120");
 const ch2 = E.slide().els.find((e) => e.id === ch.id);
 ok(JSON.stringify(ch2.spec.series[0].data) === JSON.stringify([[0, 100], [10, 150], [20, 120]]), "値を書き換えると定義が変わる");
 const svg = d.querySelector('.vk-canvas .el[data-id="' + ch.id + '"] svg'); ok(!!svg && /vkc-line/.test(svg.outerHTML) && svg.outerHTML.includes("150"), "描き直したグラフに新しい値が出る");
-const maxIn = [...P.querySelectorAll("label.vk-fld")].filter((l) => l.textContent.startsWith("最大"))[1]?.querySelector("input");
+E.pickPart("axisy", null);
+const maxIn = [...E.panel.querySelectorAll("label.vk-fld")].find((l) => l.textContent.startsWith("最大"))?.querySelector("input");
+ok([...E.panel.querySelectorAll("h3")].some((h) => h.textContent === "縦軸") && !E.panel.querySelector('textarea[aria-label="系列 1 の値"]'), "縦軸を選ぶと縦軸の欄だけが出る（E2）");
 if (maxIn) { fire(maxIn, ""); ok(E.slide().els.find((e) => e.id === ch.id).spec.y.max === undefined, "縦軸の最大を空にすると自動になる"); } else ok(false, "縦軸の最大の欄がある");
+E.select(ch.id);
+ok([...E.panel.querySelectorAll(".vk-parts button")].some((b) => /系列 1/.test(b.textContent)), "グラフ全体の右に部品の一覧が出る（E2）");
 const sel = [...E.panel.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.value === "barh")); sel.value = "bar"; sel.dispatchEvent(new w.Event("change"));
 const ch3 = E.slide().els.find((e) => e.id === ch.id); ok(ch3.spec.type === "bar" && (ch3.spec.x.cats || []).length === 3, "縦棒に変えると項目の名前が足される");
 const det = E.panel.querySelector("details textarea"); det.value = JSON.stringify({ ...ch3.spec, title: "直した題" });
@@ -52,5 +58,12 @@ ok(E.slide().els.find((e) => e.id === ch.id).spec.title !== "直した題", "取
   ok(/系列 1/.test(E.panel.querySelector(".vk-part")?.textContent || ""), "右に選んだ部品の名前が出る");
   d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   ok(!E.part(), "Esc でグラフ全体に戻る"); }
+{ E.select(ch.id); const nb0 = (E.slide().els.find((e) => e.id === ch.id).spec.bands || []).length;
+  const addBand = [...E.panel.querySelectorAll(".vk-parts button")].find((b) => b.textContent.includes("＋ 帯")); addBand.click();
+  const cb = E.slide().els.find((e) => e.id === ch.id); ok((cb.spec.bands || []).length === nb0 + 1 && E.part() && E.part().p === "band", "＋ 帯で帯が足され、その帯の書式が出る（E2）");
+  const toneB = [...E.panel.querySelectorAll(".vk-chip")].find((b) => b.getAttribute("aria-label") === (VK.chart.ROLE_NAMES.warn)); toneB.click();
+  ok(E.slide().els.find((e) => e.id === ch.id).spec.bands.at(-1).tone === "warn", "帯の色を選べる（E2）");
+  const delB = [...E.panel.querySelectorAll("button")].find((b) => b.textContent === "この帯を消す"); delB.click();
+  ok((E.slide().els.find((e) => e.id === ch.id).spec.bands || []).length === nb0 && !E.part(), "帯を消すとグラフ全体に戻る（E2）"); }
 ok(!errs.filter((e) => !/ResizeObserver|scrollIntoView|getContext|elementsFromPoint/.test(e)).length, "スクリプトの誤りが無い" + (errs.length ? "（" + errs.slice(0, 3).join(" / ") + "）" : ""));
 console.log(bad ? `グラフの編集：合わない所 ${bad} 件` : "グラフの編集：すべて合う"); process.exit(bad ? 1 : 0);
