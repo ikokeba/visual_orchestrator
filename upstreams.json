@@ -23,8 +23,8 @@
       "skill": "diagram-design",
       "repo": "https://github.com/cathrynlavery/diagram-design.git",
       "subdir": "skills/diagram-design",
-      "commit": "649625125295c9befca4151a6c06838d2f735fd4",
-      "pinned_on": "2026-12-14",
+      "commit": "95425ddeaa260935288e498ac36f1a8a7cbd90e6",
+      "pinned_on": "2026-12-21",
       "license": "MIT",
       "root_files": [
         "LICENSE",
@@ -32,7 +32,7 @@
       ],
       "exclude": [],
       "note": "THIRD_PARTY_LICENSES.md は同梱のアイコン（Tabler・Simple Icons・log-z/logos・Devicon）の帰属。必ず一緒に取る。ブランドロゴは各社の商標。2.6 の scripts/report_issue.py は元のリポジトリへ issue を作る（gh）。入口で使わない決まりにしてある。",
-      "tree_sha256": "60d3ab4d43d2aedb8f5a35b801c4ec960526c285912a17c34897a5916ae89566"
+      "tree_sha256": "e774b4ee99bcb52fed8154daadf94a8189340726c8c1fdfa7815fdf36b3a4df6"
     },
     {
       "skill": "design-to-motion",
@@ -88,15 +88,15 @@
       "skill": "yomiyasu",
       "repo": "https://github.com/nanaism/yomiyasu.git",
       "subdir": "skills/yomiyasu",
-      "commit": "f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b",
-      "pinned_on": "2026-12-14",
+      "commit": "d0cb703cbca12320bbd800bd7a3ec3fd35a03288",
+      "pinned_on": "2026-12-21",
       "license": "MIT（Unicode データは Unicode License V3）",
       "root_files": [
         "LICENSE"
       ],
       "exclude": [],
       "note": "UNICODE-LICENSE.txt は本体のフォルダに入っているので一緒に取れる。v3.4.1（2026-12-04 に最新へ更新。SKILL.md は v3 で大きく書き直された）。",
-      "tree_sha256": "1a6c14fdc76e7a46ce4d481d0dcb449d135c9c47f9a5901a58a3cd04632e6cb1"
+      "tree_sha256": "4b1cf9e041b53c69f6185d3be38c7eed1e5fbd2e3dc67b357353a341f860b919"
     },
     {
       "skill": "scipilot-figure",

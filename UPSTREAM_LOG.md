@@ -4,6 +4,8 @@
 
 | 日付 | スキル | 版 | ファイル | 結果 | 元の最新の題 |
 |---|---|---|---|---|---|
+| 2026-12-21 | diagram-design | 6496251 → 95425dd | +0 ~15 -0 | 自動で取り込み（検査 6 項目すべて通過） | 2026-12-19 chore(release): bump plugin manifests t |
+| 2026-12-21 | yomiyasu | f0b626f → d0cb703 | +0 ~7 -0 | 自動で取り込み（検査 6 項目すべて通過） | 2026-12-20 feat: yomiyasu v3.6.0で、lint の型4の枝を git  |
 | 2026-12-14 | diagram-design | bba73a8 → 6496251 | +6 ~21 -0 | 自動で取り込み（検査 6 項目すべて通過） | 2026-12-14 chore(release): bump plugin manifests t |
 | 2026-12-14 | yomiyasu | 3979c75 → f0b626f | +0 ~10 -0 | 自動で取り込み（検査 6 項目すべて通過） | 2026-12-10 fix: yomiyasu v3.5.1で、リスト項目内のコードの囲みの続きの |
 | 2026-12-07 | diagram-design | 8a6398c → bba73a8 | +0 ~3 -0 | 自動で取り込み（検査 6 項目すべて通過） | 2026-12-06 chore(release): bump plugin manifests t |
