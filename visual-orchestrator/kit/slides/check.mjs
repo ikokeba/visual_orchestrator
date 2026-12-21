@@ -23,7 +23,7 @@ for(let i=0;i<n;i++){
   const out=[],unsafe=[];s.els.forEach(e=>{const x2=e.x+e.w,y2=e.y+e.h;if(e.x<-1||e.y<-1||x2>VK.W+1||y2>VK.H+1)out.push(e.id);else if(e.x<VK.SAFE.x-1||e.y<VK.SAFE.y-1||x2>VK.W-VK.SAFE.x+1||y2>VK.H-VK.SAFE.y+1)unsafe.push(e.id)});
   const empty=s.els.filter(e=>e.type==='ph'||(e.type==='box'&&e.ph&&!e.text)).map(e=>e.ph);
   const name=(s.els.find(e=>e.ph==='title')||{}).text||'';
-  const units=(VK.units?VK.units(el,s):[]).length,emb=s.els.filter(e=>e.type==='embed'),figs=s.els.filter(e=>['fig','image','embed'].includes(e.type)).length;
+  const units=(VK.units?VK.units(el,s):[]).length,emb=s.els.filter(e=>e.type==='embed'),figs=s.els.filter(e=>['fig','image','embed','chart'].includes(e.type)).length;
   return {core:!!s.core,name:name.replace(/\n/g,' '),over:over.length,out:out.length,unsafe:unsafe.length,empty,layout:s.layout||'',units,emb:emb.length,poster:emb.filter(e=>e.poster).length,figs};
  },i);
  await p.screenshot({path:path.join(out,`slide-${String(i+1).padStart(2,'0')}.png`),clip:{x:0,y:0,width:1280,height:720}});

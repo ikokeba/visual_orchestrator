@@ -26,7 +26,7 @@ body.vk-on{overflow:hidden}
 .vk-s .tx.list .ln.sub{margin-left:1.1em;font-size:.86em}.vk-s .tx.list .ln.sub::before{background:none;border:2px solid var(--c-mute);box-sizing:border-box}
 .vk-s .tx.list .ln.blank::before{display:none}
 .vk-s .tx .hint{color:var(--c-mute);opacity:.7}
-.vk-s .el.t-line svg,.vk-s .el.t-fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vk-s .el.t-line svg,.vk-s .el.t-fig svg,.vk-s .el.t-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .vk-s .el.t-image img{width:100%;height:100%;display:block}
 .vk-s .el.t-link{pointer-events:none}.vk-ed .vk-s .el.t-link svg{pointer-events:stroke}
 .vk-s .el.t-embed iframe{width:100%;height:100%;border:1px solid var(--c-line);border-radius:6px;background:var(--c-bg);display:block;box-sizing:border-box}
