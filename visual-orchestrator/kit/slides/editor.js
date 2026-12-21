@@ -35,8 +35,8 @@ VK.Editor=function(app){
  function commit(){if(!tx)return;const a=snap();if(a!==tx.b){hist.push({b:tx.b,a,label:tx.label,cur,sel:sel.slice(),t:Date.now()});if(hist.length>200)hist.shift();redo=[]}tx=null;syncUndo();thumbsSoon()}
  function cancel(){if(!tx)return;D().slides=JSON.parse(tx.b);tx=null;draw()}
  function change(label,fn,keepSel){begin(label);fn();commit();draw(keepSel)}
- function undo(){if(editing)exitText();if(tx)commit();const h=hist.pop();if(!h)return;redo.push(h);D().slides=JSON.parse(h.b);cur=clamp(h.cur,0,D().slides.length-1);sel=h.sel.filter(id=>find(id));drawAll();syncUndo();say('元に戻しました：'+h.label)}
- function redoF(){const h=redo.pop();if(!h)return;hist.push(h);D().slides=JSON.parse(h.a);cur=clamp(h.cur,0,D().slides.length-1);sel=h.sel.filter(id=>find(id));drawAll();syncUndo();say('やり直しました：'+h.label)}
+ function undo(){if(editing)exitText();if(tx)commit();const h=hist.pop();if(!h)return;redo.push(h);D().slides=JSON.parse(h.b);cur=clamp(h.cur,0,D().slides.length-1);sel=h.sel.filter(id=>find(id));drawAll();syncUndo();syncSheet();say('元に戻しました：'+h.label)}
+ function redoF(){const h=redo.pop();if(!h)return;hist.push(h);D().slides=JSON.parse(h.a);cur=clamp(h.cur,0,D().slides.length-1);sel=h.sel.filter(id=>find(id));drawAll();syncUndo();syncSheet();say('やり直しました：'+h.label)}
  function syncUndo(){if(typeof syncShare==='function')syncShare();bUndo.disabled=!hist.length;bRedo.disabled=!redo.length;bUndo.title='元に戻す（'+CTRL+'+Z）'+(hist.length?'：'+hist[hist.length-1].label:'')}
 
  /* ── データの手がかり ── */
@@ -77,6 +77,7 @@ VK.Editor=function(app){
   });
   const list=sels();
   if(cpart&&!(list.length===1&&list[0].id===cpart.id))cpart=null;
+  if(sheet&&!(list.length===1&&list[0].id===sheet.id)){sheet.el.remove();sheet=null}
   if(cpart){const e=norm(list[0]);const bb=partBox(e,cpart);if(bb){const f=el('div','selb part');f.style.cssText='left:'+(e.x+bb.x-3)+'px;top:'+(e.y+bb.y-3)+'px;width:'+(bb.w+6)+'px;height:'+(bb.h+6)+'px';
    const t=el('div','partn');t.textContent=VK.chart.partName(e.spec||{},cpart.p,cpart.i);f.append(t);ov.append(f)}}
   if(list.length===1&&!list[0].locked){const e=norm(list[0]);const f=el('div','selb');f.style.cssText='left:'+e.x+'px;top:'+e.y+'px;width:'+e.w+'px;height:'+e.h+'px;'+(e.rot?'transform:rotate('+e.rot+'deg)':'');
@@ -350,7 +351,7 @@ VK.Editor=function(app){
  sw.addEventListener('pointerdown',ev=>{if(!ev.target.closest('.el.live'))$$('.el.live',slideEl||sw).forEach(d=>d.classList.remove('live'))},true);
 
  /* ── スライドの操作 ── */
- function goSlide(i){if(editing)exitText();if(tx)commit();cur=clamp(i,0,D().slides.length-1);sel=[];inner=null;draw();markStrip()}
+ function goSlide(i){if(sheet){sheet.el.remove();sheet=null}if(editing)exitText();if(tx)commit();cur=clamp(i,0,D().slides.length-1);sel=[];inner=null;draw();markStrip()}
  function addSlide(lay){const s=VK.newSlide(lay);change('スライドの追加',()=>D().slides.splice(cur+1,0,s));cur++;sel=[];drawAll();say('「'+VK.layouts[lay].name+'」を追加しました')}
  function dupSlide(){const c=JSON.parse(JSON.stringify(S()));c.id=uid();c.els.forEach(e=>e.id=uid());change('スライドの複製',()=>D().slides.splice(cur+1,0,c));cur++;drawAll()}
  function delSlide(){if(D().slides.length<2){say('最後の 1 枚は削除できません');return}change('スライドの削除',()=>D().slides.splice(cur,1));cur=clamp(cur,0,D().slides.length-1);sel=[];drawAll();say('スライドを削除しました（'+CTRL+'+Z で戻せます）')}
@@ -481,8 +482,46 @@ VK.Editor=function(app){
   if(k==='look'){const cur=s.look||C.DEFAULT_LOOK;menu(...at(b),[{label:'見た目'}].concat([['calm','白・落ち着いた色'],['rich','スライドの色'],['broadcast','紺の面（放送風）']].map(([v,l])=>({t:(cur===v?'● ':'　')+l,f:()=>change('見た目',()=>{s.look=v},true)})),
    ['-',{label:'種類'}],Object.keys(C.TYPES).map(v=>({t:(t===v?'● ':'　')+C.TYPES[v],f:()=>change('グラフの種類',()=>{s.type=v;C.fill(s)},true)}))));return}
   if(k==='data')chartData(e)}
- /* データの編集：E4 で表を開く。今は 1 つ目の系列（区切りの帯では 1 つ目の行）の書式を出す */
- function chartData(e){const s=e.spec||{};const p=(s.type||'line')==='range'?'row':'series';cpart={id:e.id,p,i:0};overlay();renderPanel();announcePart()}
+ /* データの編集（PowerPoint の「データの編集」）：下に表を開く。1 マス 1 欄で日本語も入る。Tab・Enter で移り、表計算から貼り付けると広がる。
+    表は見せ方で、定義（spec）が正。直すたびに VK.chart.fromTable で定義に戻して描き直す */
+ let sheet=null;
+ function closeSheet(){if(!sheet)return;if(tx)commit();sheet.el.remove();sheet=null;draw(true)}
+ function chartData(e){openSheet(e.id)}
+ function openSheet(id){const e=find(id);if(!e)return;if(sheet)sheet.el.remove();const C=VK.chart;
+  const box=el('div','vk-sheet');box.setAttribute('role','dialog');box.setAttribute('aria-label','データの編集');
+  sheet={el:box,id,tb:C.toTable(e.spec||{}),r:0,c:0};
+  const hd=el('div','vk-sheet-h');hd.append(el('strong','','データの編集'),el('span','vk-hint','Tab・Enter で移ります。表計算から写して貼り付けると、表が広がります。'));
+  const x=el('button','vk-btn','閉じる');x.type='button';x.onclick=()=>{closeSheet();canvas.focus()};hd.append(x);
+  const tl=el('div','vk-sheet-t');const grid=el('div','vk-sheet-g');box.append(hd,tl,grid);root.append(box);
+  const tb=()=>sheet.tb,kind=()=>sheet.tb.kind;const per={xy:1,cat:1,pairs:2,hist:3,range:0};
+  const apply=label=>{const e2=find(id);if(!e2)return;begin(label||'データの編集');e2.spec=e2.spec||{};C.fromTable(e2.spec,tb());redrawLight()};
+  const struct=(label,fn)=>{const e2=find(id);if(!e2)return;change(label,()=>{fn(tb());e2.spec=e2.spec||{};C.fromTable(e2.spec,tb())},true);if(sheet)build()};/* 空の行は表に残す（定義には入らない） */
+  const btn=(t,f,off)=>{const b=el('button','vk-btn',t);b.type='button';b.disabled=!!off;b.onclick=f;tl.append(b)};
+  function tools(){tl.replaceChildren();const k=per[kind()];
+   btn('行を足す',()=>struct('行を足す',T=>{T.rows.splice(sheet.r+1,0,Array(T.head.length).fill(''));sheet.r++}));
+   btn('行を消す',()=>struct('行を消す',T=>{T.rows.splice(sheet.r,1);sheet.r=Math.max(0,Math.min(sheet.r,T.rows.length-1))}),tb().rows.length<2);
+   if(k){const nS=kind()==='xy'||kind()==='cat'?tb().head.length-1:tb().head.length/k;
+    btn('系列を足す',()=>struct('系列を足す',T=>{const n=(kind()==='xy'||kind()==='cat'?T.head.length-1:T.head.length/k)+1;const nm='系列 '+n;const add=k===1?[nm]:k===2?[nm+'：x',nm+'：y']:[nm+'：左',nm+'：右',nm+'：数'];T.head.push(...add);T.rows.forEach(r=>r.push(...Array(k).fill('')))}));
+    btn('この列の系列を消す',()=>struct('系列を消す',T=>{const off=kind()==='xy'||kind()==='cat'?1:0;const si=Math.floor((sheet.c-off)/k);if(si<0)return;const c0=off+si*k;T.head.splice(c0,k);T.rows.forEach(r=>r.splice(c0,k));sheet.c=Math.max(0,Math.min(sheet.c,T.head.length-1))}),nS<2||(kind()==='xy'||kind()==='cat')&&sheet.c<1)}}
+  function build(){if(!sheet)return;tools();const T=tb();const t=el('table','vk-grid');const tr0=el('tr');tr0.append(el('th','vk-rn',''));
+   const nameEditable=kind()==='xy'||kind()==='cat';
+   T.head.forEach((h,c)=>{const th=el('th');if(nameEditable&&c>0){const i=el('input','vk-cell vk-hcell');i.value=h;i.setAttribute('aria-label','系列 '+c+' の名前');
+     i.addEventListener('focus',()=>{sheet.r=-1;sheet.c=c});i.addEventListener('input',()=>{T.head[c]=i.value;apply('系列の名前')});i.addEventListener('change',()=>{commit();renderPanel()});th.append(i)}else th.textContent=h;tr0.append(th)});
+   t.append(tr0);
+   T.rows.forEach((row,r)=>{const tr=el('tr');tr.append(el('th','vk-rn',String(r+1)));row.forEach((v,c)=>{const td=el('td');const i=el('input','vk-cell');i.value=v==null?'':String(v);i.dataset.r=r;i.dataset.c=c;
+     i.setAttribute('aria-label',(T.head[c]||'')+'、'+(r+1)+' 行目');if(kind()!=='range'||(c===1||c===2))i.inputMode='decimal';
+     i.addEventListener('focus',()=>{sheet.r=r;sheet.c=c;i.select&&i.select()});
+     i.addEventListener('input',()=>{T.rows[r][c]=i.value;apply()});i.addEventListener('change',()=>{commit();renderPanel()});
+     i.addEventListener('paste',ev=>{const txt=(ev.clipboardData||window.clipboardData||{getData:()=>''}).getData('text');if(!/[\t\n]/.test(txt))return;ev.preventDefault();struct('貼り付け',T2=>C.pasteTable(T2,r,c,txt));focusCell(r,c)});
+     i.addEventListener('keydown',ev=>{if(ev.isComposing)return;const k=ev.key;
+      if(k==='Enter'){ev.preventDefault();commit();if(!ev.shiftKey&&r===T.rows.length-1){struct('行を足す',T2=>T2.rows.push(Array(T2.head.length).fill('')));focusCell(r+1,c)}else focusCell(r+(ev.shiftKey?-1:1),c)}
+      else if(k==='ArrowDown'){ev.preventDefault();focusCell(r+1,c)}else if(k==='ArrowUp'){ev.preventDefault();focusCell(r-1,c)}
+      else if(k==='Escape'){ev.preventDefault();closeSheet();canvas.focus()}});
+     td.append(i);tr.append(td)});t.append(tr)});
+   grid.replaceChildren(t)}
+  function focusCell(r,c){if(!sheet)return;const i=$('.vk-cell[data-r="'+r+'"][data-c="'+c+'"]',box);if(i)i.focus()}
+  sheet.build=build;sheet.focusCell=focusCell;build();focusCell(0,kind()==='xy'||kind()==='cat'?1:0);say('データの表を開きました。Tab・Enter で移ります')}
+ function syncSheet(){if(!sheet)return;const e=find(sheet.id);if(!e){sheet.el.remove();sheet=null;return}sheet.tb=VK.chart.toTable(e.spec||{});sheet.build()}
  function chartPanel(e,n){const C=VK.chart;if(!C){panel.append(el('p','vk-warn','グラフの描き方（chart.js）がありません'));return}
   if(cpart&&cpart.id===e.id){chartPartPanel(e);return}
   const sp=()=>{if(!e.spec)e.spec={};return e.spec};const s=sp();const t=s.type||'line';
@@ -522,7 +561,7 @@ VK.Editor=function(app){
    panel.append(fld('名前',txt(se.name||'',v=>S2().name=v)));
    H3('色');panel.append(tones(se.color?null:(se.role||'main'),r=>{S2().role=r;delete S2().color}));
    if(t==='line'||t==='scatter'){H3('線と点');const r=el('div','vk-row');(t==='line'?[['area','線の下を塗る'],['dash','破線'],['points','点を打つ']]:[['line','線で結ぶ'],['dash','破線']]).forEach(([k,l])=>{const b=el('button','vk-btn',l);b.type='button';b.setAttribute('aria-pressed',!!se[k]);b.onclick=()=>change(l,()=>{S2()[k]=!S2()[k]},true);r.append(b)});panel.append(r)}
-   H3('値');const cat=t==='bar'||t==='barh';const dt=cat?(se.data||[]).map(v=>Array.isArray(v)?v[v.length-1]:v).join('\n'):t==='hist'?(se.data||[]).map(d=>d.join(', ')).join('\n'):(se.data||[]).map(q=>q.join(', ')).join('\n');
+   H3('値');{const ob=el('button','vk-btn','表で編集する（全系列）');ob.type='button';ob.onclick=()=>openSheet(e.id);panel.append(ob)}const cat=t==='bar'||t==='barh';const dt=cat?(se.data||[]).map(v=>Array.isArray(v)?v[v.length-1]:v).join('\n'):t==='hist'?(se.data||[]).map(d=>d.join(', ')).join('\n'):(se.data||[]).map(q=>q.join(', ')).join('\n');
    const ta=txt(dt,v=>{const rows=rowsOf(v);S2().data=cat?rows.map(r=>parseFloat(r[0])):rows.map(r=>r.map(Number)).filter(r=>r.length>=2&&r.every(isFinite))},null,true);ta.rows=Math.min(10,Math.max(3,(se.data||[]).length));ta.setAttribute('aria-label','系列 '+(i+1)+' の値');
    panel.append(fld(cat?'項目の順に 1 行に 1 つ':t==='hist'?'区間（左, 右, 数）を 1 行に 1 つ':'x, y を 1 行に 1 組',ta));
    if((s.series||[]).length>1)panel.append(del('系列','series'))}
@@ -620,7 +659,7 @@ VK.Editor=function(app){
 
  /* ── 出し入れ ── */
  const ro=new ResizeObserver(()=>{fitCanvas();VK.thumbScale(strip)});
- E.part=()=>cpart;E.pickPart=(p,i)=>{if(sel.length===1){cpart={id:sel[0],p,i:i==null?null:i};overlay();renderPanel()}};E.go=i=>goSlide(i);E.select=id=>{sel=id?[id]:[];cpart=null;overlay();renderPanel();syncTools()};E.panel=panel;E.slide=()=>S();
+ E.part=()=>cpart;E.sheet=()=>sheet;E.pickPart=(p,i)=>{if(sel.length===1){cpart={id:sel[0],p,i:i==null?null:i};overlay();renderPanel()}};E.go=i=>goSlide(i);E.select=id=>{sel=id?[id]:[];cpart=null;overlay();renderPanel();syncTools()};E.panel=panel;E.slide=()=>S();
  E.mount=function(at){cur=clamp(at||0,0,D().slides.length-1);sel=[];document.body.append(root);addEventListener('keydown',key);ro.observe(sw);drawAll();fitCanvas();syncUndo();canvas.focus({preventScroll:true});say('編集モード：? で操作の一覧')};
  E.unmount=function(){if(editing)exitText();if(tx)commit();closeMenu();removeEventListener('keydown',key);ro.disconnect();root.remove()};
  E.index=()=>cur;E.root=root;
