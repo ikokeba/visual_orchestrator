@@ -41,6 +41,7 @@
 型を当てたスライドのレイアウト名は `p-型`（figs_patterns.js が編集画面のレイアウトの一覧に足す）
 """
 import base64, io, json, re, sys, uuid, pathlib
+FIGTYPES = ('image', 'fig', 'embed', 'chart')   # 型が図として扱う要素（chart は編集できるグラフ）
 
 W, H, M = 1280, 720, 64
 BODY_Y, BODY_B = 164, 612          # 本文の上端と下端（その下は出典の帯）
@@ -287,7 +288,7 @@ def readings(e, its, x0, y0, w0, h0, marks_on=None, n0=1, key=False):
         if marks_on and mm:
             bx, by, bw, bh = marks_on; e.append(mark(bx + float(mm.group(1)) * bw, by + float(mm.group(2)) * bh, i + n0))
 def pair(d, fig, els):
-    e = []; figs = [x for x in els if x.get('type') in ('image', 'fig', 'embed')][:2]; its = d['items']
+    e = []; figs = [x for x in els if x.get('type') in FIGTYPES][:2]; its = d['items']
     gap = 40; cw = (W - 2 * M - gap) / 2
     ars = [f.get('ar') or 1.6 for f in figs]; fh = min(330, min(cw / a for a in ars))
     for k, f in enumerate(figs):
@@ -427,7 +428,7 @@ def main():
         d = parse(c); d['_chunk'] = c
         if d.get('core'): s['core'] = True; cores.append(no)
         if d['pattern'] in ('scene', 'evidence', 'case'):
-            fig0 = next((e for e in s['els'] if e.get('type') in ('image', 'fig', 'embed')), None)
+            fig0 = next((e for e in s['els'] if e.get('type') in FIGTYPES), None)
             st = auto_style(d)
             if not d.get('style') and len(run) >= 2 and run[-1] == run[-2] == st and st in ALT: st = convert(d, fig0, st)
             d['_style'] = st; run.append(st); seq.append(f'{no}{LETTER.get(st, "?")}')
@@ -438,7 +439,7 @@ def main():
         if d['pattern']:
             if d['pattern'] not in P: print(f'注意: {no} 枚目：知らない型', d['pattern']); nw += 1; continue
             keep = [e for e in s['els'] if e.get('ph') == 'title']
-            fig = next((e for e in s['els'] if e.get('type') in ('image', 'fig', 'embed')), None)
+            fig = next((e for e in s['els'] if e.get('type') in FIGTYPES), None)
             if fig: fig['ph'] = 'figure'
             s['pattern'] = d['pattern']   # layoutcheck が構造の枚を見分ける
             s['layout'] = 'p-' + d['pattern']; s['els'] = keep + P[d['pattern']](d, fig, s['els']); n += 1

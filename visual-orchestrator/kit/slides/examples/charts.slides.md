@@ -27,7 +27,11 @@ kicker: kit/slides chart.js
 
 ---
 ## Clarke の誤差の格子で、測定の危なさを区域に分けます
-<!-- chart#clarke: charts/clarke.chart.json | 64,160,760,460 -->
+<!-- pattern: evidence -->
+<!-- key -->
+<!-- chart: charts/clarke.chart.json -->
+- 斜めの線の近く（区域 A）は正確です | @0.46,0.37
+- 本物 50 を 200 と読むと区域 E（逆の手当て） | @0.17,0.47
 
 <!-- source: 区域：Clarke ら 1987 ／ 点は説明のための 1 例（模式） -->
 
