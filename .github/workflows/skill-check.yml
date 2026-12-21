@@ -18,6 +18,12 @@ jobs:
       - name: 役目の色が静止画と操作版でそろっているか
         # 2026-12-21 の総点検：同じ役目の色が dataplots.py と mathplot.js で違っていた
         run: python3 tools/palette_check.py
+      - name: 図を部品に分けられるか（explode）・大きな 1 枚絵で止まるか（onepic）
+        # 2026-12-21 の総点検：この 2 つの検査が CI に無かった
+        run: |
+          node tools/explode_check.mjs --out=/tmp/explode-check
+          if python3 visual-orchestrator/kit/slides/make.py visual-orchestrator/kit/slides/examples/onepic.slides.md --out /tmp/op/onepic.html --no-brief --no-check --no-pptx --no-poster > /tmp/op.log 2>&1; then cat /tmp/op.log; echo "大きな 1 枚絵の見本で止まらなかった"; exit 1; fi
+          n=$(grep -c "^止める:" /tmp/op.log); echo "止めた枚：$n"; test "$n" -eq 3
       - name: ブルームの強さを検査する
         run: python3 tools/check_bloom.py
       - name: 本文の囲みと外へのリンクを検査する（jsdom で本当に組む）
