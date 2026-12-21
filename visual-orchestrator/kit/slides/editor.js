@@ -615,6 +615,7 @@ VK.Editor=function(app){
    H3('このスライド');const ls=el('select','vk-in');Object.keys(VK.layouts).forEach(k=>{const o=el('option','',esc(VK.layouts[k].name));o.value=k;o.selected=k===S().layout;ls.append(o)});ls.onchange=()=>setLayout(ls.value);panel.append(fld('レイアウト',ls));
    const rb=el('button','vk-btn','枠をレイアウトの位置に戻す');rb.type='button';rb.onclick=resetLayout;rb.style.marginTop='6px';panel.append(rb);
    H3('資料全体');panel.append(fld('表題（保存するファイルの名前にも使う）',txt(D().title,v=>{D().title=v;syncTools()})),fld('下の帯の文字',txt(D().footer,v=>{D().footer=v})));
+   {const fs=el('select','vk-in');const cur=D().pptxFont||'Yu Gothic UI';(VK.PPTX_FONTS||['Yu Gothic UI']).concat((VK.PPTX_FONTS||[]).includes(cur)?[]:[cur]).forEach(f=>{const o=el('option','',esc(f));o.value=f;o.selected=f===cur;fs.append(o)});fs.onchange=()=>change('PPTX の書体',()=>{if(fs.value==='Yu Gothic UI')delete D().pptxFont;else D().pptxFont=fs.value},true);panel.append(fld('PPTX の書体（PowerPoint で開くパソコンにある書体）',fs))}
    const n=S().els.filter(e=>e.step>0).length;
    panel.append(el('p','vk-hint','要素を選ぶと、位置・大きさ・色・出る順を変えられます。'+(n?'このスライドには段階表示の要素が '+n+' 個あります。':'')+'<br>？ で操作の一覧を出せます。'));
    const bad=slideEl?$$('.el.over',slideEl).length:0;if(bad)panel.append(el('p','vk-warn','文字が入りきらない箱が '+bad+' 個あります（最小 '+MIN_FONT+'px まで縮めても入りません）。'));

@@ -233,6 +233,8 @@ Note: 発表者ノート（次のスライドまで）
 
 ## PPTX に書き出す
 
+- **書体**：既定は Yu Gothic UI（Windows 標準）。PowerPoint を開くパソコンに合わせて、front matter の `pptx_font:`（例 `pptx_font: Hiragino Sans`）か、編集画面で何も選ばないときの「資料全体」の「PPTX の書体」で替える（Meiryo UI・BIZ UDPGothic・Hiragino Sans・Noto Sans JP）。グラフの日本語の書体（a:ea）にも同じ書体を使う。
+
 HTML のスライドの下の帯の **「PPTX」** ボタン（編集画面では「保存」→「PPTX で保存」）を押すと、そのときの内容が PowerPoint で直せる `.pptx` になる。ネットワークは使わない。
 
 `make.py` も、HTML と一緒に同じ `.pptx` を出す（要らないときは `--no-pptx`）。コマンドだけで作り直すとき：

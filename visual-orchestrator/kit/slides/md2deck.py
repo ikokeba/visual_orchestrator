@@ -328,6 +328,7 @@ def main():
     deck['style'] = style
     deck['transition'] = meta.get('transition', 'fade')
     if meta.get('plain'): deck['plain'] = meta['plain']
+    if meta.get('pptx_font'): deck['pptxFont'] = meta['pptx_font'].strip()   # PowerPoint の書体（既定 Yu Gothic UI。Mac で開くなら Hiragino Sans など）
     if meta.get('palette'):   # 資料で使う色の組（色と文字の検査 figlint.py が、これ以外の色を数える）。「#c8571b, #1f4e8c」のように , で区切る
         deck['palette'] = [c.strip() for c in meta['palette'].split(',') if c.strip()]
     if meta.get('library'):

@@ -17,7 +17,7 @@ const fixes = []; const want = [];
 for (const f of files) {
   const spec = JSON.parse(fs.readFileSync(f, 'utf8')); const slide = pptx.addSlide(); slide.background = { color: 'FFFFFF' };
   slide.addText(path.basename(f), { x: .3, y: .2, w: 8, h: .4, fontSize: 14, fontFace: 'Yu Gothic UI' });
-  VK.chartPptx(pptx, slide, { spec, x: 64, y: 120, w: 1152, h: 540 }, { color, font: 'Yu Gothic UI', fixes });
+  VK.chartPptx(pptx, slide, { spec, x: 64, y: 120, w: 1152, h: 540 }, { color, font: 'BIZ UDPGothic', fixes });
   if (spec.type !== 'range') want.push({ f: path.basename(f), type: spec.type, n: (spec.series || []).length });
 }
 const buf = await pptx.write({ outputType: 'nodebuffer' }); const zip = await JSZip.loadAsync(buf);
@@ -31,6 +31,6 @@ for (let i = 0; i < Math.min(charts.length, want.length); i++) {
   const kind = /<c:scatterChart>/.test(x) ? 'scatter' : /<c:barChart>/.test(x) ? 'bar' : '?';
   ok(kind === ((w.type === 'line' || w.type === 'scatter') ? 'scatter' : 'bar'), `${w.f}：種類 ${kind}`);
   ok((x.match(/<c:ser>/g) || []).length === w.n, `${w.f}：系列 ${(x.match(/<c:ser>/g) || []).length}（期待 ${w.n}）`);
-  ok(/<a:ea typeface=/.test(x), `${w.f}：日本語の書体（a:ea）`);
+  ok(/<a:ea typeface="BIZ UDPGothic"/.test(x), `${w.f}：日本語の書体（a:ea）が選んだ書体`);
 }
 console.log(`${out}：${bad ? '合わない所 ' + bad + ' 件' : 'すべて合う'}`); process.exit(bad ? 1 : 0);
