@@ -65,6 +65,11 @@ jobs:
           node tools/chart_edit_check.mjs /tmp/charts.html
           python3 visual-orchestrator/kit/slides/make.py visual-orchestrator/kit/slides/examples/charts.slides.md --out /tmp/chm/charts.html --no-brief --no-check --no-pptx --no-poster --draft
           python3 -c "import json;d=json.load(open('/tmp/chm/charts.deck.json'));n=sum(e['type']=='chart' for s in d['slides'] for e in s['els']);assert n==6,('型を当てた枚でグラフが消えた',n);print('型を通したグラフ',n)"
+          # 2026-12-21：番号の丸（mark）の定義が入らず「図「mark」がありません」と出た。build.py は figs_patterns.js を必ず入れる
+          node tools/fig_missing_check.mjs /tmp/chm/charts.html
+          python3 visual-orchestrator/kit/slides/build.py /tmp/chm/charts.deck.json --out /tmp/chm/nofigs.html --standalone
+          node tools/fig_missing_check.mjs /tmp/chm/nofigs.html
+          python3 -c "import json;d=json.load(open('/tmp/chm/charts.deck.json'));n=sum(e.get('name')=='mark' for s in d['slides'] for e in s['els']);assert n>=2,n;print('番号の丸',n)"
           npm install --no-save --no-package-lock pptxgenjs@4.0.1 jszip@3
           node visual-orchestrator/kit/slides/chart_pptx_check.mjs --out /tmp/charts.pptx
       - name: 画像のグラフで止まるか（新しい資料）・keep で通るか・作りかけは注意だけか

@@ -22,14 +22,15 @@ for(let i=0;i<n;i++){
   const el=VK.renderSlide(s,D,{mode:'show',page:i+1});box.replaceChildren(el);const over=VK.fit(el);
   const out=[],unsafe=[];s.els.forEach(e=>{const x2=e.x+e.w,y2=e.y+e.h;if(e.x<-1||e.y<-1||x2>VK.W+1||y2>VK.H+1)out.push(e.id);else if(e.x<VK.SAFE.x-1||e.y<VK.SAFE.y-1||x2>VK.W-VK.SAFE.x+1||y2>VK.H-VK.SAFE.y+1)unsafe.push(e.id)});
   const empty=s.els.filter(e=>e.type==='ph'||(e.type==='box'&&e.ph&&!e.text)).map(e=>e.ph);
+  const miss=[...el.querySelectorAll('.phbox')].map(x=>x.textContent.trim()).filter(t=>/がありません|描けません/.test(t));
   const name=(s.els.find(e=>e.ph==='title')||{}).text||'';
   const units=(VK.units?VK.units(el,s):[]).length,emb=s.els.filter(e=>e.type==='embed'),figs=s.els.filter(e=>['fig','image','embed','chart'].includes(e.type)).length;
-  return {core:!!s.core,name:name.replace(/\n/g,' '),over:over.length,out:out.length,unsafe:unsafe.length,empty,layout:s.layout||'',units,emb:emb.length,poster:emb.filter(e=>e.poster).length,figs};
+  return {core:!!s.core,name:name.replace(/\n/g,' '),over:over.length,out:out.length,unsafe:unsafe.length,empty,layout:s.layout||'',units,emb:emb.length,poster:emb.filter(e=>e.poster).length,figs,miss};
  },i);
  await p.screenshot({path:path.join(out,`slide-${String(i+1).padStart(2,'0')}.png`),clip:{x:0,y:0,width:1280,height:720}});
- const bad=r.over+r.out+r.empty.length;issues+=bad;
+ const bad=r.over+r.out+r.empty.length+r.miss.length;issues+=bad;
  if(r.core)rich.core.push(i+1);rich.embed+=r.emb;rich.poster+=r.poster;if(r.units>0)rich.step++;if(r.figs)rich.figs++;
- console.log(`${i+1}. ${r.name.slice(0,30)}  ${bad?'要確認':'問題なし'}${r.over?`  文字が入りきらない ${r.over}`:''}${r.out?`  舞台の外 ${r.out}`:''}${r.unsafe?`  安全域の外 ${r.unsafe}（意図なら可）`:''}${r.empty.length?`  空の枠 ${r.empty.join('・')}`:''}`);
+ console.log(`${i+1}. ${r.name.slice(0,30)}  ${bad?'要確認':'問題なし'}${r.over?`  文字が入りきらない ${r.over}`:''}${r.out?`  舞台の外 ${r.out}`:''}${r.unsafe?`  安全域の外 ${r.unsafe}（意図なら可）`:''}${r.empty.length?`  空の枠 ${r.empty.join('・')}`:''}${r.miss.length?`  代わりの文字 ${r.miss.length}（${[...new Set(r.miss)].join('・')}。図の定義の js を --figs で渡す）`:''}`);
 }
 /* 豊かさ（rich-defaults.md）：入口・3D と動く図・poster・段階表示・ページの切り替え */
 {const D=await p.evaluate(()=>({transition:VK.app.deck.transition||'fade',plain:VK.app.deck.plain||''}));const notes=[];
