@@ -1,6 +1,5 @@
 {
  "type": "line",
- "look": "broadcast",
  "title": "HbA1c と推定の平均血糖値",
  "note": "推定の平均血糖値 ＝ 28.7 × HbA1c − 46.7（Nathan ら 2008）",
  "x": {

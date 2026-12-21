@@ -10,7 +10,7 @@ let bad = 0, n = 0;
 for (const f of files) {
   const s = JSON.parse(fs.readFileSync(f, 'utf8'));
   const issues = VK.chart.check(s); if (issues.length) { bad++; console.log('止める:', path.basename(f), issues.join(' / ')); }
-  for (const [w, h] of [[680, 484], [1152, 440], [420, 300]]) for (const look of ['rich', 'broadcast']) {
+  for (const [w, h] of [[680, 484], [1152, 440], [420, 300]]) for (const look of ['calm', 'rich', 'broadcast']) {
     n++; const svg = VK.chart.render({ ...s, look }, w, h, { id: 't' });
     if (/NaN|undefined|Infinity/.test(svg)) { bad++; console.log('止める:', path.basename(f), w + 'x' + h, look, '数の無い所（NaN など）'); continue; }
     const xs = [...svg.matchAll(/<text x="(-?[\d.]+)" y="(-?[\d.]+)"/g)].map(m => [+m[1], +m[2]]);

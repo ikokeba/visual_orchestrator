@@ -19,14 +19,14 @@ VK.chartPptx=function(pptx,slide,it,o){
  const text=(x,y,str,q)=>{q=q||{};const f=Math.max(13,q.fs||fs);const ls=String(str).split('\n');const w=Math.max(...ls.map(l=>tw(l,f)))*1.08+f*.6,h=ls.length*f*1.32+f*.2;
   const bx=q.anchor==='middle'?x-w/2:q.anchor==='end'?x-w:x-f*.3;const by=q.base==='central'?y-h/2:y-f*1.05;
   slide.addText(String(str),{x:I(X0+bx),y:I(Y0+by),w:I(w),h:I(h),fontFace:font,fontSize:PT(f),color:q.color||fg,bold:!!q.bold,align:q.anchor==='middle'?'center':q.anchor==='end'?'right':'left',valign:'middle',margin:0,isTextBox:true,lang:'ja-JP'})};
- const rect=(x,y,w,h,fill,tr,q)=>{q=q||{};slide.addShape(q.round?pptx.ShapeType.roundRect:pptx.ShapeType.rect,Object.assign({x:I(X0+x),y:I(Y0+y),w:I(Math.max(.5,w)),h:I(Math.max(.5,h)),fill:{color:fill,transparency:tr||0},line:{type:'none'}},q.round?{rectRadius:I(q.round)}:{}))};
+ const rect=(x,y,w,h,fill,tr,q)=>{q=q||{};slide.addShape(q.round?pptx.ShapeType.roundRect:pptx.ShapeType.rect,Object.assign({x:I(X0+x),y:I(Y0+y),w:I(Math.max(.5,w)),h:I(Math.max(.5,h)),fill:{color:fill,transparency:tr||0},line:q.line?{color:q.line.replace('#','').toUpperCase(),width:.75}:{type:'none'}},q.round?{rectRadius:I(q.round)}:{}))};
  const line=(x1,y1,x2,y2,c,wpx,dash)=>{slide.addShape(pptx.ShapeType.line,{x:I(X0+Math.min(x1,x2)),y:I(Y0+Math.min(y1,y2)),w:I(Math.abs(x2-x1)),h:I(Math.abs(y2-y1)),flipH:x2<x1,flipV:y2<y1,line:{color:c,width:PT(wpx),dashType:dash?'dash':'solid'}})};
  const poly=(pts,c,tr)=>{if(pts.length<3)return;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0||1,h=Math.max(...ys)-y0||1;
   slide.addShape(pptx.ShapeType.custGeom,{x:I(X0+x0),y:I(Y0+y0),w:I(w),h:I(h),points:pts.map((p,i)=>i?{x:I(p[0]-x0),y:I(p[1]-y0)}:{x:I(p[0]-x0),y:I(p[1]-y0),moveTo:true}).concat([{close:true}]),fill:{color:c,transparency:tr},line:{type:'none'}})};
  const dot=(x,y,r,fill,stroke,swpx,tr)=>slide.addShape(pptx.ShapeType.ellipse,{x:I(X0+x-r),y:I(Y0+y-r),w:I(2*r),h:I(2*r),fill:fill?{color:fill,transparency:tr||0}:{type:'none'},line:stroke?{color:stroke,width:PT(swpx)}:{type:'none'}});
  const sx=v=>X.pos(v),sy=v=>Y.pos(v);const TR=op=>Math.round((1-op)*100);
  /* 1 下地 */
- if(L.bg)rect(0,0,W,H,L.bg[0].replace('#','').toUpperCase(),0,{round:fs*.7});
+ if(L.bg){rect(0,0,W,H,L.bg[0].replace('#','').toUpperCase(),0,{round:fs*.7,line:L.border});}
  (s.zones||[]).forEach(z=>poly((z.points||[]).map(p=>[sx(p[0]),sy(p[1])]),col(z.tone||'ok'),TR(z.op!=null?z.op:.2)));
  (s.bands||[]).forEach(b=>{const ax=b.axis||'y',c=col(b.tone||'ok');if(ax==='y'){const y0=sy(Math.max(+b.from,+b.to)),y1=sy(Math.min(+b.from,+b.to));rect(P.x,Math.max(P.y,y0),P.w,Math.min(P.y+P.h,y1)-Math.max(P.y,y0),c,TR(b.op!=null?b.op:.14))}
   else{const x0=sx(Math.min(+b.from,+b.to)),x1=sx(Math.max(+b.from,+b.to));rect(Math.max(P.x,x0),P.y,Math.min(P.x+P.w,x1)-Math.max(P.x,x0),P.h,c,TR(b.op!=null?b.op:.14))}});
@@ -38,7 +38,7 @@ VK.chartPptx=function(pptx,slide,it,o){
  if(ownX&&t==='barh')X.ticks.forEach(k=>{if(k.p>=P.x-1&&k.p<=P.x+P.w+1)line(k.p,P.y,k.p,P.y+P.h,grid,.75)});
  const series=s.series||[];const roleOf=(se,i)=>se.color||se.role||(i?['est','aux','fit'][(i-1)%3]:'main');
  if(t==='line')series.forEach((se,i)=>{if(!se.area)return;const pts=C.points(se).filter(p=>isFinite(p[0])&&isFinite(p[1])).map(p=>[sx(p[0]),sy(p[1])]);if(pts.length<2)return;
-  poly(pts.concat([[pts[pts.length-1][0],P.y+P.h],[pts[0][0],P.y+P.h]]),col(roleOf(se,i)),L.bg?78:82)});
+  poly(pts.concat([[pts[pts.length-1][0],P.y+P.h],[pts[0][0],P.y+P.h]]),col(roleOf(se,i)),L.dark?78:L.bg?86:82)});
  const common={x:I(X0),y:I(Y0),w:I(W),h:I(H),layout:{x:P.x/W,y:P.y/H,w:P.w/W,h:P.h/H},showLegend:false,showTitle:false,
   plotArea:{fill:{color:'FFFFFF',transparency:100}},chartArea:{fill:{color:'FFFFFF',transparency:100}},
   valAxisLabelFontFace:font,valAxisLabelFontSize:PT(fs),valAxisLabelColor:sub,catAxisLabelFontFace:font,catAxisLabelFontSize:PT(fs),catAxisLabelColor:sub,
@@ -86,8 +86,8 @@ VK.chartPptx=function(pptx,slide,it,o){
   /* 区切りの帯は図形で組む（本物のグラフにすると区切りの位置を直しにくい） */
   X.ticks.forEach(k=>{if(k.p>=P.x-1&&k.p<=P.x+P.w+1)line(k.p,P.y,k.p,P.y+P.h,grid,1)});
   (s.rows||[]).forEach((r,k)=>{const bh=Y.band*.58,y=Y.a0+Y.band*k+(Y.band-bh)/2;text(P.x-fs*.6,Y.a0+Y.band*(k+.5),r.name,{anchor:'end',base:'central'});
-   (r.segs||[]).forEach(g2=>{const x0=sx(+g2[0]),x1=sx(+g2[1]);rect(x0+1,y,x1-x0-2,bh,col(g2[3]||'main'),L.bg?20:15,{round:Math.min(bh*.3,fs*.5)});
-    if(g2[2]&&tw(g2[2],fs*.9)<x1-x0-fs*.4)text((x0+x1)/2,y+bh/2,g2[2],{anchor:'middle',base:'central',fs:fs*.9,bold:true,color:L.bg?'06101D':'FFFFFF'})})});
+   (r.segs||[]).forEach(g2=>{const x0=sx(+g2[0]),x1=sx(+g2[1]);rect(x0+1,y,x1-x0-2,bh,col(g2[3]||'main'),L.dark?20:15,{round:Math.min(bh*.3,fs*.5)});
+    if(g2[2]&&tw(g2[2],fs*.9)<x1-x0-fs*.4)text((x0+x1)/2,y+bh/2,g2[2],{anchor:'middle',base:'central',fs:fs*.9,bold:true,color:L.dark?'06101D':'FFFFFF'})})});
  }
  /* 3 自分で置く目盛りの名札（本物の軸で出せない時） */
  if(fix.xNoLabels||t==='range'||ownX)X.ticks.forEach(k=>{if(k.p<P.x-1||k.p>P.x+P.w+1)return;text(k.p,P.y+P.h+fs*1.25,k.t,{anchor:'middle',color:sub})});
@@ -98,7 +98,7 @@ VK.chartPptx=function(pptx,slide,it,o){
  (s.rules||[]).forEach(r=>{const ax=r.axis||'x',c=col(r.tone||'ref');if(ax==='x'){const x=sx(+r.at);line(x,r.to!=null?sy(+r.to):P.y,x,P.y+P.h,c,fs*.11,true);if(r.label){const right=r.side!=='left';text(x+(right?fs*.4:-fs*.4),P.y+P.h-fs*.7,r.label,{anchor:right?'start':'end',fs:fs*.92})}}
   else{const y=sy(+r.at);line(P.x,y,P.x+P.w,y,c,fs*.11,true);if(r.label)text(P.x+P.w-fs*.2,y-fs*.45,r.label,{anchor:'end',fs:fs*.92,color:c})}});
  (s.zones||[]).forEach(z=>{if(!z.label)return;let at=z.at;if(!at){const ps=z.points||[];at=[ps.reduce((a,p)=>a+p[0],0)/ps.length,ps.reduce((a,p)=>a+p[1],0)/ps.length]}text(sx(at[0]),sy(at[1]),z.label,{anchor:'middle',base:'central',fs:fs*1.15,bold:true})});
- (s.marks||[]).forEach(m=>{const x=sx(+m.x),y=sy(+m.y),c=col(m.tone||'main'),r=fs*(m.big?.42:.32);dot(x,y,r*2.1,c,null,0,L.bg?78:84);dot(x,y,r,L.bg?'FFFFFF':hex('var(--c-bg)')||'FFFFFF',c,r*.55);
+ (s.marks||[]).forEach(m=>{const x=sx(+m.x),y=sy(+m.y),c=col(m.tone||'main'),r=fs*(m.big?.42:.32);dot(x,y,r*2.1,c,null,0,L.dark?78:84);dot(x,y,r,L.bg?'FFFFFF':hex('var(--c-bg)')||'FFFFFF',c,r*.55);
   if(m.label!=null||m.big!=null){const lx=m.at?sx(+m.at[0]):x+(m.dx!=null?+m.dx:fs*2.4),ly=m.at?sy(+m.at[1]):y+(m.dy!=null?+m.dy:fs*1.6),anc=lx<x?'end':'start';line(x+(lx>x?r:-r),y,lx+(lx>x?-fs*.3:fs*.3),ly-(m.big?fs*.9:fs*.35),sub,1.2);
    if(m.big!=null){text(lx,ly,m.big,{anchor:anc,fs:fs*2.6,bold:true});if(m.label)text(lx,ly+fs*1.5,m.label,{anchor:anc,fs:fs*.95,color:sub})}else text(lx,ly,m.label,{anchor:anc,fs:fs*.95,bold:!!m.bold})}});
  if(s.legend==='inline'&&t==='line'){const inl=[];series.forEach((se,i)=>{if(!se.name)return;const pts=C.points(se).filter(p=>isFinite(p[0])&&isFinite(p[1]));if(!pts.length)return;let q=pts[pts.length-1];if(se.labelAt!=null){const k=pts.findIndex(p=>p[0]>=+se.labelAt);if(k>=0)q=pts[k]}inl.push({x:sx(q[0])+fs*.45,y:sy(q[1]),t:se.name,c:col(roleOf(se,i))})});
@@ -110,7 +110,7 @@ VK.chartPptx=function(pptx,slide,it,o){
  if(s.x&&s.x.label)text(P.x+P.w/2,P.y+P.h+fs*2.9+((X.cat&&X.cats.some(c=>String(c).includes('\n')))?fs*1.2:0),s.x.label+(s.x.unit?' ['+s.x.unit+']':''),{anchor:'middle',color:sub});
  const LI=C.legendItems(s);if(LI.length){const pos=s.legend||'top';const sw=fs*1.3;let x=P.x,y=pos==='top'?hy+fs*.2:P.y+fs*.6;
   LI.forEach((li,k)=>{const c=col(li.color||'main');if(pos==='right'){x=P.x+P.w+fs*1.1;y=P.y+fs*.6+k*fs*1.8}
-   if(li.mark==='box'||li.mark==='zone'){rect(x,y-fs*.45,sw*.8,fs*.9,c,li.mark==='zone'?45:0,{round:fs*.18});if(li.letter)text(x+sw*.4,y,li.letter,{anchor:'middle',base:'central',fs:fs*.8,bold:true,color:L.bg?'06101D':'FFFFFF'})}
+   if(li.mark==='box'||li.mark==='zone'){rect(x,y-fs*.45,sw*.8,fs*.9,c,li.mark==='zone'?45:0,{round:fs*.18});if(li.letter)text(x+sw*.4,y,li.letter,{anchor:'middle',base:'central',fs:fs*.8,bold:true,color:L.dark?'06101D':'FFFFFF'})}
    else if(li.mark==='dot')dot(x+sw*.4,y,fs*.3,c);else line(x,y,x+sw,y,c,fs*.2,!!li.dash);
    text(x+sw+fs*.4,y,li.label,{base:'central',fs:fs*.92});if(pos==='top')x+=sw+fs*.4+tw(li.label,fs*.92)+fs*1.2})}
  if(o.fixes&&t!=='range')o.fixes.push(fix);   /* 本物のグラフを作った分だけ（chart1.xml … の順） */

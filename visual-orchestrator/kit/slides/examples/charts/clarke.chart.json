@@ -1,6 +1,5 @@
 {
  "type": "scatter",
- "look": "broadcast",
  "x": {
   "label": "本物の値",
   "unit": "mg/dL",

@@ -451,7 +451,7 @@ VK.Editor=function(app){
   const sp=()=>{if(!e.spec)e.spec={};return e.spec};const s=sp();const t=s.type||'line';
   H3('グラフ');const ts=el('select','vk-in');Object.keys(C.TYPES).forEach(k=>{const o=el('option','',esc(C.TYPES[k]));o.value=k;o.selected=k===t;ts.append(o)});
   ts.onchange=()=>change('グラフの種類',()=>{sp().type=ts.value;C.fill(sp())},true);panel.append(fld('種類',ts));
-  panel.append(seg([['rich','スライドの色'],['broadcast','紺の面（放送風）']],s.look||'rich',v=>sp().look=v));
+  panel.append(seg([['calm','白・落ち着いた色'],['rich','スライドの色'],['broadcast','紺の面（放送風）']],s.look||VK.chart.DEFAULT_LOOK,v=>sp().look=v));
   panel.append(fld('題（読み上げ用）',txt(s.title||'',v=>sp().title=v)));
   const ax=(k,nm)=>{H3(nm);const a=()=>{sp()[k]=sp()[k]||{};return sp()[k]};const A=s[k]||{};
    panel.append(fld('名前',txt(A.label||'',v=>a().label=v)),fld('単位',txt(A.unit||'',v=>a().unit=v)));

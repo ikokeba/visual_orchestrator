@@ -1,6 +1,5 @@
 {
  "type": "range",
- "look": "broadcast",
  "x": {
   "label": "血糖値",
   "unit": "mg/dL",
