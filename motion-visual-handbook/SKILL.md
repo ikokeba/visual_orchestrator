@@ -1,9 +1,11 @@
 ---
 name: "motion-visual-handbook"
-description: "材料（Markdown・Docs・メモ・添付）から、図解とモーション入りの社内向けHTML資料と、PowerPoint型で編集できるHTMLスライドを作りArtifactで公開する。学習ロードマップ・解説・Runbook・提案・振り返り・ハンズオン・調査比較・会議資料・進捗報告・データ収集計画の10型、常体／敬体、16:9に広げる配置と読み物の幅。聞き取り（図は全部の案を推奨付きの一覧で一度に確かめる）→下書きの了承→本番→図ごとのフィードバック保存。ふつうは visual-orchestrator から呼ばれて動く。構造図はdiagram-design、模型はanatomy、人体・組織・AIモデルはanatomy-bio・bio-micro・nn-archと連携。"
+description: "visual-orchestrator の配下で、材料（Markdown・Docs・メモ・添付）から図解とモーション入りの社内向けHTML資料と、PowerPoint型で編集できるHTMLスライドを組み立てて公開するスキル。利用者が資料・スライドを直接頼んだときも、まず visual-orchestrator を使い、聞き取り（brief.yaml）を通してからここで作る。学習ロードマップ・解説・Runbook・提案・振り返り・ハンズオン・調査比較・会議資料・進捗報告・データ収集計画の10型、常体／敬体、16:9に広げる配置と読み物の幅。下書きの了承→本番→図ごとのフィードバック保存。構造図はdiagram-design、模型はanatomy、人体・組織・AIモデルはanatomy-bio・bio-micro・nn-archと連携。"
 ---
 
 # motion-visual-handbook
+
+> **入口は visual-orchestrator**：このスキルを直接呼ばれ、聞き取りシート（`brief.yaml`）がまだ無いときは、先に visual-orchestrator の [steps/1-hearing.md](../visual-orchestrator/steps/1-hearing.md) で聞き取りをする。シートが無いと `kit/brief.mjs` の関所で止まる。
 
 与えられた材料（Markdown、Docs、メモ、添付ファイル）を、**上からなぞれば手順がわかり、ざっと眺めれば図で流れがわかる**、落ち着いた社内向け HTML 資料に変換する。図は実際の計算値で描き、モーションは「データが流れる・順に処理される」意味を持たせて付ける。
 
