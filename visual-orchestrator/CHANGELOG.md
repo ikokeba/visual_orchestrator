@@ -1,5 +1,16 @@
 # 変更履歴
 
+## 2026.12.21-19（残りの直し 9：重い説明書（SKILL.md）を軽く）
+
+スキルが動くたびに SKILL.md は全部読まれる。重い 5 つを、入口として要る所だけ残して軽くした（細部は各スキルの references/ にそのまま移し、SKILL.md には 1 行の案内）。
+- nn-arch 20,974 → 7,236 バイト（定義・注意の重みの弧・rPPG の作例を references/ へ）
+- slide-patterns 20,492 → 9,944（型の選び方・込んだ図の型・原稿の例・編集画面の型を references/ へ。§1 の決まりと §番号はそのまま）
+- anatomy-bio 18,039 → 9,822（場所とカメラ・しくみ・ページの操作を references/ へ。素材とライセンス、臓器の決まりは残す）
+- motion-visual-handbook 17,652 → 9,899（§0・§1 の全文を references/workflow.md、同梱ファイルを files.md へ。SKILL.md には手順の要点と必ず守る決まり）
+- visual-tones 17,027 → 9,896（§4 表紙の試し・§7.2 図の部品・§9 作例を references/ へ。見出しは案内として残す）
+- 決まり・利用者の決定・止める条件は SKILL.md に残し、移した文は 1 行も落としていない（行ごとに照合。違いはリンクの付け替えだけ）。
+- 検査：check_skill_docs.py（CI）が SKILL.md を 12,000 バイトまでに保つ（feedback-store は生成物なので除く）。
+
 ## 2026.12.21-18（残りの直し 8：ブルームの言い回しをそろえる）
 
 - 文書の言い回しを「ブルーム（光のにじみ）は弱め：強さ 0.25 前後、上限 0.3」の 1 つにそろえた（figure-craft・rich-defaults・policy-paper-intro・AVOID・nhk-entry-scene・samples・bob・anatomy-bio）。前は「0.3 以下」「0.25 前後」「しきい値 0.24〜0.4」などがばらばらだった。しきい値は「0.24 以上」にそろえた。
