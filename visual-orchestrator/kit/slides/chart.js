@@ -164,6 +164,22 @@ C.render=function(s,w,h,o){s=s||{};o=o||{};const id=(o.id||'c')+'_';const g=C.ge
 C.anchor=function(s,w,h,name){if(!s)return null;const g=C.geom(s,w,h);const m=(s.marks||[]).find(q=>q.id===name);let x,y;
  if(m){x=g.X.pos(+m.x);y=g.Y.pos(+m.y)}else if(/^v-?[\d.]+_-?[\d.]+$/.test(name)){const [a,b]=name.slice(1).split('_').map(Number);x=g.X.pos(a);y=g.Y.pos(b)}else if(name==='plot'){return [(g.P.x+g.P.w/2)/w,(g.P.y+g.P.h/2)/h]}else return null;
  return [x/w,y/h]};
+/* 新しいグラフの見本（編集画面の「グラフを追加」）と、種類を変えたときに足りない項目を足す */
+C.sample=function(t){t=TYPES[t]?t:'line';const s={type:t,title:''};
+ if(t==='line')Object.assign(s,{x:{label:'時間',unit:'分'},y:{label:'値',unit:''},series:[{name:'系列 1',role:'main',area:true,data:[[0,2],[10,5],[20,4],[30,8],[40,7]]}]});
+ if(t==='scatter')Object.assign(s,{x:{label:'本物の値',unit:''},y:{label:'測った値',unit:''},series:[{name:'測定',role:'aux',data:[[1,1.2],[2,1.8],[3,3.3],[4,3.9],[5,5.4]]}]});
+ if(t==='bar')Object.assign(s,{x:{cats:['A','B','C']},y:{label:'値',unit:''},series:[{name:'系列 1',role:'main',data:[3,5,4]}]});
+ if(t==='barh')Object.assign(s,{y:{cats:['A','B','C']},x:{label:'値',unit:''},series:[{name:'系列 1',role:'aux',data:[3,5,4]}]});
+ if(t==='hist')Object.assign(s,{x:{label:'誤差',unit:''},y:{label:'件数',unit:'件'},series:[{name:'誤差',role:'aux',data:[[-2,-1,3],[-1,0,8],[0,1,9],[1,2,4]]}]});
+ if(t==='range')Object.assign(s,{x:{label:'値',unit:''},rows:[{name:'区切り',segs:[[0,30,'低','bad'],[30,70,'ふつう','ok'],[70,100,'高','warn']]}]});
+ return s};
+C.fill=function(s){const t=s.type||'line',d=C.sample(t);
+ if(t==='bar'&&!((s.x||{}).cats||[]).length){const n=Math.max(1,...(s.series||[]).map(se=>(se.data||[]).length));s.x=Object.assign({},s.x,{cats:Array.from({length:n},(_,i)=>'項目 '+(i+1))});s.series=(s.series||[]).map(se=>Object.assign({},se,{data:(se.data||[]).map(p=>Array.isArray(p)?p[p.length-1]:p)}))}
+ if(t==='barh'&&!((s.y||{}).cats||[]).length){const n=Math.max(1,...(s.series||[]).map(se=>(se.data||[]).length));s.y=Object.assign({},s.y,{cats:Array.from({length:n},(_,i)=>'項目 '+(i+1))});s.series=(s.series||[]).map(se=>Object.assign({},se,{data:(se.data||[]).map(p=>Array.isArray(p)?p[p.length-1]:p)}))}
+ if((t==='line'||t==='scatter')&&(s.series||[]).some(se=>(se.data||[]).some(p=>!Array.isArray(p))))s.series=s.series.map(se=>Object.assign({},se,{data:(se.data||[]).map((p,i)=>Array.isArray(p)?p:[i,+p])}));
+ if(t==='range'&&!(s.rows||[]).length)s.rows=d.rows;if(t!=='range'&&!(s.series||[]).length)s.series=d.series;
+ if(t==='hist'&&(s.series||[]).some(se=>(se.data||[]).some(p=>!Array.isArray(p)||p.length<3)))s.series=d.series;
+ return s};
 /* 定義の確かめ：描けない・読めない所を文で返す（layoutcheck と編集画面が使う） */
 C.check=function(s){const out=[];if(!s||typeof s!=='object')return ['グラフの定義がありません'];const t=s.type||'line';if(!TYPES[t])out.push('知らない種類 type='+t+'（'+Object.keys(TYPES).join('・')+'）');
  if(t!=='range'&&!(s.series||[]).length)out.push('系列（series）がありません');

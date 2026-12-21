@@ -279,6 +279,7 @@ VK.Editor=function(app){
  function addShape(shape){if(shape==='line'||shape==='arrow')return addEl(Object.assign({type:'line',w:320,h:24},VK.defaults.line,{arrow:shape==='arrow'?'end':'none'},freeSpot(320,24)),'線の追加');
   return addEl(Object.assign({type:'box',w:280,h:160},VK.defaults.box,{shape,fill:'acc-weak',stroke:'acc',sw:2,valign:'middle',align:'center',size:'small'},freeSpot(280,160)),'図形の追加')}
  function addTable(){return addEl(Object.assign({type:'table',w:900,h:220},JSON.parse(JSON.stringify(VK.defaults.table)),freeSpot(900,220)),'表の追加')}
+ function addChart(type){const sp=VK.chart?VK.chart.sample(type):{};placeInto({type:'chart',kind:'plot',spec:sp,w:680,h:448},'グラフの追加')}
  function addFig(name){const f=VK.figs[name];if(!f)return;placeInto({type:'fig',name,params:JSON.parse(JSON.stringify(f.params||{})),w:f.w||640,h:f.h||440,ratio:(f.w||640)/(f.h||440)},'図の追加')}
  function addEmbed(item){placeInto({type:'embed',src:item&&item.src||'',title:item&&item.title||'',poster:item&&item.poster||'',w:640,h:400},'3D の追加');if(!(item&&item.src))setTimeout(()=>{const i=$('#vk-p-src',panel);i&&i.focus()},50)}
  const fileIn=el('input');fileIn.type='file';fileIn.accept='image/*';fileIn.hidden=true;root.append(fileIn);
@@ -412,7 +413,7 @@ VK.Editor=function(app){
   m.addEventListener('keydown',ev=>{const bs=$$('button:not(:disabled)',m);const i=bs.indexOf(document.activeElement);if(ev.key==='ArrowDown'){ev.preventDefault();bs[(i+1)%bs.length].focus()}if(ev.key==='ArrowUp'){ev.preventDefault();bs[(i-1+bs.length)%bs.length].focus()}if(ev.key==='Escape'){closeMenu();canvas.focus()}})}
  const at=b=>{const r=b.getBoundingClientRect();return [r.left,r.bottom+4]};
  function shapeMenu(b){menu(...at(b),[{t:'四角',f:()=>addShape('rect')},{t:'角丸の四角',f:()=>addShape('round')},{t:'楕円',f:()=>addShape('ellipse')},'-',{t:'線',f:()=>addShape('line')},{t:'矢印',f:()=>addShape('arrow')}])}
- function figMenu(b){const ks=Object.keys(VK.figs).filter(k=>!/^_/.test(k)&&!VK.figs[k].hidden);menu(...at(b),ks.length?ks.map(k=>({t:VK.figs[k].label||k,f:()=>addFig(k)})):[{t:'用意した図はありません',off:true,f:()=>{}}])}
+ function figMenu(b){const ks=Object.keys(VK.figs).filter(k=>!/^_/.test(k)&&!VK.figs[k].hidden);const ch=VK.chart?[{label:'編集できるグラフ'}].concat(Object.keys(VK.chart.TYPES).map(k=>({t:'グラフ：'+VK.chart.TYPES[k],f:()=>addChart(k)})),['-',{label:'図'}]):[];menu(...at(b),ch.concat(ks.length?ks.map(k=>({t:VK.figs[k].label||k,f:()=>addFig(k)})):[{t:'用意した図はありません',off:true,f:()=>{}}]))}
  function embedMenu(b){const lib=D().library||[];menu(...at(b),lib.map(it=>({t:it.title||it.src,f:()=>addEmbed(it)})).concat(lib.length?['-']:[],[{t:'場所を指定して追加…',f:()=>addEmbed(null)}]))}
  function alignMenu(b){const one=sels().length===1;menu(...at(b),[{label:one?'安全域に対して':'選んだものどうしで'},{t:'左にそろえる',f:()=>align('l')},{t:'左右の中央にそろえる',f:()=>align('c')},{t:'右にそろえる',f:()=>align('r')},'-',{t:'上にそろえる',f:()=>align('t')},{t:'上下の中央にそろえる',f:()=>align('m')},{t:'下にそろえる',f:()=>align('b')},'-',{t:'左右に等間隔',off:sels().length<3,f:()=>distribute('h')},{t:'上下に等間隔',off:sels().length<3,f:()=>distribute('v')}])}
  function orderMenu(b){menu(...at(b),orderItems())}
@@ -443,6 +444,45 @@ VK.Editor=function(app){
  function chips(v,on,withNone){const w=el('div','vk-sw8');(withNone?['none']:[]).concat(COLORS).forEach(c=>{const b=el('button','vk-chip'+(c==='none'?' none':''));b.type='button';b.title=COLOR_NAMES[c];b.setAttribute('aria-label',COLOR_NAMES[c]);b.style.background=VK.col(c);b.setAttribute('aria-pressed',c===v);b.onclick=()=>change('色',()=>on(c),true);w.append(b)});return w}
  function sizeSel(v,on){const s=el('select','vk-in');Object.keys(SIZES).forEach(k=>{const o=el('option','',esc(SIZE_NAMES[k]+'（'+SIZES[k]+'）'));o.value=k;o.selected=k===v;s.append(o)});s.onchange=()=>change('文字の大きさ',()=>on(s.value),true);return s}
  function H3(t){panel.append(el('h3','',esc(t)))}
+ /* グラフ（chart）の値のパネル：種類・見た目・軸・系列の値（表）・重ねる物。直すとその場で描き直す。細かい所は「定義（JSON）」で */
+ const numOrNull=v=>{const t=String(v).trim();if(t==='')return null;const x=parseFloat(t.replace('−','-'));return isNaN(x)?undefined:x};
+ const rowsOf=t=>String(t).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split(/\s*[,，\t]\s*/));
+ function chartPanel(e,n){const C=VK.chart;if(!C){panel.append(el('p','vk-warn','グラフの描き方（chart.js）がありません'));return}
+  const sp=()=>{if(!e.spec)e.spec={};return e.spec};const s=sp();const t=s.type||'line';
+  H3('グラフ');const ts=el('select','vk-in');Object.keys(C.TYPES).forEach(k=>{const o=el('option','',esc(C.TYPES[k]));o.value=k;o.selected=k===t;ts.append(o)});
+  ts.onchange=()=>change('グラフの種類',()=>{sp().type=ts.value;C.fill(sp())},true);panel.append(fld('種類',ts));
+  panel.append(seg([['rich','スライドの色'],['broadcast','紺の面（放送風）']],s.look||'rich',v=>sp().look=v));
+  panel.append(fld('題（読み上げ用）',txt(s.title||'',v=>sp().title=v)));
+  const ax=(k,nm)=>{H3(nm);const a=()=>{sp()[k]=sp()[k]||{};return sp()[k]};const A=s[k]||{};
+   panel.append(fld('名前',txt(A.label||'',v=>a().label=v)),fld('単位',txt(A.unit||'',v=>a().unit=v)));
+   if(!A.cats&&!(t==='range'&&k==='y')){const g=el('div','vk-grid2');const mm=(f)=>txt(A[f]==null?'':A[f],v=>{const x=numOrNull(v);if(x===null){delete a()[f];if(f==='min'||f==='max')delete a().ticks}else if(x!==undefined)a()[f]=x},null);
+    g.append(fld('最小（空＝自動）',mm('min')),fld('最大（空＝自動）',mm('max')));panel.append(g)}
+   else if(A.cats){const ta=txt((A.cats||[]).map(c=>String(c).replace(/\n/g,'\\n')).join('\n'),v=>a().cats=String(v).split('\n').map(x=>x.replace(/\\n/g,'\n')).filter(x=>x.trim()!==''),null,true);ta.rows=Math.min(6,(A.cats||[]).length+1);panel.append(fld('項目（1 行に 1 つ）',ta))}};
+  ax('x','横軸');if(t!=='range')ax('y','縦軸');
+  if(t==='range'){H3('行と区切り');const ta=txt((s.rows||[]).map(r=>r.name+' : '+(r.segs||[]).map(g=>g.join(' ')).join(' / ')).join('\n'),v=>{sp().rows=String(v).split('\n').filter(l=>l.includes(':')).map(l=>{const [nm,rest]=l.split(/\s*:\s*/);return {name:nm.trim(),segs:rest.split('/').map(q=>q.trim().split(/\s+/)).filter(q=>q.length>=2).map(q=>[+q[0],+q[1],q[2]||'',q[3]||'main'])}})},null,true);ta.rows=4;panel.append(ta);
+   panel.append(el('p','vk-hint','1 行に 1 つ：「名前 : から まで 名前 色 / …」。色は main・est・aux・ok・warn・bad。'))}
+  const ser=s.series||[];
+  if(t!=='range'){H3('系列（値）');
+   ser.forEach((se,i)=>{const box=el('div','vk-card');box.style.cssText='border:1px solid var(--ui-line);border-radius:6px;padding:6px;margin:6px 0';
+    const S2=()=>sp().series[i];box.append(fld('名前',txt(se.name||'',v=>S2().name=v)));
+    const rs=el('select','vk-in');C.ROLES.forEach(r=>{const o=el('option','',esc(C.ROLE_NAMES[r]||r));o.value=r;o.selected=(se.role||'main')===r;rs.append(o)});rs.onchange=()=>change('系列の色',()=>{S2().role=rs.value;delete S2().color},true);box.append(fld('色（役目）',rs));
+    if(t==='line'){const r=el('div','vk-row');[['area','線の下を塗る'],['dash','破線'],['points','点']].forEach(([k,l])=>{const b=el('button','vk-btn',l);b.type='button';b.setAttribute('aria-pressed',!!se[k]);b.onclick=()=>change(l,()=>{S2()[k]=!S2()[k]},true);r.append(b)});box.append(r)}
+    const cat=t==='bar'||t==='barh';const dt=cat?(se.data||[]).map(v=>Array.isArray(v)?v[v.length-1]:v).join('\n'):t==='hist'?(se.data||[]).map(d=>d.join(', ')).join('\n'):(se.data||[]).map(p=>p.join(', ')).join('\n');
+    const ta=txt(dt,v=>{const rows=rowsOf(v);S2().data=cat?rows.map(r=>parseFloat(r[0])):rows.map(r=>r.map(Number)).filter(r=>r.length>=2&&r.every(isFinite))},null,true);ta.rows=Math.min(8,Math.max(3,(se.data||[]).length));ta.setAttribute('aria-label','系列 '+(i+1)+' の値');
+    box.append(fld(cat?'値（項目の順に 1 行に 1 つ）':t==='hist'?'区間（左, 右, 数）':'値（x, y を 1 行に 1 組）',ta));
+    const rm=el('button','vk-btn','この系列を消す');rm.type='button';rm.disabled=ser.length<2;rm.onclick=()=>change('系列を消す',()=>sp().series.splice(i,1),true);box.append(rm);panel.append(box)});
+   const add=el('button','vk-btn','系列を足す');add.type='button';add.onclick=()=>change('系列を足す',()=>{const ss=sp().series=sp().series||[];const b=ss[ss.length-1];ss.push({name:'系列 '+(ss.length+1),role:C.ROLES[ss.length%4],data:b?JSON.parse(JSON.stringify(b.data)):[]})},true);panel.append(add)}
+  H3('重ねる物');
+  const ov=(k,lbl,hint,toRow,fromRow)=>{const ta=txt((s[k]||[]).map(toRow).join('\n'),v=>{const rows=rowsOf(v).map(fromRow).filter(Boolean);if(rows.length)sp()[k]=rows;else delete sp()[k]},null,true);ta.rows=Math.max(2,Math.min(5,(s[k]||[]).length+1));panel.append(fld(lbl,ta));panel.append(el('p','vk-hint',hint))};
+  ov('bands','帯','1 行に 1 つ：軸(x か y), から, まで, 名前, 色',b=>[b.axis||'y',b.from,b.to,b.label||'',b.tone||''].join(', '),r=>r.length>=3?{axis:r[0]==='x'?'x':'y',from:+r[1],to:+r[2],label:r[3]||'',tone:r[4]||'ok'}:null);
+  ov('rules','基準の線','1 行に 1 つ：軸(x か y), 値, 名前, 色',b=>[b.axis||'x',b.at,b.label||'',b.tone||''].join(', '),r=>r.length>=2?{axis:r[0]==='y'?'y':'x',at:+r[1],label:r[2]||'',tone:r[3]||'ref'}:null);
+  ov('marks','強調の点','1 行に 1 つ：x, y, 名前, 大きな数字, 色',m=>[m.x,m.y,m.label||'',m.big||'',m.tone||''].join(', '),r=>r.length>=2?Object.assign({x:+r[0],y:+r[1]},r[2]?{label:r[2]}:{},r[3]?{big:r[3]}:{},r[4]?{tone:r[4]}:{}):null);
+  const lg=el('select','vk-in');[['auto','凡例：自動'],['top','凡例：上'],['inline','線の端に名前'],['right','凡例：右'],['none','凡例なし']].forEach(([k,l])=>{const o=el('option','',l);o.value=k;o.selected=(s.legend||'auto')===k;lg.append(o)});lg.onchange=()=>change('凡例',()=>{if(lg.value==='auto')delete sp().legend;else sp().legend=lg.value},true);panel.append(lg);
+  const issues=C.check(s);if(issues.length)panel.append(el('p','vk-warn',esc(issues.join(' ／ '))));
+  const det=el('details');det.append(el('summary','','定義（JSON）を直接直す'));const js=el('textarea','vk-in');js.rows=10;js.value=JSON.stringify(s,null,1);js.style.fontFamily='ui-monospace,monospace';js.style.fontSize='12px';
+  const ap=el('button','vk-btn','JSON を当てる');ap.type='button';const msg=el('p','vk-hint','区域（zones）や点の位置（dx・dy）など、上に無い項目もここで直せます。');
+  ap.onclick=()=>{let v;try{v=JSON.parse(js.value)}catch(err){msg.className='vk-warn';msg.textContent='JSON を読めません：'+err.message;return}change('グラフの定義',()=>{e.spec=v},true)};det.append(js,ap,msg);panel.append(det);
+  panel.append(el('p','vk-hint','値を直すと、その場で描き直します。項目の名前の中の \\n は改行です。'))}
  function renderPanel(){
   if(document.activeElement&&panel.contains(document.activeElement)&&tx)return;
   panel.replaceChildren();const list=sels();
@@ -491,6 +531,7 @@ VK.Editor=function(app){
    if(canExplode(e)){const xb=el('button','vk-btn','部品に分ける（箱・線・文字）');xb.type='button';xb.title=CTRL+'+Shift+G';xb.onclick=explodeSel;panel.append(xb)}
    Object.keys(p).forEach(k=>{const v=p[k];const set=x=>{e.params=Object.assign({},e.params||{},{[k]:x})};panel.append(fld(labels[k]||k,typeof v==='number'?num(v,set,{step:'any'}):txt(v,set)))});
    if(f&&f.note)panel.append(el('p','vk-hint',esc(f.note)))}
+  if(e.type==='chart')chartPanel(e,n);
   if(e.type==='embed'){H3('3D・動く図');panel.append(fld('ページの場所（URL か、資料からの相対パス）',txt(n.src,v=>e.src=v,'vk-p-src')),fld('名前（読み上げ用）',txt(n.title,v=>e.title=v)));
    const lv=el('button','vk-btn','3D を操作する');lv.type='button';lv.onclick=()=>toggleLive(e.id);panel.append(lv);
    panel.append(el('p','vk-hint','編集中は枠ごと動かせます。中の 3D を回すときは「3D を操作する」かダブルクリック。'))}
@@ -510,6 +551,7 @@ VK.Editor=function(app){
 
  /* ── 出し入れ ── */
  const ro=new ResizeObserver(()=>{fitCanvas();VK.thumbScale(strip)});
+ E.go=i=>goSlide(i);E.select=id=>{sel=id?[id]:[];overlay();renderPanel();syncTools()};E.panel=panel;E.slide=()=>S();
  E.mount=function(at){cur=clamp(at||0,0,D().slides.length-1);sel=[];document.body.append(root);addEventListener('keydown',key);ro.observe(sw);drawAll();fitCanvas();syncUndo();canvas.focus({preventScroll:true});say('編集モード：? で操作の一覧')};
  E.unmount=function(){if(editing)exitText();if(tx)commit();closeMenu();removeEventListener('keydown',key);ro.disconnect();root.remove()};
  E.index=()=>cur;E.root=root;
