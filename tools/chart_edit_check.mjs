@@ -72,7 +72,20 @@ ok(E.slide().els.find((e) => e.id === ch.id).spec.title !== "直した題", "取
   ok(pick("add", "＋ 基準の線") && (E.slide().els.find((e) => e.id === ch.id).spec.rules || []).length === n0 + 1 && E.part()?.p === "rule", "＋ 要素から基準の線を足すと、その書式が出る（E3）");
   E.select(ch.id); ok(pick("look", "紺の面") && E.slide().els.find((e) => e.id === ch.id).spec.look === "broadcast", "見た目のボタンで紺の面に替わる（E3）");
   E.select(ch.id); ok(pick("look", "折れ線") && E.slide().els.find((e) => e.id === ch.id).spec.type === "line", "見た目のボタンで種類を替えられる（E3）");
-  E.select(ch.id); d.querySelector('.vk-cfab button[data-k="data"]').click(); ok(E.part()?.p === "series" && !!E.panel.querySelector('textarea[aria-label="系列 1 の値"]'), "データのボタンで系列の値が出る（E3）");
+  E.select(ch.id); d.querySelector('.vk-cfab button[data-k="data"]').click(); ok(!!E.sheet() && d.querySelectorAll(".vk-sheet .vk-cell").length > 0, "データのボタンで表が開く（E3・E4）");
   E.select(ch.id); const hadNote = !!E.slide().els.find((e) => e.id === ch.id).spec.note; ok(pick("add", "注") && !!E.slide().els.find((e) => e.id === ch.id).spec.note !== hadNote, "＋ 要素の「注」で注を出し入れできる（E3）"); }
+/* E4：データの表 */
+{ const sh = d.querySelector(".vk-sheet"); const cur = () => E.slide().els.find((e) => e.id === ch.id).spec;
+  const cell = (r, c) => sh.querySelector('.vk-cell[data-r="' + r + '"][data-c="' + c + '"]');
+  const typ = (i, v) => { i.dispatchEvent(new w.Event("focus")); i.value = v; i.dispatchEvent(new w.Event("input")); i.dispatchEvent(new w.Event("change")); };
+  const kind = E.sheet().tb.kind; const vcol = kind === "xy" || kind === "cat" ? 1 : 1;
+  typ(cell(0, vcol), "123"); ok(JSON.stringify(cur().series[0].data).includes("123"), "表のマスを直すと定義が変わる（E4）");
+  const nr = E.sheet().tb.rows.length; const last = cell(nr - 1, vcol); last.dispatchEvent(new w.Event("focus")); last.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  ok(E.sheet().tb.rows.length === nr + 1, "最後の行で Enter を押すと行が増える（E4）");
+  const ns = cur().series.length; [...sh.querySelectorAll(".vk-sheet-t button")].find((b) => b.textContent === "系列を足す").click(); ok(cur().series.length === ns + 1, "系列を足すと列と系列が増える（E4）");
+  const ev = new w.Event("paste", { bubbles: true, cancelable: true }); ev.clipboardData = { getData: () => "1\t2\n3\t4\n5\t6" };
+  const r0 = E.sheet().tb.rows.length; cell(0, 0).dispatchEvent(ev); ok(E.sheet().tb.rows.length >= 3 && String(E.sheet().tb.rows[2][1]) === "6" && ev.defaultPrevented, "表計算から貼り付けると広がって入る（E4）");
+  d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true })); ok(!!E.sheet() && String(E.sheet().tb.rows[2]?.[1]) !== "6", "取り消すと表も戻る（E4）");
+  cell(0, 0).dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); ok(!E.sheet() && !d.querySelector(".vk-sheet"), "Esc で表を閉じる（E4）"); }
 ok(!errs.filter((e) => !/ResizeObserver|scrollIntoView|getContext|elementsFromPoint/.test(e)).length, "スクリプトの誤りが無い" + (errs.length ? "（" + errs.slice(0, 3).join(" / ") + "）" : ""));
 console.log(bad ? `グラフの編集：合わない所 ${bad} 件` : "グラフの編集：すべて合う"); process.exit(bad ? 1 : 0);

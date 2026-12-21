@@ -174,6 +174,34 @@ C.render=function(s,w,h,o){s=s||{};o=o||{};const id=(o.id||'c')+'_';const g=C.ge
 C.anchor=function(s,w,h,name){if(!s)return null;const g=C.geom(s,w,h);const m=(s.marks||[]).find(q=>q.id===name);let x,y;
  if(m){x=g.X.pos(+m.x);y=g.Y.pos(+m.y)}else if(/^v-?[\d.]+_-?[\d.]+$/.test(name)){const [a,b]=name.slice(1).split('_').map(Number);x=g.X.pos(a);y=g.Y.pos(b)}else if(name==='plot'){return [(g.P.x+g.P.w/2)/w,(g.P.y+g.P.h/2)/h]}else return null;
  return [x/w,y/h]};
+/* データの表（編集画面の「データの編集」）：定義 ⇄ 表。表は {kind, head:[列の名前], rows:[[セル]]}。定義が正で、表は見せ方 */
+C.toTable=function(s){const t=s.type||'line',ser=s.series||[];const nl=v=>v==null?'':String(v).replace(/\n/g,'\\n');
+ if(t==='range'){const rows=[];(s.rows||[]).forEach(r=>(r.segs||[]).forEach(g=>rows.push([nl(r.name),g[0],g[1],nl(g[2]),g[3]||''])));return {kind:'range',head:['行','から','まで','名前','色'],rows}}
+ if(t==='bar'||t==='barh'){const ax=t==='bar'?'x':'y';const cats=(s[ax]||{}).cats||[];const n=Math.max(cats.length,0,...ser.map(se=>(se.data||[]).length));const rows=[];
+  for(let k=0;k<n;k++)rows.push([nl(cats[k])].concat(ser.map(se=>{const v=(se.data||[])[k];return v==null?'':Array.isArray(v)?v[v.length-1]:v})));return {kind:'cat',head:['項目'].concat(ser.map(se=>se.name||'')),rows}}
+ if(t==='hist'){const n=Math.max(0,...ser.map(se=>(se.data||[]).length));const rows=[];for(let k=0;k<n;k++)rows.push([].concat(...ser.map(se=>{const d=(se.data||[])[k];return d?[d[0],d[1],d[2]]:['','','']})));
+  return {kind:'hist',head:[].concat(...ser.map(se=>[(se.name||'')+'：左',(se.name||'')+'：右',(se.name||'')+'：数'])),rows}}
+ const P=ser.map(se=>C.points(se));const xs=P[0]?P[0].map(p=>p[0]):[];
+ const shared=P.length>0&&P.every(Q=>Q.length===xs.length&&Q.every((p,k)=>p[0]===xs[k]));
+ if(shared)return {kind:'xy',head:[(s.x&&s.x.label)||'x'].concat(ser.map(se=>se.name||'')),rows:xs.map((x,k)=>[x].concat(P.map(Q=>Q[k][1])))};
+ const n=Math.max(0,...P.map(Q=>Q.length));const rows=[];for(let k=0;k<n;k++)rows.push([].concat(...P.map(Q=>Q[k]?[Q[k][0],Q[k][1]]:['',''])));
+ return {kind:'pairs',head:[].concat(...ser.map(se=>[(se.name||'')+'：x',(se.name||'')+'：y'])),rows}};
+/* 表を定義に戻す。空のセルの点は落とす。系列の名前・色・線の決まりなど、表に無い項目は残す */
+C.fromTable=function(s,tb){const t=s.type||'line';const num=v=>{const x=parseFloat(String(v).replace('−','-').replace(/,/g,''));return isFinite(x)?x:null};const un=v=>String(v==null?'':v).replace(/\\n/g,'\n');
+ const keep=(i)=>Object.assign({},(s.series||[])[i]||{name:'系列 '+(i+1),role:C.ROLES[i%C.ROLES.length]});
+ if(tb.kind==='range'){const out=[];tb.rows.forEach(r=>{const a=num(r[1]),b=num(r[2]);if(a==null||b==null)return;const nm=un(r[0]);let row=out[out.length-1];if(!row||row.name!==nm){row={name:nm,segs:[]};out.push(row)}row.segs.push([a,b,un(r[3]),String(r[4]||'main')])});
+  const old=s.rows||[];s.rows=out.map((r,k)=>Object.assign({},old[k]||{},r));return s}
+ if(tb.kind==='cat'){const ax=t==='barh'?'y':'x';s[ax]=Object.assign({},s[ax]||{},{cats:tb.rows.map(r=>un(r[0]))});
+  s.series=tb.head.slice(1).map((h,i)=>{const se=keep(i);se.name=String(h);se.data=tb.rows.map(r=>{const v=num(r[i+1]);return v==null?0:v});return se});return s}
+ if(tb.kind==='hist'){const m=Math.floor(tb.head.length/3);s.series=[...Array(m)].map((_,i)=>{const se=keep(i);const nm=String(tb.head[i*3]).replace(/：左$/,'');if(nm)se.name=nm;
+   se.data=tb.rows.map(r=>[num(r[i*3]),num(r[i*3+1]),num(r[i*3+2])]).filter(d=>d.every(v=>v!=null));return se});return s}
+ if(tb.kind==='xy'){s.series=tb.head.slice(1).map((h,i)=>{const se=keep(i);const old=C.points(se);se.name=String(h);
+   se.data=tb.rows.map((r,k)=>{const x=num(r[0]),y=num(r[i+1]);if(x==null||y==null)return null;const o=(se.data||[])[k];return Array.isArray(o)&&o.length>2&&old[k]&&old[k][0]===x?[x,y].concat(o.slice(2)):[x,y]}).filter(Boolean);return se});return s}
+ const m=Math.floor(tb.head.length/2);s.series=[...Array(m)].map((_,i)=>{const se=keep(i);const nm=String(tb.head[i*2]).replace(/：x$/,'');if(nm)se.name=nm;
+  se.data=tb.rows.map((r,k)=>{const x=num(r[i*2]),y=num(r[i*2+1]);if(x==null||y==null)return null;const o=(se.data||[])[k];return Array.isArray(o)&&o.length>2?[x,y].concat(o.slice(2)):[x,y]}).filter(Boolean);return se});return s};
+/* 表の中の 1 マスに、表計算から写した文字（タブと改行で区切る）を貼る。表は広がる */
+C.pasteTable=function(tb,r0,c0,text){const lines=String(text).replace(/\r/g,'').replace(/\n$/,'').split('\n').map(l=>l.split('\t'));const W=tb.head.length;
+ lines.forEach((cells,dr)=>{const r=r0+dr;while(tb.rows.length<=r)tb.rows.push(Array(W).fill(''));cells.forEach((v,dc)=>{const c=c0+dc;if(c<W)tb.rows[r][c]=v.trim()})});return tb};
 /* 新しいグラフの見本（編集画面の「グラフを追加」）と、種類を変えたときに足りない項目を足す */
 C.sample=function(t){t=TYPES[t]?t:'line';const s={type:t,title:''};
  if(t==='line')Object.assign(s,{x:{label:'時間',unit:'分'},y:{label:'値',unit:''},series:[{name:'系列 1',role:'main',area:true,data:[[0,2],[10,5],[20,4],[30,8],[40,7]]}]});
