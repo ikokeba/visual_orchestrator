@@ -151,7 +151,7 @@ VK.Editor=function(app){
    if(ev.shiftKey){if(Math.abs(dx)>Math.abs(dy))dy=0;else dx=0}
    const moving=ses.start.map(s=>Object.assign({},find(s.id),{x:s.x+dx,y:s.y+dy}));
    let g=[];if(snapOn&&!ev.altKey){const b=union(moving);const r=snapBox(b,targets(sel),ev.shiftKey?(dx===0?'y':'x'):null);if(r.x){dx+=r.x.d;g.push({k:'v',v:r.x.v})}if(r.y){dy+=r.y.d;g.push({k:'h',v:r.y.v})}}
-   ses.start.forEach(s=>{const e=find(s.id);e.x=R(s.x+dx);e.y=R(s.y+dy);const d=$('.el[data-id="'+e.id+'"]',slideEl);if(d){d.style.left=e.x+'px';d.style.top=e.y+'px'}});
+   ses.start.forEach(s=>{const e=find(s.id);delete e.pin;e.x=R(s.x+dx);e.y=R(s.y+dy);const d=$('.el[data-id="'+e.id+'"]',slideEl);if(d){d.style.left=e.x+'px';d.style.top=e.y+'px'}});
    const b=union(sels());overlay(g,null,{t:'X '+Math.round(b.x)+'　Y '+Math.round(b.y),x:b.x,y:b.y-26/scale});return}
   if(ses.k==='size'){resize(p,ev);return}
   if(ses.k==='cmark'){const e=find(ses.id);if(!e)return;const n=VK.norm(e),C=VK.chart,s=e.spec,m=(s.marks||[])[ses.i];if(!m)return;

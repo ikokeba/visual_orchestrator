@@ -6,7 +6,8 @@
 - `<!-- pattern: 型 -->` … そのスライドの要素を型で組み直す
 - `<!-- source: 出典 ／ n ／ 期間・条件 -->` … 下に出典の帯を置く（型を使わないスライドにも付く）
 - `<!-- key -->` … 資料の結論を支える大事な 1 枚。**番号の丸（`@u,v`）はこの印のある枚だけに出す**。
-  印のない枚の `@u,v` は無視し、読み取りは丸なしの文で並べる。印は内容の枚の 2 割まで（少なくとも 1 枚）、続けて置かない
+  印のない枚の `@u,v` は無視し、読み取りは丸なしの文で並べる。
+  グラフ（chart）や anchors のある図では `@点の名前` でもよい（`@v50_200`＝グラフの値、`@pt`＝強調の点の id）。丸は描くたびにその点へ置き直す（pin）印は内容の枚の 2 割まで（少なくとも 1 枚）、続けて置かない
 - `<!-- core -->` … 核の図（資料の全体像）の枚。どの資料にも 1 枚、表紙の次に置く（rich-defaults.md §0）
 - `<!-- style: 書き方 -->` … 図の型（scene・evidence・case）の読み取りの書き方を手で決める（ふだんは書かない。下の自動に任せる）
 - 項目は `- 欄 | 欄 | …`。図（image・fig・embed）は md2deck が作ったものを置き直す
@@ -77,6 +78,13 @@ def parse(chunk):
         if mb: d['items'].append([q.strip() for q in mb.group(1).split('|')])
     return d
 
+# 番号の丸の位置：`@u,v`（図の中の割合 0〜1）か、`@点の名前`（グラフの値 v50_200・強調の点の id・図や画像の anchors）。
+# 点の名前は描くたびに置き直す（pin）ので、図の大きさや軸が変わってもずれない
+ANC = re.compile(r'@\s*(?:([\d.]+)\s*,\s*([\d.]+)|([A-Za-z][\w.\-]*))')
+def anc(t):
+    m = ANC.match(t or '')
+    if not m: return None
+    return ('uv', float(m.group(1)), float(m.group(2))) if m.group(1) else ('ref', m.group(3))
 def evidence(d, fig, els):
     e = []; its = d['items']; wide = bool(fig and (fig.get('ar') or 0) > 2.2)
     nomark = not d.get('key') or not any(g(it, 1).startswith('@') for it in its); head = d.get('head') or '読み取り'  # 丸は key の枚だけ
@@ -85,8 +93,10 @@ def evidence(d, fig, els):
         else: fig.update(x=M, y=BODY_Y, w=760, h=BODY_B - BODY_Y)
         e.append(fig); bx, by, bw, bh = fitbox(fig)
     for i, it in enumerate(its):
-        mm = re.match(r'@\s*([\d.]+)\s*,\s*([\d.]+)', g(it, 1))
-        if fig and mm and not nomark: e.append(mark(bx + float(mm.group(1)) * bw, by + float(mm.group(2)) * bh, i + 1))
+        mm = anc(g(it, 1))
+        if fig and mm and not nomark:
+            if mm[0] == 'uv': e.append(mark(bx + mm[1] * bw, by + mm[2] * bh, i + 1))
+            else: mk = mark(bx + bw / 2, by + bh / 2, i + 1); mk['pin'] = f"{fig.get('id')}.{mm[1]}"; e.append(mk)
     if wide:  # 横に長い図：読み取りは図の下に横並び
         y0 = fig['y'] + fig['h'] + 24; n = max(1, len(its)); cw = (W - 2 * M - 32 * (n - 1)) / n
         e += [box(M, y0, 300, 30, head, size='small', color='mute', bold=True), rule(M, y0 + 36, W - 2 * M, 'fg', 2)]
@@ -275,7 +285,7 @@ def limits(d, fig, els):
               rule(x, BODY_Y + 50, cw, c, 3), box(x, BODY_Y + 66, cw, BODY_B - BODY_Y - 66, '\n'.join(its), size='body', lst=True)]
     return e
 
-def readings(e, its, x0, y0, w0, h0, marks_on=None, n0=1, key=False):
+def readings(e, its, x0, y0, w0, h0, marks_on=None, n0=1, key=False, pin_to=None):
     """読み取りの行。key の枚だけ番号の丸＋文にし、marks_on=(図の実際の位置) なら @u,v の丸も図に置く"""
     step = min(112, h0 / max(1, len(its)))
     if step < 40: print('注意: 読み取りの行が狭すぎます。数を減らしてください')
@@ -284,9 +294,11 @@ def readings(e, its, x0, y0, w0, h0, marks_on=None, n0=1, key=False):
         y = y0 + i * step
         if not key: e.append(box(x0, y, w0, step - 8, txt, size='small')); continue
         e += [mark(x0 + 15, y + 17, i + n0), box(x0 + 42, y, w0 - 42, step - 8, txt, size='small')]
-        mm = next((re.match(r'@\s*([\d.]+)\s*,\s*([\d.]+)', q) for q in it if q.startswith('@')), None)
+        mm = next((anc(q) for q in it if q.startswith('@')), None)
         if marks_on and mm:
-            bx, by, bw, bh = marks_on; e.append(mark(bx + float(mm.group(1)) * bw, by + float(mm.group(2)) * bh, i + n0))
+            bx, by, bw, bh = marks_on
+            if mm[0] == 'uv': e.append(mark(bx + mm[1] * bw, by + mm[2] * bh, i + n0))
+            elif pin_to: mk = mark(bx + bw / 2, by + bh / 2, i + n0); mk['pin'] = f"{pin_to}.{mm[1]}"; e.append(mk)
 def pair(d, fig, els):
     e = []; figs = [x for x in els if x.get('type') in FIGTYPES][:2]; its = d['items']
     gap = 40; cw = (W - 2 * M - gap) / 2
@@ -295,7 +307,7 @@ def pair(d, fig, els):
         x = M + k * (cw + gap); it = its[k] if k < len(its) else []
         e += [box(x, BODY_Y, cw, 34, g(it, 0) or f.get('alt', ''), size='small', bold=True, valign='middle'), rule(x, BODY_Y + 40, cw, 'fg', 2)]
         f.update(x=x, y=BODY_Y + 52, w=cw, h=fh, ph='figure' if k == 0 else 'figure2'); e.append(f)
-        readings(e, [[g(it, 1)] + [q for q in it[2:] if q.startswith('@')]] if g(it, 1) else [], x, BODY_Y + 52 + fh + 16, cw, BODY_B - (BODY_Y + 52 + fh + 16), fitbox(f), n0=k + 1, key=d.get('key', False))
+        readings(e, [[g(it, 1)] + [q for q in it[2:] if q.startswith('@')]] if g(it, 1) else [], x, BODY_Y + 52 + fh + 16, cw, BODY_B - (BODY_Y + 52 + fh + 16), fitbox(f), n0=k + 1, key=d.get('key', False), pin_to=f.get('id'))
     return e
 def crop_asset(deck, aid, u, v, w, h):
     from PIL import Image
