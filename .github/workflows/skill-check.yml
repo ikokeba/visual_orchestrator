@@ -61,6 +61,8 @@ jobs:
           node visual-orchestrator/kit/slides/chart_check.mjs
           python3 visual-orchestrator/kit/slides/md2deck.py visual-orchestrator/kit/slides/examples/charts.slides.md --out /tmp/charts.deck.json --html /tmp/charts.html --standalone
           python3 -c "import json;d=json.load(open('/tmp/charts.deck.json'));n=sum(e['type']=='chart' for s in d['slides'] for e in s['els']);assert n==6,n;print('chart',n)"
+          npm install --no-save --no-package-lock jsdom@24
+          node tools/chart_edit_check.mjs /tmp/charts.html
       - name: 形の手がかりの無い器具で止まるか（kit/bob）
         run: |
           mkdir -p /tmp/bobref && cp visual-orchestrator/kit/bob/devices/cgm.pipe /tmp/bobref/new_device.pipe

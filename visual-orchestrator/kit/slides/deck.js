@@ -278,7 +278,7 @@ VK.boot=function(opt){
  const app={deck,canEdit:!!VK.Editor};VK.app=app;
  const player=VK.Player(app);let editor=null;
  app.present=function(at){if(editor){editor.unmount()}app.share&&app.share.settle();player.mount(at)};
- app.editing=()=>!!(editor&&editor.root&&editor.root.isConnected);
+ app.editing=()=>!!(editor&&editor.root&&editor.root.isConnected);app.editor=()=>editor;
  app.redraw=()=>{if(app.editing())return;player.redraw()};
  app.edit=function(){if(!VK.Editor)return;const at=player.index();player.unmount();editor=editor||VK.Editor(app);editor.mount(at)};
  /* PPTX：画面の内容をそのまま PowerPoint で直せる形にする（pptx_export.js） */
