@@ -87,5 +87,22 @@ ok(E.slide().els.find((e) => e.id === ch.id).spec.title !== "直した題", "取
   const r0 = E.sheet().tb.rows.length; cell(0, 0).dispatchEvent(ev); ok(E.sheet().tb.rows.length >= 3 && String(E.sheet().tb.rows[2][1]) === "6" && ev.defaultPrevented, "表計算から貼り付けると広がって入る（E4）");
   d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true })); ok(!!E.sheet() && String(E.sheet().tb.rows[2]?.[1]) !== "6", "取り消すと表も戻る（E4）");
   cell(0, 0).dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); ok(!E.sheet() && !d.querySelector(".vk-sheet"), "Esc で表を閉じる（E4）"); }
+/* E5：文字をその場で直す・強調の点を引いて動かす */
+{ E.select(ch.id); const inp = E.textEdit("xlabel"); ok(!!inp && d.querySelector(".vk-ctext"), "横軸の名前をその場で直す欄が出る（E5）");
+  if (inp) { inp.value = "新しい横軸"; inp.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true })); }
+  ok(E.slide().els.find((e) => e.id === ch.id).spec.x.label === "新しい横軸" && !d.querySelector(".vk-ctext"), "Enter で名前が替わり、欄が消える（E5）");
+  const inp2 = E.textEdit("xlabel"); inp2.value = "取り消す"; inp2.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  ok(E.slide().els.find((e) => e.id === ch.id).spec.x.label === "新しい横軸", "Esc では替わらない（E5）"); }
+{ const si2 = VK.app.deck.slides.findIndex((s) => s.els.some((e) => e.type === "chart" && (e.spec.marks || []).length)); E.go(si2);
+  const c2 = E.slide().els.find((e) => e.type === "chart" && (e.spec.marks || []).length); E.select(c2.id); E.pickPart("mark", 0);
+  const m0 = JSON.stringify(c2.spec.marks[0]); const n2 = VK.norm(c2); const g2 = VK.chart.geom(c2.spec, n2.w, n2.h);
+  const px = n2.x + g2.P.x + g2.P.w * 0.3, py = n2.y + g2.P.y + g2.P.h * 0.4; const sc = d.querySelector(".vk-canvas").getBoundingClientRect();
+  const mk = d.querySelector('.vk-canvas .el[data-id="' + c2.id + '"] [data-part="mark"][data-i="0"]');
+  const pe = (t, x, y) => new w.MouseEvent(t, { bubbles: true, button: 0, clientX: x, clientY: y });
+  mk.dispatchEvent(pe("pointerdown", n2.x + 5, n2.y + 5)); d.querySelector(".vk-stage, .vk-canvas").dispatchEvent(pe("pointermove", px, py));
+  await new Promise((r) => setTimeout(r, 60)); mk.ownerDocument.querySelector(".vk-canvas").dispatchEvent(pe("pointerup", px, py));
+  const m1 = E.slide().els.find((e) => e.id === c2.id).spec.marks[0]; const want = VK.chart.invert(c2.spec, n2.w, n2.h, px - n2.x, py - n2.y);
+  const gy = VK.chart.geom(c2.spec, n2.w, n2.h).Y, gx = VK.chart.geom(c2.spec, n2.w, n2.h).X;
+  ok(JSON.stringify(m1) !== m0 && m1.y >= gy.lo - 1e-9 && m1.y <= gy.hi + 1e-9 && m1.x >= gx.lo - 1e-9 && m1.x <= gx.hi + 1e-9 && E.part()?.p === "mark", "選んだ強調の点を引くと値が動き、軸の範囲に収まる（E5）"); void want; }
 ok(!errs.filter((e) => !/ResizeObserver|scrollIntoView|getContext|elementsFromPoint/.test(e)).length, "スクリプトの誤りが無い" + (errs.length ? "（" + errs.slice(0, 3).join(" / ") + "）" : ""));
 console.log(bad ? `グラフの編集：合わない所 ${bad} 件` : "グラフの編集：すべて合う"); process.exit(bad ? 1 : 0);

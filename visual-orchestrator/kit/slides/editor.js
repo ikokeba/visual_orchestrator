@@ -127,6 +127,8 @@ VK.Editor=function(app){
    cpart=null;if(e.type==='chart'&&wasOnly&&!ev.shiftKey){const q=ev.target.closest('[data-part]');if(q&&q.dataset.part!=='chart')cpart={id,p:q.dataset.part,i:q.dataset.i!=null?+q.dataset.i:null}}
    overlay();renderPanel();syncTools();if(cpart)announcePart();else announceSel();
    if(!sel.includes(id)||sels().some(x=>x.locked))return;
+   /* 選んだ強調の点は、引くと値ごと動く（グラフ全体は動かさない） */
+   if(cpart&&cpart.p==='mark'&&!e.rot){const q=ev.target.closest('[data-part="mark"]');if(q&&+q.dataset.i===cpart.i){sw.setPointerCapture(ev.pointerId);ses={k:'cmark',p0:p,id,i:cpart.i,moved:false};return}}
    sw.setPointerCapture(ev.pointerId);
    ses={k:'move',p0:p,start:sels().filter(x=>x.type!=='link').map(x=>({id:x.id,x:x.x,y:x.y})),moved:false,dup:ev.ctrlKey||ev.metaKey,descend};return}
   ev.preventDefault();canvas.focus({preventScroll:true});
@@ -140,7 +142,7 @@ VK.Editor=function(app){
  function step(ev){if(!ses)return;const p=pt(ev);let dx=p.x-ses.p0.x,dy=p.y-ses.p0.y;
   if(!ses.moved&&Math.hypot(dx,dy)*scale<3)return;
   if(!ses.moved){ses.moved=true;document.body.classList.add('vk-drag');
-   if(ses.k!=='mq')begin(ses.k==='move'?(ses.dup?'複製して移動':'移動'):ses.k==='size'?'大きさ':'回転');
+   if(ses.k!=='mq')begin(ses.k==='move'?(ses.dup?'複製して移動':'移動'):ses.k==='size'?'大きさ':ses.k==='cmark'?'点を動かす':'回転');
    if(ses.k==='move'&&ses.dup){const copies=cloneEls(sels(),0);S().els.push(...copies);sel=copies.map(e=>e.id);ses.start=copies.filter(x=>x.type!=='link').map(x=>({id:x.id,x:x.x,y:x.y}));draw()}}
   if(ses.k==='mq'){const x=Math.min(p.x,ses.p0.x),y=Math.min(p.y,ses.p0.y),w=Math.abs(dx),h=Math.abs(dy);
    const inside=S().els.filter(e=>{const b=aabb(e);return b.x>=x&&b.y>=y&&b.x+b.w<=x+w&&b.y+b.h<=y+h}).map(e=>e.id);
@@ -152,6 +154,10 @@ VK.Editor=function(app){
    ses.start.forEach(s=>{const e=find(s.id);e.x=R(s.x+dx);e.y=R(s.y+dy);const d=$('.el[data-id="'+e.id+'"]',slideEl);if(d){d.style.left=e.x+'px';d.style.top=e.y+'px'}});
    const b=union(sels());overlay(g,null,{t:'X '+Math.round(b.x)+'　Y '+Math.round(b.y),x:b.x,y:b.y-26/scale});return}
   if(ses.k==='size'){resize(p,ev);return}
+  if(ses.k==='cmark'){const e=find(ses.id);if(!e)return;const n=VK.norm(e),C=VK.chart,s=e.spec,m=(s.marks||[])[ses.i];if(!m)return;
+   const P=C.geom(s,n.w,n.h).P;const v=C.invert(s,n.w,n.h,clamp(p.x-n.x,P.x,P.x+P.w),clamp(p.y-n.y,P.y,P.y+P.h));m.x=C.snapValue(s,n.w,n.h,'x',v[0]);m.y=ev.shiftKey?m.y:C.snapValue(s,n.w,n.h,'y',v[1]);
+   const d=$('.el[data-id="'+e.id+'"]',slideEl);if(d){const nd=VK.renderEl(e,D(),{mode:'edit'});d.replaceWith(nd)}
+   overlay(null,null,{t:'x '+m.x+'　y '+m.y,x:p.x+12/scale,y:p.y-30/scale});return}
   if(ses.k==='rot'){const e=find(ses.id),e0=ses.e0;const cx=e0.x+e0.w/2,cy=e0.y+e0.h/2;let a=Math.atan2(p.y-cy,p.x-cx)*180/Math.PI+90;
    if(ev.shiftKey)a=Math.round(a/15)*15;else{const m=Math.round(a/90)*90;if(Math.abs(a-m)<3)a=m}
    a=((Math.round(a)%360)+360)%360;if(a>180)a-=360;e.rot=a;const d=$('.el[data-id="'+e.id+'"]',slideEl);if(d)d.style.transform=a?'rotate('+a+'deg)':'';overlay(null,null,{t:a+'°',x:cx,y:e0.y-60/scale});}
@@ -188,7 +194,8 @@ VK.Editor=function(app){
  sw.addEventListener('lostpointercapture',ev=>{if(ses)endPointer(ev,false)});
  function hover(ev){}
  sw.addEventListener('dblclick',ev=>{if(editing)return;const d=document.elementsFromPoint(ev.clientX,ev.clientY).map(n=>n.closest&&n.closest('.vk-canvas .el')).find(Boolean);if(!d)return;const e=find(d.dataset.id);if(!e)return;sel=[e.id];if(e.grp)inner=e.grp;dbl(e,ev)});
- function dbl(e,ev){if(e.type==='ph'){overlay();renderPanel();insertMenu(ev.clientX,ev.clientY);return}if(e.type==='embed'){toggleLive(e.id);return}if(e.type==='box'||e.type==='table')enterText(e.id,ev)}
+ function dbl(e,ev){if(e.type==='chart'){const q=document.elementsFromPoint(ev.clientX,ev.clientY).map(n=>n.closest&&n.closest('[data-part]')).find(Boolean);if(q&&q.dataset.part!=='chart'){const i=q.dataset.i!=null?+q.dataset.i:null;cpart={id:e.id,p:q.dataset.part,i};overlay();renderPanel();chartTextEdit(e,q.dataset.part,i,ev.target)}return}
+  if(e.type==='ph'){overlay();renderPanel();insertMenu(ev.clientX,ev.clientY);return}if(e.type==='embed'){toggleLive(e.id);return}if(e.type==='box'||e.type==='table')enterText(e.id,ev)}
  sw.addEventListener('contextmenu',ev=>{ev.preventDefault();const d=ev.target.closest('.vk-s .el');if(d&&!sel.includes(d.dataset.id)){sel=[d.dataset.id];overlay();renderPanel();syncTools()}ctxMenu(ev.clientX,ev.clientY)});
 
  /* ── 文字の編集（ダブルクリック・Enter・F2 で入る、Esc で抜ける） ── */
@@ -454,6 +461,22 @@ VK.Editor=function(app){
  /* グラフ（chart）の値のパネル：種類・見た目・軸・系列の値（表）・重ねる物。直すとその場で描き直す。細かい所は「定義（JSON）」で */
  const numOrNull=v=>{const t=String(v).trim();if(t==='')return null;const x=parseFloat(t.replace('−','-'));return isNaN(x)?undefined:x};
  const rowsOf=t=>String(t).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split(/\s*[,，\t]\s*/));
+ /* グラフの文字をその場で直す（ダブルクリック）。軸の名前・注・系列の名前・帯や基準の線や区域の名前・強調の点の説明と大きな数字・行の名前 */
+ function chartTextField(e,p,i,node){const s=e.spec||{};const L=k=>(s[k]||[])[i];
+  if(p==='xlabel'||p==='ylabel'){const a=p[0];return {get:()=>(s[a]||{}).label||'',set:v=>{s[a]=s[a]||{};if(v)s[a].label=v;else delete s[a].label},nm:p==='xlabel'?'横軸の名前':'縦軸の名前'}}
+  if(p==='note')return {get:()=>s.note||'',set:v=>{if(v)s.note=v;else delete s.note},nm:'注'};
+  if(p==='series'&&L('series'))return {get:()=>L('series').name||'',set:v=>L('series').name=v,nm:'系列の名前'};
+  if(p==='row'&&L('rows'))return {get:()=>L('rows').name||'',set:v=>L('rows').name=v,nm:'行の名前'};
+  const k={band:'bands',rule:'rules',zone:'zones'}[p];if(k&&L(k))return {get:()=>L(k).label||'',set:v=>{if(v)L(k).label=v;else delete L(k).label},nm:'名前'};
+  if(p==='mark'&&L('marks')){const m=L('marks');const big=node&&m.big!=null&&node.textContent===String(m.big);
+   return big?{get:()=>String(m.big),set:v=>{if(v)m.big=v;else delete m.big},nm:'大きな数字'}:{get:()=>(m.label||'').replace(/\n/g,'\\n'),set:v=>{const t=v.replace(/\\n/g,'\n');if(t)m.label=t;else delete m.label},nm:'説明（\\n で改行）'}}
+  return null}
+ function chartTextEdit(e,p,i,node){const f=chartTextField(e,p,i,node);if(!f){say('この部品の文字は、右のパネルで直します');return}
+  const g=$('.el[data-id="'+e.id+'"] [data-part="'+p+'"]'+(i!=null?'[data-i="'+i+'"]':''),slideEl);const r=(g&&g.getBoundingClientRect)?g.getBoundingClientRect():{left:100,top:100,width:160,height:24};
+  const inp=el('input','vk-in vk-ctext');inp.value=f.get();inp.setAttribute('aria-label',f.nm);inp.style.cssText='position:fixed;left:'+Math.max(4,r.left)+'px;top:'+Math.max(4,r.top+r.height/2-16)+'px;width:'+Math.max(140,Math.min(420,r.width+40))+'px;z-index:50';
+  root.append(inp);inp.focus();inp.select&&inp.select();let done=false;
+  const fin=ok=>{if(done)return;done=true;const v=inp.value;inp.remove();if(ok&&v!==f.get())change(f.nm,()=>f.set(v),true);canvas.focus({preventScroll:true})};
+  inp.addEventListener('keydown',ev=>{if(ev.isComposing)return;if(ev.key==='Enter'){ev.preventDefault();fin(true)}if(ev.key==='Escape'){ev.preventDefault();fin(false)}});inp.addEventListener('blur',()=>fin(true));return inp}
  /* グラフに部品を足す（右のパネルの「＋」と、グラフの横に浮く「＋ 要素」の両方が使う）。足したらその部品を選ぶ */
  function chartAddKinds(e){const t=(e.spec||{}).type||'line';return (t!=='range'?[['series','系列']]:[['row','行']]).concat([['band','帯'],['rule','基準の線']],t!=='range'?[['mark','強調の点']]:[])}
  function chartAdd(e,k){const C=VK.chart;e.spec=e.spec||{};const n=VK.norm(e);const g=C.geom(e.spec,n.w,n.h);
@@ -659,7 +682,7 @@ VK.Editor=function(app){
 
  /* ── 出し入れ ── */
  const ro=new ResizeObserver(()=>{fitCanvas();VK.thumbScale(strip)});
- E.part=()=>cpart;E.sheet=()=>sheet;E.pickPart=(p,i)=>{if(sel.length===1){cpart={id:sel[0],p,i:i==null?null:i};overlay();renderPanel()}};E.go=i=>goSlide(i);E.select=id=>{sel=id?[id]:[];cpart=null;overlay();renderPanel();syncTools()};E.panel=panel;E.slide=()=>S();
+ E.part=()=>cpart;E.textEdit=(p,i)=>{const e=find(sel[0]);if(e)return chartTextEdit(e,p,i==null?null:i,null)};E.sheet=()=>sheet;E.pickPart=(p,i)=>{if(sel.length===1){cpart={id:sel[0],p,i:i==null?null:i};overlay();renderPanel()}};E.go=i=>goSlide(i);E.select=id=>{sel=id?[id]:[];cpart=null;overlay();renderPanel();syncTools()};E.panel=panel;E.slide=()=>S();
  E.mount=function(at){cur=clamp(at||0,0,D().slides.length-1);sel=[];document.body.append(root);addEventListener('keydown',key);ro.observe(sw);drawAll();fitCanvas();syncUndo();canvas.focus({preventScroll:true});say('編集モード：? で操作の一覧')};
  E.unmount=function(){if(editing)exitText();if(tx)commit();closeMenu();removeEventListener('keydown',key);ro.disconnect();root.remove()};
  E.index=()=>cur;E.root=root;
