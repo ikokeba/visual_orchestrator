@@ -8,7 +8,7 @@
   本番は骨格の了承（plan.approved: yes）も要る。骨格（--skeleton）は了承の前に見せる版で、`<!-- todo: … -->` の灰色の箱を許す。
   本番に `<!-- todo` が残っていると止まる。--no-brief は visual-orchestrator を通さない単独の試しだけ。
 - 型を使わない原稿でも同じ道を通す（patterns.py は型のないスライドに出典の帯だけ付ける）。
-- figs_patterns.js は必ず入る。自分の figs.js は --figs で足す。
+- figs_patterns.js は build.py が必ず入れる。自分の figs.js は --figs で足す。
 - 編集は editor.js（PowerPoint 型）に一本化。公開ページの db に保存する層（kit/dbsave）は build.py が入れる。公開の capabilities は {"downloads":true,"db":{"rules":[{"path":"edits","read":"view","write":"admin"}]},"user":{}}。
 - 2s は、種類（kind）の無い大きな図（fig。本文域の 15% 以上）を、編集画面で動かせる箱・線・文字に分ける（explode.mjs）。曲線や波形は小さな線画に残る。分けたくない図には kind を付ける。
 - 2a は、種類（kind）の無い大きな 1 枚絵があると下書き・骨格でも止まる（終了コード 2。layoutcheck.py）。
@@ -84,7 +84,7 @@ def main():
     if not a.no_poster:  # embed（3D・動く図）に poster が無ければ撮る。一覧・PDF・動きを減らす設定で出る（rich-defaults.md）
         c, o = run('2b poster（3D の静止画）', ['node', str(K / 'poster.mjs'), str(deck), '--base', str(out.parent)])
         notes += o.count('注意:')
-    c, o = run('3 build', [py, str(K / 'build.py'), str(deck), '--out', str(out), '--figs', str(K / 'figs_patterns.js'), *a.figs, '--standalone'])
+    c, o = run('3 build', [py, str(K / 'build.py'), str(deck), '--out', str(out), '--figs', *a.figs, '--standalone'] if a.figs else [py, str(K / 'build.py'), str(deck), '--out', str(out), '--standalone'])
     if c: sys.exit('build で止まりました')
     css = [] if a.tone == 'standard' else [str(KIT / 'tones' / f'{a.tone}.css')]
     c, o = run(f'4 トーン（{a.tone}）', [py, '-I', str(KIT / 'tones' / 'inject.py'), str(out), *css, str(KIT / 'tones' / 'moves.css'), '--out', str(out)])
