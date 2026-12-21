@@ -38,11 +38,11 @@
 ### R4b. 発表用のスライド
 1. 「スライド」「発表」「プレゼン」と言われたら、同じ 6 つの手順（[../steps/1-hearing.md](../steps/1-hearing.md) から）で作る（別のスキルにしない。聞き取りの「形」でスライドか両方を選ぶ）。資料と同じ下書きと図から作れる。
 2. 部品は `kit/slides`（`README.md`）。組み立ては **`kit/slides/make.py` の 1 本**（md2deck → patterns → build → トーン → check → PPTX。PowerPoint で直せる `.pptx` も一緒に出るので、HTML と両方を渡す。build が公開ページの db に保存する層 `kit/dbsave` を入れる）。データ・根拠を載せるスライドは slide-patterns の型（図＋読み取り（中身で 8 つの書き方を自動で使い分ける）・数値と条件・結果の表・同じ目盛りの 2 図・図の一部の拡大・分かっていること）で組み、出典の帯（出典 ／ n ／ 条件）を付ける。表紙の次に核の図（`<!-- core -->`）、結果の統計の前に個別の例（型 `case`、出典の帯に選び方）を置く（§3.7）。開くと発表、E で PowerPoint 型の編集（自由配置・吸着ガイド・取り消し・レイアウト・段階表示・ノート）、HTML・JSON に保存できる。公開したページでは「公開に保存」で、他の人にも見える形で db に保存できる。
-2b. **リッチな既定の組**（[rich-defaults.md](rich-defaults.md) §2）：表紙の次に核の図（`<!-- core -->`）、対象や仕組みの枚に回せる 3D（3D で分かりやすくなるとき。[../parts/AVOID.md](../parts/AVOID.md) 1）か動く図を `embed`、図のページは段階表示（`{step}`・`class="step"`）、ページの切り替えの動き（`deck.js` の既定。外すなら front matter に `transition: none`）。データの枚は、静止版（`image`）に加えて操作版（mathplot のページ）を `embed` で後ろに置くか、`library:` に入れて発表中に開けるようにする。`embed` の `poster` は build が自動で撮るので、PDF にも絵が残る。
+2b. **リッチな既定の組**（[rich-defaults.md](rich-defaults.md) §2）：表紙の次に核の図（`<!-- core -->`）、対象や仕組みの枚に回せる 3D（3D で分かりやすくなるとき。[../parts/AVOID.md](../parts/AVOID.md) 1）か動く図を `embed`、図のページは段階表示（`{step}`・`class="step"`）、ページの切り替えの動き（`deck.js` の既定。外すなら front matter に `transition: none`）。データの枚のグラフは `chart`（編集できるグラフ。dataplots の操作版の JSON をそのまま読む）で置く。画像にしない。`embed` の `poster` は build が自動で撮るので、PDF にも絵が残る。
 3. Claude の Slides の型（Artifact の型）を使うのは、ユーザーがそれを名指ししたとき、または PowerPoint のファイルで渡したいと言われたとき。このスキル群の図（3D・段階表示）を載せるなら `kit/slides` を使う。
 4. スライドの原稿も yomiyasu で推敲してから組み立てる。
-5. 処理の流れ・構造図・親子関係の図は、1 枚の SVG の図にまとめず、箱・線（矢印）・挿絵を別々の要素として置く。編集画面で 1 つずつ動かして直せるようにするため。slide-patterns の型（`flow`・`layers`・`swimlane` など）を使う。`image`・`embed` は 3D・写真・実データのプロットだけに使う。処理の流れの各段には、文字の箱だけでなく挿絵（`kit/glyphs.js` の模式図、`kit/biosig.js` の波形、`kit/illust.md` の挿絵）を付ける。
-6. 材料の図（matplotlib などの PNG・SVG）は `image` で載せ、上に結論の 1 文、下に読み方（軸・色・線の意味）を 1〜2 行添える。
+5. 処理の流れ・構造図・親子関係の図は、1 枚の SVG の図にまとめず、箱・線（矢印）・挿絵を別々の要素として置く。編集画面で 1 つずつ動かして直せるようにするため。slide-patterns の型（`flow`・`layers`・`swimlane` など）を使う。`image`・`embed` は 3D・写真だけに使う。軸のあるグラフは `chart`。処理の流れの各段には、文字の箱だけでなく挿絵（`kit/glyphs.js` の模式図、`kit/biosig.js` の波形、`kit/illust.md` の挿絵）を付ける。
+6. グラフは数値から `chart` で描く（kit/dataplots で描くなら、同じ名前の操作版の JSON を `<!-- chart: 名前.json -->`）。論文の図など材料の図をそのまま使うときだけ `image` に `| kind=plot | keep=理由` で載せ、上に結論の 1 文、下に読み方（軸・色・線の意味）を 1〜2 行添える。
 7. 検査は `check.mjs` に加えて、図の中の文字どうしの重なりと、舞台の外へのはみ出し（SVG の text の外接矩形）を確かめ、撮影を目で見る。
 
 ### R5. インタラクティブな解説ページ

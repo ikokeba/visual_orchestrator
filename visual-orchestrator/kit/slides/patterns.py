@@ -434,6 +434,8 @@ def main():
             d['_style'] = st; run.append(st); seq.append(f'{no}{LETTER.get(st, "?")}')
         elif d['pattern']: run = []
         if d['pattern'] == 'table': s['table'] = table_rows(c)   # textlint が表の単位と指標を見る
+        if not d['pattern'] and not d['source'] and any(e.get('type') == 'chart' or (e.get('kind') == 'plot' and not e.get('keep')) for e in s['els']):
+            print(f'注意: {no} 枚目：グラフの枚に出典の帯がありません（<!-- source: 出どころ ／ n ／ 条件 -->。slide-patterns の決まり 2）'); nw += 1
         nw += lint(no, d, c); pats.append(d['pattern']); keys.append(bool(d.get('key')))
         s['els'] = [e for e in s['els'] if not (e.get('ph') == 'sub' and not str(e.get('text', '')).strip())]  # 副題は置かない
         if d['pattern']:

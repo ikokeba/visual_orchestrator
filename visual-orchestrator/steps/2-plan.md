@@ -60,7 +60,7 @@
 | bio-micro | 組織と光（指先の SpO2・手首の PPG・顔の rPPG） | 回せるページ、静止画 |
 | nn-arch | AI モデルの層の構成（1 つの JSON の定義から） | 回せるページ、静止画 |
 | kit/scene3d | 機器・部屋・車の配置。人は anatomy-bio の人体で置く | 回せるページ |
-| kit/dataplots | 1 例の生データ・個別の例・誤差の分布（論文の図）と操作版 | PNG・PDF・操作版の HTML |
+| kit/dataplots | 1 例の生データ・個別の例・誤差の分布（論文の図）と操作版 | PNG・PDF・操作版の HTML と JSON（スライドは JSON を `chart` で読み、編集できるグラフにする） |
 | kit/mathplot.js | 式とグラフ（dataviz の作法） | 操作できるグラフ |
 | plot-atlas・scipilot-figure | 結果の図の形を、言いたいことの 1 文から選ぶ。描いた後の 3 層の検査 | 図の形と検査の結果 |
 | experiment-atlas・story-atlas | 主張ごとの反証の条件と対照、冒頭の語りの案 | 表と語りの案 |

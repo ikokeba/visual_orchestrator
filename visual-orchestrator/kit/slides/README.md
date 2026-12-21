@@ -93,11 +93,11 @@ Note: 発表者ノート（次のスライドまで）
 - レイアウトは中身から決まる（`#`→表紙、図あり→説明＋図、図だけ→大きな図、表だけ→表題だけ、`<!-- col -->` あり→左右 2 段、ほか→表題＋本文）。決めたいときは `<!-- layout: content -->`。
 - 図：`<!-- fig: 名前 {値} -->`（`VK.figs` に登録した SVG の図）、`<!-- embed: 場所 | 名前 | 静止画 -->`（anatomy・anatomy-bio・bio-micro・nn-arch・scene3d・diagram-design・dataplots の操作版のページを iframe で。3 つ目は PDF と印刷に出す静止画。省くと make.py の poster の段が撮って入れる）、`<!-- image: path.png | 代わりの文 -->`（handbook の図の撮影や静止画。ファイルを埋め込む）。
 - 表は Markdown の表。1 行目が見出しになる。
-- **種類（kind）**：画像・図・embed の後ろに `| kind=photo`（写真）・`kind=3d`（3D）・`kind=plot`（軸のあるグラフ：波形・散布・棒など）・`kind=illust`（挿絵）を書く。
+- **種類（kind）**：画像・図・embed の後ろに `| kind=photo`（写真）・`kind=3d`（3D）・`kind=plot`（材料の図のグラフをそのまま使うとき。`| keep=理由` も書く。数値があるグラフは画像にせず `chart`）・`kind=illust`（挿絵）を書く。
   本文域の 4 割以上を占めるのに種類が無いと、`layoutcheck.py` が止める（make.py は `--draft`・`--skeleton` でも止まる）。
   核の図の枚（`<!-- core -->`）と構造の型の枚（flow・matrix・roadmap・org など）では、挿絵も大きく置けない。大きく置いてよいのは写真・3D・グラフだけ。
   構造・流れ・比べる図は 1 枚の絵にせず、slide-patterns の型で箱・線・表を別々の要素として組む（編集画面で 1 つずつ動かせる）。試しの原稿は `examples/onepic.slides.md`（3 枚が止まる）。
-  種類の無い大きな図（fig、本文域の 15% 以上）は、make.py の 2s が箱・線・文字に分ける（`explode.mjs`。分けた部品は `grp` に元の図の id を持つ）。分けても大きな線画（波形など）が残ると止まるので、軸のあるグラフには `kind=plot` を書いて 1 枚のまま置く。結ぶ線（link）の端になっている図は分けない。
+  種類の無い大きな図（fig、本文域の 15% 以上）は、make.py の 2s が箱・線・文字に分ける（`explode.mjs`。分けた部品は `grp` に元の図の id を持つ）。分けても大きな線画（波形など）が残ると止まる。軸のあるグラフは `chart` で置き直す（値で形の決まる模式の図なら `kind=plot`）。画像のグラフ（image・embed に `kind=plot`）は注意が出て、plan.rules が 2026-12-21 以降の資料では止まる。結ぶ線（link）の端になっている図は分けない。
   核の図の 3D には、変化を描いた拡大図を添える。corefig の塊 `zoom` で書くか、手で置く部品に `| zoom=1` を書く。無いと layoutcheck が注意を出し、新しい資料では止まる（[figure-craft.md](../../references/figure-craft.md) §1）。
   kit/corefig の PNG も、核の図の枚に 1 枚で置くと止まる。代わりに `<!-- corefig: 図.corefig.json | hero -->` と書くと、同じ JSON から 3D の絵（`kind=3d`）・段のプロット（`kind=plot`）以外を箱・線・文字で組む（`corefig2deck.py`。書き方は [../corefig/README.md](../corefig/README.md) §6）。
 
@@ -138,7 +138,7 @@ Note: 発表者ノート（次のスライドまで）
 | `embed` | 回せる 3D・動く図（anatomy・nn-arch・scene3d など） | 各スキルで作ったページを `figs/名前/index.html` に置く。編集中は枠ごと動き、「3D を操作する」で中を回せる |
 | `image` | 写真、論文用の静止画、材料の図をそのまま使うとき | 撮影した PNG（`verify.js` の撮影、`kit/still.js`） |
 
-構造・流れ・比べる図は、3 つの道に入れず、slide-patterns の型で箱・線・表を別々の要素として組む（1 枚の画像にしない）。資料（handbook）と両方を作るときは、3D・写真・実データのプロットだけを使い回す（外部のページは同じ HTML を embed に、プロットは撮影を image に）。
+構造・流れ・比べる図は、4 つの道に入れず、slide-patterns の型で箱・線・表を別々の要素として組む（1 枚の画像にしない）。資料（handbook）と両方を作るときは、3D・写真を使い回す（外部のページは同じ HTML を embed に）。グラフは資料の操作版と同じ JSON を chart で読む。
 
 ## 編集できるグラフ（chart）
 
@@ -262,7 +262,7 @@ powershell -ExecutionPolicy Bypass -File <kit>/slides/pptx_check.ps1 slides.pptx
 
 - **ページ間の動き**：front matter の `transition`（既定 `fade`。`none` で止める）。進むと右から、戻ると左から 0.4 秒で入る。動きを減らす設定・印刷・編集中は動かない。
 - **表紙の次に 3D の `scene`**：題材の対象（人・機器・場所）を `embed` で回せる 3D にし、静止画を 3 つ目に。物の無い題材は rich-defaults.md §3 の 2 案から。
-- **図の枚は段階表示**（`{step}`・`flow: step`）、データの図は dataplots の操作版を `embed`。
+- **図の枚は段階表示**（`{step}`・`flow: step`）、データの図は dataplots の操作版の JSON を `chart`（編集できるグラフ）。
 - `check.mjs` は、3D・embed と静止画・段階表示・ページ間の動きの数を「豊かさ」として出し、足りなければ注意を出す。減らす理由があるときは front matter に `plain: 理由` と書くと注意を止める。
 
 ### 作例の 3D（`examples/figs/cabin`）
@@ -276,4 +276,4 @@ cp visual-orchestrator/kit/slides/examples/figs/cabin/test.html visual-orchestra
 
 ## まだ無いもの
 
-グループ化、ロック、画像（PNG）の書き出し、発表者用の別窓、自動で並べる枠。
+ロック、画像（PNG）の書き出し、発表者用の別窓、自動で並べる枠。グラフの塊（chart）の中の点・線を 1 つずつ動かすこと（値で直す）。

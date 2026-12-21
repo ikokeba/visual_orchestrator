@@ -20,4 +20,4 @@ content:
 plan:
   file: storyboard.md | default  # 骨格（絵コンテ・下書き）
   approved: no | default         # 骨格を見せて了承をもらったら yes | asked
-  rules: 2026-12-20 | default    # 決まりの版。この日付以降の資料は、拡大図・色と文字・形の手がかりの検査で止まる（無い作りかけの資料は注意だけ。references/figure-craft.md §6）
+  rules: 2026-12-21 | default    # 決まりの版。2026-12-20 以降の資料は拡大図・色と文字・形の手がかりの検査で、2026-12-21 以降は画像のグラフでも止まる（無い作りかけの資料は注意だけ。references/figure-craft.md §6）

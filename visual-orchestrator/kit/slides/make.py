@@ -54,11 +54,11 @@ def main():
         bf = pathlib.Path(a.brief).resolve() if a.brief else md.parent / 'brief.yaml'
         c, o = run('0 聞き取りシート（' + ('骨格' if a.skeleton else '本番') + '）', ['node', str(KIT / 'brief.mjs'), str(bf), '--stage', 'plan' if a.skeleton else 'build', '--source', str(md)])
         if c: sys.exit('聞き取りシートで止まりました（上の [聞き取り] を直す。利用者に聞く項目は、聞いてから書く）')
-    strict = False   # 新しい資料（聞き取りシートの plan.rules が 2026-12-20 以降）は、拡大図・色と文字の検査で止める。無ければ注意だけ
+    strict = False; rules = ''   # 新しい資料（聞き取りシートの plan.rules が 2026-12-20 以降）は、拡大図・色と文字の検査で止める。無ければ注意だけ。12-21 以降は画像のグラフでも止める
     if not a.no_brief:
         bf = pathlib.Path(a.brief).resolve() if a.brief else md.parent / 'brief.yaml'
         mr = re.search(r'^\s+rules:\s*(\d{4}-\d{2}-\d{2})', bf.read_text(encoding='utf-8'), re.M) if bf.exists() else None
-        strict = bool(mr and mr.group(1) >= '2026-12-20')
+        strict = bool(mr and mr.group(1) >= '2026-12-20'); rules = mr.group(1) if mr else ''
     todo = len(re.findall(r'<!--\s*todo', src))
     if todo and not a.skeleton:
         sys.exit(f'骨格の箱（<!-- todo -->）が {todo} 個残っています。図や部品に置き換えてから本番を組む')
@@ -73,7 +73,7 @@ def main():
     c, o = run('2s 図を部品に分ける（種類の無い大きな図を、箱・線・文字に）', ['node', str(K / 'explode.mjs'), str(deck), '--figs', *a.figs] if a.figs else ['node', str(K / 'explode.mjs'), str(deck)])
     if c: sys.exit('図を部品に分けるところで止まりました')
     notes += o.count('注意:')
-    c, o = run('2a 並び方（大きな 1 枚絵・絵 1 枚の枚・同じレイアウトの続き・核の図の拡大図）', [py, str(K / 'layoutcheck.py'), str(deck)] + (['--strict'] if strict and not a.skeleton else []))
+    c, o = run('2a 並び方（大きな 1 枚絵・絵 1 枚の枚・同じレイアウトの続き・核の図の拡大図）', [py, str(K / 'layoutcheck.py'), str(deck)] + (['--strict'] if strict and not a.skeleton else []) + (['--rules', rules] if rules and not a.skeleton else []))
     notes += o.count('注意:')
     if c == 2: sys.exit('並び方で止まりました（上の「止める:」を直す。構造・流れ・比べる図は型の部品で組む。核の図の 3D には変化を描いた拡大図を添える。下書きでも止まる）')
     c, o = run('2d 色と文字（コントラスト・組の外の色・派手すぎ・字の大きさの種類・つながらない箱）', [py, str(K / 'figlint.py'), str(deck)] + (['--strict'] if strict else []) + (['--dark'] if a.dark else []))
