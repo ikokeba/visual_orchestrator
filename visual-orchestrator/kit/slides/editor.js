@@ -83,7 +83,7 @@ VK.Editor=function(app){
    if(editing!==e.id&&e.type!=='link'){HANDLES.forEach(([hx,hy,c])=>{if(e.type==='line'&&hy!==0)return;const h=el('div','hd');h.dataset.hx=hx;h.dataset.hy=hy;h.style.left=((hx+1)/2*100)+'%';h.style.top=((hy+1)/2*100)+'%';h.style.cursor=cursorFor(c,e.rot);f.append(h)});
     const st=el('div','stem');st.style.top=(-26/scale)+'px';st.style.height=(26/scale)+'px';f.append(st);
     const r=el('div','hd rot');r.dataset.rot=1;r.style.left='50%';r.style.top=(-26/scale)+'px';r.title='回す（Shift で 15° ずつ）';f.append(r)}
-   ov.append(f)}
+   ov.append(f);if(e.type==='chart'&&!e.rot&&editing!==e.id)ov.append(chartFab(e))}
   else if(list.length>1){const fg=fullGroups();list.forEach(e0=>{if(e0.grp&&fg.includes(e0.grp))return;const e=norm(e0);const f=el('div','selb multi');f.style.cssText='left:'+e.x+'px;top:'+e.y+'px;width:'+e.w+'px;height:'+e.h+'px;'+(e.rot?'transform:rotate('+e.rot+'deg)':'');ov.append(f)})}
   /* まとまりの枠：まるごと選んだまとまりは点線の大きな枠、中に入っているときは薄い枠 */
   const gbox=(g,c)=>{const b=boxOf(S().els.filter(x=>x.grp===g));if(!b)return;const f=el('div','selb grpb'+(c?' '+c:''));f.style.cssText='left:'+(b.x-6)+'px;top:'+(b.y-6)+'px;width:'+(b.w+12)+'px;height:'+(b.h+12)+'px';ov.append(f)};
@@ -453,6 +453,36 @@ VK.Editor=function(app){
  /* グラフ（chart）の値のパネル：種類・見た目・軸・系列の値（表）・重ねる物。直すとその場で描き直す。細かい所は「定義（JSON）」で */
  const numOrNull=v=>{const t=String(v).trim();if(t==='')return null;const x=parseFloat(t.replace('−','-'));return isNaN(x)?undefined:x};
  const rowsOf=t=>String(t).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split(/\s*[,，\t]\s*/));
+ /* グラフに部品を足す（右のパネルの「＋」と、グラフの横に浮く「＋ 要素」の両方が使う）。足したらその部品を選ぶ */
+ function chartAddKinds(e){const t=(e.spec||{}).type||'line';return (t!=='range'?[['series','系列']]:[['row','行']]).concat([['band','帯'],['rule','基準の線']],t!=='range'?[['mark','強調の点']]:[])}
+ function chartAdd(e,k){const C=VK.chart;e.spec=e.spec||{};const n=VK.norm(e);const g=C.geom(e.spec,n.w,n.h);
+  const mid=A=>A&&!A.cat&&isFinite(A.lo)&&isFinite(A.hi)?Math.round((A.lo+A.hi)/2*100)/100:50,span=A=>A&&!A.cat&&isFinite(A.lo)&&isFinite(A.hi)?A.hi-A.lo:100;
+  const arr={series:'series',row:'rows',band:'bands',rule:'rules',mark:'marks'}[k],lbl={series:'系列',row:'行',band:'帯',rule:'基準の線',mark:'強調の点'}[k];
+  change(lbl+'を足す',()=>{const S0=e.spec;const L=S0[arr]=S0[arr]||[];
+   if(k==='series'){const b=L[L.length-1];L.push({name:'系列 '+(L.length+1),role:C.ROLES[L.length%4],data:b?JSON.parse(JSON.stringify(b.data)):[]})}
+   if(k==='row'){const m=mid(g.X);L.push({name:'新しい行',segs:[[g.X.lo,m,'','main'],[m,g.X.hi,'','ok']]})}
+   if(k==='band'){const m=mid(g.Y);L.push({axis:'y',from:m,to:Math.round((m+span(g.Y)*.15)*100)/100,label:'',tone:'ok'})}
+   if(k==='rule')L.push({axis:'x',at:mid(g.X),label:'',tone:'ref'});
+   if(k==='mark'){const P=C.points((S0.series||[])[0]||{data:[]});const q=P[Math.floor(P.length/2)]||[mid(g.X),mid(g.Y)];L.push({x:q[0],y:q[1],label:'ここ',tone:'main'})}},true);
+  cpart={id:e.id,p:k,i:e.spec[arr].length-1};overlay();renderPanel();announcePart()}
+ /* グラフの横に浮くボタン（PowerPoint のグラフの横の ＋・刷毛・データ） */
+ const FAB_ICONS={add:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
+  look:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5l5 5-7.5 7.5-5-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12l-2.5 2.5c-1 1-1 3.5-1 5.5 2 0 4.5 0 5.5-1L11.5 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  data:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M3.5 14.5h17M9.5 5v14" stroke="currentColor" stroke-width="1.5"/></svg>'};
+ function chartFab(e){const f=el('div','vk-cfab');const room=e.x+e.w+48<=W;f.style.left=(room?e.x+e.w:e.x+e.w-48)+'px';f.style.top=Math.max(0,e.y)+'px';
+  [['add','グラフの要素（凡例・注・軸の名前・足す）'],['look','見た目と種類'],['data','データの編集']].forEach(([k,t])=>{const b=el('button','',FAB_ICONS[k]);b.type='button';b.dataset.k=k;b.title=t;b.setAttribute('aria-label',t);
+   b.addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault()});b.onclick=ev=>{ev.stopPropagation();chartFabMenu(e.id,k,b)};f.append(b)});return f}
+ function chartFabMenu(id,k,b){const e=find(id);if(!e)return;const C=VK.chart;const s=e.spec=e.spec||{};const t=s.type||'line';const ck=on=>on?'✓ ':'　';
+  if(k==='add'){const legOn=C.legendItems(s).length&&s.legend!=='none';
+   const axT=(a,nm)=>{const A=s[a]||{};return {t:ck(!!A.label)+nm,f:()=>change(nm,()=>{const B=s[a]=s[a]||{};if(B.label){B._label=B.label;delete B.label}else{B.label=B._label||'名前';delete B._label}},true)}};
+   menu(...at(b),[{label:'表示する物'},{t:ck(legOn)+'凡例',off:!C.legendItems(s).length,f:()=>change('凡例',()=>{if(legOn)s.legend='none';else delete s.legend},true)},
+    {t:ck(!!s.note)+'注',f:()=>{const had=!!s.note;change('注',()=>{if(had)delete s.note;else s.note='注'},true);if(!had){cpart={id,p:'note',i:null};overlay();renderPanel();announcePart()}}},
+    axT('x','横軸の名前')].concat(t!=='range'?[axT('y','縦軸の名前')]:[],['-',{label:'足す'}],chartAddKinds(e).map(([kk,l])=>({t:'＋ '+l,f:()=>chartAdd(e,kk)}))));return}
+  if(k==='look'){const cur=s.look||C.DEFAULT_LOOK;menu(...at(b),[{label:'見た目'}].concat([['calm','白・落ち着いた色'],['rich','スライドの色'],['broadcast','紺の面（放送風）']].map(([v,l])=>({t:(cur===v?'● ':'　')+l,f:()=>change('見た目',()=>{s.look=v},true)})),
+   ['-',{label:'種類'}],Object.keys(C.TYPES).map(v=>({t:(t===v?'● ':'　')+C.TYPES[v],f:()=>change('グラフの種類',()=>{s.type=v;C.fill(s)},true)}))));return}
+  if(k==='data')chartData(e)}
+ /* データの編集：E4 で表を開く。今は 1 つ目の系列（区切りの帯では 1 つ目の行）の書式を出す */
+ function chartData(e){const s=e.spec||{};const p=(s.type||'line')==='range'?'row':'series';cpart={id:e.id,p,i:0};overlay();renderPanel();announcePart()}
  function chartPanel(e,n){const C=VK.chart;if(!C){panel.append(el('p','vk-warn','グラフの描き方（chart.js）がありません'));return}
   if(cpart&&cpart.id===e.id){chartPartPanel(e);return}
   const sp=()=>{if(!e.spec)e.spec={};return e.spec};const s=sp();const t=s.type||'line';
@@ -467,14 +497,7 @@ VK.Editor=function(app){
   item('axisx');if(t!=='range')item('axisy');if(s.note)item('note');if(C.legendItems(s).length)item('legend');
   (s.bands||[]).forEach((_,i)=>item('band',i));(s.rules||[]).forEach((_,i)=>item('rule',i));(s.marks||[]).forEach((_,i)=>item('mark',i));(s.zones||[]).forEach((_,i)=>item('zone',i));
   panel.append(list);
-  H3('足す');const add=el('div','vk-parts');const addB=(lbl,fn,p,arr)=>{const b=el('button','vk-btn','＋ '+lbl);b.type='button';b.onclick=()=>{change(lbl+'を足す',()=>fn(sp()),true);const L=sp()[arr]||[];cpart={id:e.id,p,i:L.length-1};overlay();renderPanel();announcePart()};add.append(b)};
-  if(t!=='range')addB('系列',S0=>{const ss=S0.series=S0.series||[];const b=ss[ss.length-1];ss.push({name:'系列 '+(ss.length+1),role:C.ROLES[ss.length%4],data:b?JSON.parse(JSON.stringify(b.data)):[]})},'series','series');
-  else addB('行',S0=>{(S0.rows=S0.rows||[]).push({name:'新しい行',segs:[[0,50,'','main'],[50,100,'','ok']]})},'row','rows');
-  const mid=(a)=>{const A=s[a]||{};const lo=A.min!=null?+A.min:0,hi=A.max!=null?+A.max:100;return Math.round((lo+hi)/2*100)/100};
-  addB('帯',S0=>{(S0.bands=S0.bands||[]).push({axis:'y',from:mid('y'),to:mid('y')*1.2||1,label:'',tone:'ok'})},'band','bands');
-  addB('基準の線',S0=>{(S0.rules=S0.rules||[]).push({axis:'x',at:mid('x'),label:'',tone:'ref'})},'rule','rules');
-  if(t!=='range')addB('強調の点',S0=>{const p=((S0.series||[])[0]||{}).data||[];const q=C.points((S0.series||[])[0]||{data:[]})[Math.floor(p.length/2)]||[mid('x'),mid('y')];(S0.marks=S0.marks||[]).push({x:q[0],y:q[1],label:'ここ',tone:'main'})},'mark','marks');
-  panel.append(add);
+  H3('足す');const add=el('div','vk-parts');chartAddKinds(e).forEach(([k,lbl])=>{const b=el('button','vk-btn','＋ '+lbl);b.type='button';b.onclick=()=>chartAdd(e,k);add.append(b)});panel.append(add);
   const issues=C.check(s);if(issues.length)panel.append(el('p','vk-warn',esc(issues.join(' ／ '))));
   const det=el('details');det.append(el('summary','','定義（JSON）を直接直す'));const js=el('textarea','vk-in');js.rows=10;js.value=JSON.stringify(s,null,1);js.style.fontFamily='ui-monospace,monospace';js.style.fontSize='12px';
   const ap=el('button','vk-btn','JSON を当てる');ap.type='button';const msg=el('p','vk-hint','区域の形（points）や吹き出しの位置（dx・dy）など、上に無い項目もここで直せます。');
