@@ -20,7 +20,7 @@ export function makeStage(o) {
   const az = (o.az ?? -25) * Math.PI / 180, el = (o.el ?? 20) * Math.PI / 180, tg = new THREE.Vector3(...(o.target || [0, 0, 0])), d = o.dist || 10;
   cam.position.set(tg.x + d * Math.cos(el) * Math.sin(az), tg.y + d * Math.sin(el), tg.z + d * Math.cos(el) * Math.cos(az)); cam.lookAt(tg); cam.updateMatrixWorld();
   const comp = new EffectComposer(R); comp.setPixelRatio(dpr); comp.setSize(W, H);
-  comp.addPass(new RenderPass(scene, cam)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), bloom, 0.45, 0.34)); comp.addPass(new OutputPass());
+  comp.addPass(new RenderPass(scene, cam)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), Math.min(0.3, bloom), 0.45, 0.34)); comp.addPass(new OutputPass());
   // 周辺を落とす暗幕（ビネット）
   const vg = document.createElement("div"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 52%,rgba(0,0,0,.55) 100%)";
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.cssText = "position:absolute;left:0;top:0;pointer-events:none";

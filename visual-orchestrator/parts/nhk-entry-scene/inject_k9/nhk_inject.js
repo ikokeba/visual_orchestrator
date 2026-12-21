@@ -63,7 +63,7 @@ window.__nhk=async(o={})=>{
   /* カメラ */
   const cam2=new THREE.PerspectiveCamera(o.fov||26,W/H,.05,60);const az=(o.az??-32)*Math.PI/180,el=(o.el??30)*Math.PI/180,tg=new THREE.Vector3(...(o.target||[0.2,.55,.3])),dist=o.dist||10.4;
   cam2.position.set(tg.x+dist*Math.cos(el)*Math.sin(az),tg.y+dist*Math.sin(el),tg.z+dist*Math.cos(el)*Math.cos(az));cam2.lookAt(tg);cam2.updateMatrixWorld();
-  const comp=new EffectComposer(r);comp.setPixelRatio(SS);comp.setSize(W,H);comp.addPass(new RenderPass(sc,cam2));comp.addPass(new UnrealBloomPass(new THREE.Vector2(W,H),o.bloom??.25,.5,.4));comp.addPass(new OutputPass());
+  const comp=new EffectComposer(r);comp.setPixelRatio(SS);comp.setSize(W,H);comp.addPass(new RenderPass(sc,cam2));comp.addPass(new UnrealBloomPass(new THREE.Vector2(W,H),Math.min(.3,o.bloom??.25),.5,.4));comp.addPass(new OutputPass());
   comp.render();
   /* 名札：細い引き出し線と小さな文字 */
   const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("width",W);sv.setAttribute("height",H);sv.style.cssText="position:absolute;left:0;top:0";ov.appendChild(sv);

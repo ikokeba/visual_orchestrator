@@ -3,11 +3,12 @@
 import numpy as np, sys, os, glob
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter
+BLOOM = 0.25   # 光のにじみの強さ（ka の決まり：弱め 0.25 前後、上限 0.3。tools/check_bloom.py が見る）。前は 3 つの重みの和が 1.35 で強かった
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc"
 def fx(img, seed=0, labels=False):
     a = np.asarray(img.convert("RGB"), np.float32) / 255; h, w, _ = a.shape; s = w / 1280
     lum = a @ [.2126, .7152, .0722]; m = np.clip((lum - .55) / .45, 0, 1)[..., None] * a
-    bloom = sum(wt * np.stack([gaussian_filter(m[..., c], r * s) for c in range(3)], -1) for r, wt in ((3, .55), (12, .45), (40, .35)))
+    bloom = sum(wt * np.stack([gaussian_filter(m[..., c], r * s) for c in range(3)], -1) for r, wt in ((3, .41 * BLOOM), (12, .33 * BLOOM), (40, .26 * BLOOM)))
     o = 1 - (1 - a) * (1 - np.clip(bloom, 0, 1))                       # スクリーンで重ねる
     yy, xx = np.mgrid[0:h, 0:w]; r = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2)); o *= (1 - .38 * np.clip(r - .45, 0, 1) ** 1.6)[..., None]
     rng = np.random.default_rng(seed); o += rng.normal(0, .008, o.shape)

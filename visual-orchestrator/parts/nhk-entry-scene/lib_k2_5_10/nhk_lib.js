@@ -20,7 +20,7 @@ export function stage({bloom = 0.25, bg = 0x01040a, fov = 31, thr = 0.24} = {}) 
   const cam = new THREE.PerspectiveCamera(fov, W / H, 0.05, 80);
   const comp = new EffectComposer(R); comp.setSize(W, H);
   comp.addPass(new RenderPass(scene, cam));
-  comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), +(Q.get("bloom") || bloom), 0.45, thr));
+  comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), Math.min(.3, +(Q.get("bloom") || bloom)), 0.45, thr));
   comp.addPass(new OutputPass());
   scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x101a2a, 0.9));
   return {R, scene, cam, comp, W, H};
