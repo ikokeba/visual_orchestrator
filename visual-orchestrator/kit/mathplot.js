@@ -11,10 +11,10 @@
 // 依存：KaTeX 0.16.9（cdnjs）。読み込めないときは TeX の元の文字を等幅で見せる。
 
 export const VIZ_CSS = `
-.vz{--viz-surface:#fcfcfb;--viz-ink:#0b0b0b;--viz-ink2:#52514e;--viz-muted:#898781;--viz-grid:#e1e0d9;--viz-axis:#c3c2b7;
-  --viz-s1:#2a78d6;--viz-s2:#eb6834;--viz-s3:#1baf7a;--viz-cur:#52514e;--viz-tip:#ffffff}
+.vz{--viz-surface:#fcfcfb;--viz-ink:#18212d;--viz-ink2:#5b6370;--viz-muted:#8a94a3;--viz-grid:#e4e8ee;--viz-axis:#c3c9d2;
+  --viz-s1:#1f4e8c;--viz-s2:#c8571b;--viz-s3:#0f7b6c;--viz-cur:#5b6370;--viz-tip:#ffffff}
 .vz-dark .vz,.vz.vz-dark{--viz-surface:#0a1420;--viz-ink:#eef2f6;--viz-ink2:#b8c2cc;--viz-muted:#7e8a97;--viz-grid:#1b2633;--viz-axis:#2c3a49;
-  --viz-s1:#3987e5;--viz-s2:#d95926;--viz-s3:#199e70;--viz-cur:#b8c2cc;--viz-tip:#101b28}
+  --viz-s1:#6f9fd8;--viz-s2:#e08a5a;--viz-s3:#4fb3a2;--viz-cur:#b8c2cc;--viz-tip:#101b28}
 .vz-plate .vz,.vz.vz-plate{--viz-surface:#ffffff;--viz-grid:#e6e6e6;--viz-axis:#9a9a9a}
 .vz{position:relative;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif;color:var(--viz-ink)}
 .vz-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between;margin:0 0 4px}
