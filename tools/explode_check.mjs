@@ -37,11 +37,13 @@ function partsSVG(els) {
     return "";
   }).join("");
 }
+/* 中身を外から渡す図（既定は空）には、確かめ用の中身を渡す。svgraw は拡大図（corefig の zoom）の SVG を入れる器 */
+const SAMPLE = { svgraw: { svg: '<svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="160" height="90" rx="8" fill="#eef2f7" stroke="#1f4e8c"/><text x="100" y="70" text-anchor="middle" font-size="20">前</text><rect x="220" y="20" width="160" height="90" rx="8" fill="#fbeadf" stroke="#c8571b"/><text x="300" y="70" text-anchor="middle" font-size="20">後</text><line x1="180" y1="65" x2="220" y2="65" stroke="#18212d" stroke-width="2"/></svg>' } };
 const names = process.argv.slice(2).filter(a=>!a.startsWith("--")).length ? process.argv.slice(2).filter(a=>!a.startsWith("--")) : Object.keys(VK.figs).filter(n => !n.startsWith("_") && !["mark", "num", "frame", "leader"].includes(n));
 const rep = []; let bad = 0;
 for (const n of names) {
   for (const labels of ["key", "all"]) {
-    const f = VK.figs[n]; const e = { id: "e0", type: "fig", name: n, params: { labels }, x: 20, y: 20, w: 680, h: Math.round(680 * f.h / f.w), step: 0 };
+    const f = VK.figs[n]; const e = { id: "e0", type: "fig", name: n, params: Object.assign({ labels }, SAMPLE[n] || {}), x: 20, y: 20, w: 680, h: Math.round(680 * f.h / f.w), step: 0 };
     if (labels === "all" && !("labels" in (f.params || {}))) continue;
     const orig = nost(VK.figSVG(e)).replace("<svg ", `<svg x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" `);
     const r = VK.explode(e, VK.figSVG(e));
