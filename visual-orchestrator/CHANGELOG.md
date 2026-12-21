@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 2026.12.21-15（残りの直し 5：資料スキルの説明を入口経由に）
+
+- motion-visual-handbook の説明（description）を「visual-orchestrator の配下で組み立てるスキル。直接頼まれても、まず visual-orchestrator で聞き取りを通す」から始めた。前は「材料から資料を作る」で始まり、入口（聞き取り・brief.yaml の関所）を飛ばして呼ばれやすかった。
+- 本文の頭に「入口は visual-orchestrator」の一言（brief.yaml が無いときは steps/1 から）。
+
 ## 2026.12.21-14（残りの直し 4：PPTX の書体を選べるように）
 
 - PowerPoint の書体を資料ごとに替えられる：front matter の `pptx_font:`、または編集画面の「資料全体」の「PPTX の書体」（Yu Gothic UI・Meiryo UI・BIZ UDPGothic・Hiragino Sans・Noto Sans JP）。前は Yu Gothic UI 決め打ちで、Mac で開くと別の書体に置き換わった。グラフの日本語の書体（a:ea）も同じ書体になる。
