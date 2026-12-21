@@ -50,7 +50,7 @@
 - 3D は、題材が 3D で分かりやすくなるときだけ入れる（[../parts/AVOID.md](../parts/AVOID.md) 1）。入れるときの既定：scene3d は `"quality":"hq"`。生体の図は血管を表示する。nn-arch・anatomy-bio・bio-micro・brain-bio は、暗い背景の場面では映像用の見た目（NHK 風）を使う。
 - AI モデルの構造を解説する図は、箱を矢印でつないだブロック図にする。光の粒は流さず、段ごとに線とブロックを強調して、その段の解説を添える（feedback-store F-20261210-e067b0）。
 - スライドの構造・流れ・比べる図（核の図を含む）は、slide-patterns の型で箱・線・表を別々の要素として組む。大きな `image`・`fig`・`embed` は 3D・写真だけに使い、`kind=3d`・`photo` を書く（無いと layoutcheck が止める）。軸のあるグラフは画像にせず `<!-- chart: … -->`（編集できるグラフ。kit/slides/README.md）。
-- NHK 風の定義は [policy-paper-intro.md](policy-paper-intro.md)（暗い背景・縁だけ光る・光の粒、ブルームは 0.25 前後）。グラフは立体にしない。
+- NHK 風の定義は [policy-paper-intro.md](policy-paper-intro.md)（暗い背景・縁だけ光る・光の粒、ブルーム（光のにじみ）は弱め：強さ 0.25 前後、上限 0.3）。グラフは立体にしない。
 
 ## 3. 物のない題材の動き（進捗・提案・会議・振り返り）
 
