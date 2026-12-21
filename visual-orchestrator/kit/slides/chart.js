@@ -174,6 +174,11 @@ C.render=function(s,w,h,o){s=s||{};o=o||{};const id=(o.id||'c')+'_';const g=C.ge
 C.anchor=function(s,w,h,name){if(!s)return null;const g=C.geom(s,w,h);const m=(s.marks||[]).find(q=>q.id===name);let x,y;
  if(m){x=g.X.pos(+m.x);y=g.Y.pos(+m.y)}else if(/^v-?[\d.]+_-?[\d.]+$/.test(name)){const [a,b]=name.slice(1).split('_').map(Number);x=g.X.pos(a);y=g.Y.pos(b)}else if(name==='plot'){return [(g.P.x+g.P.w/2)/w,(g.P.y+g.P.h/2)/h]}else return null;
  return [x/w,y/h]};
+/* 画面の位置（グラフの左上からの px）→ データの値。点を引いて動かすときに使う。項目の軸は番号を返す */
+C.invert=function(s,w,h,px,py){const g=C.geom(s,w,h);const one=(A,p)=>{if(A.cat)return Math.max(0,Math.min(A.cats.length-1,Math.round((p-A.a0)/A.band-.5)));const v=A.lo+(p-A.a0)/(A.a1-A.a0)*(A.hi-A.lo);return A.log?Math.pow(10,v):v};
+ return [one(g.X,px),one(g.Y,py)]};
+/* 引いて決めた値を、軸の目盛りに見合う桁で丸める（目盛りの間隔の 1/20 まで） */
+C.snapValue=function(s,w,h,axis,v){const g=C.geom(s,w,h);const A=axis==='x'?g.X:g.Y;if(A.cat||A.log)return Math.round(v*1000)/1000;const t=A.ticks;const st=t.length>1?Math.abs(t[1].v-t[0].v):(A.hi-A.lo)/5;const q=st/20;const d=Math.max(0,-Math.floor(Math.log10(q)+1e-9));return +(Math.round(v/q)*q).toFixed(Math.min(6,d))};
 /* データの表（編集画面の「データの編集」）：定義 ⇄ 表。表は {kind, head:[列の名前], rows:[[セル]]}。定義が正で、表は見せ方 */
 C.toTable=function(s){const t=s.type||'line',ser=s.series||[];const nl=v=>v==null?'':String(v).replace(/\n/g,'\\n');
  if(t==='range'){const rows=[];(s.rows||[]).forEach(r=>(r.segs||[]).forEach(g=>rows.push([nl(r.name),g[0],g[1],nl(g[2]),g[3]||''])));return {kind:'range',head:['行','から','まで','名前','色'],rows}}

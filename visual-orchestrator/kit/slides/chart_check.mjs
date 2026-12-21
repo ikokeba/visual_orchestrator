@@ -28,5 +28,9 @@ for (const s of specs) {
   if (pick(s) !== pick(s2)) { bad++; console.log('止める: 表との行き来で値が変わる', s.title || s.type, tb.kind); }
 }
 { const tb = VK.chart.toTable(VK.chart.sample('line')); const r0 = tb.rows.length; VK.chart.pasteTable(tb, r0, 0, '50\t9\n60\t11\n'); if (tb.rows.length !== r0 + 2 || tb.rows[r0 + 1][1] !== '11') { bad++; console.log('止める: 貼り付けで表が広がらない'); } }
+/* E5：画面の位置 → 値（点を引いて動かす） */
+for (const s of specs) { if (['bar', 'barh', 'range'].includes(s.type)) continue; const g = VK.chart.geom(s, 680, 484); if (g.X.cat || g.Y.cat) continue;
+  const xv = (g.X.lo + g.X.hi) / 2, yv = (g.Y.lo + g.Y.hi) / 2; const X = g.X.log ? Math.pow(10, xv) : xv, Y = g.Y.log ? Math.pow(10, yv) : yv;
+  const back = VK.chart.invert(s, 680, 484, g.X.pos(X), g.Y.pos(Y)); if (Math.abs(back[0] - X) > Math.abs(X) * 1e-6 + 1e-9 || Math.abs(back[1] - Y) > Math.abs(Y) * 1e-6 + 1e-9) { bad++; console.log('止める: 位置から値に戻せない', s.title || s.type); } }
 console.log(`データの表：行き来 ${rt} 件`);
 console.log(`グラフの検査：定義 ${files.length} 件・描画 ${n} 通り・止める ${bad} 件`); process.exit(bad ? 1 : 0);
