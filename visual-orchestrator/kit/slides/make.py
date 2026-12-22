@@ -48,6 +48,9 @@ def main():
     md = pathlib.Path(a.md).resolve()
     out = pathlib.Path(a.out or (md.with_name(md.stem + '.skeleton.html') if a.skeleton else md.with_suffix('.html'))).resolve()
     src = md.read_text(encoding='utf-8')
+    sys.path.insert(0, str(KIT / 'figref')); import figref   # 配置の見本にした論文の図は載せない（2026-12-22 の利用者の決定）
+    mix = figref.audit_text(src)
+    if mix: sys.exit('配置の見本の画像が原稿に入っています：' + '、'.join(mix) + '。見本は配置だけを借り、画像は載せない（kit/figref/README.md）')
     if a.no_brief:
         print('！！ 聞き取りシートの関所を外して組む（--no-brief）。成果物には使わない ！！')
     else:

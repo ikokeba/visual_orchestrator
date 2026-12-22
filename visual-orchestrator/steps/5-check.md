@@ -17,6 +17,7 @@
 | check.mjs | make.py の 5（`node kit/slides/check.mjs page.html --out check` で単独でも） | 入りきらない文字、舞台の外、空の枠、豊かさ（核の図・静止画・段階表示・切り替え）。1 枚ずつ撮る |
 | verify.js | make.mjs の 3 | 3 つの画面幅で、10px 未満の文字・重なり・はみ出し・横スクロール・凡例・色だけの区別・図の番号・数式・ページのエラー・豊かさ |
 | dataplots の check | 図ごとの `check(fig)` と、FIGURE_RULES §8〜§10 の 3 層 | 題の位置、単位、色の数、白黒での見分け、凡例の位置 |
+| 見本の画像の混ざり | make.py の始め（原稿）、資料は `python3 kit/figref/figref.py audit 成果物.html` | 配置の見本にした論文の図の住所・一時フォルダの画像が入っていないか（入っていたら止める） |
 | 外部の図 | 各スキルの検査（handbook external-skills.md §11.4） | 埋め込む前に、diagram-design・anatomy・nn-arch などの検査を通す |
 | yomiyasu | `yomiyasu_check.py run --final … --source …`（手順 4 で回した） | warn 以上 |
 

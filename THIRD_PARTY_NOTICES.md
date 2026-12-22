@@ -1,6 +1,6 @@
 # 他者の著作物と許可の一覧
 
-最終更新：2026-12-09。リポジトリ全体の許可は [LICENSE](LICENSE)（MIT、自作の部分）。この表の物は、それぞれの許可に従う。
+最終更新：2026-12-22。リポジトリ全体の許可は [LICENSE](LICENSE)（MIT、自作の部分）。この表の物は、それぞれの許可に従う。
 
 ## 1. 他者作スキル（リポジトリに入れない。`python3 tools/setup.py` が元から取る）
 
@@ -28,6 +28,7 @@
 | 吸光係数・皮膚の光学の式 | bio-micro/assets/data.json ほか | S. Prahl（OMLC）、S. L. Jacques、Hale & Querry | 出典つきの数値・式。再配布の条件は個別に未確認 | [bio-micro/LICENSES.md](bio-micro/LICENSES.md) の出典を図に書く |
 | 図表の作法 | visual-orchestrator/kit/dataplots/FIGURE_RULES.md | 荒瀬康司「科学論文での図表作成のルール」人間ドック 38(5), 2024 | 要約と確認項目のみ（本文の転載ではない） | 出典を書く |
 | PptxGenJS 4.0.1（中に JSZip を含む） | visual-orchestrator/kit/slides/vendor/ | gitbrent/PptxGenJS（JSZip は Stuk/jszip） | MIT（JSZip は MIT か GPLv3 の選択で、MIT を使う） | 著作権表示と許可文（vendor/pptxgenjs-LICENSE.txt）を残す。組んだスライドの HTML にも入る |
+| 論文の図の索引（CC BY の 2,886 件の題・筆頭著者・doi・画像の住所・探すための語） | visual-orchestrator/kit/figref/index.csv | daydayup-xq/cns-paper-figure-gallery（Copyright (c) 2026 CNS Paper Figure Gallery Contributors）、許可の確認は PMC の公開記録 | コードと索引は MIT／**図と要旨は各論文の著作物（CC BY）** | 索引のみ。画像は入っていない。見るのは一時フォルダだけで、配置だけを参考にし、`figref.py credit` の出典を書く |
 | 図の作法の考え方 | visual-orchestrator/references/figure-craft.md・tools/review_sheet.py | qhy991/Scientific-Figure-Design（MIT）、dwzhu-pku/PaperBanana（Apache-2.0）、xzx34/PaperDraw（Apache-2.0）、lex8777/nature-skill（MIT） | 考え方だけを自分の言葉・自分のコードで取り入れた。文・コード・アイコンは写していない | 出どころを figure-craft.md §7 に書く。PaperBanana の流れ（Google が特許を出したと README にある）は取り入れない |
 | bob v0.1.9（形を作り光の通り道を計算して描く道具） | リポジトリに入れない。visual-orchestrator/kit/bob/get_bob.sh が配布元から指紋つきで取る | bndrwe/bob（Copyright (c) 2026 Andrew） | MIT | 取った物を配るときは著作権表示と許可文を残す。kit/bob/devices の形の定義は自作 |
 

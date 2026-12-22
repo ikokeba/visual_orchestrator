@@ -10,7 +10,7 @@
 - `steps/`：作る順の 6 つの手順（[1-hearing](steps/1-hearing.md)・[2-plan](steps/2-plan.md)・[3-figures](steps/3-figures.md)・[4-build](steps/4-build.md)・[5-check](steps/5-check.md)・[6-report](steps/6-report.md)）。各段で 1 つだけ開く
 - `kit/brief.mjs`・`kit/brief.template.yaml`：聞き取りシート（brief.yaml）の検査と雛形
 - `references/`：レシピ・共通の決まり・方針 A（論文紹介）・方針 B（実験結果解説）ほか
-- `kit/`：`slides/`（make.py）・`dataplots/`・`scene3d/`・`simready/`・`tones/` など
+- `kit/`：`slides/`（make.py）・`dataplots/`・`scene3d/`・`simready/`・`figref/`（核の図の配置の見本）・`tones/` など
 - `parts/`：部品庫（[INDEX.md](parts/INDEX.md)・[AVOID.md](parts/AVOID.md)）
 - `scripts/`：`release.py`・`selftest.mjs`
 
