@@ -15,6 +15,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: 説明文を検査する
         run: python3 tools/check_skill_docs.py
+      - name: 核の図の配置の見本（kit/figref）は CC BY の図だけか・画像が混ざらないか
+        # 2026-12-22：利用者の決定「CC BY の図だけ見る」。通信はしない
+        run: python3 tools/figref_check.py
+      - name: claude.ai に登録できる zip になるか（SKILL.md 1 個・200 ファイルまで）
+        # 2026-12-22：visual-orchestrator が 214 ファイルになり、zip を作れなくなっていた
+        run: python3 tools/build_zips.py --only visual-orchestrator motion-visual-handbook anatomy-bio bio-micro brain-bio nn-arch slide-patterns visual-tones feedback-store
       - name: 役目の色が静止画と操作版でそろっているか
         # 2026-12-21 の総点検：同じ役目の色が dataplots.py と mathplot.js で違っていた
         run: python3 tools/palette_check.py

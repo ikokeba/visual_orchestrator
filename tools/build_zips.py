@@ -55,7 +55,9 @@ def plan(skill_dir, rules):
     for b in rules.get("bundle", []):
         dirs = sorted({p.relative_to(skill_dir).as_posix() for p in skill_dir.glob(b["dirs"]) if p.is_dir()})
         for d in dirs:
-            members = [f for f in files if f.startswith(d + "/") and not (Path(f).parent.as_posix() == d and KEEP_PLAIN(Path(f).name))]
+            keep = b.get("keep", [])          # 深い所でも外に残すファイルの名前（README など）
+            members = [f for f in files if f.startswith(d + "/") and not (Path(f).parent.as_posix() == d and KEEP_PLAIN(Path(f).name))
+                       and not any(fnmatch.fnmatch(Path(f).name, k) for k in keep)]
             total = sum(1 for f in files if f.startswith(d + "/"))
             if total < b["min_files"] or len(members) < 2:
                 continue

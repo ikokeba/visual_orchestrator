@@ -12,7 +12,7 @@
 |---|---|
 | 作る順の 6 つの手順（各段で 1 つだけ開く） | [../steps/1-hearing.md](../steps/1-hearing.md)・[../steps/2-plan.md](../steps/2-plan.md)・[../steps/3-figures.md](../steps/3-figures.md)・[../steps/4-build.md](../steps/4-build.md)・[../steps/5-check.md](../steps/5-check.md)・[../steps/6-report.md](../steps/6-report.md) |
 | 最初に（どの成果物でも） | [../SKILL.md](../SKILL.md)、[rich-defaults.md](rich-defaults.md)、[figure-craft.md](figure-craft.md)（拡大図・チープさを避ける・見直し・形の手がかり）、[common-rules.md](common-rules.md)（§3.0 基本の考え方）、[writing.md](writing.md)、[../parts/INDEX.md](../parts/INDEX.md)、[../parts/AVOID.md](../parts/AVOID.md) |
-| 論文・概念・手法の紹介 | [policy-paper-intro.md](policy-paper-intro.md)、[../kit/corefig/README.md](../kit/corefig/README.md)、[../parts/nhk-entry-scene/README.md](../parts/nhk-entry-scene/README.md)、[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) |
+| 論文・概念・手法の紹介 | [policy-paper-intro.md](policy-paper-intro.md)、[../kit/corefig/README.md](../kit/corefig/README.md)、[../kit/figref/README.md](../kit/figref/README.md)、[../parts/nhk-entry-scene/README.md](../parts/nhk-entry-scene/README.md)、[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) |
 | 実験結果の説明・解説 | [policy-experiment-report.md](policy-experiment-report.md)、[experiment-plot-checklist.md](experiment-plot-checklist.md)、[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)、[../kit/dataplots/README.md](../kit/dataplots/README.md) |
 | 入口の図・実データの図 | [entry-and-realdata.md](entry-and-realdata.md)、[../kit/illust.md](../kit/illust.md) |
 | 資料（HTML）・スライドを作る | [../../motion-visual-handbook/SKILL.md](../../motion-visual-handbook/SKILL.md)、[../kit/slides/README.md](../kit/slides/README.md)、[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)、[../../visual-tones/SKILL.md](../../visual-tones/SKILL.md) |
@@ -66,7 +66,7 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 | [visual-orchestrator/SKILL.md](../SKILL.md) | 指揮役の入口（6 つの手順のチェックリスト・関所・止まる考え） |
 | [steps/1-hearing.md](../steps/1-hearing.md)・[steps/2-plan.md](../steps/2-plan.md)・[steps/3-figures.md](../steps/3-figures.md)・[steps/4-build.md](../steps/4-build.md)・[steps/5-check.md](../steps/5-check.md)・[steps/6-report.md](../steps/6-report.md) | 6 つの手順：聞き取り（1 問ずつ・brief.yaml）・骨格の了承・図・本番・検査・報告 |
 | [visual-orchestrator/kit/bob/README.md](../kit/bob/README.md) | kit/bob：器具と小物を bob で作って描く（人体と臓器には使わない） |
-| [visual-orchestrator/kit/corefig/README.md](../kit/corefig/README.md) | 核の図の雛形（JSON から見本の形の 1 枚） |
+| [visual-orchestrator/kit/corefig/README.md](../kit/corefig/README.md)・[kit/figref/README.md](../kit/figref/README.md) | 核の図の雛形（JSON から見本の形の 1 枚）・核の図の配置の見本を論文の図（CC BY だけ）から探す |
 | [visual-orchestrator/kit/illust.md](../kit/illust.md) | 挿絵の共通の型（illust） |
 | [visual-orchestrator/kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) | 図表の決まり（論文の作法）— 確かめる項目 |
 | [visual-orchestrator/kit/dataplots/README.md](../kit/dataplots/README.md) | kit/dataplots：実データの図（論文の図） |

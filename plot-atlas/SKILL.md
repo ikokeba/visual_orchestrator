@@ -38,7 +38,7 @@ upstream/LICENSE
 ### 2b. 通信と文字コード
 
 - `scripts/*.py` は、手元の `data/` が無いときだけサイト（GitHub Pages）から取りに行く。手元の `data/` で動かす。zip 版で `data/papers/_bundle.tar.gz` があるときは、先に `upstream/data/papers` で `tar xzf _bundle.tar.gz` と展開する。
-- 論文の図の画像（huggingface.co の `…/figs/<id>/fig<n>.png`）は開かない・取らない（2026-12-09 の利用者の決定）。配置の型と注釈（テキスト）だけを使い、参考にした論文は出典として書く。
+- 論文の図の画像（huggingface.co の `…/figs/<id>/fig<n>.png`）は開かない・取らない（2026-12-09 の利用者の決定）。配置の型と注釈（テキスト）だけを使い、参考にした論文は出典として書く。この決まりは今も変わらない。核の図の配置だけは、別に選んだ CC BY の図を見る道がある（2026-12-22 の決定。[kit/figref](../visual-orchestrator/kit/figref/README.md) の索引の図だけ）。
 - Windows では文字コードで落ちるので、`python -X utf8 upstream/scripts/search.py …` と `-X utf8` を付ける。
 - `data/papers` の要旨・引用は論文の著作物。構造だけ借り、文は借りない。注釈（役目・主張・評）はモデルが書いたもので、誤りがありうる。
 

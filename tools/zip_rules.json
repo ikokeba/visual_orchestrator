@@ -22,8 +22,13 @@
     "visual-orchestrator": {
       "bundle": [
         {
-          "dirs": "parts/*",
-          "min_files": 3
+          "dirs": "parts",
+          "min_files": 3,
+          "keep": [
+            "README*",
+            "INDEX.md",
+            "AVOID.md"
+          ]
         },
         {
           "dirs": "kit/scene3d",
@@ -34,7 +39,7 @@
           "min_files": 5
         }
       ],
-      "note": "ファイルが 3 個以上の部品のフォルダは、README だけ残して、残りを 1 つの _bundle.tar.gz にまとめる。使うときは、そのフォルダで tar xzf _bundle.tar.gz。 samples/ の見本の画像は、開いて見られるよう、まとめずに入れる。"
+      "note": "部品庫 parts は、各部品の README と INDEX・AVOID だけ残して、残りを parts/_bundle.tar.gz の 1 つにまとめる（部品ごとの束だと 200 ファイルを超えた。2026-12-22）。kit/scene3d と kit/slides/examples も束ねる。使うときは、そのフォルダで tar xzf _bundle.tar.gz。 samples/ の見本の画像は、開いて見られるよう、まとめずに入れる。"
     },
     "plot-atlas": {
       "bundle": [

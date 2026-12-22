@@ -1,0 +1,16 @@
+{
+  "source": "https://github.com/daydayup-xq/cns-paper-figure-gallery",
+  "commit": "80504b6f394159695a8f4f34552635df7ca6f8a8",
+  "built_on": "2026-12-22",
+  "figures_in_gallery": 8270,
+  "cc_by_in_gallery": 4382,
+  "checked_with_pmc": 3125,
+  "pmc_license": {
+    "CC BY": 2893,
+    "TDM": 200,
+    "記録なし": 24,
+    "CC BY-NC-ND": 5,
+    "CC BY-NC": 3
+  },
+  "rows": 2886
+}
