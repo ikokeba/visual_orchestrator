@@ -4,6 +4,9 @@
 
 | 日付 | スキル | 版 | ファイル | 結果 | 元の最新の題 |
 |---|---|---|---|---|---|
+| 2026-12-28 | diagram-design | 95425dd → 987b526 | +7 ~20 -0 | 自動で取り込み（検査 6 項目すべて通過） | 2026-12-26 chore(release): bump plugin manifests t |
+| 2026-12-28 | motionsites-web-builder | a57e6d2 → 4640d53 | +0 ~2 -0 | **保留** 許可・帰属のファイルが変わった：LICENSE；許可・帰属のファイルが変わった：LICENSE；許可・帰属のファイルが変わった：LICENSE | 2026-12-26 MotionSites Cinematic Web Builder 3.1:  |
+| 2026-12-28 | yomiyasu | d0cb703 → c39bffb | +0 ~6 -0 | 自動で取り込み（検査 6 項目すべて通過） | 2026-12-24 fix: yomiyasu v3.6.1で、リスト項目の中身の列より先に置いた |
 | 2026-12-21 | diagram-design | 6496251 → 95425dd | +0 ~15 -0 | 自動で取り込み（検査 6 項目すべて通過） | 2026-12-19 chore(release): bump plugin manifests t |
 | 2026-12-21 | yomiyasu | f0b626f → d0cb703 | +0 ~7 -0 | 自動で取り込み（検査 6 項目すべて通過） | 2026-12-20 feat: yomiyasu v3.6.0で、lint の型4の枝を git  |
 | 2026-12-14 | diagram-design | bba73a8 → 6496251 | +6 ~21 -0 | 自動で取り込み（検査 6 項目すべて通過） | 2026-12-14 chore(release): bump plugin manifests t |
