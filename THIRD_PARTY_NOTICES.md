@@ -1,6 +1,6 @@
 # 他者の著作物と許可の一覧
 
-最終更新：2026-12-22。リポジトリ全体の許可は [LICENSE](LICENSE)（MIT、自作の部分）。この表の物は、それぞれの許可に従う。
+最終更新：2026-12-30。リポジトリ全体の許可は [LICENSE](LICENSE)（MIT、自作の部分）。この表の物は、それぞれの許可に従う。
 
 ## 1. 他者作スキル（リポジトリに入れない。`python3 tools/setup.py` が元から取る）
 
@@ -45,6 +45,7 @@ HTML を開くと、閲覧者のブラウザが次の配信元に接続する（
 | GSAP 3.12.5（cdnjs） | GSAP 独自の許可（要確認：用途によって条件がある） | handbook の例 |
 | Font Awesome 6.5.2（cdnjs） | アイコン CC BY 4.0／フォント OFL／コード MIT | handbook の例 |
 | Google Fonts：Noto Sans JP・JetBrains Mono ほか | SIL OFL 1.1 | 資料・スライドの書体 |
+| @napi-rs/canvas 1・@fontsource/noto-sans-jp 6（npm。作業フォルダーに入れる） | MIT・SIL OFL 1.1 | result-movie の描く部品と書体 |
 | SimReady の各モデル | 個別（上の表） | 3D の部品（使うときだけ取り込む） |
 
 ## 4. 守ること（短く）

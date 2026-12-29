@@ -34,6 +34,7 @@
 | [anatomy](anatomy/README.md) | 触れる・動くアイソメトリックの模型の図（他者作・台帳で取る） |
 | [diagram-design](diagram-design/README.md) | 構造図 30 種以上（他者作・台帳で取る） |
 | [design-to-motion](design-to-motion/README.md) | 静止デザインを MP4・GIF に（他者作・元が削除済みのため固定版を同梱） |
+| [result-movie](result-movie/README.md) | 検証・実験の結果を、計算の記録から描いた説明動画（MP4）に |
 | [landing-page-design](landing-page-design/README.md) | LP の構成とコピー（他者作・台帳で取る） |
 | [motionsites-web-builder](motionsites-web-builder/README.md) | 映像つきの LP（他者作・台帳で取る） |
 | [scipilot-figure](scipilot-figure/README.md) | データ図の選び方・論文の規格・描いた後の検査（他者作・台帳で取る） |

@@ -68,6 +68,7 @@
 | visual-tones | トーンと表現の技（人形グラフ・路線図・拡大鏡・注記・打ち消し線・蛍光ペン） | トーンを当てたページ、技の図 |
 | landing-page-design → motionsites-web-builder | 売る・惹きつけるページ | 1 枚の index.html |
 | design-to-motion | 静止デザインを動かして書き出す | MP4・GIF |
+| result-movie | 検証・実験・シミュレーションの結果を、計算の記録から描いて説明する（左右の比較、全部の試行、理由、言えないこと） | MP4・記事用の webp |
 
 - 構造（何がどうつながり、どの順か）は slide-patterns の型か diagram-design。現象（どこで・どう見え、動くと何が起きるか）は anatomy。
 - 生体の全身は anatomy-bio、脳は brain-bio、組織と光は bio-micro。AI モデルの層は nn-arch。
