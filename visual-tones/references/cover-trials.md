@@ -9,7 +9,7 @@
 ```bash
 # 題とリードだけの source.md で組み立て、3 つのトーンを差し込み、最初の画面を撮る
 node <handbook>/scripts/build.mjs --md cover.md --figs empty.js --out cover.html
-V=<orchestrator>/kit/tones; for t in editorial blueprint sketch; do python3 -I $V/inject.py cover.html $V/$t.css $V/moves.css --out cover-$t.html; done
+V=<orchestrator>/kit/tones; for t in <pick が出した、標準以外の 2 つ>; do python3 -I $V/inject.py cover.html $V/$t.css $V/moves.css --out cover-$t.html; done
 cp cover.html cover-standard.html
 # 撮影：playwright で 1440×900、document.fonts.ready を待ってから page.screenshot。暗い設定も撮る
 ```
@@ -20,7 +20,7 @@ cp cover.html cover-standard.html
 
 ## 元にした考え方（SKILL.md の冒頭から）
 
-元にした考え方：beautiful-html-templates（MIT。型ごとに雰囲気と改まり度を台帳に持ち、違う 3 案の表紙を本物の題で試作して選ばせる）、html-ppt-skill（MIT。テーマはトークンだけを持つ CSS 1 枚で、骨組みと分ける）。
+元にした考え方：beautiful-html-templates（MIT。型ごとに雰囲気と改まり度を台帳に持ち、違う 3 案の表紙を本物の題で試作して選ばせる）、html-ppt-skill（MIT。テーマはトークンだけを持つ CSS 1 枚で、骨組みと分ける）、Style Dictionary（Apache-2.0。1 つの台帳から、使う先ごとの形を作る。道具は使わず、考え方だけ）。
 
 ## 作例（SKILL.md の §9 から）
 

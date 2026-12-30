@@ -1,6 +1,6 @@
 ---
 name: "visual-tones"
-description: "資料（handbook）・スライド（kit/slides）・図の見た目のトーン（標準・エディトリアル・設計図・手描き）を選んで当て、人形グラフ・路線図・拡大鏡・図への注記・打ち消し線などの表現の技を使うときに使う。"
+description: "資料（handbook）・スライド（kit/slides）・図の見た目を、中身・読み手・場に合わせてデザインシステムやトーンの台帳（標準・エディトリアル・設計図・手描き・デジタル庁・Carbon・Primer・Ubie Vitals・Washington Post・Spindle・Charcoal）から選んで当て、人形グラフ・路線図・拡大鏡・図への注記・打ち消し線などの表現の技を使うときに使う。"
 ---
 
 # visual-tones
@@ -14,38 +14,55 @@ description: "資料（handbook）・スライド（kit/slides）・図の見た
 
 ## 1. トーンの台帳
 
-| トーン | 雰囲気 | 受け入れられやすさ | 向く場 | 避ける場 |
-|---|---|---|---|---|
-| `standard`（標準） | 紺・ワイン・灰、Noto Sans JP、白いカード | 高 | 定例・進捗・手順書・初めての相手 | 記憶に残したい発表 |
-| `editorial`（エディトリアル） | 明朝の見出し、細い罫、深緑と弁柄、余白 | 高 | 解説・年次の報告・役員向け・社外の読み物 | 手順書（明朝の見出しは拾い読みに向かない） |
-| `blueprint`（設計図） | 方眼、等幅の札、角のない枠。暗い設定では青図 | 高 | 設計の解説・仕様・技術発表・技術者向け | 一般の人向け、感情に訴える話 |
-| `sketch`（手描き） | 手書きの見出しと図の文字、点の方眼、少し揺れる線 | 中 | 勉強会・ワークショップ・初学者向け・検討中の案 | 決裁・監査・確定した数値の報告 |
+手で作った 4 つと、公開されているデザインシステムの色から作った 7 つ。合う読み手・場・注意まで見るときは、`python3 -I <orchestrator>/kit/tones/tones.py list` で出す。
 
-- 方針のページで試した残りのトーン（和モダン・新聞の一面・ダーク・ポップ）は、まだ CSS にしていない。頼まれたら同じ形で足す。
+| `tone:` に書く名前 | 見た目 | 合う内容 |
+|---|---|---|
+| `standard`（標準。既定） | 紺・ワイン・灰、白いカード | 定例・進捗、決裁・監査、手順書 |
+| `blueprint`（設計図） | 方眼、等幅の札。暗い設定では青図 | 設計・仕様、製品・設備 |
+| `editorial`（エディトリアル） | 明朝の見出し、細い罫、深緑と弁柄 | ニュース・年次、解説 |
+| `sketch`（手描き） | 手書きの見出し、点の方眼、揺れる線 | 学習、検討中の案 |
+| `dads`（デジタル庁） | 見出しの左に太い帯、大きめの字、濃い青 | 制度・手続き、手順書 |
+| `carbon`（Carbon） | 角のない灰色の面、太い上の罫 | 実験・データ、製品・設備 |
+| `primer`（Primer） | README のような白い面、等幅の札 | ソフトウェア、設計・仕様、手順書 |
+| `vitals`（Ubie Vitals） | 丸い角、広い行間、淡い青と桃 | 医療・健康、暮らし |
+| `wpds`（Washington Post） | 二重の罫と明朝、黒 | ニュース・年次、解説 |
+| `spindle`（Spindle） | 白地に緑、丸い角 | 学習、暮らし、解説 |
+| `charcoal`（Charcoal） | 灰色の面、丸い札、明るい青 | 創作・ゲーム、ソフトウェア |
+
+- **各社の公式の資料に見せない。** ロゴ・製品名・専用書体は入れない。資料に「〇〇のデザインシステムで作った」と名乗らない。会社の名前が付いたトーンは、その会社の発表や通知のように見える題と組み合わせない。
 - **明朝と生成り色、黒地に蛍光の 1 色は、生成 AI のページに多い見た目でもある。** トーンは場に合うから選ぶものとし、毎回の既定にしない。既定は `standard`。
-- **場に合わせた推奨**（2026-12-09。リッチな既定の組 [rich-defaults.md](../visual-orchestrator/references/rich-defaults.md) と合わせる）：推奨を下書きに書いて見せ、利用者が選び直せるようにする。
+- **トーンに合わせる表現**（リッチな既定の組 [rich-defaults.md](../visual-orchestrator/references/rich-defaults.md) と合わせる）
 
-  | 場 | 推奨のトーン | 合わせる表現 |
-  |---|---|---|
-  | 役員向け・年次の報告・社外の読み物 | `editorial` | 打ち消し線（旧→新）・拡大鏡・注記 |
-  | 設計の解説・仕様・技術発表 | `blueprint` | 3D の 3 面図・寸法・路線図 |
-  | 勉強会・初学者向け | `sketch` | 人形グラフ・言葉の札・蛍光ペン |
-  | 論文紹介・技術の入口の場面（暗い 3D） | `standard`＋NHK 風の入口（[policy-paper-intro.md](../visual-orchestrator/references/policy-paper-intro.md)） | 光の粒・縁の光る 3D |
-  | 手順書・決裁・監査・進捗 | `standard` | 路線図（工程）・注記 |
+  | トーン | 合わせる表現 |
+  |---|---|
+  | `editorial`・`wpds` | 打ち消し線（旧→新）・拡大鏡・注記 |
+  | `blueprint`・`carbon` | 3D の 3 面図・寸法・路線図・注記 |
+  | `sketch`・`vitals`・`spindle` | 人形グラフ・言葉の札・蛍光ペン |
+  | 論文紹介・技術の入口の場面（暗い 3D） | `standard`＋NHK 風の入口（[policy-paper-intro.md](../visual-orchestrator/references/policy-paper-intro.md)） |
 
 ## 2. 選び方（聞き取りで決める。迷うときだけ下書きで 3 案の表紙）
 
-1. トーンは聞き取りで 1 問として聞く（visual-orchestrator [steps/1-hearing.md](../visual-orchestrator/steps/1-hearing.md) の「トーンの聞き方」）。読み手と場から §1 の推奨を 1 つ決め、印のある比較の見本（[parts/tone-covers](../visual-orchestrator/parts/tone-covers/README.md)）を見せて選んでもらう。答えは聞き取りシートの `voice.tone` に書く。
-2. 利用者が「下書きの表紙を見て決めたい」を選んだときだけ、下書きで**互いに違う 3 案**の表紙（最初の画面）を、本物の題で撮って並べる。3 案は「推奨」「標準」「もう 1 つの読み方」にする（同じ系統を 3 つ並べない）。
-3. 3 案を撮るときは本文ができていないので、題とリードだけの source.md で組み立てて撮る（§4 の手順）。副題（`arch`）は付けない。
-4. 選ばれたトーンは front matter の `tone:` に書く（build.mjs は知らない欄として無視する。§3 で差し込む）。
+1. **利用者が見た目を名前で指定したら、それを使う**（「デジタル庁ふうに」「Carbon で」）。聞き取りの問いも 3 案も出さない。台帳の注意に当たるときだけ、一言添える。
+2. 指定が無ければ、中身・読み手・場を次の言葉から選び、`pick` に渡す。中身は 1〜2 個、当てはまるものだけ。
+   - 中身：定例・進捗／決裁・監査／手順書／設計・仕様／製品・設備／実験・データ／ソフトウェア／医療・健康／暮らし／学習／解説／制度・手続き／ニュース・年次／創作・ゲーム
+   - 読み手：決裁者／担当者／技術者／専門家／初学者／一般　　場：会議／配布／発表／社外／公開
+
+   ```bash
+   python3 -I <orchestrator>/kit/tones/tones.py pick --content 医療・健康 --reader 一般 --place 社外
+   ```
+   推奨 1 つと、比べる案 2 つ（標準と、別の系統）が出る。決裁・監査と、合う中身が無いときの推奨は `standard`。
+3. トーンは聞き取りで 1 問として聞く（visual-orchestrator [steps/1-hearing.md](../visual-orchestrator/steps/1-hearing.md) の「トーンの聞き方」）。`pick` が出した 3 つを、推奨を先にして選択肢にする。答えは聞き取りシートの `voice.tone` に書く。
+4. 利用者が「下書きの表紙を見て決めたい」を選んだときだけ、下書きで**互いに違う 3 案**の表紙（最初の画面）を、本物の題で撮って並べる。3 案は `pick` が出した「推奨」「標準」「別の系統」。
+5. 3 案を撮るときは本文ができていないので、題とリードだけの source.md で組み立てて撮る（§4 の手順）。副題（`arch`）は付けない。
+6. 選ばれたトーンは front matter の `tone:` に書く（build.mjs は知らない欄として無視する。§3 で差し込む）。
 
 ## 3. 当て方
 
-組み立てたあとに、`<style id="tone">` を最初の `</style>` の直後に差し込む。**元のテンプレートと deck.css は変えない。** トーンの CSS・技の CSS・差し込みの道具は、visual-orchestrator の `kit/tones/` にある本物のファイルを使う（書き写さない）：`editorial.css`・`blueprint.css`・`sketch.css`・`moves.css`・`inject.py`。`standard` は `moves.css` だけを差し込む。
+組み立てたあとに、`<style id="tone">` を最初の `</style>` の直後に差し込む。**元のテンプレートと deck.css は変えない。** トーンの CSS・技の CSS・差し込みの道具は、visual-orchestrator の `kit/tones/` にある本物のファイルを使う（書き写さない）。`standard` は `moves.css` だけを差し込む。
 
 ```bash
-python3 -I <orchestrator>/kit/tones/inject.py page.html <orchestrator>/kit/tones/editorial.css <orchestrator>/kit/tones/moves.css --out page.html
+python3 -I <orchestrator>/kit/tones/inject.py page.html <orchestrator>/kit/tones/dads.css <orchestrator>/kit/tones/moves.css --out page.html
 ```
 
 - **資料**（motion-visual-handbook）：`build.mjs`（または make.mjs）で page.html を作った直後に差し込む。そのあとで verify.js を通す（文字の 10px の下限・重なり・凡例の検査はトーンを入れた状態で行う）。
@@ -66,7 +83,9 @@ python3 -I <orchestrator>/kit/tones/inject.py page.html <orchestrator>/kit/tones
 
 ## 6. トーンの CSS
 
-`kit/tones/` の `editorial.css`（エディトリアル）・`blueprint.css`（設計図）・`sketch.css`（手描き）。直すときはそのファイルを直す。色・書体・罫の変数（`--c-*`・`--vk-font` など）を上書きするだけの CSS 1 枚ずつ。
+手で作った `editorial.css`・`blueprint.css`・`sketch.css` は、そのファイルを直す。デザインシステムから作ったものは、台帳 `kit/tones/systems.json` を直して作り直す（CSS を手で直さない）。
+
+1 つ足す手順（使用条件の確認 → 色の名前を書く → `pull` → `build` → `check` → 撮影）：[references/add-system.md](references/add-system.md)
 
 ## 7. 表現の技
 
@@ -97,7 +116,8 @@ python3 -I <orchestrator>/kit/tones/inject.py page.html <orchestrator>/kit/tones
 1. 明るい設定と暗い設定の両方で、最初の画面と図を撮って目で見る（文字が背景に沈んでいないか、方眼や点が文字に重ならないか）。
 2. 資料は verify.js、スライドは check.mjs を、トーンを入れた状態で通す（0 件になるまで直す）。
 3. 手描きの揺れる線は図形だけに当て、文字には当てない（CSS がそうなっている）。線が細すぎて消える図があれば、その図の線を 2px 以上にする。
-4. 報告には、選んだトーンと、Web フォントの実読み込みが未確認であることを書く。
+4. デザインシステムから作ったトーンは、「公式の資料ではない」ことが見た目からも分かるか（ロゴ・社名・公式の通知の形が無いか）を見る。
+5. 報告には、選んだトーンと、Web フォントの実読み込みが未確認であることを書く。
 
 ## 9. 作例
 
