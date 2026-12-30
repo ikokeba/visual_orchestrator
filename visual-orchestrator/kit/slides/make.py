@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """スライドを組む道はこれ 1 本：md2deck → patterns（型と検査） → explode（図を部品に） → layoutcheck（並び方） → figlint（色と文字） → poster（3D の静止画） → build → トーン → check（撮影・はみ出し・文章・豊かさ） → PPTX。
 使い方:
-  python3 <kit>/slides/make.py slides.md [--out slides.html] [--tone standard|editorial|blueprint|sketch]
+  python3 <kit>/slides/make.py slides.md [--out slides.html] [--tone 名前（kit/tones/tones.py list）]
                                [--figs figs.js …] [--dark] [--no-check] [--no-pptx] [--draft]
                                [--skeleton] [--brief brief.yaml] [--no-brief]
 - 0 番は聞き取りシート（brief.yaml、原稿と同じ場所）の関所：推測で埋めた項目、原稿と食い違う文体があると止まる（終了コード 2）。
@@ -21,7 +21,7 @@ import argparse, os, pathlib, re, subprocess, sys
 
 K = pathlib.Path(__file__).resolve().parent          # kit/slides
 KIT = K.parent
-TONES = ('standard', 'editorial', 'blueprint', 'sketch')
+TONES = ['standard'] + sorted(p.stem for p in (KIT / 'tones').glob('*.css') if p.stem != 'moves')   # kit/tones/tones.py list で台帳を見る
 
 def run(step, cmd):
     print(f'── {step}', flush=True)

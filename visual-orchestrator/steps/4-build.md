@@ -16,7 +16,7 @@
 **スライド（slides・both）**：これ 1 本で、型・並び方・文章・3D の静止画・組み立て・トーン・撮影の検査・PPTX まで回る。
 
 ```bash
-python3 kit/slides/make.py slides.md --out page.html --tone <standard|editorial|blueprint|sketch> [--figs figs.js]
+python3 kit/slides/make.py slides.md --out page.html --tone <聞き取りで決めた名前> [--figs figs.js]
 ```
 
 **資料（page・both）**：作業フォルダの `handbook.json`（`md`・`figs`・`out`・`ext` など）を読んで、差し込み・組み立て・文章の検査・3 つの画面幅の検査・一覧の画像まで回る。
@@ -42,7 +42,7 @@ python3 -I kit/tones/inject.py page.html kit/tones/<トーン>.css kit/tones/mov
 | 骨格の箱（`<!-- todo -->`）が N 個残っています | 図に置き換えていない箱がある | [3-figures.md](3-figures.md) に戻って置き換える。箱の行を消すだけで済ませない |
 | front matter に style: 常体 か 敬体 を書く | 原稿に文体が無い | brief.yaml の `voice.style` を写す |
 | md2deck・patterns・build で止まりました | 原稿の書き方の誤り（型の欄・図の名前・数の不一致など） | 上に出た理由の行を読んで原稿を直す（[../kit/slides/README.md](../kit/slides/README.md)） |
-| トーンの差し込みで止まりました | トーンの名前か CSS の場所が違う | standard・editorial・blueprint・sketch のどれかにする |
+| トーンの差し込みで止まりました | トーンの名前か CSS の場所が違う | `python3 -I kit/tones/tones.py list` にある名前にする |
 | 注意・指摘 N 件（終了コード 1） | 組み立てはできたが、検査の注意が残る | [5-check.md](5-check.md) で 0 にする |
 | 撮影の検査を回せなかった（Playwright と Chromium が無い） | はみ出し・文体・編集画面を確かめていない | 入れられるなら入れて回し直す。無理なら報告に「確かめていない」と書く |
 | 本文が無い | handbook.json の `md` の場所が違う | 場所を直す |

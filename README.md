@@ -24,7 +24,7 @@
 | [visual-orchestrator](visual-orchestrator/README.md) | 指揮役。kit（スライド・図表・3D・トーン）、部品庫 parts、方針、レシピ |
 | [motion-visual-handbook](motion-visual-handbook/README.md) | 図解とモーション入りの社内向け HTML 資料と、編集できるスライド |
 | [slide-patterns](slide-patterns/README.md) | 根拠を主にしたスライドの配置の型と出典の帯 |
-| [visual-tones](visual-tones/README.md) | 見た目のトーン 4 種と表現の技 |
+| [visual-tones](visual-tones/README.md) | 見た目のトーン 11 種（デザインシステムの色から作った 7 つを含む）と表現の技 |
 | [yomiyasu](yomiyasu/README.md) | AI が書いた日本語の推敲（検査つき） |
 | [feedback-store](feedback-store/README.md) | 利用者の直しから学んだ「決まり」の保管庫。作る前に必ず読む |
 | [anatomy-bio](anatomy-bio/README.md) | 人体マネキンと血管網で生体センシングを見せる |
