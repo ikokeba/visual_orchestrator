@@ -1,0 +1,541 @@
+{
+ "blueprint": {
+  "name": "設計図",
+  "look": "方眼、等幅の札、角のない枠",
+  "source": {
+   "system": "自作",
+   "license": "自作"
+  },
+  "pick": {
+   "family": "図面",
+   "content": ["設計・仕様", "製品・設備"],
+   "reader": ["技術者", "専門家"],
+   "place": ["発表", "会議"],
+   "avoid": [],
+   "note": "一般の人向け、感情に訴える話には使わない"
+  }
+ },
+ "carbon": {
+  "name": "Carbon",
+  "look": "角のない灰色の面と太い上の罫。数値と表が主役",
+  "source": {
+   "system": "Carbon Design System",
+   "by": "IBM",
+   "npm": "@carbon/themes",
+   "version": "11.88.0",
+   "license": "Apache-2.0",
+   "copyright": "Copyright IBM Corp.",
+   "url": "https://carbondesignsystem.com/",
+   "file": "carbon",
+   "prefix": "",
+   "dark": "配布元にある（g100）"
+  },
+  "pick": {
+   "family": "画面",
+   "content": ["実験・データ", "製品・設備"],
+   "reader": ["技術者", "専門家", "担当者"],
+   "place": ["会議", "配布", "発表"],
+   "avoid": [],
+   "note": "英数字の書体に特徴がある"
+  },
+  "font": {
+   "google": ["IBM Plex Sans JP:wght@400;500;700", "IBM Plex Mono:wght@400;600"],
+   "body": "IBM Plex Sans JP",
+   "head": "IBM Plex Sans JP",
+   "mono": "IBM Plex Mono"
+  },
+  "form": {
+   "hero": "ink",
+   "radius": 0,
+   "tag": 0,
+   "head": "rule",
+   "box": "fill",
+   "fig": "rule",
+   "slide": "top",
+   "leading": 1.85,
+   "weight": 500
+  },
+  "light": {
+   "bg": ["#ffffff", "white|background"],
+   "surface": ["#ffffff", "white|background"],
+   "sunk": ["#f4f4f4", "white|layer-01"],
+   "ink": ["#161616", "white|text-primary"],
+   "muted": ["#525252", "white|text-secondary"],
+   "rule": ["#c6c6c6", "white|border-subtle-01"],
+   "primary": ["#0043ce", "!blue-70"],
+   "weak": ["#edf5ff", "blue-10"],
+   "accent": ["#9f1853", "magenta-70"],
+   "ok": ["#198038", "!green-60"],
+   "gold": ["#684e00", "!yellow-70"]
+  },
+  "dark": {
+   "bg": ["#161616", "g100|background"],
+   "surface": ["#262626", "g100|layer-01"],
+   "sunk": ["#393939", "g100|layer-02"],
+   "ink": ["#f4f4f4", "g100|text-primary"],
+   "muted": ["#c6c6c6", "g100|text-secondary"],
+   "rule": ["#6f6f6f", "g100|border-strong-01"],
+   "primary": ["#78a9ff", "g100|link-primary"],
+   "weak": ["#001d6c", "g100|highlight"],
+   "accent": ["#ff7eb6", "magenta-40"],
+   "ok": ["#42be65", "g100|support-success"],
+   "gold": ["#f1c21b", "g100|support-warning"]
+  }
+ },
+ "charcoal": {
+  "name": "Charcoal",
+  "look": "灰色の面と丸い札、明るい青。作品やゲームの紹介",
+  "source": {
+   "system": "Charcoal",
+   "by": "ピクシブ株式会社",
+   "npm": "@charcoal-ui/theme",
+   "version": "6.7.0",
+   "license": "Apache-2.0",
+   "copyright": "Copyright pixiv Inc.",
+   "url": "https://pixiv.github.io/charcoal/",
+   "file": "dist/css/v2/light.css",
+   "darkfile": "dist/css/v2/dark.css",
+   "prefix": "--charcoal-color-",
+   "dark": "配布元にある（dark）"
+  },
+  "pick": {
+   "family": "作品",
+   "content": ["創作・ゲーム", "ソフトウェア"],
+   "reader": ["一般", "担当者"],
+   "place": ["公開", "社外"],
+   "avoid": [],
+   "note": "画面の写真を大きく置く紹介に向く"
+  },
+  "font": {
+   "google": ["Murecho:wght@400;500;700"],
+   "body": "Murecho",
+   "head": "Murecho",
+   "mono": ""
+  },
+  "form": {
+   "hero": "card",
+   "radius": 16,
+   "tag": 99,
+   "head": "chip",
+   "box": "fill",
+   "fig": "soft",
+   "slide": "chip",
+   "leading": 1.85,
+   "weight": 700
+  },
+  "light": {
+   "bg": ["#f3f3f3", "background-secondary"],
+   "surface": ["#ffffff", "background-default"],
+   "sunk": ["#f3f3f3", "background-secondary"],
+   "ink": ["#1f1f1f", "text-default"],
+   "muted": ["#515151", "light-neutral-70"],
+   "rule": ["#d9d9d9", "light-neutral-20"],
+   "primary": "#1b69ab",
+   "weak": ["#ecf4fd", "light-blue-5"],
+   "accent": ["#843607", "!light-orange-70"],
+   "ok": ["#045d00", "!light-green-70"],
+   "gold": ["#6e4805", "light-yellow-70"]
+  },
+  "dark": {
+   "bg": ["#1f1f1f", "D|background-default"],
+   "surface": ["#151515", "D|background-secondary"],
+   "sunk": ["#060606", "D|background-tertiary"],
+   "ink": ["#e4e4e4", "D|text-default"],
+   "muted": ["#bcbcbc", "D|dark-neutral-70"],
+   "rule": ["#707070", "D|dark-neutral-30"],
+   "primary": ["#72b5f5", "D|text-info-default"],
+   "weak": ["#243749", "D|dark-blue-10"],
+   "accent": ["#f6976b", "D|dark-orange-60"],
+   "ok": ["#78c271", "D|text-positive-default"],
+   "gold": ["#dea71d", "D|text-notice-default"]
+  }
+ },
+ "dads": {
+  "name": "デジタル庁",
+  "look": "見出しの左に太い帯、大きめの字、はっきりした青",
+  "source": {
+   "system": "デジタル庁デザインシステム",
+   "by": "デジタル庁",
+   "npm": "@digital-go-jp/design-tokens",
+   "version": "2.1.0",
+   "license": "MIT",
+   "copyright": "Copyright (c) 2023 デジタル庁",
+   "url": "https://design.digital.go.jp/dads/",
+   "file": "dist/tokens.css",
+   "prefix": "--",
+   "dark": "配布元に無い。同じ色の段から選んだ"
+  },
+  "pick": {
+   "family": "案内",
+   "content": ["制度・手続き", "手順書"],
+   "reader": ["一般", "初学者", "担当者"],
+   "place": ["配布", "社外", "公開"],
+   "avoid": ["なりすまし"],
+   "note": "役所の通知や申請書に見せる使い方はしない"
+  },
+  "font": {
+   "google": ["Noto Sans JP:wght@400;500;700", "Noto Sans Mono:wght@400;600"],
+   "body": "Noto Sans JP",
+   "head": "Noto Sans JP",
+   "mono": "Noto Sans Mono"
+  },
+  "form": {
+   "hero": "primary",
+   "radius": 8,
+   "tag": 4,
+   "head": "bar",
+   "box": "outline",
+   "fig": "card",
+   "slide": "left",
+   "leading": 1.8,
+   "weight": 700,
+   "size": 17
+  },
+  "light": {
+   "bg": ["#ffffff", "color-neutral-white"],
+   "surface": ["#ffffff", "color-neutral-white"],
+   "sunk": ["#f2f2f2", "color-neutral-solid-gray-50"],
+   "ink": ["#1a1a1a", "color-neutral-solid-gray-900"],
+   "muted": ["#4d4d4d", "color-neutral-solid-gray-700"],
+   "rule": ["#b3b3b3", "color-neutral-solid-gray-300"],
+   "primary": ["#0017c1", "color-primitive-blue-900"],
+   "weak": ["#e8f1fe", "color-primitive-blue-50"],
+   "accent": ["#ac3e00", "color-primitive-orange-900"],
+   "ok": ["#197a4b", "color-primitive-green-800"],
+   "gold": ["#806300", "color-primitive-yellow-1000"]
+  },
+  "dark": {
+   "bg": ["#1a1a1a", "color-neutral-solid-gray-900"],
+   "surface": "#242424",
+   "sunk": ["#333333", "color-neutral-solid-gray-800"],
+   "ink": ["#f2f2f2", "color-neutral-solid-gray-50"],
+   "muted": ["#b3b3b3", "color-neutral-solid-gray-300"],
+   "rule": ["#666666", "color-neutral-solid-gray-600"],
+   "primary": ["#9db7f9", "color-primitive-blue-300"],
+   "weak": "#1f2a4d",
+   "accent": ["#ffa66d", "color-primitive-orange-300"],
+   "ok": ["#71c598", "color-primitive-green-300"],
+   "gold": ["#ffd43d", "color-primitive-yellow-300"]
+  }
+ },
+ "editorial": {
+  "name": "エディトリアル",
+  "look": "明朝の見出し、細い罫、深緑と弁柄",
+  "source": {
+   "system": "自作",
+   "license": "自作"
+  },
+  "pick": {
+   "family": "読み物",
+   "content": ["ニュース・年次", "解説"],
+   "reader": ["決裁者", "一般"],
+   "place": ["社外", "配布"],
+   "avoid": ["手順書"],
+   "note": "手順書には使わない（明朝の見出しは拾い読みに向かない）"
+  }
+ },
+ "primer": {
+  "name": "Primer",
+  "look": "README のような白い面、細い罫、等幅の札",
+  "source": {
+   "system": "Primer Primitives",
+   "by": "GitHub",
+   "npm": "@primer/primitives",
+   "version": "11.10.1",
+   "license": "MIT",
+   "copyright": "Copyright (c) 2018 GitHub Inc.",
+   "url": "https://primer.style/",
+   "file": "dist/css/functional/themes/light.css",
+   "darkfile": "dist/css/functional/themes/dark.css",
+   "prefix": "--",
+   "dark": "配布元にある（dark）"
+  },
+  "pick": {
+   "family": "画面",
+   "content": ["ソフトウェア", "設計・仕様", "手順書"],
+   "reader": ["技術者"],
+   "place": ["配布", "公開"],
+   "avoid": [],
+   "note": "コードと手順が多い資料に向く"
+  },
+  "font": {
+   "google": ["Noto Sans JP:wght@400;500;700", "M PLUS 1 Code:wght@400;600"],
+   "body": "Noto Sans JP",
+   "head": "Noto Sans JP",
+   "mono": "M PLUS 1 Code"
+  },
+  "form": {
+   "hero": "sunk",
+   "radius": 6,
+   "tag": 99,
+   "head": "under",
+   "box": "left",
+   "fig": "card",
+   "slide": "none",
+   "leading": 1.8,
+   "weight": 700,
+   "label": "mono"
+  },
+  "light": {
+   "bg": ["#ffffff", "bgColor-default"],
+   "surface": ["#ffffff", "bgColor-default"],
+   "sunk": ["#f6f8fa", "bgColor-muted"],
+   "ink": ["#1f2328", "fgColor-default"],
+   "muted": ["#59636e", "fgColor-muted"],
+   "rule": ["#d1d9e0", "borderColor-default"],
+   "primary": ["#0969da", "fgColor-accent"],
+   "weak": ["#ddf4ff", "bgColor-accent-muted"],
+   "accent": ["#bc4c00", "fgColor-severe"],
+   "ok": ["#1a7f37", "fgColor-success"],
+   "gold": ["#805900", "display-yellow-fgColor"]
+  },
+  "dark": {
+   "bg": ["#0d1117", "D|bgColor-default"],
+   "surface": ["#0d1117", "D|bgColor-default"],
+   "sunk": ["#151b23", "D|bgColor-muted"],
+   "ink": ["#f0f6fc", "D|fgColor-default"],
+   "muted": ["#9198a1", "D|fgColor-muted"],
+   "rule": ["#3d444d", "D|borderColor-default"],
+   "primary": ["#4493f8", "D|fgColor-accent"],
+   "weak": "#12243d",
+   "accent": ["#db6d28", "D|fgColor-severe"],
+   "ok": ["#3fb950", "D|fgColor-success"],
+   "gold": ["#d29922", "D|fgColor-attention"]
+  }
+ },
+ "sketch": {
+  "name": "手描き",
+  "look": "手書きの見出し、点の方眼、揺れる線",
+  "source": {
+   "system": "自作",
+   "license": "自作"
+  },
+  "pick": {
+   "family": "手描き",
+   "content": ["学習"],
+   "reader": ["初学者"],
+   "place": ["発表", "会議"],
+   "avoid": ["決裁・監査"],
+   "note": "決裁・監査・確定した数値の報告には使わない"
+  }
+ },
+ "spindle": {
+  "name": "Spindle",
+  "look": "白地に緑。角の丸い、親しみのある読み物",
+  "source": {
+   "system": "Spindle（Ameba）",
+   "by": "株式会社サイバーエージェント",
+   "npm": "@openameba/spindle-ui",
+   "version": "3.6.0",
+   "license": "MIT",
+   "copyright": "Copyright (c) 2022 openameba",
+   "url": "https://spindle.ameba.design/",
+   "file": "index.css",
+   "prefix": "--",
+   "dark": "配布元に無い。同じ色の段から選んだ"
+  },
+  "pick": {
+   "family": "やわらかい",
+   "content": ["学習", "暮らし", "解説"],
+   "reader": ["初学者", "一般"],
+   "place": ["公開", "社外"],
+   "avoid": [],
+   "note": "ブログのような、やさしい読み物に向く"
+  },
+  "font": {
+   "google": ["BIZ UDPGothic:wght@400;700"],
+   "body": "BIZ UDPGothic",
+   "head": "BIZ UDPGothic",
+   "mono": ""
+  },
+  "form": {
+   "hero": "weak",
+   "radius": 12,
+   "tag": 99,
+   "head": "dot",
+   "box": "fill",
+   "fig": "card",
+   "slide": "bottom",
+   "leading": 1.95,
+   "weight": 700
+  },
+  "light": {
+   "bg": ["#ffffff", "white-100"],
+   "surface": ["#ffffff", "white-100"],
+   "sunk": ["#f5f6f6", "gray-5"],
+   "ink": ["#08121a", "gray-100"],
+   "muted": ["#464d53", "gray-70"],
+   "rule": ["#d8d9da", "gray-20"],
+   "primary": ["#237b31", "primary-green-80"],
+   "weak": ["#e7f5e9", "primary-green-5"],
+   "accent": "#6a50dc",
+   "ok": ["#366600", "!secondary-green-100"],
+   "gold": "#8a5a00"
+  },
+  "dark": {
+   "bg": ["#141e25", "gray-90"],
+   "surface": "#1d2830",
+   "sunk": ["#394148", "gray-80"],
+   "ink": ["#f5f6f6", "gray-5"],
+   "muted": ["#b5b8ba", "gray-30"],
+   "rule": ["#464d53", "gray-70"],
+   "primary": ["#7bc583", "primary-green-30"],
+   "weak": "#1d3a24",
+   "accent": "#b9abff",
+   "ok": ["#a9d16f", "secondary-green-30"],
+   "gold": ["#e6ac5c", "expressive-yellow"]
+  }
+ },
+ "standard": {
+  "name": "標準",
+  "look": "紺・ワイン・灰、白いカード",
+  "source": {
+   "system": "自作",
+   "license": "自作"
+  },
+  "pick": {
+   "family": "標準",
+   "content": ["定例・進捗", "決裁・監査", "手順書"],
+   "reader": ["決裁者", "担当者"],
+   "place": ["会議", "配布"],
+   "avoid": [],
+   "note": "迷ったらこれ。初めての相手にも使う"
+  }
+ },
+ "vitals": {
+  "name": "Ubie Vitals",
+  "look": "丸い角、広い行間、淡い青と桃。やわらかい説明",
+  "source": {
+   "system": "Ubie Vitals",
+   "by": "Ubie株式会社",
+   "npm": "@ubie/design-tokens",
+   "version": "0.4.3",
+   "license": "Apache-2.0",
+   "copyright": "Copyright Ubie, Inc.",
+   "url": "https://vitals.ubie.life/",
+   "file": "dist/tokens.css",
+   "prefix": "--color-",
+   "dark": "配布元に無い。同じ色の段から選んだ"
+  },
+  "pick": {
+   "family": "やわらかい",
+   "content": ["医療・健康", "暮らし"],
+   "reader": ["一般", "初学者", "担当者"],
+   "place": ["社外", "配布", "公開"],
+   "avoid": [],
+   "note": "診断や医療機器の画面に見せる使い方はしない"
+  },
+  "font": {
+   "google": ["M PLUS 2:wght@400;500;700"],
+   "body": "M PLUS 2",
+   "head": "M PLUS 2",
+   "mono": ""
+  },
+  "form": {
+   "hero": "glow",
+   "radius": 16,
+   "tag": 99,
+   "head": "pill",
+   "box": "fill",
+   "fig": "soft",
+   "slide": "none",
+   "leading": 2.0,
+   "weight": 700
+  },
+  "light": {
+   "bg": ["#f0f2fc", "background-blue"],
+   "surface": ["#ffffff", "background-white"],
+   "sunk": ["#f6f6f6", "background-black-darken"],
+   "ink": ["#32353a", "text-main"],
+   "muted": ["#686a6d", "text-sub"],
+   "rule": ["#cfd7f3", "ubie-blue-200"],
+   "primary": ["#3959cc", "text-link"],
+   "weak": ["#f0f2fc", "background-blue"],
+   "accent": ["#b92a5f", "ubie-pink-700"],
+   "ok": ["#167453", "text-green-darken"],
+   "gold": ["#915c0f", "text-orange-darken"]
+  },
+  "dark": {
+   "bg": ["#16191f", "ubie-black-1000"],
+   "surface": "#22262e",
+   "sunk": ["#32353a", "ubie-black-900"],
+   "ink": ["#f6f6f6", "ubie-black-200"],
+   "muted": ["#c5c6c7", "ubie-black-400"],
+   "rule": ["#55575b", "ubie-black-700"],
+   "primary": ["#cfd7f3", "ubie-blue-200"],
+   "weak": ["#1a285c", "ubie-blue-1000"],
+   "accent": ["#e87da5", "ubie-pink-400"],
+   "ok": ["#77dfba", "ubie-green-400"],
+   "gold": ["#ffc46f", "ubie-orange-400"]
+  }
+ },
+ "wpds": {
+  "name": "Washington Post",
+  "look": "黒い二重の罫と明朝。新聞の一面のような読み物",
+  "source": {
+   "system": "Washington Post Design System",
+   "by": "WP Media",
+   "npm": "@washingtonpost/wpds-tokens",
+   "version": "2.15.0",
+   "license": "MIT",
+   "copyright": "Copyright (c) 2021 WP Media",
+   "url": "https://build.washingtonpost.com/",
+   "file": "dist/styles.css",
+   "prefix": "--wpds-colors-",
+   "dark": "配布元にある（wpds-dark）"
+  },
+  "pick": {
+   "family": "読み物",
+   "content": ["ニュース・年次", "解説"],
+   "reader": ["決裁者", "一般"],
+   "place": ["社外", "公開"],
+   "avoid": [],
+   "note": "見出しは事実の文にする。報道の記事に見せる使い方はしない"
+  },
+  "font": {
+   "google": ["Zen Old Mincho:wght@700;900", "BIZ UDPMincho:wght@400;700", "Noto Sans JP:wght@400;500;700"],
+   "body": "BIZ UDPMincho",
+   "head": "Zen Old Mincho",
+   "slide": "Noto Sans JP",
+   "mono": ""
+  },
+  "form": {
+   "hero": "none",
+   "radius": 0,
+   "tag": 0,
+   "head": "double",
+   "box": "rules",
+   "fig": "rule",
+   "slide": "top",
+   "leading": 1.95,
+   "weight": 900,
+   "center": 1
+  },
+  "light": {
+   "bg": ["#ffffff", "background"],
+   "surface": ["#ffffff", "surface"],
+   "sunk": ["#f7f7f7", "gray600"],
+   "ink": ["#111111", "onSurface"],
+   "muted": ["#595959", "onBackground-subtle"],
+   "rule": ["#d4d4d4", "subtle"],
+   "primary": ["#111111", "primary"],
+   "weak": ["#f0f0f0", "gray500"],
+   "accent": ["#be2c25", "red80"],
+   "ok": ["#38711e", "green60"],
+   "gold": ["#6d4508", "gold40"]
+  },
+  "dark": {
+   "bg": ["#141414", "D|background"],
+   "surface": ["#1a1a1a", "D|gray600"],
+   "sunk": ["#252525", "D|gray400"],
+   "ink": ["#f2f2f2", "D|gray20"],
+   "muted": ["#b1b1b1", "D|gray60"],
+   "rule": ["#4f4f4f", "D|gray200"],
+   "primary": ["#ffffff", "D|primary"],
+   "weak": ["#333333", "D|gray300"],
+   "accent": "#e58a85",
+   "ok": "#8fbb79",
+   "gold": "#d3a55a"
+  }
+ }
+}

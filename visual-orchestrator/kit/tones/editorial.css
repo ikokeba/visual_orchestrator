@@ -2,7 +2,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap");
 :root{--bg:#f4f1ea;--surface:#fbfaf6;--sunk:#ece7dc;--ink:#1d211e;--muted:#5f655f;--rule:#d6cfbf;
  --navy:#1f4d3a;--navy-soft:rgba(31,77,58,.07);--navy-line:rgba(31,77,58,.30);--wine:#9a3b25;--wine-soft:rgba(154,59,37,.06);--wine-line:rgba(154,59,37,.32);
- --ok:#4d6b2f;--ok-soft:rgba(77,107,47,.08);--gold:#8a6a22;--gold-soft:rgba(138,106,34,.08);--grid:rgba(31,77,58,.05);--grid-major:rgba(31,77,58,.10);
+ --ok:#4d6b2f;--ok-soft:rgba(77,107,47,.08);--gold:#8a6a22;--tok-num:#8a5018;--gold-soft:rgba(138,106,34,.08);--grid:rgba(31,77,58,.05);--grid-major:rgba(31,77,58,.10);
  --f-sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;--f-head:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
  --c-bg:#fbfaf6;--c-fg:#1d211e;--c-mute:#5f655f;--c-line:#d6cfbf;--c-surface:#ece7dc;--c-acc:#1f4d3a;--c-acc-weak:#dbe7df;--c-acc2:#9a3b25;--c-warn:#9a3b25;--c-ok:#4d6b2f;--vk-font:"Zen Kaku Gothic New",sans-serif;--vk-head:"Shippori Mincho B1",serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141713;--surface:#1b1f1b;--sunk:#171a17;--ink:#e8e6df;--muted:#a4a89f;--rule:#2f342e;

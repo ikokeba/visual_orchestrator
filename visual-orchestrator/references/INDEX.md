@@ -159,7 +159,7 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 |---|---|
 | [visual-tones/README.md](../../visual-tones/README.md) | visual-tones：資料・スライド・図の見た目のトーンと表現の技 |
 | [visual-tones/SKILL.md](../../visual-tones/SKILL.md) | visual-tones |
-| [visual-tones/references/cover-trials.md](../../visual-tones/references/cover-trials.md)・[figure-parts.md](../../visual-tones/references/figure-parts.md) | visual-tones の細部（SKILL.md から移した）：3 案の表紙を撮る（§4）・元にした考え方・作例／図の部品（§7.2 人形グラフ・路線図・拡大鏡・注記） |
+| [visual-tones/references/cover-trials.md](../../visual-tones/references/cover-trials.md)・[figure-parts.md](../../visual-tones/references/figure-parts.md)・[add-system.md](../../visual-tones/references/add-system.md)・[kit/tones/LICENSES.md](../kit/tones/LICENSES.md) | visual-tones の細部（SKILL.md から移した。デザインシステムを足す手順と、色の値の使用条件も）：3 案の表紙を撮る（§4）・元にした考え方・作例／図の部品（§7.2 人形グラフ・路線図・拡大鏡・注記） |
 
 ### motion-visual-handbook
 | ファイル | 内容 |

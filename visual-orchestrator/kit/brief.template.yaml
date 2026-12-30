@@ -11,7 +11,7 @@ reader:
   expertise: ? | inferred        # ★ 専門度（初学者・担当者・専門家）
 voice:
   style: ? | inferred            # ★ 敬体・常体（両方の例文を見せて選んでもらう）
-  tone: 標準 | default           # 標準・エディトリアル・設計図・手描き（印の付いた見本の絵から選んでもらう）
+  tone: 標準 | default           # kit/tones/tones.py pick が出した 3 つから選んでもらう（標準・設計図・デジタル庁・Carbon など）
 content:
   subjects: ? | inferred         # ★ 絵に入れる題材（人・物・場面）
   core_figure: ? | inferred      # 核の図で言いたい 1 文
