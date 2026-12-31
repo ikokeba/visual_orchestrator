@@ -44,7 +44,8 @@ python3 -I kit/tones/inject.py page.html kit/tones/<トーン>.css kit/tones/mov
 | md2deck・patterns・build で止まりました | 原稿の書き方の誤り（型の欄・図の名前・数の不一致など） | 上に出た理由の行を読んで原稿を直す（[../kit/slides/README.md](../kit/slides/README.md)） |
 | トーンの差し込みで止まりました | トーンの名前か CSS の場所が違う | `python3 -I kit/tones/tones.py list` にある名前にする |
 | 注意・指摘 N 件（終了コード 1） | 組み立てはできたが、検査の注意が残る | [5-check.md](5-check.md) で 0 にする |
-| 撮影の検査を回せなかった（Playwright と Chromium が無い） | はみ出し・文体・編集画面を確かめていない | 入れられるなら入れて回し直す。無理なら報告に「確かめていない」と書く |
+| ブラウザなしの検査で代わりに確かめる | Chromium が無いので、代わりの検査で続けた | そのままでよい。3D・動き・編集画面は未確認と報告に書く |
+| 撮影の検査を回せなかった（ブラウザも、代わりの検査の部品も無い） | はみ出し・文体・編集画面を確かめていない | 出た「入れ方」の 1 行で部品を入れて回し直す |
 | 本文が無い | handbook.json の `md` の場所が違う | 場所を直す |
 | 文体（常体・敬体）が混ざっている | 本文に `style` と違う文末がある | 文末を直す（[../../motion-visual-handbook/references/style.md](../../motion-visual-handbook/references/style.md)） |
 | 検査で問題が見つかった（終了コード 1） | verify.js が問題を見つけた | [5-check.md](5-check.md) で直す |

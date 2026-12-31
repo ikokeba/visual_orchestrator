@@ -87,6 +87,11 @@ jobs:
           python3 -c "import json;d=json.load(open('/tmp/chm/charts.deck.json'));n=sum(e.get('name')=='mark' for s in d['slides'] for e in s['els']);assert n>=2,n;print('番号の丸',n)"
           npm install --no-save --no-package-lock pptxgenjs@4.0.1 jszip@3
           node visual-orchestrator/kit/slides/chart_pptx_check.mjs --out /tmp/charts.pptx
+      - name: ブラウザの無い環境でも、絵・はみ出しの検査・PPTX が出るか
+        # 2026-12-31：クラウドには Chromium が無く、撮影の検査も PPTX も 1 件も出ていなかった
+        run: |
+          npm install --no-save --no-package-lock jsdom@24 @napi-rs/canvas @resvg/resvg-js @expo-google-fonts/noto-sans-jp
+          node tools/nobrowser_check.mjs
       - name: 画像のグラフで止まるか（新しい資料）・keep で通るか・作りかけは注意だけか
         # 2026-12-21：グラフは chart で置く。画像のグラフは plan.rules が 2026-12-21 以降の資料で止める
         run: |

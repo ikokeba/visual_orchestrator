@@ -2,7 +2,7 @@
 // textlint.mjs — 文章の共通ルール（references/writing.md）を機械で確かめる。yomiyasu の推敲のあとに回す。
 //   node kit/textlint.mjs <source.md | slides.md | deck.json> [--slides] [--json] [--style 常体|敬体]
 //   import { lintTexts } from "./textlint.mjs"  // [{where, text, kind}] → [{rule, where, msg}]
-// 見るもの：数値の単位・指標の名前・条件／略語の初出の展開／根拠のない強い言葉／指標の独自の言い方／説明の説明・副次的なラベル／（スライド）結論の表題・本文の文字量
+// 見るもの：数値の単位・指標の名前・条件・値の意味（割合の分母、± の種類）／略語の初出の展開／根拠のない強い言葉／指標の独自の言い方／説明の説明・副次的なラベル／（スライド）結論の表題・本文の文字量
 // 機械の目安なので、指摘は「直すか、意図どおりか」を人が決める。誤りの指摘は KNOWN に足して減らす。
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -67,10 +67,22 @@ function bareNumbers(s) {
   const m = mask(s), out = []; NUM.lastIndex = 0; let x;
   while ((x = NUM.exec(m))) {
     const after = m.slice(x.index + x[0].length);
-    if (UNIT_HEAD.test(after) || /^\s*(?:[〜～–×:：\/]|対|-\s*\d|から\s*\d)/.test(after) || /[×:：\/]\s*$/.test(m.slice(0, x.index))) continue;
+    if (UNIT_HEAD.test(after) || /^\s*(?:[〜～–×:：\/±]|対|-\s*\d|から\s*\d)/.test(after) || /[×:：\/]\s*$/.test(m.slice(0, x.index))) continue;
     out.push(x[0]);
   }
   return out;
+}
+/* 値の種類（writing.md §1b）：割合の増減や成績を言う文に、分母も指標の名前も無い／± がばらつきの種類なしで出てくる */
+const RATIO_TOPIC = /精度|成功|失敗|検出|見つけ|見逃|当た|外れ|間違|達成|削減|改善|向上|低下|悪化|増え|増加|減っ|減少|下が|上が/;
+const RATIO_SAID = /割合|率|に対する|に対して|のうち|分の|中の?\s*\d|ポイント|比|確率|シェア|区間|誤差|件|人|枚|回/;
+const SPREAD_SAID = /SD|SEM|CI|信頼区間|標準偏差|標準誤差|四分位|一致限界|LoA|公差|許容|範囲|以内/;
+function checkMeaning(items, out) {
+  const pages = {}; for (const it of items) if (it.page) pages[it.page] = (pages[it.page] || "") + " " + (it.rows ? it.rows.flat().join(" ") : it.text || "");
+  for (const it of items) { if (["code", "slide-body", "table", "cover"].includes(it.kind)) continue;
+    for (const s of sentences(it.text)) {
+      if (it.kind !== "source" && /\d\s*[%％]/.test(s) && RATIO_TOPIC.test(s) && !EVAL.test(s) && !RATIO_SAID.test(s.replace(/\d[\d.,]*\s*[%％]/g, ""))) out.push({ rule: "値の意味", where: it.where, msg: `何の何に対する割合か（分母）か、指標の名前がありません：${short(s)}` });
+      if (/\d\s*±\s*\d/.test(s) && !SPREAD_SAID.test(s) && !SPREAD_SAID.test(pages[it.page] || "")) out.push({ rule: "値の意味", where: it.where, msg: `「±」が何のばらつきか（SD・SEM・95% CI など）がありません：${short(s)}` });
+    } }
 }
 const short = s => s.length > 28 ? s.slice(0, 28) + "…" : s;
 function checkTable(it, pageText, out) {
@@ -128,6 +140,7 @@ export function lintTexts(items, opt = {}) {
   const out = [];
   firstUse(items.filter(i => !["code", "table", "source", "note"].includes(i.kind)), out);
   checkNumbers(items, opt, out);
+  checkMeaning(items, out);
   for (const it of items) {
     if (it.kind === "table" || it.kind === "source") continue;
     const t = it.text || "";

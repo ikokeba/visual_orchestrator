@@ -66,6 +66,7 @@ description: "LP、静止・動くサムネイル、動画、解説資料とそ�
 - yomiyasu：日本語の推敲（必ず通す）
 - feedback-store：利用者の直しから学んだ決まり（作る前に読む）
 
+サムネイルは [references/thumbnails.md](references/thumbnails.md)、記事の図と告知は [references/article-and-post.md](references/article-and-post.md)。
 使い分けは steps/2-plan.md にある。基本の考え方と共通の決まりは [references/common-rules.md](references/common-rules.md)、そのほかの全ファイルは [references/INDEX.md](references/INDEX.md)。
 
 ## 報告
