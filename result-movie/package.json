@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "dependencies": {
+    "@fontsource/noto-sans-jp": "^6",
+    "@napi-rs/canvas": "^1"
+  }
+}

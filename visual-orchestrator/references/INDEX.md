@@ -250,12 +250,12 @@ motion-visual-handbook の節番号は [../../motion-visual-handbook/SKILL.md](.
 | [diagram-design/README.md](../../diagram-design/README.md) | diagram-design：構造図 30 種以上（アーキテクチャ・シーケンス・状態遷移など） |
 | [diagram-design/SKILL.md](../../diagram-design/SKILL.md) | diagram-design（同梱版の入口） |
 
-### design-to-motion
-
+### design-to-motion・result-movie
 | ファイル | 内容 |
 |---|---|
 | [design-to-motion/README.md](../../design-to-motion/README.md) | design-to-motion：静止デザインを動かして MP4・GIF に |
 | [design-to-motion/SKILL.md](../../design-to-motion/SKILL.md) | design-to-motion（同梱版の入口） |
+| [result-movie/README.md](../../result-movie/README.md)・[SKILL.md](../../result-movie/SKILL.md)・[references/script-parts.md](../../result-movie/references/script-parts.md) | result-movie：検証結果の説明動画（手順・記録の決まり・場面の型・検査／台本の書き方と部品の一覧） |
 
 ### scipilot-figure
 

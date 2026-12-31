@@ -1,6 +1,6 @@
 ---
 name: "visual-orchestrator"
-description: "LP、静止・動くサムネイル、動画、解説資料とそのインタラクティブ版、スライド／プレゼン（発表資料）、技術図版・ストア画像・告知素材、生体センシングの人体図と組織の図、AI モデルの構造図、数式とグラフを使う解説、論文・概念の紹介、実験結果の説明（プロットを多数付けた要約版と全量版）を、配下のビジュアル系スキルを順に指揮して作るときに使う。資料・スライド・図の依頼の入口で、motion-visual-handbook・slide-patterns などはここから呼ぶ。日本語の文章は必ず yomiyasu で推敲する。"
+description: "LP、静止・動くサムネイル、動画、検証結果の説明動画、解説資料とそのインタラクティブ版、スライド／プレゼン（発表資料）、技術図版・ストア画像・告知素材、生体センシングの人体図と組織の図、AI モデルの構造図、数式とグラフを使う解説、論文・概念の紹介、実験結果の説明（プロットを多数付けた要約版と全量版）を、配下のビジュアル系スキルを順に指揮して作るときに使う。資料・スライド・図の依頼の入口で、motion-visual-handbook・slide-patterns などはここから呼ぶ。日本語の文章は必ず yomiyasu で推敲する。"
 ---
 
 # visual-orchestrator
@@ -59,6 +59,7 @@ description: "LP、静止・動くサムネイル、動画、解説資料とそ�
 - nn-arch：AI モデルの層の構造
 - landing-page-design → motionsites-web-builder：LP
 - design-to-motion：静止デザインを動画にする
+- result-movie：検証・実験・シミュレーションの結果を、計算の記録から描いた説明動画にする
 - plot-atlas・scipilot-figure：データの図の選び方と検査（描くのは kit/dataplots）
 - 器具と小物（CGM・測定器・採血管・プローブなど）の写真のような絵：[kit/bob](kit/bob/README.md)（bob、MIT。人体と臓器は今の 3D のまま）
 - experiment-atlas・story-atlas：主張と反証の条件、冒頭の語り

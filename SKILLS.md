@@ -1,6 +1,6 @@
 # visual-orchestrator が指揮するスキル一式（2026-12-04）
 
-自作 9 スキルはこのリポジトリに入っている。他者作 10 スキル（anatomy・diagram-design・design-to-motion・landing-page-design・motionsites-web-builder・yomiyasu・scipilot-figure・plot-atlas・experiment-atlas・story-atlas）は、台帳 [upstreams.json](upstreams.json) の版を `python3 tools/setup.py` で元の GitHub から取る（使うときに最新を取りに行くことはない）。許可の一覧は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+自作 10 スキルはこのリポジトリに入っている。他者作 10 スキル（anatomy・diagram-design・design-to-motion・landing-page-design・motionsites-web-builder・yomiyasu・scipilot-figure・plot-atlas・experiment-atlas・story-atlas）は、台帳 [upstreams.json](upstreams.json) の版を `python3 tools/setup.py` で元の GitHub から取る（使うときに最新を取りに行くことはない）。許可の一覧は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 | スキル | 今回の変更 | 中身 |
 |---|---|---|
@@ -15,6 +15,7 @@
 | design-to-motion | 同梱（元が削除済みのため） | 静止デザインを動かして MP4・GIF に |
 | landing-page-design | 台帳で取る | LP の構成とコピー |
 | motionsites-web-builder | 台帳で取る | 映像つきの LP（examples と media は © MotionSites。リポジトリには入れない） |
+| result-movie | 追加（12/30） | 検証・実験・シミュレーションの結果の説明動画（計算の記録から描く。Node と ffmpeg） |
 | scipilot-figure | 追加（12/9）・台帳で取る | データ図の選び方・論文誌の規格・描いた後の 3 層の検査（kit/dataplots の audit() が visual_qa を呼ぶ） |
 | plot-atlas | 追加（12/9）・台帳で取る | 結果の図を言いたいこと（message）で選ぶ型の辞書（図の画像とサイト用のファイルは取らない） |
 | experiment-atlas | 追加（12/9）・台帳で取る | 主張ごとの反証条件と対照 |
