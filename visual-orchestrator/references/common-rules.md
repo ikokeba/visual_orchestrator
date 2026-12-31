@@ -58,4 +58,4 @@
   3. 本体の検査を回す：`yomiyasu_check.py run --final <最終稿> --source <原文>`（または `--material`）。warn 以上が残ったら直すか、残す理由を報告に書く。
   4. 推敲した文章を成果物に戻し、意味・数値・条件・固有名詞が変わっていないかを読み比べる。
 - **他のスキルの決まりとの関係**：見出しの字数・語の強さ・CTA の言い回し（landing-page-design）、常体・敬体と型の約束（motion-visual-handbook）は、それぞれのスキルの決まりを優先し、yomiyasu はそれ以外の読みやすさを整える。食い違ったら、例外にした点を報告に書く。
-- yomiyasu が無いときは §6 に従う。
+- yomiyasu が無いときは [dimensions-fallbacks.md](dimensions-fallbacks.md) の §6 に従う。

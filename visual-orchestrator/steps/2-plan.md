@@ -104,7 +104,7 @@ node <motion-visual-handbook>/scripts/make.mjs 作業フォルダ --draft   # �
 1. 見せるもの：骨格（slides.skeleton.html か、試しに組んだ資料と draft.md）、図の一覧、`node kit/brief.mjs brief.yaml --print` の表。
 2. 聞くのは 1 問。「この骨格で進める (推奨)」「直す点を伝える」「構成から考え直す」。
 3. 直したい図と、推奨に自信が持てない図（示すことが 2 通りに取れる・形の候補が拮抗する）だけを、1 問ずつ深く聞く（資料は interview.md の 3-3）。迷いの無い図まで聞かない。直しが来たら、骨格を直して 1 からやり直す。
-4. 了承をもらったら、brief.yaml を `approved: yes | asked` に書き換え、本番の関所を確かめる。
+4. 了承をもらったら、brief.yaml を `plan.approved: yes | asked` に書き換え、本番の関所を確かめる。
 
 ```bash
 node kit/brief.mjs brief.yaml --stage build   # 「通った」が出れば次へ
