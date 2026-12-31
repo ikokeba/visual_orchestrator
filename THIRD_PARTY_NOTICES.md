@@ -1,6 +1,6 @@
 # 他者の著作物と許可の一覧
 
-最終更新：2026-12-30。リポジトリ全体の許可は [LICENSE](LICENSE)（MIT、自作の部分）。この表の物は、それぞれの許可に従う。
+最終更新：2026-12-31。リポジトリ全体の許可は [LICENSE](LICENSE)（MIT、自作の部分）。この表の物は、それぞれの許可に従う。
 
 ## 1. 他者作スキル（リポジトリに入れない。`python3 tools/setup.py` が元から取る）
 
@@ -21,7 +21,8 @@
 
 | 素材 | 場所 | 出どころ | 許可 | 守ること |
 |---|---|---|---|---|
-| 人体の 3D モデル（body.glb ほか） | anatomy-bio/assets/ | Z-Anatomy（BodyParts3D 由来の形を含む） | **CC BY-SA 4.0** | このモデルと、そこから抜き出した形の図は CC BY-SA 4.0 で出す。表示文は [anatomy-bio/LICENSES.md](anatomy-bio/LICENSES.md) |
+| 人体の 3D モデル（body.glb、joints_mm.json、scene_meta.json） | anatomy-bio/assets/ | BodyParts3D 4.0（DBCLS） | **CC BY 4.0** | 図とページに出典の文を入れ、形を加工したことを示す。[anatomy-bio/LICENSES.md](anatomy-bio/LICENSES.md) |
+| 臓器の 3D モデル（12個） | anatomy-bio/assets/organs/ | HuBMAP HRA 3D 参照臓器 v1.2 | **CC BY 4.0** | 臓器を使う図とページに、organs.json の出典の文を入れる。許可は [公式ページ](https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html) で確認 |
 | 人体の挿絵（body.png・hand.png・cabin.png） | visual-orchestrator/kit/slides/examples/illust/ | BodyParts3D（DBCLS） | CC BY 4.0 | 図に出典の文を入れる（各 credits.txt） |
 | 脳の 3D モデル | brain-bio/assets/ | HuBMAP 3D Reference Organ for Brain, Male v1.3（元は Allen Human Reference Atlas） | CC BY 4.0 | 出典の文を出す（[brain-bio/LICENSES.md](brain-bio/LICENSES.md)） |
 | SimReady の索引（4,003 件の名前・提供元・許可） | visual-orchestrator/kit/simready/index.csv | NVIDIA SimReady の公開登録 | 索引のみ。モデル本体は入っていない | 取り込むたびに配布元で許可を確かめる（CC BY 4.0・Apache-2.0・BSD-3-Clause だけ自動） |
