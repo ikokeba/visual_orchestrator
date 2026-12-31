@@ -12,7 +12,7 @@
   4 layouts      スライドの配置の種類の数
   5 img_dominant 大きな画像 1 枚が主役のページの割合（低いほど良い）
   6 editable     図の面積のうち、編集できる部品（箱・線）の割合
-  7 core_fig     核の図を作ったか
+  7 core_fig     核の図を作ったか（成果物の中身にある印と図を見る）
   8 diagrams     構造図（diagram-design・diagrams）を使ったか
   9 prim3d       箱・円柱・球など素朴な形の 3D の数（低いほど良い）
  10 assets       既存の部品・手本を読んだ数（parts・props3d・anatomy-bio など）
@@ -27,6 +27,7 @@ import html as htmlmod
 import json
 import re
 import sys
+from urllib.parse import unquote
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -202,6 +203,123 @@ def numbers(text: str) -> set[str]:
     return out
 
 
+def load_json(s: str):
+    try:
+        return json.loads(s)
+    except (ValueError, TypeError):
+        return None
+
+
+def nonempty(v) -> bool:
+    return isinstance(v, str) and bool(v.strip())
+
+
+def deck_has_core(deck) -> bool:
+    """核の図の印がある枚に、図の中身があるか。題だけ・骨格の箱だけの枚は数えない。"""
+    if not isinstance(deck, dict) or not isinstance(deck.get("slides"), list):
+        return False
+    for sl in deck["slides"]:
+        if not isinstance(sl, dict) or not (sl.get("core") is True or sl.get("corefig") is True):
+            continue
+        els = [e for e in (sl.get("els") or []) if isinstance(e, dict) and e.get("type") != "ph" and not e.get("todo")]
+        if any(e.get("type") in {"image", "embed", "fig", "chart", "table"} and e.get("name") not in {"leader", "mark", "num"} for e in els):
+            return True
+        boxes = [e for e in els if e.get("type") == "box" and (nonempty(e.get("text")) or e.get("fill") not in (None, "none"))]
+        lines = [e for e in els if e.get("type") in {"line", "link"}]
+        if len(boxes) >= 3 or (len(boxes) >= 2 and lines):
+            return True
+    return False
+
+
+def local_ref_exists(page: Path, ref) -> bool:
+    if not nonempty(ref):
+        return False
+    if ref.startswith(("data:image/", "data:video/", "https://", "http://")):
+        return True
+    if ref.startswith(("data:", "file:")):
+        return False
+    return (page.parent / unquote(ref.split("#", 1)[0].split("?", 1)[0])).is_file()
+
+
+def embedded_objects(s: str, pattern: str):
+    dec = json.JSONDecoder()
+    for m in re.finditer(pattern, s):
+        try:
+            obj, _ = dec.raw_decode(s, m.end())
+        except ValueError:
+            continue
+        yield obj
+
+
+DECK_RE = r'<script\b[^>]*\bid="vk-deck"[^>]*>\s*(?=\{)'
+META_RE = r'\bconst META\s*=\s*(?=\{)'
+
+
+def html_has_core(page: Path, s: str) -> bool:
+    if any(deck_has_core(d) for d in embedded_objects(s, DECK_RE)):
+        return True
+    for meta in embedded_objects(s, META_RE):
+        h = meta.get("hero") if isinstance(meta, dict) else None
+        if not isinstance(h, dict) or h.get("core") is not True:
+            continue
+        if h.get("kind") == "ext":
+            ident = h.get("id")
+            if nonempty(ident):
+                t = re.search(r'<template\b[^>]*\bid="ext-' + re.escape(ident) + r'"[^>]*>(.*?)</template>', s, re.S)
+                if t and t.group(1).strip():
+                    return True
+            if local_ref_exists(page, h.get("poster")):
+                return True
+        elif local_ref_exists(page, h.get("src")) or local_ref_exists(page, h.get("poster")):
+            return True
+    return False
+
+
+def standalone_core(files: list[Path]) -> bool:
+    """kit/corefig で単独に作った核の図。定義と、その書き出しがそろっているか。"""
+    for spec in files:
+        if not spec.name.endswith(".corefig.json"):
+            continue
+        d = load_json(spec.read_text(encoding="utf-8", errors="replace"))
+        if not isinstance(d, dict) or not nonempty(d.get("title")) or not isinstance(d.get("blocks"), list):
+            continue
+        blocks = [b for b in d["blocks"] if isinstance(b, dict) and b.get("type") not in (None, "source", "key") and len(b) > 1]
+        if not blocks:
+            continue
+        name = d.get("id") or "corefig"
+        title = re.sub(r"\s+", "", d["title"])
+        htmls = [p for p in files if p.suffix.lower() == ".html" and p.stem in {name, f"{name}_n"}]
+        for p in htmls:
+            s = p.read_text(encoding="utf-8", errors="replace")
+            m = re.search(r'<div class="ttl chk" id="ttl"><b>(.*?)</b>', s, re.S)
+            if m and re.sub(r"\s+", "", htmlmod.unescape(m.group(1))) == title:
+                return True
+        if not htmls:
+            for p in files:
+                if p.suffix.lower() == ".png" and p.stem in {name, f"{name}_n"} and p.stat().st_size > 0 \
+                        and (p.parent / f"{name}.layout.json").is_file():
+                    return True
+    return False
+
+
+def has_core_figure(files: list[Path]) -> bool:
+    """成果物の中身から核の図を探す。ファイル名や作業の記録だけでは数えない。"""
+    found_deck_html = False
+    for p in files:
+        if p.suffix.lower() != ".html":
+            continue
+        s = p.read_text(encoding="utf-8", errors="replace")
+        if html_has_core(p, s):
+            return True
+        if re.search(DECK_RE, s):
+            found_deck_html = True
+    if not found_deck_html:
+        for p in files:
+            if p.name.endswith(".deck.json") and deck_has_core(load_json(p.read_text(encoding="utf-8", errors="replace"))):
+                return True
+    return standalone_core(files)
+
+
 def score_run(rd: Path) -> dict | None:
     meta_p = rd / "meta.json"
     if not meta_p.exists():
@@ -258,8 +376,7 @@ def score_run(rd: Path) -> dict | None:
         if p.suffix in (".json", ".js", ".mjs", ".html", ".py") and p.stat().st_size < 1_500_000:
             s = p.read_text(encoding="utf-8", errors="replace")
             prim += len(PRIM_JSON.findall(s)) + len(PRIM_THREE.findall(s))
-    core = any(re.search(r"core|核", p.name, re.I) for p in files) or \
-        any(re.search(r"make_core|corefig|核の図", t) for t in touched)
+    core = has_core_figure(files)
     diag = any("diagram" in s for s in skills_used) or any("diagram-design" in t or "diagrams.py" in t for t in touched)
 
     known = set()
