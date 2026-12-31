@@ -20,7 +20,7 @@ body.vk-on{overflow:hidden}
 .vk-s .shape{position:absolute;inset:0;box-sizing:border-box}
 .vk-s .tx{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;outline:none}
 .vk-s .tx.v-top{justify-content:flex-start}.vk-s .tx.v-middle{justify-content:center}.vk-s .tx.v-bottom{justify-content:flex-end}
-.vk-s .tx .ln{display:block;min-height:1em}
+.vk-s .tx .ln{display:block;min-height:1em;flex:none}  /* flex:none が無いと、入りきらない行が縮んで重なり、はみ出しの検査（VK.fit）が気づかない */
 .vk-s .tx.list .ln{position:relative;padding-left:1.05em;margin-bottom:.28em}
 .vk-s .tx.list .ln::before{content:"";position:absolute;left:.12em;top:.62em;width:.32em;height:.32em;border-radius:50%;background:var(--c-acc)}
 .vk-s .tx.list .ln.sub{margin-left:1.1em;font-size:.86em}.vk-s .tx.list .ln.sub::before{background:none;border:2px solid var(--c-mute);box-sizing:border-box}
