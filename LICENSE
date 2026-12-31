@@ -25,4 +25,4 @@ SOFTWARE.
 次の物には適用しない。それぞれの許可に従う（詳しくは THIRD_PARTY_NOTICES.md）。
   - 他者作スキルの本体（anatomy・diagram-design・design-to-motion・landing-page-design・
     motionsites-web-builder・yomiyasu）。リポジトリには入れず、tools/setup.py が元から取る。
-  - anatomy-bio/assets/ の 3D モデル（CC BY-SA 4.0）、brain-bio/assets/ の脳のモデル（CC BY 4.0）。
+  - anatomy-bio/assets/ の 3D モデル（BodyParts3D 4.0 と HuBMAP HRA、いずれも CC BY 4.0）、brain-bio/assets/ の脳のモデル（CC BY 4.0）。

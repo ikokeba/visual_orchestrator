@@ -77,7 +77,7 @@ cd motion-visual-handbook && node scripts/make.mjs 作業フォルダ
 
 - このリポジトリの自作の部分は MIT（[LICENSE](LICENSE)）。他者の素材と許可の一覧は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - 他者作の 10 スキル（`upstream/`）は、各 `upstream/LICENSE` に従う。motionsites-web-builder の examples と media は © MotionSites で再配布しない（リポジトリにも入れていない）。
-- 人体の 3D モデル：BodyParts3D 4.0（DBCLS、CC BY 4.0）。成果物には出典の文を入れる（[anatomy-bio/LICENSES.md](anatomy-bio/LICENSES.md)）。
+- 人体の 3D モデル：BodyParts3D 4.0（DBCLS、CC BY 4.0）。臓器：HuBMAP HRA（CC BY 4.0）。成果物には出典の文を入れる（[anatomy-bio/LICENSES.md](anatomy-bio/LICENSES.md)）。
 - 脳の 3D モデル：HuBMAP・Allen（CC BY 4.0）（[brain-bio/LICENSES.md](brain-bio/LICENSES.md)）。
 - 3D 描画：three.js（MIT）。
 - SimReady のモデルは許可が個別（CC BY 4.0・Apache-2.0・BSD-3-Clause のものだけ使う）。リポジトリには入れず、使うときに取り込む。

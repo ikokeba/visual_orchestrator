@@ -7,4 +7,4 @@
 
 出典の文（ページと挿絵に出す）：`assets/regions.json` の `credit`。
 
-ほかの脳のデータ（BodyParts3D＝CC BY-SA、brainder＝CC BY-SA、FreeSurfer の fsaverage＝独自の許可など）は、visual-orchestrator の決まりで手元だけに使い、公開しない。
+ほかの脳のデータ（BodyParts3D＝現行の DBCLS 配布版は CC BY 4.0、brainder＝CC BY-SA、FreeSurfer の fsaverage＝独自の許可など）は、visual-orchestrator の決まりで手元だけに使い、公開しない。
