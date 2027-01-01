@@ -11,12 +11,14 @@
  * 終了コード：0 問題なし／1 中身が空の囲みがある／4 道具が無い。
  */
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
+import { createRequire } from "node:module"; import { join as joinPath } from "node:path";
+const reqs = [createRequire(import.meta.url), createRequire(joinPath(process.cwd(), "x.js"))];   // スキルの隣に無ければ、作業フォルダの node_modules も探す
+const require = (n) => { let err; for (const r of reqs) { try { return r(n); } catch (e) { err = e; } } throw err; };
+const resolveAny = (n) => { let err; for (const r of reqs) { try { return r.resolve(n); } catch (e) { err = e; } } throw err; };
 let JSDOM, VirtualConsole, markedSrc;
 try {
   ({ JSDOM, VirtualConsole } = require("jsdom"));
-  markedSrc = readFileSync(require.resolve("marked/marked.min.js"), "utf8");
+  markedSrc = readFileSync(resolveAny("marked/marked.min.js"), "utf8");
 } catch (e) {
   console.warn("組み上がりの検査を回せなかった（jsdom か marked が無い）。囲みの中身は確かめていない");
   process.exit(4);

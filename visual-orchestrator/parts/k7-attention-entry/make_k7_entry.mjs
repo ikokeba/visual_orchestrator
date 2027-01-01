@@ -2,9 +2,9 @@
 // 語のブロックは nn-arch の nndata.mjs（kind:"tokens"）をそのまま使い、弧（太さ＝重み）と右の構成図（論文の図 1 を簡単に描き直したもの）を足す。
 // 使い方: NN=<nn-arch のフォルダ> node make_k7_entry.mjs <出力フォルダ>   → k7_s1.png（横長）・k7_s1n.png（スマホ用の縦長）・*.svg
 // 重みは説明のための例の値（学習したモデルの値ではない）。図の中にも「例の値」と書く。
-import { writeFileSync } from "node:fs"; import { createRequire } from "node:module"; import { join } from "node:path";
-const NN = process.env.NN || "/tmp/claude-0/-home-user/e8b65121-351f-5337-bdd4-ee9ee7ded9dc/scratchpad/z/visual-skills-all/nn-arch";
-const { dataSVG, PAL } = await import(join(NN, "scripts/nndata.mjs"));
+import { writeFileSync } from "node:fs"; import { createRequire } from "node:module"; import { dirname, join, resolve } from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
+const NN = process.env.NN || resolve(dirname(fileURLToPath(import.meta.url)), "../../../nn-arch");
+const { dataSVG, PAL } = await import(pathToFileURL(resolve(NN, "scripts/nndata.mjs")).href);
 const OUT = process.argv[2] || ".";
 const P = PAL.light, ORA = P.pos, BLUE = P.neg, INK = P.ink, SUB = P.sub;
 const TOK = ["ネコ", "が", "魚", "を", "食べた", "それ", "は", "満腹", "だった"];

@@ -81,6 +81,7 @@
 - 実画面のスクショ ＋ 上部に1行の見出し。寸法はストアの規定（§5）。5枚組なら1枚ごとに主張を1つ、並べて物語になる順に。
 
 ### R8. 開発記録・リリース告知（提案）
+- 話の順番と、印つきの画面の図は [screen-figures.md](screen-figures.md)。
 - devlog 用の見出し画像（R2）＋ 変更点の図（diagram-design の timeline や architecture-delta）＋ 短い動画（R3）＋ X 投稿文（日本語と英語を別に、文字数を数えて上限内）。日本語の投稿文と devlog の本文は yomiyasu で推敲してから文字数を数える。
 
 ### R9. README のヒーロー GIF（提案）

@@ -66,6 +66,7 @@ description: "LP、静止・動くサムネイル、動画、解説資料とそ�
 - yomiyasu：日本語の推敲（必ず通す）
 - feedback-store：利用者の直しから学んだ決まり（作る前に読む）
 
+画面の写しを使う図（番号と枠の印）は [references/screen-figures.md](references/screen-figures.md)。
 使い分けは steps/2-plan.md にある。基本の考え方と共通の決まりは [references/common-rules.md](references/common-rules.md)、そのほかの全ファイルは [references/INDEX.md](references/INDEX.md)。
 
 ## 報告
