@@ -1,6 +1,6 @@
 ---
 name: "visual-orchestrator"
-description: "LP、静止・動くサムネイル、動画、解説資料とそのインタラクティブ版、スライド／プレゼン（発表資料）、技術図版・ストア画像・告知素材、生体センシングの人体図と組織の図、AI モデルの構造図、数式とグラフを使う解説、論文・概念の紹介、実験結果の説明（プロットを多数付けた要約版と全量版）を、配下のビジュアル系スキルを順に指揮して作るときに使う。資料・スライド・図の依頼の入口で、motion-visual-handbook・slide-patterns などはここから呼ぶ。日本語の文章は必ず yomiyasu で推敲する。"
+description: "LP、静止・動くサムネイル、動画、結果やしくみの説明動画、解説資料とそのインタラクティブ版、スライド／プレゼン（発表資料）、技術図版・ストア画像・告知素材、生体センシングの人体図と組織の図、AI モデルの構造図、数式とグラフを使う解説、論文・概念の紹介、実験結果の説明（プロットを多数付けた要約版と全量版）を、配下のビジュアル系スキルを順に指揮して作るときに使う。資料・スライド・図の依頼の入口で、motion-visual-handbook・slide-patterns などはここから呼ぶ。日本語の文章は必ず yomiyasu で推敲する。"
 ---
 
 # visual-orchestrator
@@ -66,6 +66,7 @@ description: "LP、静止・動くサムネイル、動画、解説資料とそ�
 - yomiyasu：日本語の推敲（必ず通す）
 - feedback-store：利用者の直しから学んだ決まり（作る前に読む）
 
+結果やしくみを説明する動画は [references/explain-video.md](references/explain-video.md)（話の組み立てと検査。見た目は visual-tones から選ぶ）。
 画面の写しを使う図（番号と枠の印）は [references/screen-figures.md](references/screen-figures.md)。
 使い分けは steps/2-plan.md にある。基本の考え方と共通の決まりは [references/common-rules.md](references/common-rules.md)、そのほかの全ファイルは [references/INDEX.md](references/INDEX.md)。
 

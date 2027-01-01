@@ -28,7 +28,7 @@
 
 | 順 | 問い | brief.yaml の欄 | 選択肢と推奨の決め方 |
 |---|---|---|---|
-| 1 | 形 ★ | `job.form` | `slides`（スライド）・`page`（資料の HTML）・`both`（両方）・`figure`（図だけ）。依頼に「発表」「プレゼン」「会議で映す」があればスライドを推奨 |
+| 1 | 形 ★ | `job.form` | `slides`（スライド）・`page`（資料の HTML）・`both`（両方）・`figure`（図だけ）・`video`（結果やしくみを説明する動画）。依頼に「発表」「プレゼン」「会議で映す」があればスライドを推奨 |
 | 2 | 読み手の立場 ★ | `reader.role` | 部課長・決裁者／現場の担当者・技術者／役員・他部門／新人・初学者 など。依頼の宛先から推奨 |
 | 3 | 読み手の場 ★ | `reader.scope` | 社内・社外・論文・特許 |
 | 4 | 専門度 ★ | `reader.expertise` | 初学者向け・やさしく／業務の担当者向け・要点と根拠 (推奨)／専門家向け・式と数値まで（[../references/writing.md](../references/writing.md) §0） |
@@ -41,6 +41,7 @@
 この 9 問の後に、当てはまるときだけ足す（これも 1 問ずつ）。
 
 - 形が資料・両方：資料の型（10 の型）、読み手の前提、読み終えたときの状態。選択肢は [../../motion-visual-handbook/references/interview.md](../../motion-visual-handbook/references/interview.md) の 1・3・4。
+- 形が説明動画：答える問い、どこで見るか、声を入れるか。選択肢は [../references/explain-video.md](../references/explain-video.md) §2。画面のデザインを動かすだけの動画なら、この形にせず R3 で作る。
 - 形がスライド・両方：枚数の目安（5・10・20 枚）と、発表者ノートを書くか。
 - データの図がある：図の用途。画面・スライド (推奨)／論文投稿（誌の名前：Nature・Science・IEEE・Elsevier・PNAS と、1 段か 2 段）。論文投稿なら kit/dataplots を `setup(profile="paper", journal=…, width=…)` で描き、PDF も出す（[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) §10）。画面用の操作版は、論文用でも確認用に作ってよい。
 - 実験結果の説明（方針 B）：要約版だけか、全量版も作るか (推奨：要約版＋全量版)。公開の範囲。

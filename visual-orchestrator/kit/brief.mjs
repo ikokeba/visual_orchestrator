@@ -12,7 +12,7 @@
 //
 // brief.yaml の書き方（2 段まで。値の後ろに「| 出どころ」）:
 //   job:
-//     form: slides | asked            # slides・page・both・figure
+//     form: slides | asked            # slides・page・both・figure・video
 //   reader:
 //     role: 部課長・決裁者 | asked
 //     scope: 社内 | asked             # 社内・社外・論文・特許
@@ -30,7 +30,7 @@
 import fs from "node:fs";
 
 export const MUST = [
-  ["job.form", "形（資料・スライド・両方・図だけ）", ["slides", "page", "both", "figure"]],
+  ["job.form", "形（資料・スライド・両方・図だけ・説明動画）", ["slides", "page", "both", "figure", "video"]],
   ["reader.role", "読み手の役職・立場", null],
   ["reader.scope", "読み手の場（社内・社外・論文・特許）", ["社内", "社外", "論文", "特許"]],
   ["reader.expertise", "読み手の専門度", null],

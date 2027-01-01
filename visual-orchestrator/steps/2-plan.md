@@ -13,6 +13,7 @@
 | 論文・概念・手法の紹介 | [../references/policy-paper-intro.md](../references/policy-paper-intro.md)（方針 A） |
 | 自分たちの実験結果の説明 | [../references/policy-experiment-report.md](../references/policy-experiment-report.md)（方針 B）、[../references/experiment-plot-checklist.md](../references/experiment-plot-checklist.md) |
 | 資料（page・both） | [../../motion-visual-handbook/references/draft.md](../../motion-visual-handbook/references/draft.md)（下書きの枠）、[interview.md](../../motion-visual-handbook/references/interview.md) の 3（図の一覧の列と、3D の細部の選択肢） |
+| 説明動画（video） | [../references/explain-video.md](../references/explain-video.md)（場面の一覧と並べ方、正しさの決まり、検査） |
 | スライド（slides・both） | [../kit/slides/README.md](../kit/slides/README.md)（原稿の書き方・聞き取りシートと骨格）、[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)（配置の型） |
 
 ## 2-1. 使えるスキルと方針を決める
@@ -68,6 +69,7 @@
 | visual-tones | トーンと表現の技（人形グラフ・路線図・拡大鏡・注記・打ち消し線・蛍光ペン） | トーンを当てたページ、技の図 |
 | landing-page-design → motionsites-web-builder | 売る・惹きつけるページ | 1 枚の index.html |
 | design-to-motion | 静止デザインを動かして書き出す | MP4・GIF |
+| [explain-video.md](../references/explain-video.md)（説明書） | 結果やしくみを、場面を並べて説明する動画。絵は上のスキルで作る | MP4 |
 
 - 構造（何がどうつながり、どの順か）は slide-patterns の型か diagram-design。現象（どこで・どう見え、動くと何が起きるか）は anatomy。
 - 生体の全身は anatomy-bio、脳は brain-bio、組織と光は bio-micro。AI モデルの層は nn-arch。
@@ -96,6 +98,8 @@ python3 kit/slides/make.py slides.md --skeleton   # slides.skeleton.html がで�
 ```bash
 node <motion-visual-handbook>/scripts/make.mjs 作業フォルダ --draft   # 台帳に登録せず、撮影もしない
 ```
+
+**説明動画（video）**：explain-video.md §3 の場面の一覧を `storyboard.md` に書き、図の場所は灰色の箱のままで見せる。
 
 **トーンを表紙で選ぶとき**（手順 1 で「表紙を見て決めたい」）：本物の題で 3 案の表紙を撮って並べる（visual-tones §4）。
 
