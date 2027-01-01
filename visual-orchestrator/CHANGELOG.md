@@ -13,6 +13,9 @@
 - feedback-store に決まり 9 件（有効 19 件）。
 - 読む量：INDEX.md 30.0 → 5.8 KB（全 md の一覧は INDEX-files.md へ）、kit/slides/README.md 33.7 → 14.1 KB（グラフは CHART.md、道具の細部は DETAILS.md へ）。文は 1 行も落としていない。
 - 図のスキル 4 つ（anatomy-bio・brain-bio・bio-micro・nn-arch）の説明に、資料の一部なら visual-orchestrator から始めることを足した。
+- 資料（motion-visual-handbook）も、Chromium が無いときは `make.mjs` が `figcheck` を回して図を 1 枚ずつ絵にする。`<body>` の無いページの埋め込みで止まっていたのを直した。
+- `tools/check_skill_docs.py`：「先のファイルの §3」と書いた節番号が、先の見出しにあるかと、了承の欄の名前（`plan.approved`）を検査する。
+- CI に Windows の段を足した（説明文・zip・見本のスライドと PPTX・資料のページ）。Windows でファイルを読み込めない書き方を 2 か所直した。
 
 ## 2026.12.30（見た目を、公開されているデザインシステムからも選べる）
 

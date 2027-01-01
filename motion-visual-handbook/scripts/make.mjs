@@ -101,6 +101,6 @@ const bad = run(process.execPath, vargs);
 if (bad === 2) process.exit(2);
 
 // 4. 一覧の画像
-if (!noShot) { step(4, "一覧の画像"); run("python3", [join(HERE, "contact_sheet.py"), shots], { stdio: ["ignore", "inherit", "ignore"] }); }
+if (!noShot) { step(4, "一覧の画像"); run(process.platform === "win32" ? "python" : "python3", [join(HERE, "contact_sheet.py"), shots], { stdio: ["ignore", "inherit", "ignore"] }); }
 console.log(bad ? "\n検査で問題が見つかった。直してからもう一度 make する（確かめ済みの指摘は、図に verifyOk を書く）。" : "\n組み立てと検査が済んだ。");
 process.exit(bad ? 1 : 0);

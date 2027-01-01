@@ -6,9 +6,9 @@
  * 試すこと：見本の 7 枚が絵になる（白紙でない）／長すぎる文を「はみ出し」と数える／短い文は数えない／PPTX が文字・グラフの部品つきで出る。
  * 終了コード：0 合う／1 合わない／4 部品が無い。
  */
-import { execFileSync, spawnSync } from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { fileURLToPath } from "node:url";
+import { execFileSync, spawnSync } from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), K = path.join(R, "visual-orchestrator/kit/slides"), D = fs.mkdtempSync(path.join(os.tmpdir(), "nb-"));
-const nb = await import(path.join(K, "nobrowser.mjs")); if (nb.missing().length) { console.warn("部品が無いので回せなかった：" + nb.missing().join("・") + "（" + nb.HOW + "）"); process.exit(4); }
+const nb = await import(pathToFileURL(path.join(K, "nobrowser.mjs")).href); if (nb.missing().length) { console.warn("部品が無いので回せなかった：" + nb.missing().join("・") + "（" + nb.HOW + "）"); process.exit(4); }
 let bad = 0; const ok = (c, m) => { console.log((c ? "  ok  " : "  NG  ") + m); if (!c) bad++; };
 const env = { ...process.env, VK_NOBROWSER: "1", PYTHONUTF8: "1" }, py = process.platform === "win32" ? "python" : "python3";
 const deck = path.join(D, "c.deck.json"), html = path.join(D, "c.html");
