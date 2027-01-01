@@ -21,4 +21,7 @@ const j = JSON.parse(fs.readFileSync(deck, "utf8")); const el = (h, text) => ({ 
 fs.writeFileSync(deck, JSON.stringify(j)); execFileSync(py, [path.join(K, "build.py"), deck, "--out", html, "--standalone"], { env, stdio: "pipe" });
 r = spawnSync("node", [path.join(K, "check.mjs"), html, "--out", path.join(D, "c2")], { env, encoding: "utf8" });
 ok(/^1\. .*文字が入りきらない 1/m.test(r.stdout), "長すぎる文を、はみ出しと数える"); ok(/^2\. .*問題なし/m.test(r.stdout), "短い文は問題なし");
+/* 資料の図（figcheck）：線のかかった字を数え、離れた字と縁取りのある字は数えない */
+const fc = (body) => { const f = path.join(D, "f.html"); fs.writeFileSync(f, `<!doctype html><html lang="ja"><body><figure><svg viewBox="0 0 400 200" width="400" height="200"><rect x="0" y="0" width="400" height="200" fill="#fff"/><path d="M200 10 V190" stroke="#445" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="30" cy="30" r="5"/>${body}</svg></figure></body></html>`); return spawnSync("node", [path.join(R, "visual-orchestrator/kit/figcheck.mjs"), f, "--out", path.join(D, "fc")], { env, encoding: "utf8" }).stdout; };
+ok(/線や枠が文字にかかる 1 か所/.test(fc('<text x="150" y="100" font-size="16">線がかかる字の例</text>')), "線のかかった字を数える"); ok(/指摘 0 件/.test(fc('<text x="215" y="100" font-size="16">離れた字の例</text><text x="150" y="150" font-size="16" style="paint-order:stroke;stroke:#fff;stroke-width:4px">縁取りの字の例</text>')), "離れた字と、縁取りのある字は数えない");
 fs.rmSync(D, { recursive: true, force: true }); console.log(bad ? `合わない ${bad} 件` : "ブラウザなしの検査は働いている"); process.exit(bad ? 1 : 0);
