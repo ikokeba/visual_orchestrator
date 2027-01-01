@@ -108,6 +108,7 @@
 | [visual-orchestrator/references/experiment-plot-checklist.md](experiment-plot-checklist.md) | 実験結果解説の plot の網羅チェックリストと枚数の目安 |
 | [visual-orchestrator/references/math-graphs.md](math-graphs.md) | 数式とグラフ（§3.6） |
 | [visual-orchestrator/references/parts-library.md](parts-library.md) | 部品庫を先に引く（§3.8） |
+| [visual-orchestrator/references/explain-video.md](explain-video.md) | 説明動画の芯（結果やしくみを説明する動画の、話の組み立て・正しさ・検査） |
 | [visual-orchestrator/references/policy-experiment-report.md](policy-experiment-report.md) | 方針 B：実験結果の説明・解説（要約版＋全量版、plot を多数） |
 | [visual-orchestrator/references/policy-paper-intro.md](policy-paper-intro.md) | 方針 A：論文・概念の紹介（入口は NHK 風、核の図は白地の技術文書型） |
 | [visual-orchestrator/references/screen-figures.md](screen-figures.md) | 画面の写しを使う図（番号と枠の印）と、記事の並べ方（R8 の細部） |

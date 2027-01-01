@@ -22,6 +22,7 @@
 | サムネイル・見出し画像 | [recipes.md](recipes.md)（R2）、[dimensions-fallbacks.md](dimensions-fallbacks.md)（寸法） |
 | 画面の写しに印を付けた図、技術記事・手順書の並べ方 | [screen-figures.md](screen-figures.md)、[writing.md](writing.md)（§1b） |
 | ブラウザの無い環境での検査・PPTX | [../steps/5-check.md](../steps/5-check.md)（5-4） |
+| 結果やしくみを説明する動画（会議で流す・報告に添える） | [explain-video.md](explain-video.md)、[capture-and-kit.md](capture-and-kit.md)（1 コマずつの撮影） |
 | 録画・書き出し・配布 | [capture-and-kit.md](capture-and-kit.md)、[dimensions-fallbacks.md](dimensions-fallbacks.md) |
 | 作る前（利用者の直しから学んだ決まり） | [../../feedback-store/SKILL.md](../../feedback-store/SKILL.md) |
 | 日本語の推敲 | [common-rules.md](common-rules.md)（§3.5）、[../../yomiyasu/SKILL.md](../../yomiyasu/SKILL.md) |

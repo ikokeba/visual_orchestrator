@@ -25,6 +25,8 @@ python3 kit/slides/make.py slides.md --out page.html --tone <聞き取りで決�
 node <motion-visual-handbook>/scripts/make.mjs 作業フォルダ
 ```
 
+**説明動画（video）**：make.py と make.mjs は使わない。`node kit/brief.mjs brief.yaml --stage build` が「通った」になってから、撮影用のページを 1 コマずつ撮り、MP4 にする（[../references/explain-video.md](../references/explain-video.md) §3）。
+
 トーンが standard 以外なら、組み立ての直後、検査の前に差し込む（visual-tones §3）。
 
 ```bash

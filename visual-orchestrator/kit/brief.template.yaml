@@ -3,7 +3,7 @@
 # 印 ★ の 6 項目は asked か user_said でないと組み立てが止まる（推測で決めない）。
 # 検査：node kit/brief.mjs brief.yaml --print（利用者に見せる表）／ --stage build（本番の前。plan.approved も見る）
 job:
-  form: ? | inferred             # ★ slides・page・both・figure
+  form: ? | inferred             # ★ slides・page・both・figure・video
   purpose: ? | inferred          # 読んだあと読み手に何をしてほしいか（決める・覚える・動く）
 reader:
   role: ? | inferred             # ★ 役職・立場（部課長・新人・審査官 など）

@@ -19,6 +19,7 @@
 | dataplots の check | 図ごとの `check(fig)` と、FIGURE_RULES §8〜§10 の 3 層 | 題の位置、単位、色の数、白黒での見分け、凡例の位置 |
 | 見本の画像の混ざり | make.py の始め（原稿）、資料は `python3 kit/figref/figref.py audit 成果物.html` | 配置の見本にした論文の図の住所・一時フォルダの画像が入っていないか（入っていたら止める） |
 | 外部の図 | 各スキルの検査（handbook external-skills.md §11.4） | 埋め込む前に、diagram-design・anatomy・nn-arch などの検査を通す |
+| 説明動画の検査 | [../references/explain-video.md](../references/explain-video.md) §6 の表とコマンド | 記録との一致、文字、止まって見える画面、動きの切れ、字幕と声のずれ、音なしで通じるか、見せてよい範囲 |
 | yomiyasu | `yomiyasu_check.py run --final … --source …`（手順 4 で回した） | warn 以上 |
 
 ## 5-2. 直し方
