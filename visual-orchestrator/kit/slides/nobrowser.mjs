@@ -25,7 +25,7 @@ function fonts() {
     fontNote = got.length ? `書体は ${path.basename(got[0])} で代用（Noto Sans JP が無い。字幅は目安）` : "日本語の書体が見つからない（字幅は目安、絵の日本語は出ない）"; }
   /* 太さごとに別の名前で登録する（同じ名前にすると、最後の太さだけが使われる） */
   const of = (w) => got.find((f) => f.includes(w)); for (const [k, w] of [["400", "400Regular"], ["500", "500Medium"], ["700", "700Bold"]]) if (got.length) CV.GlobalFonts.registerFromPath(of(w) || (k === "700" ? got[got.length - 1] : got[0]), FAM + k);
-  fontFiles = got;
+  fontFiles = [...got]; for (const f of ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/freefont/FreeSans.ttf", "C:/Windows/Fonts/segoeui.ttf", "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"]) if (fs.existsSync(f)) { fontFiles.push(f); break; }   // ₂・⁻¹ など、日本語の書体に無い字の代わり
 }
 const PALT = JSON.parse(fs.readFileSync(path.join(K, "palt.json"), "utf8")).adj;
 let mctx = null; const mcache = new Map();
@@ -173,6 +173,7 @@ function shim(w, { dark, base, warn }) {
   G(w.Element, "clientHeight", (n) => rectOf(n).h); G(w.Element, "clientWidth", (n) => rectOf(n).w);
   G(w.Element, "scrollWidth", (n) => n.classList.contains("ln") && n.closest(".vk-s") ? Math.max(rectOf(n).w, Math.ceil(txBox(n.parentElement).L.find((l) => l.ln === n).wide)) : rectOf(n).w); G(w.Element, "scrollHeight", (n) => rectOf(n).h);
   w.SVGElement.prototype.getComputedTextLength = function () { return textWidth(this.textContent, fsize(this), +val(this, "font-weight") || 400, false); };
+  w.SVGElement.prototype.getScreenCTM = w.SVGElement.prototype.getCTM = function () { return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, inverse() { return this; }, multiply() { return this; } }; };
   w.SVGElement.prototype.getBBox = function () { const f = fsize(this), tw = textWidth(this.textContent, f, +val(this, "font-weight") || 400, false), a = (k) => +(this.getAttribute(k) || 0); return this.tagName === "text" ? { x: a("x"), y: a("y") - f * .88, width: tw, height: f * 1.2 } : { x: a("x"), y: a("y"), width: a("width"), height: a("height") }; };
 
   /* ── SVG：画面の CSS を書き写してから resvg で描く ── */
