@@ -67,7 +67,7 @@ def main():
         sys.exit(f'骨格の箱（<!-- todo -->）が {todo} 個残っています。図や部品に置き換えてから本番を組む')
     out.parent.mkdir(parents=True, exist_ok=True)
     deck = out.with_suffix('.deck.json'); py = sys.executable
-    notes = 0
+    notes = 0; nb = False
     c, o = run('1 md2deck', [py, str(K / 'md2deck.py'), str(md), '--out', str(deck)])
     if c: sys.exit('md2deck で止まりました')
     c, o = run('2 patterns（型と検査）', [py, str(K / 'patterns.py'), str(md), str(deck)])
@@ -97,8 +97,9 @@ def main():
         notes += sum(1 for ln in o.splitlines() if ln.strip().startswith('[') and not ln.strip().startswith('[文体]'))   # 文体は 2c で数えた
     else:
         c, o = run('5 check（撮影・はみ出し・文章）', ['node', str(K / 'check.mjs'), str(out), '--out', str(out.parent / 'check'), '--no-style'] + (['--dark'] if a.dark else []))
-        if c and ('playwright' in o.lower() or "executable doesn't exist" in o.lower() or 'cannot find module' in o.lower()):
-            print('\n！！ 撮影の検査を回せなかった（Playwright と Chromium が無い）。はみ出し・文体・編集画面は確かめていない ！！')
+        nb = 'ブラウザなしの検査' in o
+        if c == 4 or c and not nb and ('playwright' in o.lower() or "executable doesn't exist" in o.lower() or 'cannot find module' in o.lower()):
+            print('\n！！ 撮影の検査を回せなかった（ブラウザも、代わりの検査の部品も無い）。はみ出し・文体・編集画面は確かめていない。上の「入れ方」で部品を入れて回し直す ！！')
             notes += 1
         elif c: notes += 1
     if not a.no_pptx:  # PowerPoint で直せる版も出す（文字・表・線は部品、図と 3D は画像）
@@ -108,6 +109,7 @@ def main():
     if a.skeleton:
         print(f'\n{out}\n骨格ができた（todo の箱 {todo} 個）。利用者に見せ、了承をもらったら brief.yaml の plan.approved を yes | asked にして、todo を図に置き換える')
         return
+    if nb: print('\n確かめ方：ブラウザなしの検査（kit/slides/nobrowser.mjs）。絵と PPTX は出たが、3D・動き・編集画面の見え方は未確認。渡すときに、そう伝える')
     print(f'\n{out}\n注意・指摘 {notes} 件' + ('（0 にしてから仕上げる）' if notes else ''))
     if notes and not a.draft:
         sys.exit(1)

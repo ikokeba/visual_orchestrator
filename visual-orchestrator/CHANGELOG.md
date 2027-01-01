@@ -1,5 +1,22 @@
 # 変更履歴
 
+## 2026.12.31（ブラウザの無い環境でも検査と PPTX、12 月後半の指摘を決まりに）
+
+12 月の作業で受けた指摘を洗い出し、まだ入っていなかった物を足した。
+- `kit/slides/nobrowser.mjs`・`open_page.mjs`・`palt.json`（新規）：Chromium が無いと、撮影の検査も PPTX も 1 件も出なかった。CSS の値の計算・文字の折り返し・絵の描画だけを補い、`check.mjs`・`to_pptx.mjs` が自動で切り替える。3D・動き・編集画面の見え方は見ない。`tools/nobrowser_check.mjs` と CI で確かめる。
+- `kit/figcheck.mjs`（新規）：資料の SVG の図を 1 枚ずつ PNG にし、文字の重なり・図の外・小さすぎる字・線のかかった字を数える。
+- `deck.css`：入りきらない行が縮んで重なり、はみ出しの検査が気づかないことがあったのを直した（行を縮めない）。古い資料を組み直すと、字が小さくなって収まることがある。
+- `check.mjs`：同じフォルダで 2 つ同時に回すと、互いの一時ファイルを読んで違う資料を撮っていたのを直した。1〜2 字だけの最後の行も知らせる。
+- `references/writing.md` §1b：値の種類（測定値・推定値・誤差・割合・ばらつき・差・見込み）を書く表と、式を添える決まり。`textlint` に「値の意味」、`terms.json` に造語 6 つ、`FIGURE_RULES.md` に E1b・E1c。
+- `references/screen-figures.md`・`kit/annotate.py`（新規）：画面の写しに番号と枠の印を付けた図と、知らない人に説明する並べ方。
+- 1 か所の指摘を同じ種類の全部に当てる（steps/5）、体の図は部位と順番（steps/3）、資料の図をスライドに貼らない・離れた所でも言い換える・教材の番号をそろえる（writing.md）。
+- feedback-store に決まり 8 件（有効 18 件）。
+- 読む量：INDEX.md 30.0 → 5.8 KB（全 md の一覧は INDEX-files.md へ）、kit/slides/README.md 33.7 → 14.1 KB（グラフは CHART.md、道具の細部は DETAILS.md へ）。文は 1 行も落としていない。
+- 図のスキル 4 つ（anatomy-bio・brain-bio・bio-micro・nn-arch）の説明に、資料の一部なら visual-orchestrator から始めることを足した。
+- 資料（motion-visual-handbook）も、Chromium が無いときは `make.mjs` が `figcheck` を回して図を 1 枚ずつ絵にする。`<body>` の無いページの埋め込みで止まっていたのを直した。
+- `tools/check_skill_docs.py`：「先のファイルの §3」と書いた節番号が、先の見出しにあるかと、了承の欄の名前（`plan.approved`）を検査する。
+- CI に Windows の段を足した（説明文・zip・見本のスライドと PPTX・資料のページ）。Windows でファイルを読み込めない書き方を 2 か所直した。
+
 ## 2026.12.30（見た目を、公開されているデザインシステムからも選べる）
 
 利用者 ka の依頼（「さまざまなデザインシステムに対応し、コンテンツに合わせて選択できるようにしてほしい」）。

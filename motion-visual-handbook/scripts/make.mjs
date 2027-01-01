@@ -84,6 +84,11 @@ step(3, "検査（3 つの画面幅）");
 { const probe = spawnSync(process.execPath, ["-e", "try{const{chromium}=require('playwright');process.exit(require('fs').existsSync(chromium.executablePath())?0:3)}catch(e){process.exit(4)}"], { cwd: HERE });
   if (probe.status !== 0) {
     console.warn(`撮影の検査を回せなかった（${probe.status === 4 ? "Playwright が無い" : "Chromium が無い"}）。はみ出し・文体・編集画面は確かめていない。撮れる PC で make をもう一度回すか、報告に「確かめていない」と書く`);
+    /* 図だけは、ブラウザなしで 1 枚ずつ PNG にして確かめる（visual-orchestrator の kit/figcheck.mjs） */
+    const fc = join(HERE, "../../visual-orchestrator/kit/figcheck.mjs");
+    if (existsSync(fc)) { step("3b", "図の検査（ブラウザなし）"); const c = run(process.execPath, [fc, out, "--out", join(dirname(out), "figcheck")]);
+      if (c === 0) { console.log("\n組み立てと図の検査が済んだ。figcheck の絵を開いて見る。ページの配置・スマホの幅・動きは未確認なので、報告にそう書く"); process.exit(0); }
+      if (c === 4) console.warn("図の検査も回せなかった。上の「入れ方」で部品を入れて make をもう一度回す"); else console.error("\n図の検査で問題が見つかった。直してからもう一度 make する"); }
     process.exit(draft ? 0 : 1);
   } }
 const shots = cfg.shots || "shots", vargs = [join(HERE, "verify.js"), out, shots];
@@ -96,6 +101,6 @@ const bad = run(process.execPath, vargs);
 if (bad === 2) process.exit(2);
 
 // 4. 一覧の画像
-if (!noShot) { step(4, "一覧の画像"); run("python3", [join(HERE, "contact_sheet.py"), shots], { stdio: ["ignore", "inherit", "ignore"] }); }
+if (!noShot) { step(4, "一覧の画像"); run(process.platform === "win32" ? "python" : "python3", [join(HERE, "contact_sheet.py"), shots], { stdio: ["ignore", "inherit", "ignore"] }); }
 console.log(bad ? "\n検査で問題が見つかった。直してからもう一度 make する（確かめ済みの指摘は、図に verifyOk を書く）。" : "\n組み立てと検査が済んだ。");
 process.exit(bad ? 1 : 0);

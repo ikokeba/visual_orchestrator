@@ -74,8 +74,9 @@ if (kind === "dd") {
 addEventListener("message",(e)=>{const d=e.data||{};if(d.type==="ext-theme"&&(d.theme==="light"||d.theme==="dark")){document.body.dataset.theme=d.theme;post();}});
 addEventListener("load",post);new ResizeObserver(post).observe(document.documentElement);post();})();<\/script>`;
   // 埋め込まれたスクリプトの中にも "</body>" という文字列があり得るので、最後のものの手前に入れる
+  // Artifact に載せる形のページ（<html> や <body> を書かない。bio-micro・anatomy-bio の site/index.html など）は、外側を補ってから入れる
+  if (!/<\/body>/.test(html)) html = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + html + "</body></html>";
   const end = html.lastIndexOf("</body>");
-  if (end < 0) throw new Error("</body> が見つからない: " + file);
   html = html.slice(0, end) + bridgeJs + html.slice(end);
   html = html.replace("</head>", bridgeCss + "</head>");
   mkdirSync(outDir, { recursive: true });
