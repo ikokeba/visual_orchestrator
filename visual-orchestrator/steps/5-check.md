@@ -29,7 +29,7 @@
 - **撮影を目で見る。** check.mjs の `check/slide-NN.png`、verify.js の撮影と一覧の画像（contact_sheet）を開く。機械が拾わない崩れ（図が真ん中に 1 枚だけ・名札の重なり・読めない色）も直す。
 - **豊かさを採点する。** 撮影を [../references/capture-and-kit.md](../references/capture-and-kit.md) の採点表（核の図・動き・操作・一目で分かる・静かさ）で 10 点満点で採点し、8 点以上か 3 周まで直す。点と直した所は報告に書く。
 - **5 秒テスト。** 図だけを 5 秒見て、結論の 1 文が言えるかを確かめる。言えなければ、説明文を足さずに図の組み方を直す（figure-craft.md §4）。
-- **等倍と拡大。** 置く大きさで全体を見てから、拡大して部分ごとに見る。`python3 tools/review_sheet.py 図.png … --width-mm 180 --out sheet.html` で、白黒・3 倍・50 mm の物差しで見られる。
+- **等倍と拡大。** 置く大きさで全体を見てから、拡大して部分ごとに見る。`python3 kit/review_sheet.py 図.png … --width-mm 180 --out sheet.html` で、白黒・3 倍・50 mm の物差しで見られる。
 - **定義を直す。** 直すときは撮った絵をいじらず、原稿・corefig の JSON・scene.json を直して作り直す。
 - **核の図を見本と並べる。** check.mjs が書く `check/core_compare.html` を開き、作った核の図と [../samples/core/](../samples/README.md) の 4 枚を見比べる。見本との差（並べ方・字の大きさ・色の使い方など）を 3 つ書き出し、直せる物は直す。資料（handbook）では、核の図の撮影を samples/core の 4 枚の横に置いて、同じように見比べる。
 - 数値の文（指標・単位・条件。writing.md §1b）に漏れがあれば、点が足りていても直す。

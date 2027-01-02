@@ -10,7 +10,7 @@
 | あなたの目的 | 最初に開くファイル |
 |---|---|
 | 何を作るか決まっていない・全体を知りたい | [visual-orchestrator/SKILL.md](visual-orchestrator/SKILL.md)（6 つの手順のチェックリストつき） |
-| 全ファイルから探す | [visual-orchestrator/references/INDEX.md](visual-orchestrator/references/INDEX.md) |
+| 作業から読むファイルを探す | [visual-orchestrator/references/INDEX.md](visual-orchestrator/references/INDEX.md)（全ファイルの一覧は [INDEX-files.md](visual-orchestrator/references/INDEX-files.md)） |
 | 論文・概念の紹介を作る | [方針 A](visual-orchestrator/references/policy-paper-intro.md) |
 | 実験結果の説明・解説を作る | [方針 B](visual-orchestrator/references/policy-experiment-report.md)・[plot のチェックリスト](visual-orchestrator/references/experiment-plot-checklist.md) |
 | 出来上がりの例を見る | [visual-orchestrator/samples/README.md](visual-orchestrator/samples/README.md) |
@@ -32,7 +32,7 @@
 | [brain-bio](brain-bio/README.md) | 141 部位の回せる 3D の脳 |
 | [nn-arch](nn-arch/README.md) | AI モデルの構造を層の直方体で描く |
 | [anatomy](anatomy/README.md) | 触れる・動くアイソメトリックの模型の図（他者作・台帳で取る） |
-| [diagram-design](diagram-design/README.md) | 構造図 30 種以上（他者作・台帳で取る） |
+| [diagram-design](diagram-design/README.md) | 構造図 54 種（他者作・台帳で取る） |
 | [design-to-motion](design-to-motion/README.md) | 静止デザインを MP4・GIF に（他者作・元が削除済みのため固定版を同梱） |
 | [landing-page-design](landing-page-design/README.md) | LP の構成とコピー（他者作・台帳で取る） |
 | [motionsites-web-builder](motionsites-web-builder/README.md) | 映像つきの LP（他者作・台帳で取る） |
@@ -69,8 +69,8 @@ cd motion-visual-handbook && node scripts/make.mjs 作業フォルダ
 ## 更新の運用
 
 - 基準になるのは、このリポジトリ（main）。スキルを直したら、ここを更新する（zip は更新しない）。
-- 直したら `python3 tools/check_skill_docs.py` を 0 件にしてから push する。新しい md は [INDEX.md](visual-orchestrator/references/INDEX.md) に 1 行足す。
-- 変更の記録：ルートの [CHANGES.md](CHANGES.md)、各スキルの CHANGELOG・VERSION（日付の版：2026.12.21-16 など）。自分たちのスキル（visual-orchestrator・motion-visual-handbook・nn-arch・anatomy-bio・bio-micro・brain-bio）の版は 1 つにそろえる：`python3 tools/bump_version.py`（CI の check_skill_docs.py が見る）。
+- 直したら `python3 tools/check_skill_docs.py` を 0 件にしてから push する。新しい md は [INDEX-files.md](visual-orchestrator/references/INDEX-files.md) に 1 行足す。
+- 変更の記録：ルートの [CHANGES.md](CHANGES.md)、細かい記録は [visual-orchestrator/CHANGELOG.md](visual-orchestrator/CHANGELOG.md)、配下のスキルの CHANGELOG はまとめ。VERSION は日付の版（2026.12.21-16 など）。自分たちのスキル（visual-orchestrator・motion-visual-handbook・nn-arch・anatomy-bio・bio-micro・brain-bio）の版は 1 つにそろえる：`python3 tools/bump_version.py`（CI の check_skill_docs.py が見る）。
 - `upstream/` は台帳から取った本体で、リポジトリには入れない（`.gitignore`）。直さない。版を上げるときは [tools/UPSTREAMS.md](tools/UPSTREAMS.md)。週 1 回の Actions（`.github/workflows/upstream-sync.yml`）が、新しい版を検査して、通れば自動で台帳に取り込み（記録は [UPSTREAM_LOG.md](UPSTREAM_LOG.md)）、引っかかれば Issue で知らせる。
 
 ## ライセンス・出典

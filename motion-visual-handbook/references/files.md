@@ -10,7 +10,7 @@
 - [references/interview.md](interview.md) — 資料ならではの聞き取りの問いと選択肢（聞き方の手順は visual-orchestrator の steps/1-hearing.md）
 - `scripts/brief.mjs`：聞き取りシート（brief.yaml）の検査。make.mjs が最初に回す（visual-orchestrator の kit/brief.mjs と同じ中身）
 - [references/draft.md](draft.md) — 本番の前に提示する下書きの書き方（図の指定の枠と例）
-- [references/visuals.md](visuals.md) — figkit の部品・diagram-design の45種類・anatomy の見立ての一覧と使い分け
+- [references/visuals.md](visuals.md) — figkit の部品・diagram-design の54種類・anatomy の見立ての一覧と使い分け
 - [references/feedback.md](feedback.md) — 図ごとのフィードバックの受け取り方と保存の仕方
 - [feedback/INDEX.md](../feedback/INDEX.md) — ユーザーが評価した図の良い例・悪い例の一覧（各例のフォルダに本文・図の登録・外部の図の元・撮影）。図を作る前に読む
 - [references/style.md](style.md) — 常体・敬体の約束と確かめ方

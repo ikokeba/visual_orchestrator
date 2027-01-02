@@ -27,7 +27,7 @@ node <motion-visual-handbook>/scripts/make.mjs 作業フォルダ
 
 **説明動画（video）**：make.py と make.mjs は使わない。`node kit/brief.mjs brief.yaml --stage build` が「通った」になってから、撮影用のページを 1 コマずつ撮り、MP4 にする（[../references/explain-video.md](../references/explain-video.md) §3）。
 
-トーンが standard 以外なら、組み立ての直後、検査の前に差し込む（visual-tones §3）。
+**トーンの差し込みは、資料（page・both の HTML 資料）だけ手で行う。** 組み立ての直後、検査の前に差し込む（visual-tones §3）。`standard` は `moves.css` だけを渡す。スライドは `make.py --tone` が中で差し込むので、ここでは行わない（2 回入れると「すでにトーンが入っている」で止まる）。
 
 ```bash
 python3 -I kit/tones/inject.py page.html kit/tones/<トーン>.css kit/tones/moves.css --out page.html

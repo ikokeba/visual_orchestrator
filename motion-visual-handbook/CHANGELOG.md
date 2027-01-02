@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 2027.01.02（12 月 5 日〜1 月 2 日のまとめ）
+
+- 聞き取りシート（brief.mjs）の関所、ブラウザの無い環境での図の検査、囲みの中身が消える不具合の直し、SKILL.md の分割（references/workflow.md・files.md）、README の型の表に `collection`、diagram-design の種類の数（54）。
+- 日付ごとの細かい記録は visual-orchestrator の CHANGELOG とリポジトリの CHANGES.md。
+
 ## 2026.12.20（hbedit：上書き保存）
 
 - Ctrl+S を上書き保存にした。Claude のページは同じ URL の新しい版、Chrome・Edge で開いた手元のファイルは同じファイル、どちらも使えない所はダウンロード。仕組みは `scripts/overwrite.js`（visual-orchestrator の kit/dbsave/overwrite.js の写し。build.mjs・add_hbedit.py が hbedit.js の前に入れる）。公開の capabilities は `{"artifact":{},"downloads":true}`。

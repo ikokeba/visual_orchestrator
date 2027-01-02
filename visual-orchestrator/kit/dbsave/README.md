@@ -39,7 +39,7 @@ db を使うとき： capabilities に {"db":{"rules":[{"path":"edits","read":"v
 | ファイル | 役目 |
 |---|---|
 | `dbsave.js` | 共通の層 `window.VKS`：db とユーザーの取得（`ready()`。使えなければ null でページは元のまま）、文のハッシュ（`fnv`・`norm`）、許可タグだけに消毒する `clean`、1 件ずつ順に書く `put`・`del` |
-| `deck_share.js` | スライド用。editor.js の「公開に保存」（Ctrl+Shift+S）の実体。保存の形は kit/slides/README.md の「公開ページに保存」 |
+| `deck_share.js` | スライド用。editor.js の「公開に保存」（Ctrl+Shift+S）の実体。保存の形は kit/slides/DETAILS.md の「公開ページに保存」 |
 
 ## db の形（コレクション `edits`）
 

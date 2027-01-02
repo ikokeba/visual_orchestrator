@@ -58,7 +58,7 @@ description: "kit/slides のスライドに配置の型と出典の帯を当て�
    ```bash
    python3 <visual-orchestrator>/kit/slides/make.py slides.md --out slides.html [--tone editorial] [--figs figs.js …]
    ```
-   - 同じ場所に、PowerPoint で直せる `slides.pptx` も出る（kit/slides/README.md の「PPTX に書き出す」）。
+   - 同じ場所に、PowerPoint で直せる `slides.pptx` も出る（kit/slides/DETAILS.md の「PPTX に書き出す」）。
 3. patterns.py の「注意」を 0 にする。注意は枚の番号つきで出る。make.py は注意が 1 件でも残ると失敗で終わる（途中の確認は `--draft`）。見るもの（注意の一覧）は [references/types.md](references/types.md) の末尾。check.mjs の入りきらない文字・はみ出しを 0 にする。patterns.py は最後に「読み取りの書き方：2A 3A 4B …」と枚ごとの書き方を出すので、同じ形が並んでいないかをそこで見る。撮影を目で見て、番号の丸・名札・注記の引き出し線が値を隠していないかを確かめる。
 4. Artifact に載せるときは `capabilities: {"artifact":{},"downloads":true}`（Ctrl+S の上書き保存）。
 
