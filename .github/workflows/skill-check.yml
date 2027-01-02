@@ -30,6 +30,12 @@ jobs:
           node tools/explode_check.mjs --out=/tmp/explode-check
           if python3 visual-orchestrator/kit/slides/make.py visual-orchestrator/kit/slides/examples/onepic.slides.md --out /tmp/op/onepic.html --no-brief --no-check --no-pptx --no-poster > /tmp/op.log 2>&1; then cat /tmp/op.log; echo "大きな 1 枚絵の見本で止まらなかった"; exit 1; fi
           n=$(grep -c "^止める:" /tmp/op.log); echo "止めた枚：$n"; test "$n" -eq 3
+      - name: 文字の下地の色を正しく選ぶか（スライドの figlint・資料の verify.js）
+        # 2027-01-02：塗った箱に重ねた白い文字を比 1.0 と誤り、組み立てが止まった。計算だけで確かめる
+        run: |
+          python3 tools/figlint_check.py
+          npm install --no-save --no-package-lock jsdom@24
+          node tools/textground_check.mjs
       - name: ブルームの強さを検査する
         run: python3 tools/check_bloom.py
       - name: 本文の囲みと外へのリンクを検査する（jsdom で本当に組む）

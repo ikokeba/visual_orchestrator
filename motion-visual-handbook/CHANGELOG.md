@@ -1,5 +1,9 @@
 # 変更履歴
 
+## 2027.01.02-1（文字と下地の比の誤判定を直す）
+
+- `scripts/verify.js`：塗った図形に載せた文字を、図の背景ではなく、その図形の塗り（半透明は重ねた色）と比べる。箱の上の白い文字を「比 1.0」と誤って問題に数えていた。`tools/textground_check.mjs` と CI で確かめる。
+
 ## 2027.01.02（12 月 5 日〜1 月 2 日のまとめ）
 
 - 聞き取りシート（brief.mjs）の関所、ブラウザの無い環境での図の検査、囲みの中身が消える不具合の直し、SKILL.md の分割（references/workflow.md・files.md）、README の型の表に `collection`、diagram-design の種類の数（54）。
