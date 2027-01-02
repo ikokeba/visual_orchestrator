@@ -49,9 +49,9 @@ figkit は、このスキルに同梱した小さな作図の部品集。`assets
 | `planActual({from, to, today, rows})` | 予定（点線）と実績（状態の色）の横棒・今日の線 | 進捗報告の予定と実績 |
 | `S`・`T`・`B`・`A`・`L`・`C` | 外枠・文字・箱・矢印・線・円 | 上の部品で足りない図を手で組む |
 
-## diagram-design（45種類）
+## diagram-design（54種類）
 
-diagram-design は、`references/type-*.md` に45種類の図を持つ。どの図にも約束がある：直角の線・強調色は1〜2か所・1枚に9個まで。作る前に、そのスキルの該当リファレンスを読む。
+diagram-design は、`references/type-*.md` に54種類の図を持つ（台帳の版 987b526。2026-12-28）。下の表は、よく使う物を選んだ一覧。載せていない種類は末尾に名前を挙げる。どの図にも約束がある：直角の線・強調色は1〜2か所・1枚に9個まで。作る前に、そのスキルの該当リファレンスを読む。
 
 ### 構造・つながり
 
@@ -126,6 +126,8 @@ loop は段の数を4〜6にする。最後の段から最初の段へ戻る矢�
 |---|---|---|
 | exploded | 1つの物を軸に沿って分解した図 | explainer |
 | axonometric-plan | 床・敷地を斜め上から見た平面図 | explainer・proposal |
+
+表に載せていない種類（9 つ）：event-modeling・git-graph・packet-structure・procedure-chart・requirement-traceability・sbgn・schedule-network・steps・unit-grid。使うときは、そのスキルの `references/type-<名前>.md` を読む。
 
 diagram-design の図は、そのスキルの animation の約束（線のなぞり・段の順次点灯）で**動かすのが既定**（2026-12-09。[rich-defaults.md](../../visual-orchestrator/references/rich-defaults.md)）。動きは順序・因果・変化を運ぶ所に付け、`prefers-reduced-motion` と印刷では最後の姿で止める。静止にするのは、利用者が言ったときと、動きが意味を持たない図（一覧の表・凡例だけの図）だけ。
 

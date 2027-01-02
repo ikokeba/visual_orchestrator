@@ -6,7 +6,7 @@
 - 拡大：図を押すと 3 倍で開き、もう一度押すと戻る（部分ごとに見る）
 - 物差し：50 mm の目盛り。画面の物差しと合うように画面の倍率を直すと、紙に刷った大きさで見られる
 
-使い方：python3 tools/review_sheet.py 図1.png 図2.png … [--width-mm 180] [--out sheet.html] [--title 題]
+使い方：python3 kit/review_sheet.py 図1.png 図2.png … [--width-mm 180] [--out sheet.html] [--title 題]
   --width-mm は置く幅（論文 1 段は 85 前後、2 段は 175 前後、A4 の資料は 180 前後、スライド 1 枚は 254）。
 画像はページに埋め込むので、HTML 1 つだけで開ける（ネットに出ない）。
 Scientific-Figure-Design（qhy991、MIT）の見比べページの考え方を参考に、自分で書いた。

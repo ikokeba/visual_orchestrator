@@ -1,5 +1,10 @@
 # nn-arch の 3D の拡張（2026-12-02、ka の決定「全部取り込む」）
 
+## 2027.01.02（12 月 5 日〜1 月 2 日のまとめ）
+
+- 部品の写しを kit にそろえた。SKILL.md を references/ に分割。
+- 日付ごとの細かい記録は visual-orchestrator の CHANGELOG とリポジトリの CHANGES.md。
+
 ## 2026.12.04（説明文の整備。動作は変えない）
 
 - `README.md`（1 画面の説明）を新設。VERSION を 2026.12.04 に。SKILL.md・scripts は変えていない。

@@ -41,12 +41,13 @@ fc-cache -f
 ### 動画の決定論的な録画
 - 録画専用ページ（capture.html）を作る：対象部分だけを固定サイズ（例 1440×900）で置き、CSS の transition と animation を全部止め、**すべての動きを JS の時刻関数 draw(t) で描く**。`window.__start()` と `window.__tick(dt)`（非同期可）と `window.__lt` を用意する。
 - 背景の video は再生させず、各コマで `currentTime` を目的の時刻に合わせ、`seeked` を待つ。区間を切り替える見せ場は、切り替え時刻の前後 0.2 秒だけ映像を暗くしてつなぐ。
-- 録画ループ：1コマごとに `dt = round((i+1)*1000/60) - round(i*1000/60)` ミリ秒進め、`__tick` → screenshot。開始前に 15 コマ空の状態を撮る。deviceScaleFactor は `min(1920/W, 1200/H)`。
+- 録画ループ：毎秒のコマ数 `FPS` を先に決め（画面のデザインを動かす R3 は 60、説明動画は 30）、1コマごとに `dt = round((i+1)*1000/FPS) - round(i*1000/FPS)` ミリ秒進め、`__tick` → screenshot。開始前に 15 コマ空の状態を撮る。deviceScaleFactor は `min(1920/W, 1200/H)`。
 - 速度の目安：1920×1200 で 1 秒あたり約 3 コマ。20 秒超の動画は数分かかるので、バックグラウンドで走らせてユーザーに目安時間を伝える。
+- **ffmpeg の `-framerate` は、録画の `FPS` と同じ値にする。** 違うと再生の速さが変わる（60 で撮って 30 でつなぐと、半分の速さ・2 倍の長さになる）。MP4 の長さ（`ffprobe`）が、コマ数 ÷ FPS と合うかを確かめる。
 - 先に要所の時刻だけ撮って1枚に並べ（コンタクトシート）、動きを確かめてから本番を録る。
 - 検証：開始フレームと1周後のフレーム、空の間と開始前のフレームの PSNR が inf であること。
 - `kit/stage/stage.css`・`stage.js`：操作できる 3D・可視化のページに共通の決まり（触る的は 32px 以上、文字は 11px 以上、説明を畳んで図と操作を 1 画面に収める、印刷では操作を隠す）。nn-arch・anatomy-bio・bio-micro・scene3d が読み込む。
-- `kit/props3d/props3d.js`：3D の図に置く部品集（抽象 12 種・具体 20 種・カメラと視野・寸法・3 面図と一覧表）。nn-arch・anatomy-bio は `scripts/props3d.js` に同じものを持つ（配布のときに配る）。直すのは kit の側。
+- `kit/props3d/props3d.js`：3D の図に置く部品集（抽象 12 種・具体 26 種・場面 42 種・カメラと視野・寸法・3 面図と一覧表）。nn-arch・anatomy-bio は `scripts/props3d.js` に同じものを持つ（配布のときに配る）。直すのは kit の側。
 - `kit/simready/`：NVIDIA SimReady の 3D モデル（座席・机・モニター・作業台など）を、形だけの軽い GLB にして取り込む。**3D の配置を作るときは、小道具を置く前に必ず `plan` で候補を探し、使えるものは積極的に使う**（人に頼むのは、許可が別・不明のときと通信が届かないときだけ）。許可を確かめ、出典の文をページに出す。3D モデルはスキルの zip に入れず、その都度取り込む（`kit/simready/README.md`）。
 - `kit/scene3d/`：部品を自由に置く 3D の図のページ（R6d）。`build_page.py`・`export.mjs`・小道具の一覧（`--catalog`）・見本（`examples/cabin_dms.json`・`cabin_simready.json`・`bench_no_person.json`）。
 - `kit/illust.mjs`・`kit/illust.md`：挿絵の共通の型（背景なし・名札なし・点つき）。scene3d（人体・機器）・bio-micro（皮膚と光）のページから撮り、nn-arch は `export.mjs … illust`。スライドと資料で、文字の代わりに絵で語るときに使う。
@@ -56,7 +57,7 @@ fc-cache -f
 - `kit/dbsave/`：「保存の層」（編集の本体ではない）。`overwrite.js`（Ctrl+S の上書き保存。資料とスライドで共通）、`dbsave.js`（db・文のハッシュ id・消毒）、`deck_share.js`（スライドの「公開に保存」。上書き保存が使えないときだけ出る前の方式）。build.py が入れる。レポート・資料の編集は motion-visual-handbook の hbedit。
 - `kit/slides/`：編集できる HTML スライド（R4b）。`deck.js`（描画・発表・保存）・`editor.js`（PowerPoint 型の編集）・`md2deck.py`（原稿→deck.json）・`build.py`・`check.mjs`（入りきらない文字・はみ出しの検査と撮影）。
 - `kit/fit.js`：操作できるページの図の高さを、画面に収まるように決める部品（§3「画面に収める」）。anatomy-bio・bio-micro・nn-arch のテンプレートに入っている。
-- anatomy-bio・bio-micro・nn-arch のページと §3.6 の作例は、同梱の `kit/record_page.js`（時刻を進める式を渡す）と `kit/still.js`（2 倍の解像度の静止画）で撮れる。three.js を手元から読ませるときは、環境変数 `THREE_DIR` に置き場所を渡す。
+- anatomy-bio・bio-micro・nn-arch のページと §3.6 の作例は、同梱の `kit/record_page.js`（時刻を進める式を渡す。毎秒 24 コマで撮り、同じ 24 で MP4 にする）と `kit/still.js`（2 倍の解像度の静止画）で撮れる。three.js を手元から読ませるときは、環境変数 `THREE_DIR` に置き場所を渡す。
 
 ### GIF の現実
 背景の映像が動き続ける 20 秒超のループは、色数とフレームレートを下げても 6〜9MB になる。先に伝え、サイトでは `<video muted loop playsinline>` の MP4 を勧める。GIF は 8fps・64色・bayer_scale 5 が見た目とサイズの釣り合いがよかった。

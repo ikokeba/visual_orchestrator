@@ -1,6 +1,6 @@
 # 他者作スキルの取り込み（台帳＋取得スクリプト）
 
-他者が作ったスキル 6 つは、リポジトリにコピーせず、**台帳 [upstreams.json](../upstreams.json) に「どこの・どの版か」だけ書く**。`tools/setup.py` が元の GitHub から取って、各スキルの `upstream/` に置く。
+他者が作ったスキル 10 個は、リポジトリにコピーせず（元が削除済みの design-to-motion だけは、固定した版を同梱）、**台帳 [upstreams.json](../upstreams.json) に「どこの・どの版か」だけ書く**。`tools/setup.py` が元の GitHub から取って、各スキルの `upstream/` に置く。
 
 ```
 clone 直後         python3 tools/setup.py             できあがり

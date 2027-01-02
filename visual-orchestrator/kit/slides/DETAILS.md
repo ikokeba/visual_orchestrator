@@ -16,7 +16,7 @@
 | `layoutcheck.py` | 並び方の検査：種類の無い大きな 1 枚絵（止める）・絵 1 枚の枚の割合・同じレイアウトの続き・図だけの枚・核の図の 3D に拡大図が無い（make.py が呼ぶ） |
 | `figlint.py` | 色と文字の検査（make.py の 2d）：明るさの比・組の外の色・派手すぎ・字の大きさの種類・つながらない箱。新しい資料（brief の `plan.rules`）は止め、作りかけは注意だけ（[figure-craft.md](../../references/figure-craft.md) §6） |
 | `md2deck.py` | 原稿（Markdown）を deck.json にする（make.py が呼ぶ） |
-| `chart.js`・`chart_spec.py`・`chart_pptx.js` | **編集できるグラフ**（要素 `chart`）。数値の定義（spec）から SVG を描く。`chart_spec.py` は kit/dataplots の操作版の JSON をこの定義に直す。`chart_pptx.js` は PPTX の本物のグラフにする（下の「編集できるグラフ」） |
+| `chart.js`・`chart_spec.py`・`chart_pptx.js` | **編集できるグラフ**（要素 `chart`）。数値の定義（spec）から SVG を描く。`chart_spec.py` は kit/dataplots の操作版の JSON をこの定義に直す。`chart_pptx.js` は PPTX の本物のグラフにする（[CHART.md](CHART.md) の「編集できるグラフ」） |
 | `corefig2deck.py` | 核の図の雛形（kit/corefig の JSON）を箱・線・文字に組み直す。md2deck が `<!-- corefig: … -->` で呼ぶ。絵のまま残すのは 3D の場面とプロットだけ |
 | `patterns.py`・`figs_patterns.js` | 根拠を主にした配置の型と、原稿の検査（slide-patterns） |
 | `diagrams.py` | 込んだ図の型（体制・指標の分解・事業の一覧・工程表・業務の流れ・階層の構成図・現状からあるべき姿・矢印で書く流れ図 `graph`）。patterns.py が読み込む。`graph` は「a → b」の行か Mermaid の flowchart を、段に分けて並べた箱と結ぶ線にする（並べ方は dagre と同じ 4 段を自前で書いたもの） |

@@ -215,7 +215,7 @@
 
 | ファイル | 内容 |
 |---|---|
-| [diagram-design/README.md](../../diagram-design/README.md) | diagram-design：構造図 30 種以上（アーキテクチャ・シーケンス・状態遷移など） |
+| [diagram-design/README.md](../../diagram-design/README.md) | diagram-design：構造図 54 種（アーキテクチャ・シーケンス・状態遷移など） |
 | [diagram-design/SKILL.md](../../diagram-design/SKILL.md) | diagram-design（同梱版の入口） |
 
 ### design-to-motion

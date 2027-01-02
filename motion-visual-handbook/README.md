@@ -1,6 +1,6 @@
 # motion-visual-handbook
 
-> **1 画面で分かる要約**：材料（Markdown・Docs・メモ）から、図解とモーション入りの社内向け HTML 資料と、PowerPoint 型で編集できる HTML スライドを作るスキル。最初に開くのは [SKILL.md](SKILL.md)（必読の表つき）。型は 10 種（学習・解説・調査・提案・Runbook・振り返り・ハンズオン・会議・進捗）。組み立ては `node scripts/make.mjs 作業フォルダ` で、`--draft` を付けると試しで作れる。細部は `references/` に分けてある。全ファイルの索引は [../visual-orchestrator/references/INDEX.md](../visual-orchestrator/references/INDEX.md)。
+> **1 画面で分かる要約**：材料（Markdown・Docs・メモ）から、図解とモーション入りの社内向け HTML 資料と、PowerPoint 型で編集できる HTML スライドを作るスキル。最初に開くのは [SKILL.md](SKILL.md)（必読の表つき）。型は 10 種（学習・解説・調査・提案・Runbook・振り返り・ハンズオン・会議・進捗・データ収集計画）。組み立ては `node scripts/make.mjs 作業フォルダ` で、`--draft` を付けると試しで作れる。細部は `references/` に分けてある。全ファイルの索引は [../visual-orchestrator/references/INDEX.md](../visual-orchestrator/references/INDEX.md)。
 
 文書・メモ・Markdown などの材料から、**図解とモーションをふんだんに使った社内向けのリッチな HTML 資料**を Claude に作らせるためのスキルです。
 
@@ -22,6 +22,7 @@
 | 調査・比較レポート（`research`） | 計測・調査の結果と考察 |
 | 会議資料（`meeting`） | 事前に読んでもらい、会議で決める |
 | 進捗報告（`status`） | 計画に対する現在地を、状態の信号と予定・実績の図で示す |
+| データ収集計画（`collection`） | 機材の配置・測定条件・手順・集める量をそろえる |
 
 起動すると、型・読み手とその前提（対象を知っているか・用語の扱い）・文体（常体／敬体）・題・構成案・分量・図の使い方を選択肢で聞いてから書き始めます。題は「対象＋文書の種類」（例「装甲車（IFV）設計概要」）にします。手計算や確認問題などの教科書の部品は、学習ロードマップ・ハンズオン・手順書の型だけで使います。型は `assets/profiles.json` に足せます（`references/profiles.md`）。
 
@@ -33,7 +34,7 @@ motion-visual-handbook/
 ├── README.md                        このファイル
 ├── references/
 │   ├── draft.md                     本番の前に提示する下書きの書き方
-│   ├── visuals.md                   figkit・diagram-design（45種類）・anatomy の図の一覧
+│   ├── visuals.md                   figkit・diagram-design（54種類）・anatomy の図の一覧
 │   ├── profiles.md                  10 の型の書き方・題の付け方・型の足し方
 │   ├── interview.md                 資料の聞き取りの問いと選択肢
 │   ├── feedback.md                  図ごとのフィードバックの受け取り方と保存の仕方
