@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """色と文字の検査（make.py の 2d）。deck.json を読み、撮影なしで次の 5 つを数える（references/figure-craft.md §6）。
 
-- コントラスト：文字と下地（箱の塗り、無ければ背景）の明るさの比が 4.5 未満（24 px 以上か 19 px 以上の太字は 3 未満）。
+- コントラスト：文字と下地（自分の箱の塗り、無ければ下に重なる箱の塗り、それも無ければ背景）の明るさの比が 4.5 未満（24 px 以上か 19 px 以上の太字は 3 未満）。
 - 組の外の色：資料の色（deck.css の役目の色・核の図の色・front matter の palette）から色相が 25° 以上離れた、彩りのある色。
 - 派手すぎ：彩度の高い色の塊（塗った箱）が本文域の 25% を超える。画像（挿絵・写真・3D）で彩度の高い画素が 35% を超える。
 - 字の大きさの種類：1 枚の中の字の大きさが 5 種類以上。
@@ -69,6 +69,27 @@ def huedist(a, b):
 def ok(e, what): return what in str(e.get('lintOk', ''))
 
 
+def painted(e, th):
+    """箱が自分で塗っている色（塗らない箱は None）"""
+    return color(e.get('fill'), th) if e.get('type') == 'box' and e.get('shape', 'none') != 'none' else None
+
+
+def ground(els, k, th):
+    """els[k] の文字の下地の色。図を部品に分けると箱と文字が別の要素になるので、自分が塗っていなければ、
+    下に重なる箱（els は後ろの要素ほど手前）を手前から見て、文字の枠の半分以上を覆う最初の箱の塗りを返す。無ければ None（背景）"""
+    e = els[k]; own = painted(e, th)
+    if own: return own
+    x, y, w, h = (float(e.get(a) or 0) for a in 'xywh')
+    if w <= 0 or h <= 0: return None
+    for b in reversed(els[:k]):
+        fill = painted(b, th)
+        if not fill: continue
+        bx, by, bw, bh = (float(b.get(a) or 0) for a in 'xywh')
+        iw, ih = min(x + w, bx + bw) - max(x, bx), min(y + h, by + bh) - max(y, by)
+        if iw > 0 and ih > 0 and iw * ih >= 0.5 * w * h: return fill
+    return None
+
+
 def clip_area(e):
     x1, y1 = max(e.get('x', 0), BODY[0]), max(e.get('y', 0), BODY[1])
     x2, y2 = min(e.get('x', 0) + e.get('w', 0), BODY[2]), min(e.get('y', 0) + e.get('h', 0), BODY[3])
@@ -106,11 +127,10 @@ def lint(deck, dark=False):
         els = s.get('els', [])
         # 1. コントラスト
         low = []
-        for e in els:
+        for k, e in enumerate(els):
             if e.get('type') != 'box' or not str(e.get('text') or '').strip() or ok(e, 'コントラスト'): continue
             fg = color(e.get('color') or 'fg', th) or color('fg', th)
-            fill = color(e.get('fill'), th) if e.get('shape', 'none') != 'none' else None
-            r = ratio(fg, fill or bg); need = 3.0 if big(e) else 4.5
+            r = ratio(fg, ground(els, k, th) or bg); need = 3.0 if big(e) else 4.5
             if r < need: low.append(f'「{str(e["text"])[:10]}」{r:.1f}')
         if low: hard.append(f'{i} 枚目：文字と下地の明るさの比が足りない {len(low)} 個（{"・".join(low[:3])}。4.5 以上、大きな字は 3 以上）')
         # 2. 組の外の色

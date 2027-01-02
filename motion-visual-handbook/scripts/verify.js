@@ -82,9 +82,23 @@ const colorText = i => {
   const cpal = pal.filter(c => chroma(c) > .12);
   const svg = f.querySelectorAll(".viz-body svg"); if (!svg.length) return out;
   const low = [], sizes = new Set(), off = new Set(); let loud = 0, area = 0;
+  /* 文字の下地：文字より前に描かれ、文字の枠の半分以上を覆う塗りを、奥から順に重ねた色。無ければ図の背景（箱に載せた白い文字を、背景の白と比べない） */
+  const fills = [...f.querySelectorAll(".viz-body svg :is(rect, circle, ellipse, polygon, path)")].map(e => {
+    const r = e.getBoundingClientRect(), st = getComputedStyle(e), m = String(st.fill).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+    if (!m || !r.width || !r.height || st.visibility === "hidden") return null;
+    let a = (m[4] === undefined ? 1 : +m[4]) * +(st.fillOpacity || 1); for (let p = e; p && p.tagName !== "FIGURE"; p = p.parentElement) { const o = getComputedStyle(p).opacity; a *= o === "" ? 1 : +o; }
+    return a > 0 ? { e, r, a, c: [m[1] / 255, m[2] / 255, m[3] / 255] } : null; }).filter(Boolean);
+  const ground = t => { const q = t.getBoundingClientRect(); let u = bg;
+    for (const { e, r, a, c } of fills) {
+      if (!(e.compareDocumentPosition(t) & 4)) continue;
+      const w = Math.min(q.right, r.right) - Math.max(q.left, r.left), h = Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top);
+      if (w <= 0 || h <= 0 || w * h < q.width * q.height / 2) continue;
+      if (e.tagName !== "rect" && e.isPointInFill && e.getScreenCTM()) { const p = new DOMPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2).matrixTransform(e.getScreenCTM().inverse()); if (!e.isPointInFill(p)) continue; }
+      u = u.map((v, k) => a * c[k] + (1 - a) * v); }
+    return u; };
   f.querySelectorAll(".viz-body svg text").forEach(t => { const s = t.textContent.trim(); if (!s || !t.getBoundingClientRect().width) return;
     const st = getComputedStyle(t), c = rgb(st.fill), px = parseFloat(st.fontSize) * (t.getScreenCTM() ? Math.hypot(t.getScreenCTM().a, t.getScreenCTM().b) : 1); sizes.add(Math.round(px));
-    if (c) { const r = ratio(c, bg), need = px >= 24 || (+st.fontWeight >= 600 && px >= 19) ? 3 : 4.5; if (r < need) low.push(`「${s.slice(0, 8)}」${r.toFixed(1)}`); } });
+    if (c) { const r = ratio(c, ground(t)), need = px >= 24 || (+st.fontWeight >= 600 && px >= 19) ? 3 : 4.5; if (r < need) low.push(`「${s.slice(0, 8)}」${r.toFixed(1)}`); } });
   f.querySelectorAll(".viz-body svg rect, .viz-body svg circle, .viz-body svg path, .viz-body svg polygon, .viz-body svg ellipse, .viz-body svg line, .viz-body svg polyline").forEach(e => {
     const st = getComputedStyle(e), r = e.getBoundingClientRect(), a = r.width * r.height;
     for (const k of ["fill", "stroke"]) { const c = rgb(st[k]); if (c && chroma(c) > .18 && cpal.length && Math.min(...cpal.map(p => hd(c, p))) > 25) off.add(st[k]); }
