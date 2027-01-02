@@ -6,13 +6,29 @@
 
 定義（JSON）の書き方は README.md。出力は site/index.html（中身だけ。Artifact 用）と site/test.html（単体で開ける）。
 """
-import argparse, json, os, sys
+import argparse, json, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__)); KIT = os.path.dirname(H)
 ap = argparse.ArgumentParser(); ap.add_argument("--def", dest="defs"); ap.add_argument("--assets", help="取り込んだ 3D モデル（<名前>.glb と <名前>.json）の置き場所。既定は、定義のあるフォルダの assets/simready"); ap.add_argument("--local-only", action="store_true", help="再配布できない素材を、手元で見るだけのページに入れる（公開しない）"); ap.add_argument("--bio", help="anatomy-bio の場所（人 person を置くとき。既定は、スキルの並ぶフォルダの anatomy-bio）"); ap.add_argument("--catalog", action="store_true"); ap.add_argument("--quality", choices=["std", "hq"], help="描画の質（定義の quality を上書き）。hq は影・環境光・ACES の色調・金属とガラスの映り込み・床の接地の影"); ap.add_argument("--three", help="three.js を npm pack で展開したフォルダ（package/）。ネットが閉じた環境で、出力に three/ を置いて CDN の代わりにする（撮影用）"); ap.add_argument("--out", default="site"); ap.add_argument("--title")
 a = ap.parse_args()
 if not a.defs and not a.catalog: sys.exit("入れる定義を --def で渡す（小道具の一覧は --catalog）。何も渡さないと作らない。")
 rd = lambda *p: open(os.path.join(*p), encoding="utf-8").read()
 P3 = rd(KIT, "props3d", "props3d.js").replace('if (typeof module !== "undefined") module.exports = { createProps3D };', "")
+PACKS = os.path.join(KIT, "props3d", "packs")
+if not os.path.exists(os.path.join(PACKS, "registry.json")) and os.path.exists(os.path.join(PACKS, "_bundle.tar.gz")):   # claude.ai の zip では 1 つに束ねてある。初めて使うときに開く
+    import tarfile
+    with tarfile.open(os.path.join(PACKS, "_bundle.tar.gz")) as t: t.extractall(PACKS, filter="data")
+REG = json.load(open(os.path.join(PACKS, "registry.json"), encoding="utf-8")); PACK_OF = {x["kind"]: x["pack"] for x in REG["parts"]}
+def with_packs(props):
+    """部品パック（kit/props3d/packs/）のうち、定義の kind に要る物だけを props3d.js の後に足す。ロボットの関節の定義は、使う名前の物だけ入れる"""
+    need = sorted({PACK_OF[p["kind"]] for p in props if p.get("kind") in PACK_OF})
+    if not need: return P3
+    lib = {"scales": {k: v for k, v in json.load(open(os.path.join(PACKS, "scales.json"), encoding="utf-8")).items() if k[0] != "_"}, "robots": {}, "optics": {x["kind"]: x["optic"] for x in REG["parts"] if "optic" in x}}
+    for p in props:
+        if PACK_OF.get(p.get("kind")) != "deskrobot" or p["kind"] not in ("robot_arm", "workspace_shell") or isinstance(p.get("robot"), dict): continue
+        n = p.get("robot", "desk_arm"); f = os.path.join(PACKS, "robots", f"{n}.json")
+        if not re.fullmatch(r"[\w-]+", n) or not os.path.exists(f): sys.exit(f"ロボットの定義「{n}」が無い（使えるのは {'・'.join(sorted(x[:-5] for x in os.listdir(os.path.join(PACKS, 'robots')) if x.endswith('.json')))}。新しい形は robots/ に 1 つ足すか、robot に定義そのものを書く）。ページは作っていない。")
+        lib["robots"][n] = json.load(open(f, encoding="utf-8"))
+    return P3 + "\ncreateProps3D.lib=" + json.dumps(lib, ensure_ascii=False) + ";\n" + "\n".join(rd(PACKS, n + ".js") for n in need)
 def write(out, title):
     os.makedirs(a.out, exist_ok=True)
     if a.three:   # three.js をローカルに置き、CDN の代わりにする（撮影用。Artifact の公開には使わない）
@@ -22,7 +38,7 @@ def write(out, title):
         out = out.replace("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "./three/build/three.module.js").replace("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "./three/examples/jsm/")
     open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(out)
     open(os.path.join(a.out, "test.html"), "w", encoding="utf-8").write('<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>' + title + '</title></head><body style="margin:0">' + out + "</body></html>")
-import base64, re
+import base64
 missing = []   # 置けない物（名前・理由）。自作の形で黙って埋めない：一覧にして出し、利用者に確認する（kit/illust.md「足りない部品は確認する」）
 def report():
     if not missing: return
@@ -55,14 +71,21 @@ def bio_code(props, overrides=None):
     return rd(bio, "scripts", "biobody.js") + "\nconst BIOMETA=" + json.dumps(bm) + ";"
 if a.catalog:
     items = json.load(open(os.path.join(H, "catalog.json"), encoding="utf-8")); title = a.title or "小道具の一覧"
-    write(rd(H, "catalog.tpl.html").replace("%%TITLE%%", title).replace("%%PROPS3D%%", P3).replace("%%BIO%%", bio_code([i.get("def") or {} for i in items]) or "const BIOMETA=null;").replace("%%ITEMS%%", json.dumps(items, ensure_ascii=False)), title)
+    items += [{"group": 4 + REG["groups"].index(x["group"]), "kind": x["kind"], "ja": x["ja"], "note": x.get("note", ""), "def": {"kind": x["kind"], **x.get("def", {})}} for x in REG["parts"]]   # 部品パックは台帳（packs/registry.json）から
+    write(rd(H, "catalog.tpl.html").replace("%%PACKS%%", "".join(f'<h2>{g}</h2><div class="grid" id="g{4 + i}"></div>' for i, g in enumerate(REG["groups"]))).replace("%%TITLE%%", title).replace("%%PROPS3D%%", with_packs([i.get("def") or {} for i in items])).replace("%%BIO%%", bio_code([i.get("def") or {} for i in items]) or "const BIOMETA=null;").replace("%%ITEMS%%", json.dumps(items, ensure_ascii=False)), title)
     print(f"catalog {len(items)} 個 → {a.out}/index.html"); sys.exit(0)
 d = json.load(open(a.defs, encoding="utf-8"))
 if a.quality: d["quality"] = a.quality
 title = a.title or d.get("title_ja") or "配置の図"; d["title_ja"] = title
+if any(str(p.get("kind")).startswith("cam_") for p in d.get("props", [])):   # カメラの部品：aim_at の向きと、写る範囲・物に隠れる所を計算して入れる（平面図と同じ計算）
+    sys.path.insert(0, os.path.join(KIT, "dataplots")); import calc_camera
+    try: d = calc_camera.prepare(d)
+    except (KeyError, ValueError) as e: sys.exit(f"カメラの計算ができない：{e.args[0]}。ページは作っていない。")
+    for p in d["props"]:
+        if p["kind"] == "cam_coverage" and "frac" in p: print("写る範囲（床から {} mm、{}）：写る {:.0f} %・物に隠れる {:.0f} %・画角の外 {:.0f} %（物の中を除く面積に対する割合）".format(p["plane"], "・".join(p.get("cams") or ["全部のカメラ"]), *(100 * p["frac"][k] for k in ("seen", "hidden", "outside"))))
 props = d.get("props", []); assets = {}
 _src = rd(KIT, "props3d", "props3d.js"); _blk = _src[_src.index("const CATALOG = {"):_src.index("/* ---------- 寸法")]
-KNOWN = set(re.findall(r'\["(\w+)", "', _blk)) | {"cable", "tube", "person", "asset", "label", "frustum", "arrow", "camera"}
+KNOWN = set(re.findall(r'\["(\w+)", "', _blk)) | {"cable", "tube", "person", "asset", "label", "frustum", "arrow", "camera"} | set(PACK_OF)
 for p in props:
     if p.get("kind") not in KNOWN: missing.append((p.get("label_ja") or p.get("id") or p.get("kind"), f"部品の種類「{p.get('kind')}」が組み込みの小道具に無い（build_page.py --catalog で一覧）"))
 # 形だけの部品（箱・円柱・輪など）に本物の物の名札を付けない（わら人形に見える元。parts/AVOID.md）。
@@ -126,6 +149,6 @@ if srcs:   # 取り込んだ 3D モデル（kit/simready で GLB にしたもの
     tot = sum(len(v["b64"]) for v in assets.values())
     if tot > 9e6: print(f"注意：取り込んだモデルの合計が {tot // 1000000} MB。Artifact の上限（16 MB）に近い。simready.py の --tris を下げて取り込み直す。", file=sys.stderr)
 report()
-out = (rd(H, "page.tpl.html").replace("%%TITLE%%", title).replace("%%FIT%%", rd(KIT, "fit.js") + "\n" + rd(KIT, "stage", "stage.js") + "\n(function(){const s=document.createElement('style');s.textContent=" + json.dumps(rd(KIT, "stage", "stage.css")) + ";document.head.appendChild(s)})();").replace("%%PROPS3D%%", P3).replace("%%DEF%%", json.dumps(d, ensure_ascii=False).replace("</", "<\\/")).replace("%%BIO%%", BIO or "const BIOMETA=null;").replace("%%ASSETS%%", json.dumps(assets, ensure_ascii=False)))
+out = (rd(H, "page.tpl.html").replace("%%TITLE%%", title).replace("%%FIT%%", rd(KIT, "fit.js") + "\n" + rd(KIT, "stage", "stage.js") + "\n(function(){const s=document.createElement('style');s.textContent=" + json.dumps(rd(KIT, "stage", "stage.css")) + ";document.head.appendChild(s)})();").replace("%%PROPS3D%%", with_packs(props)).replace("%%DEF%%", json.dumps(d, ensure_ascii=False).replace("</", "<\\/")).replace("%%BIO%%", BIO or "const BIOMETA=null;").replace("%%ASSETS%%", json.dumps(assets, ensure_ascii=False)))
 write(out, title)
-print(f"page {len(out) // 1024} KB ・ 部品 {len(d.get('props', []))} 個 ・ カメラ {sum(1 for p in d.get('props', []) if p.get('kind') == 'camera')} 台 → {a.out}/index.html")
+print(f"page {len(out) // 1024} KB ・ 部品 {len(d.get('props', []))} 個 ・ カメラ {sum(1 for p in d.get('props', []) if p.get('kind') == 'camera' or str(p.get('kind')).startswith('cam_') and p['kind'] != 'cam_coverage')} 台 → {a.out}/index.html")

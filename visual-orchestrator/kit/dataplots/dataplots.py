@@ -208,6 +208,7 @@ def bar_width(n_gap=1):
 
 def _stat(ax, text, loc="tr"):
     x, ha = (1, "right") if loc[1] == "r" else (0.01, "left")
+    if loc[1] == "l": ax.spines["left"].set_zorder(6)   # 白い下地で縦軸を消さない
     ax.text(x, .97, text, transform=ax.transAxes, ha=ha, va="top", fontsize=9, color=MUTE, zorder=5,
             bbox=dict(boxstyle="square,pad=.25", fc="white", ec="none", alpha=1))
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * page3d_check.mjs — anatomy-bio の 3D のページ（build_page.py の site/index.html）を jsdom で組み、モジュールを最後まで走らせる。
+ * page3d_check.mjs — anatomy-bio と kit/scene3d の 3D のページ（build_page.py の site/index.html）を jsdom で組み、モジュールを最後まで走らせる。
  * WebGL と後処理は空の代役にし、three.js の GLTFLoader は本物を使う。人体（data/body.glb.txt）と臓器の GLB を本当に読み込む。
  * 「人体モデルを読み込み中…」（#load）が消えれば、読み込みは最後まで終わっている。
  *
@@ -42,8 +42,9 @@ for (const page of pages) {
   if (!m) { console.log(`${page}：3D のモジュールが無い`); bad++; continue; }
   let code = m[1].replace('from "three";', `from "${pathToFileURL(path.join(tmp, "three_shim.mjs")).href}";`).replace(/from "three\/addons\/loaders\/GLTFLoader.js";/, `from "${gltfURL}";`);
   for (const n of ["EffectComposer", "RenderPass", "UnrealBloomPass", "OutputPass"]) code = code.replace(new RegExp(`from "three/addons/postprocessing/${n}.js";`), `from "${pathToFileURL(path.join(tmp, n + ".mjs")).href}";`);
+  code = code.replace(/(from |import\()"three\/addons\/([^"]+)"/g, (_, k, f) => `${k}"${pathToFileURL(path.join(threeDir, "examples/jsm", f)).href}"`);   // scene3d のページが使うほかの部品は本物（2027-01-02）
   html = html.replace(m[0], "");
-  const before = (w) => { w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {}, removeEventListener() {} }); w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }; w.IntersectionObserver = class { observe() {} disconnect() {} }; w.HTMLCanvasElement.prototype.getContext = function () { return new Proxy({}, { get: () => () => ({ data: [] }) }); }; };
+  const before = (w) => { w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {}, removeEventListener() {} }); w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }; w.IntersectionObserver = class { observe() {} disconnect() {} }; w.HTMLCanvasElement.prototype.getContext = function () { return new Proxy({}, { get: (_, k) => /^create.*Gradient$/.test(String(k)) ? () => ({ addColorStop() {} }) : k === "measureText" ? (t) => ({ width: String(t).length * 10 }) : /ImageData$/.test(String(k)) ? (a, b, c, d) => ({ data: new Uint8ClampedArray(Math.min(4e6, ((c || a) * (d || b) || 0) * 4)) }) : () => ({ data: [] }), set: () => true }); }; };
   const dom = new JSDOM(html, { pretendToBeVisual: true, runScripts: "dangerously", url: "https://page.invalid/" + path.basename(page) + (process.env.PAGE3D_HASH || ""), beforeParse: before }); const w = dom.window;
   for (const k of Object.getOwnPropertyNames(w)) { if (!(k in globalThis) || k === "window" || k === "document") try { const v = w[k]; globalThis[k] = typeof v === "function" && !/^[A-Z]/.test(k) ? v.bind(w) : v; } catch (e) {} }
   for (const k of ["addEventListener", "removeEventListener", "dispatchEvent", "getComputedStyle", "requestAnimationFrame", "cancelAnimationFrame"]) globalThis[k] = w[k].bind(w);

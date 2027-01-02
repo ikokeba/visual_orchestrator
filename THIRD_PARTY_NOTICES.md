@@ -1,6 +1,6 @@
 # 他者の著作物と許可の一覧
 
-最終更新：2026-12-31。リポジトリ全体の許可は [LICENSE](LICENSE)（MIT、自作の部分）。この表の物は、それぞれの許可に従う。
+最終更新：2027-01-02。リポジトリ全体の許可は [LICENSE](LICENSE)（MIT、自作の部分）。この表の物は、それぞれの許可に従う。
 
 ## 1. 他者作スキル（リポジトリに入れない。`python3 tools/setup.py` が元から取る）
 
@@ -30,6 +30,13 @@
 | 図表の作法 | visual-orchestrator/kit/dataplots/FIGURE_RULES.md | 荒瀬康司「科学論文での図表作成のルール」人間ドック 38(5), 2024 | 要約と確認項目のみ（本文の転載ではない） | 出典を書く |
 | デザインシステムの色の値と変数名（Carbon・Charcoal・デジタル庁・Primer・Spindle・Ubie Vitals・Washington Post） | visual-orchestrator/kit/tones/systems.json と、そこから作った CSS | 各社が npm で配布する設定ファイル。版は [LICENSES.md](visual-orchestrator/kit/tones/LICENSES.md) | MIT（4 つ）・Apache-2.0（3 つ） | 著作権表示・許可文・変更点を残す（LICENSES.md、LICENSE-Apache-2.0.txt）。ロゴ・商標・専用の書体は入れない。各社の公式の資料に見せない |
 | PptxGenJS 4.0.1（中に JSZip を含む） | visual-orchestrator/kit/slides/vendor/ | gitbrent/PptxGenJS（JSZip は Stuk/jszip） | MIT（JSZip は MIT か GPLv3 の選択で、MIT を使う） | 著作権表示と許可文（vendor/pptxgenjs-LICENSE.txt）を残す。組んだスライドの HTML にも入る |
+| オフィスの計測（1 室・2 週間の切り出し） | tools/examples/indoor/office_roomD_5min.csv | Melgaard ほか、doi:10.5281/zenodo.10673763 | CC BY 4.0 | 図に作者と doi を書く。切り出しと桁の丸めを行った |
+| 温熱環境の実測（集計と、上下の気温の抽出） | tools/examples/indoor/tsv_by_pmv_bin.csv・office_vertical_temp.csv | Parkinson ほか「ASHRAE Global Thermal Comfort Database II」、doi:10.6078/D1F671 | CC BY 4.0 | 同上。集計と抽出を行った |
+| 部屋の気流の数値流体計算（2 つの断面） | tools/examples/indoor/cfd_room_*.csv、visual-orchestrator/kit/scene3d/examples/airflow_section.json | 「Indoor airflow CFD dataset」case B000、doi:10.5281/zenodo.22955315 | CC BY 4.0 | 同上。計算の値と書く |
+| 卓上アーム SO-100 の関節の記録（1 回分） | tools/examples/indoor/so100_episode0.csv | LeRobot（huggingface.co/datasets/lerobot/svla_so100_pickplace） | Apache-2.0 | 許可の本文を同じフォルダの LICENSES に置いた |
+| UR5 の位置の誤差 | tools/examples/indoor/ur5_position_error.csv | Yao ほか（pauljac7700/serial_robots_datasets） | MIT | 著作権表示と許可文を同じフォルダの LICENSES に置いた |
+| 検算の値（PMV・PPD の 12 行、順運動学の寸法） | tools/domain_check.py | pythermalcomfort 1.10.0 の試験（MIT）、OpenMANIPULATOR-X の URDF（Apache-2.0） | 数値だけ。コードは写していない | 出どころを書く |
+| 部品の類の名前（Brick Schema 1.5・RealEstateCore・IFC） | visual-orchestrator/kit/props3d/packs/registry.json | Brick・RealEstateCore（どちらも BSD-3-Clause）、buildingSMART（IFC） | 名前だけ。定義の本体は写していない | 語彙の名前を書く |
 | 論文の図の索引（CC BY の 2,886 件の題・筆頭著者・doi・画像の住所・探すための語） | visual-orchestrator/kit/figref/index.csv | daydayup-xq/cns-paper-figure-gallery（Copyright (c) 2026 CNS Paper Figure Gallery Contributors）、許可の確認は PMC の公開記録 | コードと索引は MIT／**図と要旨は各論文の著作物（CC BY）** | 索引のみ。画像は入っていない。見るのは一時フォルダだけで、配置だけを参考にし、`figref.py credit` の出典を書く |
 | 図の作法の考え方 | visual-orchestrator/references/figure-craft.md・visual-orchestrator/kit/review_sheet.py | qhy991/Scientific-Figure-Design（MIT）、dwzhu-pku/PaperBanana（Apache-2.0）、xzx34/PaperDraw（Apache-2.0）、lex8777/nature-skill（MIT） | 考え方だけを自分の言葉・自分のコードで取り入れた。文・コード・アイコンは写していない | 出どころを figure-craft.md §7 に書く。PaperBanana の流れ（Google が特許を出したと README にある）は取り入れない |
 | bob v0.1.9（形を作り光の通り道を計算して描く道具） | リポジトリに入れない。visual-orchestrator/kit/bob/get_bob.sh が配布元から指紋つきで取る | bndrwe/bob（Copyright (c) 2026 Andrew） | MIT | 取った物を配るときは著作権表示と許可文を残す。kit/bob/devices の形の定義は自作 |

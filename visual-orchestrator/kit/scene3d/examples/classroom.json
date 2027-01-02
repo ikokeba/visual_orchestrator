@@ -1,0 +1,21 @@
+{
+ "name": "classroom", "title_ja": "教室の席と前方のカメラ（見本）", "lead_ja": "架空の教室と、架空の機種の画角で計算した見本です。緑が、着席した人の目の高さ（床から 1.15 m）で写る範囲です。", "unit": "mm", "measure": "none", "origin_ja": "原点は部屋の床の中央です。x は右、y は上、z は手前（教室の後ろ）です。", "axes_names": {"x": "右", "y": "上", "z": "後ろ"}, "quality": "hq", "grid": false, "edges": true, "view": {"az": -34, "el": 30, "zoom": 1.3},
+ "camera_basis": "計算（架空の機種の画角）", "props": [
+  {"id": "room", "kind": "office_room", "size": [8000, 9000], "h": 3000, "walls": ["back", "left"], "openings": [{"wall": "left", "type": "window", "at": -2200, "w": 3000, "h": 1500, "sill": 900}, {"wall": "left", "type": "window", "at": 1800, "w": 3600, "h": 1500, "sill": 900}, {"wall": "back", "type": "door", "at": 3300, "w": 900, "h": 2000}]},
+  {"id": "bb", "kind": "blackboard", "pos": [-300, 900, -4500], "ink": true, "label_ja": "黒板"},
+  {"id": "stage", "kind": "stage", "size": [4200, 180, 1000], "pos": [-300, 0, -3980]},
+  {"id": "lec", "kind": "lectern", "at": "stage.top", "offset": [0, 0, 60], "label_ja": "教卓"},
+  {"id": "ib", "kind": "interactive_board", "pos": [2250, 0, -3600], "rot": [0, -24, 0], "label_ja": "電子黒板"},
+  {"id": "seats", "kind": "school_rows", "rows": 6, "cols": 6, "pitch": [1150, 1000], "size": [650, 760, 450], "chair_h": 460, "pos": [0, 0, 250], "rot": [0, 180, 0], "occupied": true},
+  {"id": "s1", "kind": "person", "pose": "desk", "at": "seats.hip_r1c3", "rot": [0, 180, 0]},
+  {"id": "s2", "kind": "person", "pose": "desk", "at": "seats.hip_r3c5", "rot": [0, 180, 0]},
+  {"id": "s3", "kind": "person", "pose": "desk", "at": "seats.hip_r4c2", "rot": [0, 180, 0]},
+  {"id": "cub", "kind": "cubby", "pos": [0, 0, 4290], "rot": [0, 180, 0]},
+  {"id": "front", "kind": "cam_bullet", "pos": [-2600, 2500, -4500], "scale": 2, "fov": {"h": 85, "v": 46}, "res": [3840, 2160], "pan": 22, "tilt": -18, "label_ja": "前方のカメラ"},
+  {"id": "cov", "kind": "cam_coverage", "cams": ["front"], "plane": 1150, "step": 100}
+ ],
+ "tour": [
+  {"t": "教室の全体", "d": "6 行 × 6 列の席と、黒板の左上のカメラです。", "view": "3d"},
+  {"t": "写る範囲", "d": "上から見て、どの席が画角に入るかを確かめます。", "view": "top"}
+ ]
+}

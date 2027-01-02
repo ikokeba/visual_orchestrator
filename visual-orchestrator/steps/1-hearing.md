@@ -46,6 +46,7 @@
 - データの図がある：図の用途。画面・スライド (推奨)／論文投稿（誌の名前：Nature・Science・IEEE・Elsevier・PNAS と、1 段か 2 段）。論文投稿なら kit/dataplots を `setup(profile="paper", journal=…, width=…)` で描き、PDF も出す（[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) §10）。画面用の操作版は、論文用でも確認用に作ってよい。
 - 実験結果の説明（方針 B）：要約版だけか、全量版も作るか (推奨：要約版＋全量版)。公開の範囲。
 - 題材に物がない（進捗・提案・会議など）：入口を「概念の模型」にするか「動く表紙」にするか（[../references/rich-defaults.md](../references/rich-defaults.md) §3）。
+- 題材がオフィス・教室・空調・カメラの配置・卓上ロボット：見せたい関係（配置／空間の分布／時間の変化／予測と評価／人との関係）と、データの種類（実測／計算／無し）。カメラがあれば、取り付け場所・画角 [deg]・画素数と、写したい物（顔・全身・手元）も聞く。選択肢は [../references/indoor-robot.md](../references/indoor-robot.md) §2 の表から出す。
 
 題・構成・分量・ページの幅・図の一覧（動き・操作・3D の細部・寸法を出すか）は、ここでは聞かない。推奨で埋めて、手順 2 の骨格で見せて了承をもらう。
 

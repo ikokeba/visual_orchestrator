@@ -13,6 +13,7 @@
 | 作業から読むファイルを探す | [visual-orchestrator/references/INDEX.md](visual-orchestrator/references/INDEX.md)（全ファイルの一覧は [INDEX-files.md](visual-orchestrator/references/INDEX-files.md)） |
 | 論文・概念の紹介を作る | [方針 A](visual-orchestrator/references/policy-paper-intro.md) |
 | 実験結果の説明・解説を作る | [方針 B](visual-orchestrator/references/policy-experiment-report.md)・[plot のチェックリスト](visual-orchestrator/references/experiment-plot-checklist.md) |
+| オフィス・教室・空調・カメラの配置・卓上ロボットの図を作る | [選び方・用語と式・公開データ](visual-orchestrator/references/indoor-robot.md) |
 | 出来上がりの例を見る | [visual-orchestrator/samples/README.md](visual-orchestrator/samples/README.md) |
 | 変えた点を知る | [CHANGES.md](CHANGES.md)・各スキルの CHANGELOG |
 | スキルを直した効果を数字で確かめる | [eval/README.md](eval/README.md)（お題 8 つ・物差し 12・モデルの比較） |

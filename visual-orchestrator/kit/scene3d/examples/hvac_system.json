@@ -1,0 +1,20 @@
+{
+ "name": "hvac-system", "title_ja": "空調の系統：空気調和機から吹出口まで（見本）", "lead_ja": "架空の系統の見本です。青は冷たい給気、緑は外気、灰は還気です。", "unit": "mm", "measure": "none", "origin_ja": "原点は床の上です。x は右、y は上、z は手前です。", "axes_names": {"x": "右", "y": "上", "z": "手前"}, "quality": "hq", "floor_shadow": true, "grid": false, "edges": true, "view": {"az": -22, "el": 14, "zoom": 1.25},
+ "props": [
+  {"id": "ahu", "kind": "ahu", "pos": [-2600, 0, -400], "gray": false, "label_ja": "空気調和機"},
+  {"id": "d1", "kind": "duct", "path": [[-880, 990, -400], [-300, 990, -400], [-300, 2700, -400], [1100, 2700, -400]], "section": [500, 350], "air": "supply"},
+  {"id": "vav", "kind": "vav_box", "pos": [1600, 2550, -400], "open": 0.55, "emph": true, "label_ja": "変風量装置（VAV）"},
+  {"id": "d2", "kind": "duct", "path": [[2050, 2700, -400], [4600, 2700, -400]], "section": [400, 250], "air": "supply"},
+  {"id": "o1", "kind": "diffuser", "pos": [3000, 2400, -400]},
+  {"id": "o2", "kind": "diffuser", "pos": [4300, 2400, -400]},
+  {"kind": "airflow", "from": "o1.out", "pattern": "radial", "air": "supply_cool", "reach": 700, "drop": 900, "n": 6},
+  {"kind": "airflow", "from": "o2.out", "pattern": "radial", "air": "supply_cool", "reach": 700, "drop": 900, "n": 6},
+  {"id": "desk", "kind": "desk_bench", "n": 1, "pos": [3600, 0, -300]},
+  {"kind": "chair_task", "at": "desk.seat_a1", "rot": [0, 180, 0]},
+  {"kind": "monitor", "at": "desk.top_a1", "offset": [0, 0, -150]},
+  {"id": "th", "kind": "thermostat", "pos": [2450, 1200, -1140], "scale": 2, "emph": "gold", "label_ja": "室温の操作盤"},
+  {"kind": "partition", "size": [3400, 2400, 60], "pos": [3700, 0, -1200]},
+  {"kind": "airflow", "path": [[-3160, 2500, -640], [-3160, 1950, -640], [-3160, 1760, -640]], "air": "outside", "r": 30},
+  {"kind": "airflow", "path": [[-3160, 2500, -130], [-3160, 1950, -130], [-3160, 1760, -130]], "air": "return", "r": 30}
+ ]
+}

@@ -1,7 +1,7 @@
 // mathplot.js —— 数式とグラフの共通キット（visual-orchestrator 配下）
 // ・数式：KaTeX を MathML で出す（CSS も字形ファイルも要らない。Artifact でもそのまま動く）。
 //   <span class="tex" data-tex="C\frac{dP}{dt}"></span>（行内）、<div class="tex" data-display data-tex="..."></div>（別行）
-// ・グラフ：線グラフ lineChart・分布 histChart・散布と BA 図 scatterChart・横棒 barHChart（どれも十字線かツールチップ、表で見る、
+// ・グラフ：線グラフ lineChart・分布 histChart・散布と BA 図 scatterChart・横棒 barHChart・色の面 heatChart（どれも十字線かツールチップ、表で見る、
 //   役目の色 role、見えたときの描き込みの動き。動きを減らす設定と印刷では最後の姿）。chartFromSpec は dataplots の操作版の JSON から描く。
 // ・線グラフは dataviz の規則どおり。2px の線、控えめな格子、凡例（2本以上）、線の端に直接の名札、
 //   十字線とツールチップ、表で見る切り替え。y 軸は1つだけ（単位の違う量は別のグラフにして、十字線をそろえる）。
@@ -287,11 +287,41 @@ export function barHChart(host, opt) {
   return { svg: F.svg };
 }
 
-/** chartFromSpec(host, spec) —— dataplots の interactive=True が書く JSON（{kind:"line"|"hist"|"scatter"|"ba"|"barh", ...}）から描く */
+/** heatChart(host, opt) —— 空間の分布（平面・断面）や日 × 時刻の一覧。色の目盛りつき。マスに触れると位置と値。
+ * opt: {title, x:{label, unit, dec}, y:{label, unit, dec}, v:{label, unit, dec}, xs:[中心…], ys:[中心…], values:[行＝y][列＝x]（null は抜き）,
+ *       stops:["#…"…]（packs/scales.json の段）, range:[下, 上], aspect:"equal", flipY:true（上が小さい値）, yNames:["3/8（水）"…], height}
+ */
+export function heatChart(host, opt) {
+  const nx = opt.xs.length, ny = opt.ys.length, W = 640, M = { l: opt.yNames ? 84 : 50, r: 74, t: 24, b: 34 }, step = (a) => a.length > 1 ? Math.abs(a[1] - a[0]) : 1;
+  const sx = step(opt.xs), sy = step(opt.ys), x0 = Math.min(...opt.xs) - sx / 2, x1 = Math.max(...opt.xs) + sx / 2, y0 = Math.min(...opt.ys) - sy / 2, y1 = Math.max(...opt.ys) + sy / 2;
+  let pw = W - M.l - M.r, ph = opt.height ? opt.height - M.t - M.b : 220; if (opt.aspect === "equal") { ph = pw * (y1 - y0) / (x1 - x0); if (ph > 420) { ph = 420; pw = ph * (x1 - x0) / (y1 - y0) } }
+  const H = Math.round(ph + M.t + M.b), F = frame(host, opt, W, H), R = M.l + pw, X = x => M.l + (x - x0) / (x1 - x0) * pw, Y = y => opt.flipY ? M.t + (y - y0) / (y1 - y0) * ph : M.t + ph - (y - y0) / (y1 - y0) * ph;
+  const S = opt.stops.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), [lo, hi] = opt.range, N = 48, rgb = t => { t = Math.max(0, Math.min(1, t)) * (S.length - 1); const i = Math.min(S.length - 2, Math.floor(t)), f = t - i; return `rgb(${S[i].map((c, k) => Math.round(c + (S[i + 1][k] - c) * f))})` };
+  const g = mk("g", {}, F.svg), lev = Array.from({ length: N }, () => []), cw = pw / nx + .4, ch = ph / ny + .4;   // 同じ色のマスを 1 本の道にまとめる（数千マスでも軽い）
+  opt.values.forEach((r, j) => r.forEach((v, i) => { if (v == null) return; const k = Math.max(0, Math.min(N - 1, Math.floor((v - lo) / (hi - lo || 1) * N))); lev[k].push(`M${(X(opt.xs[i]) - pw / nx / 2).toFixed(1)} ${(Y(opt.ys[j]) - ph / ny / 2).toFixed(1)}h${cw.toFixed(1)}v${ch.toFixed(1)}h${(-cw).toFixed(1)}z`) }));
+  lev.forEach((d, k) => { if (d.length) mk("path", { d: d.join(""), fill: rgb((k + .5) / N), class: "vz-pop" }, g) });
+  const txt = (x, y, s, a = "middle", f = "var(--viz-muted)") => { const t = mk("text", { x, y, "font-size": 11, "text-anchor": a, fill: f, style: "font-variant-numeric:tabular-nums" }, g); t.textContent = s };
+  const nm = a => a.unit ? `${a.label || ""} [${a.unit}]`.trim() : (a.label || ""), xt = niceTicks(x0, x1, 6), yt = niceTicks(y0, y1, 5), vt = niceTicks(lo, hi, 5);
+  for (const v of xt.t) if (v >= x0 - 1e-9 && v <= x1 + 1e-9) txt(X(v), M.t + ph + 15, fmt(v, opt.x.dec ?? (xt.step < 1 ? 1 : 0)));
+  if (opt.yNames) { const k = Math.max(1, Math.ceil(ny / 16)); opt.yNames.forEach((n, j) => { if (j % k === 0) txt(M.l - 6, Y(opt.ys[j]) + 4, n, "end") }) } else for (const v of yt.t) if (v >= y0 - 1e-9 && v <= y1 + 1e-9) txt(M.l - 6, Y(v) + 4, fmt(v, opt.y.dec ?? (yt.step < 1 ? 1 : 0)), "end");
+  txt(R, H - 4, nm(opt.x), "end"); txt(4, 12, nm(opt.y), "start"); txt(W - 2, 12, nm(opt.v), "end");
+  for (let k = 0; k < N; k++) mk("rect", { x: R + 14, y: M.t + ph * (1 - (k + 1) / N), width: 10, height: ph / N + .5, fill: rgb((k + .5) / N) }, g);
+  for (const v of vt.t) if (v >= lo - 1e-9 && v <= hi + 1e-9) txt(R + 28, M.t + ph * (1 - (v - lo) / (hi - lo || 1)) + 4, fmt(v, opt.v.dec ?? (vt.step < 1 ? 1 : 0)), "start");
+  const box = mk("rect", { width: cw, height: ch, fill: "none", stroke: "var(--viz-ink)", "stroke-width": 1.5, visibility: "hidden" }, g), hit = mk("rect", { x: M.l, y: M.t, width: pw, height: ph, fill: "transparent" }, g), dec = opt.v.dec ?? 1;
+  const near = (a, v) => a.reduce((b, c, i) => Math.abs(c - v) < Math.abs(a[b] - v) ? i : b, 0), yn = j => opt.yNames ? opt.yNames[j] : `${opt.y.label || "縦"} <b>${fmt(opt.ys[j], opt.y.dec ?? 1)}</b> ${opt.y.unit || ""}`;
+  const move = e => { const b = F.svg.getBoundingClientRect(), px = (e.clientX - b.left) / b.width * W, py = (e.clientY - b.top) / b.height * H, i = near(opt.xs, x0 + (px - M.l) / pw * (x1 - x0)), j = near(opt.ys, opt.flipY ? y0 + (py - M.t) / ph * (y1 - y0) : y1 - (py - M.t) / ph * (y1 - y0)), v = opt.values[j][i], cx = X(opt.xs[i]), cy = Y(opt.ys[j]);
+    box.setAttribute("x", cx - cw / 2); box.setAttribute("y", cy - ch / 2); box.setAttribute("visibility", "visible"); F.showTip(`${opt.x.label || "横"} <b>${fmt(opt.xs[i], opt.x.dec ?? 1)}</b> ${opt.x.unit || ""}<br>${yn(j)}<br>${opt.v.label || "値"} <b>${v == null ? "値なし" : fmt(v, dec)}</b> ${v == null ? "" : opt.v.unit || ""}`, cx, cy) };
+  hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move); hit.addEventListener("pointerleave", () => { box.setAttribute("visibility", "hidden"); F.hideTip() });
+  F.tb.onclick = () => { F.tw.hidden = !F.tw.hidden; F.tb.setAttribute("aria-pressed", String(!F.tw.hidden)); const kx = Math.ceil(nx / 24), ky = Math.ceil(ny / 60), I = opt.xs.map((_, i) => i).filter(i => i % kx === 0);
+    if (!F.tw.hidden) F.tw.innerHTML = `<table class="vz-table"><thead><tr><th>${nm(opt.y)} ＼ ${nm(opt.x)}</th>${I.map(i => `<th>${fmt(opt.xs[i], opt.x.dec ?? 1)}</th>`).join("")}</tr></thead><tbody>` + opt.ys.map((y, j) => j % ky ? "" : `<tr><td>${opt.yNames ? opt.yNames[j] : fmt(y, opt.y.dec ?? 1)}</td>${I.map(i => `<td>${opt.values[j][i] == null ? "—" : fmt(opt.values[j][i], dec)}</td>`).join("")}</tr>`).join("") + "</tbody></table>" };
+  return { svg: F.svg };
+}
+
+/** chartFromSpec(host, spec) —— dataplots の interactive=True が書く JSON（{kind:"line"|"hist"|"scatter"|"ba"|"barh"|"heat", ...}）から描く */
 export function chartFromSpec(host, spec) {
   const k = spec.kind; if (k === "line") return lineChart(host, spec); if (k === "hist") return histChart(host, spec);
   if (k === "scatter") return scatterChart(host, { ...spec, mode: "xy" }); if (k === "ba") return scatterChart(host, { ...spec, mode: "ba" });
-  if (k === "barh") return barHChart(host, spec); host.textContent = "知らない種類のグラフ：" + k;
+  if (k === "barh") return barHChart(host, spec); if (k === "heat") return heatChart(host, spec); host.textContent = "知らない種類のグラフ：" + k;
 }
 
 // ---------- 書き出し用：CSS の変数を実の色に置き換えた SVG の文字列 ----------

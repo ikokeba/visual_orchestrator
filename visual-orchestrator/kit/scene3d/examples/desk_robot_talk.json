@@ -1,0 +1,13 @@
+{
+ "name": "desk-robot-talk", "title_ja": "対話ロボットの視野と人の顔（見本）", "lead_ja": "架空の卓上ロボットです。緑の錐体が、ロボットのカメラの視野です。", "unit": "mm", "measure": "dims", "origin_ja": "原点は机の真下の床です。x は右、y は上、z は手前です。", "axes_names": {"x": "右", "y": "上", "z": "手前"}, "quality": "hq", "grid": false, "edges": true, "view": {"az": -52, "el": 14},
+ "props": [
+  {"id": "desk", "kind": "desk_sit_stand", "size": [1400, 720, 700], "pos": [0, 0, 0]},
+  {"id": "chair", "kind": "chair_task", "pos": [150, 0, -680], "rot": [0, 0, 0]},
+  {"id": "user", "kind": "person", "pose": "desk", "at": "chair.hip", "rot": [0, 0, 0]},
+  {"kind": "laptop", "at": "desk.top", "offset": [250, 0, -60], "rot": [0, 180, 0]},
+  {"kind": "mug", "at": "desk.top", "offset": [-60, 0, 60]},
+  {"id": "bot", "kind": "robot_face", "at": "desk.top", "offset": [-330, 0, 130], "rot": [0, 180, 0], "pan": -36, "tilt": 22, "gray": false, "label_ja": "対話ロボット"},
+  {"id": "cam", "kind": "camera", "at": "bot.eye", "look_at": "user.eye", "fov": {"h": 70, "v": 50}, "range": 1200, "scale": 0.01, "color": "ok", "axis": true},
+  {"id": "env", "kind": "sensor_env", "at": "desk.top", "offset": [560, 0, 120], "rot": [0, 180, 0], "gray": false}
+ ]
+}

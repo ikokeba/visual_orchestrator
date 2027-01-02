@@ -113,6 +113,20 @@ node ../illust.mjs site/index.html --out room --set '{"az":-32,"el":30}' --width
 - 実験器具・計測器・天気の部品は cm で組み、0.01 倍してメートルにしてある（`k` で倍率）。画面や記録紙は文字なし。
 - 新しい部品は、`props3d.js` の「追加の具体の部品」に同じ書き方で足し、`CATALOG.scene` と `catalog.json`（1 行の説明つき）にも載せる。
 
+## オフィス・教室・空調・カメラの配置・卓上ロボットの部品（72 種、部品パック）
+
+`../props3d/packs/` に分けて置いてあり、場面の `kind` に出てきたときだけページに入る。一覧と置き方は [../../references/indoor-robot.md](../../references/indoor-robot.md) §3、見た目は `--catalog`。
+
+- `office_room`：`size:[幅,奥行]`・`h`・`walls`・`openings`（窓・ガラス・ドア。`at` は壁の中央からのずれ）・`ceiling:"grid"`・`wall_h`（見下ろす図で壁を低くする）。点は `ceiling`・`floor`。
+- `duct`（`path`・`section:[幅,高さ]`・`air`）と `airflow`・`flow_vectors`・`field_slice` は、部屋の座標（mm）で書く。`airflow` は `from:"ac.intake"` のように点からも出せる（`pattern` は `cassette4`・`radial`・`wall`・`displacement`・`plume`）。
+- `field_slice`：`axis`（y は水平の面、x・z は縦の面）・`plane`（面の位置）・`bounds`・`values`・`range`・`ramp`・`unit`・`quantity_ja`。色の目盛りがページに出る。
+- `robot_arm`・`workspace_shell`：`robot`（`packs/robots/` の名前か定義そのもの）・`q`（関節の角度か姿勢の名前）。点は `base`・`j1`…・`tcp`。
+- 席が並ぶ部品：`school_rows`（`rows`・`cols`・`pitch`）と `lecture_bench`（`n`・`rows`・`rise`）。人は `"at":"seats.hip_r1c3"` で座らせる。`"occupied":true` は、写る範囲の計算で全部の席に人がいるとみなす（絵には出ない）。
+- **カメラの部品（`cam_*`）**：形・向き・画角をまとめて持つ。`pan`・`tilt`（deg、左回りと上が正）か `aim_at:"user.eye"` で向け、`fov:{h,v}`・`res`・`range` を機種の仕様に合わせ、`"draw_fov":true` で視野の錐体を描く。画面の上は `"at":"mon.top"`、内蔵カメラは形の無い `cam_lens` を `"at":"pc.lens"` に置く。
+- **写る範囲と死角（`cam_coverage`）**：`{"kind":"cam_coverage","cams":["front"],"plane":1150,"step":100}`。床から `plane` mm の面を升に分け、画角と、物の外形の箱での隠れを `build_page.py` が計算して色の面で描く（凡例と「実機の写りではない」の断りも出る）。ガラスの仕切りは隠さない。`"blocks":false` の部品は数えない。
+- 前からある `camera` は、撮影の計画（距離・見下ろしの角度・3 面図と一覧表）に使う。部屋のカメラと写る範囲は `cam_*` を使う。
+- 天井の部品は下の面が天井（天井カメラと投影機は天井の面から下へ出る）、壁の部品は背中（−z）が壁。ほかの部品と同じく、数値は `origin_ja` と `lead_ja` に見本か実測かを書く。
+
 ## 描画の質（quality）
 
 定義の `"quality": "hq"`（または `build_page.py --quality hq`）で、入口の絵向けの描き方になる。既定（書かない・`"std"`）は従来どおり。

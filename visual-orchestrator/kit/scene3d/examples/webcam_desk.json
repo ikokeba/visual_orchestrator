@@ -1,0 +1,13 @@
+{
+ "name": "webcam-desk", "title_ja": "画面の上の Web カメラと着席者（見本）", "lead_ja": "架空の機種の画角で計算した見本です。緑の錐体が、Web カメラの視野です。", "unit": "mm", "measure": "none", "origin_ja": "原点は机の真下の床です。x は右、y は上、z は手前です。", "axes_names": {"x": "右", "y": "上", "z": "手前"}, "quality": "hq", "floor_shadow": true, "grid": false, "edges": true, "view": {"az": -128, "el": 16, "zoom": 1.25},
+ "camera_basis": "計算（架空の機種の画角）", "props": [
+  {"id": "desk", "kind": "desk_sit_stand", "size": [1400, 720, 700], "pos": [0, 0, 0]},
+  {"id": "chair", "kind": "chair_task", "pos": [0, 0, 640], "rot": [0, 180, 0]},
+  {"id": "user", "kind": "person", "pose": "desk", "at": "chair.hip", "rot": [0, 180, 0]},
+  {"id": "mon", "kind": "monitor", "at": "desk.top", "offset": [0, 0, -200]},
+  {"id": "web", "kind": "cam_webcam", "at": "mon.top", "aim_at": "user.eye", "fov": {"h": 78, "v": 49}, "res": [1920, 1080], "range": 1150, "draw_fov": true, "label_ja": "Web カメラ"},
+  {"id": "pc", "kind": "laptop", "at": "desk.top", "offset": [-500, 0, 40], "rot": [0, 30, 0]},
+  {"kind": "keyboard_set", "at": "desk.top", "offset": [40, 0, 130]},
+  {"kind": "mug", "at": "desk.top", "offset": [400, 0, 40]}
+ ]
+}
