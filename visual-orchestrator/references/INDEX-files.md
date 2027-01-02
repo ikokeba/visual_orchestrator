@@ -198,7 +198,7 @@
 | [brain-bio/CHANGELOG.md](../../brain-bio/CHANGELOG.md) | 変更履歴 |
 |---|---|
 | [brain-bio/LICENSES.md](../../brain-bio/LICENSES.md) | brain-bio の素材と許可 |
-| [brain-bio/README.md](../../brain-bio/README.md) | brain-bio：141 部位の回せる 3D の脳（部位・働き・病変の広がり） |
+| [brain-bio/README.md](../../brain-bio/README.md) | brain-bio：142 部位の回せる 3D の脳（部位・働き・病変の広がり） |
 | [brain-bio/SKILL.md](../../brain-bio/SKILL.md) | brain-bio |
 
 ### nn-arch

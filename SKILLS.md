@@ -23,7 +23,7 @@
 | story-atlas | 追加（12/9）・台帳で取る | 語りの型（seems → really） |
 | anatomy-bio | あり（12/19：臓器の 3D 12 個。12/20：見た目 cinema。12/18：手を物に届かせる。12/4：設計書の分割・README） | 人体・血管の図 |
 | bio-micro | あり（12/4：README） | 組織と光の図 |
-| brain-bio | 追加（12/3） | 脳の部位と働き・病変の広がり（141 部位の 3D の脳、HuBMAP／Allen、CC BY 4.0） |
+| brain-bio | 追加（12/3） | 脳の部位と働き・病変の広がり（142 部位の 3D の脳、HuBMAP／Allen、CC BY 4.0） |
 | nn-arch | あり（12/3：注意の重みの弧） | AI モデルの構造図（3D の拡張〔弧・板の重ね・語のブロック・挿絵を 3D から直接撮る〕も同梱） |
 
 各スキルの 1 画面の説明は、各フォルダの `README.md`。全ファイルの索引は [visual-orchestrator/references/INDEX.md](visual-orchestrator/references/INDEX.md)。

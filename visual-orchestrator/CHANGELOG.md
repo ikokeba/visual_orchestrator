@@ -1,5 +1,9 @@
 # 変更履歴
 
+## 2027.01.02-2（brain-bio の部位の数を 142 にそろえる）
+
+- 説明と索引が 141、本文とライセンスの表が 142 だった。`brain-bio/assets/brain.glb` と `regions.json` を数えると 142 部位（左右の対 141 と、中央に 1 つの視交叉。メッシュは 283 個）。
+
 ## 2027.01.02-1（文字と下地の比の誤判定を直す）
 
 - `kit/slides/figlint.py`：図を部品に分けると塗った箱と文字が別の要素になり、箱に重ねた白い文字を背景の白と比べて「比 1.0」と誤って止めていた。下に重なる箱の塗りを下地にする（濃い箱に濃い文字の見落としも止まる）。`tools/figlint_check.py` と CI で確かめる。
@@ -275,21 +279,17 @@
 共通の土台：事前ヒアリング（読み手の専門度と深さ）、文章ルール（平易・略語の初出展開・話の流れ・引き算の設計、references/writing.md）、kit/textlint。挿絵の共通の型 kit/illust（scene3d・bio-micro・nn-arch の口、体のセンサーの点）、概要の模式図 kit/glyphs（機械学習 14 種・脈波と心電図の各部）、生体信号 kit/biosig。スライド：結論の表題、挿絵つきの流れ・並べて比べる・結ぶ線。handbook：副次的なラベルを出さない
 
 ## 2026.11.23
-
 スライド形式を追加：kit/slides（PowerPoint 型の編集・発表・保存、md2deck・check）、handbook の聞き取りに「形」、SimReady を積極的に使う決まり（simready.py plan）
 
 ## 2026.11.14-4
-
 人は anatomy-bio の人体だけを使う（scene3d の person も biobody.js で anatomy-bio の人体を描く。血管は既定で隠し、聞き取りで決める）。取り込んだモデルと具体の小道具は灰色を基本に、大事な物だけ emph で色を付ける。anatomy-bio に --vessels と cams の選択を足した。見本を 3 つ（運転席の DMS を組み込みの座席と SimReady の座席で、人のいない機器の配置）に作り直した。
 
 ## 2026.11.14-3
-
 - 人を図に置くときは、箱や円柱の人形をやめ、anatomy-bio の人の模型を使う（kit/mannequin。2026.11.14-4 で取り消し、anatomy-bio の人体そのもの（biobody.js）を読む形に改めた）。
 - NVIDIA SimReady の 3D モデルを取り込めるようにした（kit/simready：索引 4,003 件、simready.py search・info・fetch・import・credits、usd2glb.py）。形だけを軽い GLB にし、出典の文をページに自動で出す。許可が CC BY 4.0・Apache-2.0・BSD-3-Clause 以外は自動で取り込まず、公開するページに入れない。3D モデルは zip に入れない。
 - scene3d：asset（取り込んだモデル）、出典の欄、--assets・--anatomy-bio・--local-only。export.mjs は出典の文も書き出す。
 
 ## 2026.11.14-2
-
 - 基本の考え方（JTC で通用する、誇張しない UI/UX を、使う人と見る人の両方に）を visual-orchestrator の冒頭に置いた。
 - motion-visual-handbook：目次を右へ（畳むと細い帯）、文字の下限 10px（小さくなる図は全幅へ）、図の番号を読む順に、スマホ幅でグラフを組み直す、列の多い表は全幅、数式を組み立て時に埋め込む。figkit に凡例・散布図・小さい図の横並び・段のつまみ。verify.js を 3 つの幅・11 項目の検査に。make.mjs（1 コマンド）、--no-register、フィードバックの --prev。型にデータ収集計画（collection）を追加。聞き取りは、図の案の一覧を一度に確かめる形に。
 - kit に props3d（小道具 33 種・カメラ・寸法・3 面図と一覧表）と scene3d（部品を自由に置く 3D の図、小道具の一覧）を追加。配置の数値は頼まれたときだけ出す（measure: none・dims・full）。
