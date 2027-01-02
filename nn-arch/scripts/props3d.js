@@ -14,6 +14,7 @@
  * 場面の部品（入口の絵で足した 42 種。原点は底面の中心。place・at・mid の使い分けは「追加の具体の部品」の冒頭）：
  *   道路・車・衛星：road car satellite beam gps_dots pin／部屋・家具：room sofa bookshelf round_table desk_office chair_office lab_bench／ロボット：robot_vac marker sight
  *   顕微鏡：microscope glass_slide brownian_track loupe／腕時計：wristwatch／実験器具：test_tube_rack flask dropper sugar_pile stopwatch polarimeter aquarium electrode_stand amplifier oscilloscope
+ *   室内・空調・卓上ロボット：packs/indoor.js・packs/deskrobot.js（部品パック。一覧は packs/registry.json）
  *   計測：mic_stand recorder drum_recorder seismograph spectrum_monitor sound_waves／天気・地形：terrain sky_cloud storm weather_map butterfly
  * 読み込むもの：asset（取り込んだ 3D モデル。SimReady など）。呼ぶ側が先に読み込んで ctx.asset(名前) で渡す。色は抜き、ctx.assetMaterial(段) の材質で描く
  * 人：person（anatomy-bio の人体。姿勢・肌だけ／血管つき）。呼ぶ側が anatomy-bio の biobody.js で作って ctx.person(定義) で渡す。箱や円柱の人形は作らない
@@ -68,6 +69,7 @@ function createProps3D(THREE, opt) {
   };
 
   /* ---------- 具体の部品（実寸のメートル。s で全体を拡大縮小） ---------- */
+  const PACK_KINDS = [];
   const dk = "dark", C = {
     camera: (p) => { const c = p.color || "dark", g = grp(at(A.rbox(0.07, 0.045, 0.05, c, 0.008), 0, -0.0225, 0), (() => { const l = A.cyl(0.017, 0.022, "ink"); l.rotation.x = Math.PI / 2; l.position.set(0, 0, 0.036); return l; })(),
         (() => { const l = A.cyl(0.011, 0.004, "glass", { roughness: 0.1, metalness: 0.4 }); l.rotation.x = Math.PI / 2; l.position.set(0, 0, 0.048); return l; })()); g.userData.center = true; return g; },
@@ -490,6 +492,9 @@ function createProps3D(THREE, opt) {
     const wing = m => mk(sh => { sh.moveTo(0.3, 0); sh.bezierCurveTo(1.5, 0.5, 2.6, 3.0, 0.9, 3.8); sh.bezierCurveTo(-0.6, 4.0, -0.6, 1.4, 0.3, 0); }, m), lower = m => mk(sh => { sh.moveTo(0.1, 0); sh.bezierCurveTo(-0.6, 0.3, -2.6, 1.4, -2.2, 2.6); sh.bezierCurveTo(-1.6, 3.2, -0.2, 2.4, 0.1, 0); }, m);
     [1, -1].forEach(sd => { const pv = grp(); pv.rotation.x = -sd * 0.85; [wing(p.color || "#f08a2a"), lower("#e0731b")].forEach(m => { m.rotation.x = sd * Math.PI / 2; pv.add(m); }); bf.add(pv); });
     bf.add(cyl(0.22, 3.2, CC.ink, [-0.4, 0, 0], {}, [0, 0, 90]), sph(0.38, CC.ink, [1.3, 0, 0]), rod([1.6, 0.1, 0], [2.6, 0.9, 0.5], 0.05, CC.ink), rod([1.6, 0.1, 0], [2.6, 0.9, -0.5], 0.05, CC.ink)); return fin(bf, p); };
+  /* ===== 部品パック：分野の部品（室内・空調・卓上ロボット）は packs/*.js に分け、使うページだけが読み込む（scene3d の build_page.py が、定義の kind から選んで足す）。
+     パックは createProps3D.packs に関数を足す。関数は下の道具を受け取り、C に部品を足して、足した kind の一覧を返す。名前・寸法・取り付けは packs/registry.json ===== */
+  (createProps3D.packs || []).forEach(f => PACK_KINDS.push(...f({ THREE, U, V, A, C, S, CC, M, msh, mid, at, grp, place, fin, tex, keep, mark, marks, rnd, cylX, cylY, smat, spl, rbxGeo, line, col, PAL, lib: createProps3D.lib || {} })));
   }
   /* 取り込んだモデルの材質（scene3d の既定）。小道具と同じ灰色の段で、色は付けない */
   const GM = {}; const grayMat = t => GM[t] || (GM[t] = new THREE.MeshStandardMaterial({ color: { light: 0xd3d8de, mid: 0xaab2bb, dark: 0x7d8691 }[t], roughness: 0.7, metalness: 0.02 }));
@@ -580,7 +585,7 @@ function createProps3D(THREE, opt) {
       core = a.object.clone(true); const am = ctx.assetMaterial || assetMaterial;
       core.traverse(o => { if (!o.isMesh) return; const c = o.material && o.material.color ? o.material.color : new THREE.Color(0.5, 0.5, 0.5); const tone = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; o.material = p.color ? mat(p.color) : am(tone > 0.6 ? "light" : tone > 0.3 ? "mid" : "dark"); });
       core.userData.assetMeta = a.meta; if (p.scale != null) core.scale.setScalar(p.scale); }
-    else if (C[k]) core = C[k](p); else throw new Error("props3d：知らない部品 " + k + "（使えるのは " + [...CATALOG.abstract, ...CATALOG.concrete, ...CATALOG.scene, ...CATALOG.loaded].map(x => x[0]).join("・") + "）");
+    else if (C[k]) core = C[k](p, ctx); else throw new Error("props3d：知らない部品 " + k + "（使えるのは " + [...CATALOG.abstract, ...CATALOG.concrete, ...CATALOG.scene, ...CATALOG.loaded, ...PACK_KINDS.map(x => [x])].map(x => x[0]).join("・") + "）");
     /* 具体の部品（机・PC など）は、既定で灰色の濃淡にする（周りの物は目立たせない）。カメラと、color・emph を書いた物だけ色を付ける。gray:false で元の色 */
     if (C[k] && !["camera", "lens", "led", "photodiode"].includes(k) && p.color == null && p.gray !== false) core.traverse(m => { if (!m.isMesh || !m.material || m.material.isMeshBasicMaterial || !m.material.color || m.userData.keep || m.material.map || m.material.vertexColors || m.material.transparent) return; const c = m.material.color, t = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; m.material = grayMat(t > 0.55 ? "light" : t > 0.25 ? "mid" : "dark"); });
     /* 具体の部品に emph を書いたら、いちばん大きい面（本体）にその色を付ける（周りの小物は元の色） */
@@ -695,12 +700,12 @@ function createProps3D(THREE, opt) {
       const hit = kept.some(k => over(q, k)); q.o.material.opacity = hit ? 0 : 1; if (!hit) kept.push(q); }); }
   /* 輪郭線（見た目の決まり、段階 7 の 7-5）：面の折れ目（angle 度より急な所）に細い線を足す。画面・名札・人・透明な光の面には付けない */
   const EDGE_SKIP = new Set(["person", "camera", "cable", "tube", "lead_wire", "beam", "sight", "gps_dots", "brownian_track", "sound_waves", "label", "arrow", "frustum", "asset", "terrain", "sky_cloud", "storm", "road", "room", "loupe"]);
-  const edges = (root, o) => { o = o || {}; const k = root.userData && root.userData.kind; if (k && EDGE_SKIP.has(k)) return root;
+  const edges = (root, o) => { o = o || {}; const k = root.userData && root.userData.kind; if ((k && EDGE_SKIP.has(k)) || root.userData.noEdges) return root;
     const mat = new THREE.LineBasicMaterial({ color: o.color || "#3a4350", transparent: true, opacity: o.opacity ?? 0.45, depthWrite: false }), list = [];
     root.traverse(m => { if (!m.isMesh || m.isSkinnedMesh || !m.geometry || m.userData.part === "name" || m.userData.noEdges) return; const mm = Array.isArray(m.material) ? m.material[0] : m.material;
       if (!mm || mm.isMeshBasicMaterial || mm.map || (mm.transparent && mm.opacity < 0.3)) return; list.push(m); });
     list.forEach(m => { const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, o.angle ?? 35), mat); e.userData.part = "edge"; e.userData.noShadow = true; e.raycast = () => {}; e.renderOrder = 1; m.add(e); });
     return root; };
-  return { build, edges, A, C, CATALOG, place, assetMaterial, dim, axes, grid, cameraInfo, fitLabels, declutter, bounds, threeView, V, U, unitName, fmtLen, col, PAL };
+  return { build, edges, A, C, CATALOG, PACK_KINDS, place, assetMaterial, dim, axes, grid, cameraInfo, fitLabels, declutter, bounds, threeView, V, U, unitName, fmtLen, col, PAL };
 }
 if (typeof module !== "undefined") module.exports = { createProps3D };

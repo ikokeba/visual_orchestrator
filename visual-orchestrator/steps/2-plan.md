@@ -62,6 +62,7 @@
 | bio-micro | 組織と光（指先の SpO2・手首の PPG・顔の rPPG） | 回せるページ、静止画 |
 | nn-arch | AI モデルの層の構成（1 つの JSON の定義から） | 回せるページ、静止画 |
 | kit/scene3d | 機器・部屋・車の配置。人は anatomy-bio の人体で置く | 回せるページ |
+| kit/scene3d ＋ dataplots の indoor.py・robot.py | オフィス・空調・卓上ロボット。同じ部屋の定義から 3D・平面図・分布の地図を作る（選び方は [../references/indoor-robot.md](../references/indoor-robot.md)） | 回せるページ・PNG・操作版 |
 | kit/dataplots | 1 例の生データ・個別の例・誤差の分布（論文の図）と操作版 | PNG・PDF・操作版の HTML と JSON（スライドは JSON を `chart` で読み、編集できるグラフにする） |
 | kit/mathplot.js | 式とグラフ（dataviz の作法） | 操作できるグラフ |
 | plot-atlas・scipilot-figure | 結果の図の形を、言いたいことの 1 文から選ぶ。描いた後の 3 層の検査 | 図の形と検査の結果 |

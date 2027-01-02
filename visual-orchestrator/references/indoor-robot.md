@@ -1,0 +1,128 @@
+# オフィス・空調・卓上ロボットの図
+
+**このファイルを読むとき**：題材がオフィス（全体・個人の机・会議室）、空調や換気、温熱環境、卓上ロボット（アーム・対話・移動）のとき。骨格（手順 2）で図の一覧を書く前に読む。
+
+**関連**：[recipes.md](recipes.md)（R6e）／[../kit/scene3d/README.md](../kit/scene3d/README.md)（3D の書き方）／[../kit/dataplots/README.md](../kit/dataplots/README.md)（図の使い方）／[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md)（図表の決まり）／[entry-and-realdata.md](entry-and-realdata.md)（入口の図と実データの図）
+
+## 1. しくみ：場所の定義は 1 つ、図は 3 通り
+
+```
+ 部屋の定義（JSON。scene3d の書き方）
+   ├─▶ 3D の絵      kit/scene3d/build_page.py（回せるページ）・kit/illust.mjs（挿絵）
+   ├─▶ 平面図       dataplots/indoor.py の fig_plan（同じ位置。記号は台帳の plan）
+   └─▶ 分布の地図   fig_plan(field=…)・fig_section（測った値・計算の値を色の面で重ねる）
+ 部品の台帳 kit/props3d/packs/registry.json（名前・外形・取り付け方・平面図の記号・語彙）
+ 色の段     kit/props3d/packs/scales.json（3D・静止画・操作版で同じ色）
+```
+
+- 位置は 1 か所（JSON）にだけ書く。3D と平面図を別々に描くと、機器の位置が食い違う。
+- 部品パック（`packs/*.js`）は、場面が使うときだけページに入る。ほかの題材のページは重くならない。
+
+## 2. 図を選ぶ（題材 × 見せたい関係）
+
+描く前に、読み手に何を結論させるかを 1 文で書く（FIGURE_RULES §8）。関係の列を決めてから、関数を選ぶ。
+
+| 見せたい関係 | オフィス・机・会議室 | 空調・換気 | 卓上ロボット |
+|---|---|---|---|
+| しくみ（概要） | ― | glyphs：`hvac_system`・`mixing_displacement`・`cassette_flow`・`refrigeration`・`co2_balance`・`feedback` | glyphs：`kinematic_chain`・`robot_types`・`feedback` |
+| 配置（どこに何があるか） | scene3d、`fig_plan` | scene3d（`ahu`・`duct`・`vav_box`・`diffuser`） | scene3d（`robot_arm`・`robot_face`）、`camera` の視野 |
+| 空間の分布 | `fig_plan(field=…)`（温度・CO2・照度） | `fig_section`（縦の断面と気流）、`fig_profile`（高さ方向） | `fig_workspace`（届く範囲と可操作度） |
+| 時間の変化 | `fig_stack`（在室・設備・室内）、`fig_carpet`（日 × 時刻） | `fig_stack`、`fig_decay`（換気回数） | `fig_joint_tracking`・`fig_step` |
+| 状態の関係 | ― | `fig_psychro`（湿り空気線図） | ― |
+| 予測と評価 | `fig_pmv`・`fig_categories` | `fig_tsv_pmv`（申告とのずれ） | `fig_pose_accuracy`・`fig_error_map`・`fig_success` |
+| 人との関係 | `person` と視線 | 人の位置の気流（`draught_rate`） | `fig_proxemics`・`fig_doa`・`fig_latency` |
+
+`fig_…` は `kit/dataplots/indoor.py`（室内と空調）と `robot.py`（ロボット）。図と一緒に操作版（HTML・JSON）も出る。値を重ねない `fig_plan` と `fig_psychro`・`fig_categories` は静止画だけになる。色の面の操作版はスライドでは `embed` で置く（編集できるグラフにはならない）。
+
+## 3. 3D の部品
+
+一覧は `python3 kit/scene3d/build_page.py --catalog --out site`。見本の場面は `kit/scene3d/examples/` の `office_floor`・`meeting_room`・`desk_workspace`・`hvac_system`・`airflow_section`・`desk_robot_arm`・`desk_robot_talk`。
+
+| 区分 | 部品（kind） |
+|---|---|
+| 部屋と間仕切り | `office_room`（壁・窓・ドア・天井の下地）・`partition`・`phone_booth` |
+| 机・椅子・備品 | `desk_bench`（島。席の点 `seat_a1`・`top_a1`）・`desk_sit_stand`・`meeting_table`・`chair_task`・`chair_meeting`・`cabinet`・`whiteboard`・`display_stand`・`desk_lamp`・`keyboard_set`・`plant`・`mug` |
+| 空調の機器 | `ac_cassette4`・`ac_duct`・`ac_wall`・`outdoor_unit`・`ahu`・`vav_box`・`erv`・`radiant_panel`・`circulator`・`air_purifier` |
+| 風の通り道 | `duct`・`diffuser`・`diffuser_line`・`grille`・`floor_diffuser` |
+| 照明とセンサー | `light_ceiling`・`sensor_ceiling`・`sensor_env`・`thermostat`・`sensor_pole`（高さ 0.1・0.6・1.1・1.7 m）・`globe` |
+| 空気の流れ・分布 | `airflow`（模式）・`field_slice`（値の面）・`flow_vectors`（値の矢印） |
+| 卓上ロボット | `robot_arm`・`robot_face`・`robot_mobile`・`sensor_station`・`workspace_shell`・`coord_frame`・`work_block` |
+
+- **置き方**：床と机の部品は底面の中心、天井の部品は下の面が天井（`"at":"room.ceiling","offset":[x,0,z]`）、壁の部品は背中（−z）が壁。
+- **自作の一般形**：どれも一般的な寸法から起こした形で、特定の製品の写しではない。実在の製品を見せる図では先に [../kit/simready/README.md](../kit/simready/README.md) の `simready.py plan` で候補を探し、無ければ利用者に写真か図面をもらう。
+- **模式の気流と、値の気流を分ける**：`airflow` は向きだけの模式で、ページに「計算や実測の値ではありません」と自動で出る。計算や実測があるときは `field_slice`・`flow_vectors` を使い、`credits_ja` に出どころを書く。
+- **ロボットの姿勢は関節の角度で書く**：`{"kind":"robot_arm","robot":"desk_arm","q":[18,40,-12,62,0]}`。形の定義は `packs/robots/*.json`（座標は URDF と同じ、x 前・y 左・z 上、mm と deg）。同じ定義を `calc_robot.py` が読むので、絵の手先と計算の手先が一致する。新しい腕を使うときは、この JSON を 1 つ足す。
+- 点に名前がある（`robot_arm` の `tcp`、`robot_face` の `eye`、`ac_cassette4` の `out_n`・`out_s`・`out_e`・`out_w` など）。カメラや矢印は `"at":"bot.eye"` のように点から出す。
+
+## 4. 用語と式
+
+図の軸・凡例・本文で、次の呼び方と単位をそろえる。計算は `calc_indoor.py`・`calc_robot.py`（標準ライブラリだけで動く）。
+
+| 用語（記号、単位） | 定義・式 | 気をつけること |
+|---|---|---|
+| 予測平均温冷感申告 PMV [−] | 気温・平均放射温度・相対風速・湿度・代謝量・着衣量から、Fanger の熱平衡式で求める（ISO 7730） | 集団の平均の予測。個人の感じ方ではない。6 つの入力を全部書く |
+| 予測不満足者率 PPD [%] | 100 − 95·exp(−0.03353·PMV⁴ − 0.2179·PMV²) | PMV = 0 でも 5 % |
+| 区分 A・B・C | PMV ±0.2・±0.5・±0.7（PPD 6・10・15 % 未満） | 「快適」「不快」の 2 択にしない |
+| ドラフトによる不満足者率 DR [%] | (34 − t)(v − 0.05)^0.62·(0.37·v·Tu + 3.14) | 局所の風速と乱れの強さ Tu [%] が要る |
+| 作用温度 t_o [°C] | A·t_a + (1 − A)·t_r | 気温と分けて書く |
+| CO2 濃度 [ppm] | 収支：V·dC/dt = G + Q·(C_外 − C) | 換気の目安で、空気の質そのものではない |
+| 換気回数 [h⁻¹] | 減衰法：ln(C − C_外) の傾きの符号を変えた値 | 95 % 信頼区間と、外気濃度の決め方を書く |
+| 絶対湿度 [g/kg(DA)] | 622·p_v/(p − p_v) | DA は乾き空気 |
+| NMBE・CV(RMSE) [%] | 計算モデルの校正の指標（ASHRAE Guideline 14） | 分母は実測の平均。時間の刻みを書く |
+| 位置の正確さ AP [mm] | 到達点の重心と指令の距離（ISO 9283） | 同じ指令に繰り返し向かった点だけで計算する |
+| 繰返し精度 RP [mm] | l̄ + 3·S_l（l は重心からの距離） | 違う位置の誤差をまとめた値は RP ではない |
+| 可操作度 w | √det(J·Jᵀ)（並進だけ。単位は関節の数と種類で変わる） | 図では最大で割った比 [−] にする |
+| 成功率 [%] | 成功の数 / 試行の数 | Wilson の 95 % 信頼区間と「成功 / 試行」を書く |
+| 到来方向の誤差 [deg] | 推定 − 真値を −180〜180 に折り返す | 前後の取り違えは平均に埋めず、数を書く |
+| 応答潜時 [ms] | 人の発話の終わりからロボットの発話の始まりまで | 測り始めと終わりの決め方を書く |
+
+### 基準の値
+
+使う前に最新版で確かめる。
+
+- 建築物環境衛生管理基準（厚生労働省）：気温 18〜28 °C、相対湿度 40〜70 %、CO2 1000 ppm 以下、気流 0.5 m/s 以下。CO2 は 1 日の平均で見る。瞬間の値が 1000 ppm を超えたことを「基準違反」と書かない。
+- 照度（JIS Z 9110 の推奨照度）：事務所 750 lx、会議室 500 lx。二次資料で確かめた値で、規格の本文は見ていない。
+- 上下の温度差（ISO 7730 の区分 B）：床から 0.1 m と 1.1 m の差が 3 K 未満。
+- 対人距離（Hall）：0.45 m・1.2 m・3.6 m が境。文化で変わる目安。
+
+## 5. 公開データ
+
+見本と検算に使った公開データ。切り出した写しと許可の一覧はリポジトリの `tools/examples/indoor/`（zip には入らない）。
+
+| データ | 中身 | 許可 |
+|---|---|---|
+| 6 室のオフィスの計測（doi:10.5281/zenodo.10673763） | CO2・室温・在室の人数・ダンパ・給気、5 分ごと（見本は 1 室の 2 週間） | CC BY 4.0 |
+| ASHRAE Global Thermal Comfort Database II（doi:10.6078/D1F671） | 温冷感の申告と室内の環境 | CC BY 4.0 |
+| 天井吹出の部屋の CFD 193 条件（doi:10.5281/zenodo.22955315） | 定常の気温と風速（計算の値） | CC BY 4.0 |
+| LeRobot の SO-100・SO-101 の動作（Hugging Face） | 関節の指令と実際の角度 | Apache-2.0 |
+| UR5 の位置の誤差（doi:10.1016/j.asoc.2026.116099） | 作業範囲 1,020 点の誤差 | MIT |
+
+利用者のデータがあれば、それを使う。無いときは公開データを使い、それも無ければ `synthetic=True` で「合成」と書く。合成の図で数値の主張をしない。
+
+## 6. 間違えやすい所
+
+- 二重の縦軸：温度と CO2 を左右の軸で重ねない。`fig_stack` で縦に並べ、横軸をそろえる。
+- 虹色の分布図：使わない。温度は青・灰・赤の 2 方向、濃度・風速・照度は 1 方向の濃さ（`scales.json`）。
+- 分布の面の補間：測った点が少ないのに、なめらかな面を描かない。点が少なければ、平面図に点と数値で示す。
+- CO2 センサーの記録の刻み：変化が一定の幅を超えたときだけ記録する機種がある（見本のデータは約 50 ppm の階段になる）。このデータで減衰法を使わない。
+- 計算と実測の混ぜ書き：CFD の図には「数値流体計算」と題に書く。実測と比べていない計算なら、そのことも書く。
+- PMV の当てはまる範囲：PMV が ±2 を超える所、気温 10〜30 °C の外、風速 1 m/s 超では使わない。
+- ロボットの届く範囲：`workspace_shell` と `fig_workspace` は関節の可動範囲だけの計算で、腕どうしや机との干渉を見ていない。図の注に書く。
+- 安全の言い切り：対人距離や速度の図を、規格に適合した証拠として書かない。
+
+## 7. 部屋ごとの組み合わせの例
+
+| 題材 | 入口の図 | 根拠の図 | 締めの図 |
+|---|---|---|---|
+| オフィス全体 | `office_floor` の 3D | `fig_plan`（機器とセンサーの位置）→ `fig_plan(field=…)` | `fig_carpet`（日 × 時刻）か `fig_categories` |
+| 個人の机 | `desk_workspace` の 3D | `fig_profile`（頭と足もとの気温）→ `fig_pmv` | 条件ごとの `fig_categories` |
+| 会議室 | `meeting_room` の 3D | `fig_stack`（在室・給気・CO2） | `fig_decay`（換気回数と信頼区間） |
+| 空調の系統 | `hvac_system` の 3D か glyphs | `fig_psychro` → `fig_section` | `fig_tsv_pmv` か `fig_categories` |
+| 卓上アーム | `desk_robot_arm` の 3D | `fig_workspace` → `fig_joint_tracking` → `fig_pose_accuracy` | `fig_success` |
+| 対話ロボット | `desk_robot_talk` の 3D | `fig_proxemics` → `fig_doa` | `fig_latency` |
+
+## 8. 足すとき・確かめるとき
+
+1. 部品：`packs/indoor.js` か `deskrobot.js` に 1 つ足し、`registry.json` に 1 行（名前・外形・取り付け方・記号・語彙）を書く。語彙は Brick Schema 1.5、RealEstateCore、IFC の類の名前から選ぶ。
+2. 図：`indoor.py`・`robot.py` に足す。計算は `calc_*.py` に分け、公開の値か手で解ける値を `tools/domain_check.py` に足す。
+3. 検査（リポジトリのルートで）：`python3 tools/domain_check.py`（計算と台帳）、`node tools/packs_check.mjs`（全部品の組み立てと外形、3D と Python の順運動学）、`python3 tools/examples/indoor/make_figs.py`（見本の図。注意 0 件）。

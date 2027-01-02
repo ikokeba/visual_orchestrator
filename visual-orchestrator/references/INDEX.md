@@ -17,6 +17,7 @@
 | 入口の図・実データの図 | [entry-and-realdata.md](entry-and-realdata.md)、[../kit/illust.md](../kit/illust.md) |
 | 資料（HTML）・スライドを作る | [../../motion-visual-handbook/SKILL.md](../../motion-visual-handbook/SKILL.md)、[../kit/slides/README.md](../kit/slides/README.md)、[../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)、[../../visual-tones/SKILL.md](../../visual-tones/SKILL.md) |
 | 3D・生体・AI モデルの図 | [../../anatomy-bio/SKILL.md](../../anatomy-bio/SKILL.md)、[../../bio-micro/SKILL.md](../../bio-micro/SKILL.md)、[../../brain-bio/SKILL.md](../../brain-bio/SKILL.md)、[../../nn-arch/SKILL.md](../../nn-arch/SKILL.md)、[../kit/scene3d/README.md](../kit/scene3d/README.md)、[../kit/simready/README.md](../kit/simready/README.md)、[../kit/bob/README.md](../kit/bob/README.md) |
+| オフィス・空調・卓上ロボットの図 | [indoor-robot.md](indoor-robot.md)、[../kit/scene3d/README.md](../kit/scene3d/README.md)、[../kit/dataplots/README.md](../kit/dataplots/README.md) |
 | 式・グラフ | [math-graphs.md](math-graphs.md)、[../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md) |
 | 図を選ぶ・論文投稿用の図・描いた後の検査・主張と反証条件・語りの型 | [../kit/dataplots/FIGURE_RULES.md](../kit/dataplots/FIGURE_RULES.md)（§8〜§10）、[../../plot-atlas/SKILL.md](../../plot-atlas/SKILL.md)、[../../scipilot-figure/SKILL.md](../../scipilot-figure/SKILL.md)、[../../experiment-atlas/SKILL.md](../../experiment-atlas/SKILL.md)、[../../story-atlas/SKILL.md](../../story-atlas/SKILL.md) |
 | サムネイル・見出し画像 | [recipes.md](recipes.md)（R2）、[dimensions-fallbacks.md](dimensions-fallbacks.md)（寸法） |

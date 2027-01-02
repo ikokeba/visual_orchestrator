@@ -1,0 +1,18 @@
+# 室内・空調・卓上ロボットの見本のデータ
+
+`make_figs.py` が `kit/dataplots/indoor.py`・`robot.py` の図を 1 枚ずつ描く。データは公開の物の一部を切り出し、列を減らして小数の桁をそろえた（値の補正はしていない）。
+
+| ファイル | 中身 | 出どころ・許可 |
+|---|---|---|
+| `office_roomD_5min.csv` | デンマークのオフィス 6 室のうち RoomD の、CO2・室温・在室の人数・ダンパ・建物の空調機の給気量。2023-03-08〜21、5 分ごと | Melgaard ほか「A Danish high-resolution dataset for six office rooms…」doi:10.5281/zenodo.10673763、CC BY 4.0 |
+| `tsv_by_pmv_bin.csv` | 執務室の温冷感の申告（TSV）を、PMV の 0.5 ごとの段で集計した件数・平均・標準偏差（38,762 件） | Parkinson ほか「ASHRAE global database of thermal comfort field measurements」doi:10.6078/D1F671、CC BY 4.0 |
+| `office_vertical_temp.csv` | 執務室の床から 0.1・0.6・1.1 m の気温 1,500 件（無作為抽出） | 同上 |
+| `cfd_room_z1.1m.csv`・`cfd_room_x3.83m.csv` | 天井吹出の部屋（8.80 × 6.10 × 3.20 m）の定常の気温と風速。**計算の値で、実測との比較は元の資料に書かれていない** | 「Indoor airflow CFD dataset」case B000、doi:10.5281/zenodo.22955315、CC BY 4.0 |
+| `so100_episode0.csv` | 卓上アーム SO-100 の 1 回の動作の、関節の指令と実際の角度 [deg]、30 Hz | LeRobot の公開データ huggingface.co/datasets/lerobot/svla_so100_pickplace、Apache-2.0（`LICENSES/Apache-2.0.txt`） |
+| `ur5_position_error.csv` | 産業用アーム UR5 の 1,020 点の指令の位置と、レーザートラッカーで測ったずれ [mm] | Yao ほか doi:10.1016/j.asoc.2026.116099、github.com/pauljac7700/serial_robots_datasets、MIT（`LICENSES/MIT_serial_robots_datasets.txt`） |
+
+CC BY 4.0 の条文：https://creativecommons.org/licenses/by/4.0/
+
+- `office_roomD_5min.csv` の CO2 は約 50 ppm 変わるごとに記録される。減衰法の例には使わず、`decay` の図は合成データにしている。
+- `ur5_position_error.csv` は同じ指令の繰り返しを含まない。繰返し精度（RP）は計算できないので、`pose_accuracy` の図は合成データにしている。
+- 図の題か図の右上に、実測・数値流体計算・合成の区別が出る。

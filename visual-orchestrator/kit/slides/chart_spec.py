@@ -60,6 +60,11 @@ def from_dataplots(sp, part=0):
             m = sum(d) / n; sd = math.sqrt(sum((x - m) ** 2 for x in d) / (n - 1)); nd = (sp.get('y') or {}).get('dec', 2)
             out['rules'] = [dict(axis='y', at=round(m, 6), label=f'平均 {m:.{nd}f}', tone='main'), dict(axis='y', at=round(m + 1.96 * sd, 6), label='+1.96 SD', tone='ref'),
                             dict(axis='y', at=round(m - 1.96 * sd, 6), label='−1.96 SD', tone='ref')]
+    elif k == 'scatter':
+        out.update(type='scatter', series=[dict(name=s.get('name', ''), role=ROLE.get(s.get('role'), 'aux'), data=[p[:2] for p in s.get('data', [])]) for s in sp.get('series', [])])
+        if len(out['series']) < 2: out['legend'] = 'none'
+    elif k == 'heat':
+        raise ValueError('色の面（heat）は編集できるグラフにできません。操作版の HTML を embed で置くか、静止画を keep つきで置きます')
     else:
         raise ValueError(f'この形はグラフの定義にできません: kind={k}')
     return out

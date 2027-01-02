@@ -1,0 +1,19 @@
+{
+ "name": "meeting-room", "title_ja": "会議室の空調と気流の向き（見本）", "lead_ja": "架空の会議室の見本です。気流の矢印は向きを示す模式で、計算や実測の値ではありません。", "unit": "mm", "measure": "none", "origin_ja": "原点は部屋の床の中央です。x は右、y は上、z は手前です。", "axes_names": {"x": "右", "y": "上", "z": "手前"}, "quality": "hq", "grid": false, "edges": true, "view": {"az": -24, "el": 16, "zoom": 1.35},
+ "props": [
+  {"id": "room", "kind": "office_room", "size": [6000, 4200], "h": 2700, "walls": ["back", "left"], "ceiling": "grid", "openings": [{"wall": "back", "type": "glass", "at": -1500, "w": 1800, "h": 2100}, {"wall": "left", "type": "window", "at": -300, "w": 2400, "h": 1300, "sill": 900, "blind": 0.3}]},
+  {"id": "table", "kind": "meeting_table", "size": [2400, 720, 1200], "pos": [0, 0, 200]},
+  {"id": "c1", "kind": "chair_meeting", "pos": [-750, 0, -620], "rot": [0, 0, 0]},
+  {"id": "c2", "kind": "chair_meeting", "pos": [50, 0, -620], "rot": [0, 0, 0]},
+  {"id": "c3", "kind": "chair_meeting", "pos": [-750, 0, 1020], "rot": [0, 180, 0]},
+  {"id": "c4", "kind": "chair_meeting", "pos": [50, 0, 1020], "rot": [0, 180, 0]},
+  {"id": "p1", "kind": "person", "pose": "desk", "at": "c1.hip", "rot": [0, 0, 0]},
+  {"id": "p2", "kind": "person", "pose": "desk", "at": "c4.hip", "rot": [0, 180, 0]},
+  {"id": "disp", "kind": "display_stand", "pos": [2350, 0, 200], "rot": [0, -90, 0], "gray": false, "label_ja": "遠隔会議の画面"},
+  {"id": "ac", "kind": "ac_cassette4", "at": "room.ceiling", "offset": [-300, 0, 200], "emph": true, "label_ja": "室内機（4 方向）"},
+  {"kind": "light_ceiling", "at": "room.ceiling", "offset": [-300, 0, -1100], "gray": false},
+  {"kind": "light_ceiling", "at": "room.ceiling", "offset": [-300, 0, 1500], "gray": false},
+  {"kind": "airflow", "from": "ac.intake", "pattern": "cassette4", "air": "supply_cool", "reach": 1500, "drop": 2100, "edge": 370},
+  {"id": "env", "kind": "sensor_env", "at": "table.top", "offset": [700, 0, 0], "rot": [0, -20, 0], "gray": false, "scale": 1.6, "label_ja": "CO2・温湿度"}
+ ]
+}

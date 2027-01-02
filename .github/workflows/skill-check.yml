@@ -61,6 +61,14 @@ jobs:
           # --look cinema（NHK 風）で開くか
           mkdir -p /tmp/cinema && cd /tmp/cinema && python3 "$GITHUB_WORKSPACE/anatomy-bio/scripts/build_page.py" --places rest --mode layout --look cinema --scene "$GITHUB_WORKSPACE/tools/examples/organs/scene.json"
           cd "$GITHUB_WORKSPACE" && PAGE3D_LOOK=cinema PAGE3D_HASH=#stage node tools/page3d_check.mjs /tmp/cinema/site/index.html
+      - name: 室内・空調・卓上ロボットの計算と部品（公開の検算の値・外形の台帳・3D と Python の順運動学）
+        # 2027-01-02：部品 46 種を台帳と突き合わせる。カメラを部品の点に置くとページが止まったので、見本 2 つを最後まで走らせる。合わせて数秒
+        run: |
+          python3 tools/domain_check.py
+          npm install --no-save --no-package-lock jsdom@24 three@0.160.0
+          node tools/packs_check.mjs
+          for n in office_floor desk_robot_talk; do python3 visual-orchestrator/kit/scene3d/build_page.py --def visual-orchestrator/kit/scene3d/examples/$n.json --out /tmp/ir-$n > /dev/null; done
+          node tools/page3d_check.mjs /tmp/ir-office_floor/index.html /tmp/ir-desk_robot_talk/index.html
       - name: bio-micro のページをスキルの外のフォルダから作れるか
         # 作業フォルダに元のファイルを並べないと page.tpl.html が無いと止まった（2026-12-20）
         run: |

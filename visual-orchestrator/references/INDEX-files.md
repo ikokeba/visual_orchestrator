@@ -113,6 +113,7 @@
 | [visual-orchestrator/references/policy-paper-intro.md](policy-paper-intro.md) | 方針 A：論文・概念の紹介（入口は NHK 風、核の図は白地の技術文書型） |
 | [visual-orchestrator/references/screen-figures.md](screen-figures.md) | 画面の写しを使う図（番号と枠の印）と、記事の並べ方（R8 の細部） |
 | [visual-orchestrator/references/recipes.md](recipes.md) | 用途ごとの工程 R1〜R10（§2） |
+| [visual-orchestrator/references/indoor-robot.md](indoor-robot.md) | オフィス・空調・卓上ロボットの図（選び方・部品・用語と式・公開データ・間違えやすい所） |
 | [visual-orchestrator/references/writing.md](writing.md) | 文章の書き方（読み手の段・指標の呼び方・絵の深さ） |
 
 ### slide-patterns

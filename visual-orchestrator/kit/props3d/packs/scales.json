@@ -1,0 +1,8 @@
+{
+  "_about": "分布の図の色の段。3D（indoor.js）・2D（dataplots/indoor.py・robot.py）・操作版（mathplot.js の heat）が同じ値を読む。temp は中立の灰をはさむ 2 方向、ほかは 1 方向（薄い → 濃い）。虹色は使わない（FIGURE_RULES K5・N4）。",
+  "temp": ["#1f5fa8", "#7db0de", "#eceef1", "#f0a46b", "#b9431c"],
+  "speed": ["#eef4fb", "#b3d1ee", "#6ea6da", "#2f72b8", "#123f77"],
+  "conc": ["#f8f3ec", "#e2c7a0", "#c0935c", "#8c5c2b", "#4f2e10"],
+  "lux": ["#3a3f4b", "#77663a", "#b9973f", "#ecc95a", "#fff3c4"],
+  "score": ["#edf7f3", "#a9d9c8", "#5fb19a", "#23826c", "#0b4c3f"]
+}

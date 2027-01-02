@@ -10,6 +10,7 @@ sh kit/bob/render.sh kit/bob/devices/cgm.pipe out/cgm --preview   # 下見（400
 sh kit/bob/render.sh kit/bob/devices/cgm.pipe out/cgm             # 本番（透明の背景の PNG と GLB）
 ```
 
+- zip 版で `devices/` に `_bundle.tar.gz` だけがあるときは、先に `cd kit/bob/devices && tar xzf _bundle.tar.gz` で開く。
 - 出る物：`out/cgm.png`（透明の背景。3D の静止画やスライドの図に重ねる）、`out/cgm.glb`（three.js の場面に置ける）、`out/cgm.json`（形の検査の結果）。
 - 1 枚 900×900・128 回の試行で、4 コアの作業場所で数十秒。
 - 書き方は `bob spec`（1 画面）。単位は m、Z が上。`render(transparent=true, ground=false)` で背景を抜く。

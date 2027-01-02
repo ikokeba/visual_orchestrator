@@ -1,0 +1,13 @@
+{
+ "name": "desk-robot-arm", "title_ja": "卓上アームの到達範囲とカメラの視野（見本）", "lead_ja": "架空の 5 自由度の腕です。青い面は、関節の可動範囲から計算した手先の届く外側の面です（衝突は見ていません）。", "unit": "mm", "measure": "none", "origin_ja": "原点は机の真下の床です。x は右、y は上、z は手前です。", "axes_names": {"x": "右", "y": "上", "z": "手前"}, "quality": "hq", "grid": false, "edges": true, "view": {"az": -30, "el": 20, "zoom": 1.22},
+ "props": [
+  {"id": "desk", "kind": "desk_sit_stand", "size": [1200, 720, 700], "pos": [0, 0, 0]},
+  {"id": "arm", "kind": "robot_arm", "robot": "desk_arm", "q": "work", "grip": 34, "at": "desk.top", "offset": [0, 0, -200], "frames": true, "gray": false, "label_ja": "卓上アーム"},
+  {"kind": "workspace_shell", "robot": "desk_arm", "at": "desk.top", "offset": [0, 0, -200], "zmin": 0, "sweep": [-90, 90]},
+  {"id": "blk", "kind": "work_block", "at": "desk.top", "offset": [63, 0, -5], "gray": false},
+  {"kind": "work_block", "at": "desk.top", "offset": [-180, 0, 150], "rot": [0, 25, 0], "color": "#2f5d9b"},
+  {"kind": "work_block", "at": "desk.top", "offset": [-250, 0, 60], "rot": [0, -15, 0], "gray": false},
+  {"id": "station", "kind": "sensor_station", "at": "desk.top", "offset": [-430, 0, -180], "rot": [0, 38, 0], "tilt": -22},
+  {"id": "cam", "kind": "camera", "at": "station.eye", "look_at": "blk.top", "fov": {"h": 56, "v": 42}, "range": 900, "scale": 0.01, "color": "ok", "label_ja": "", "axis": true}
+ ]
+}

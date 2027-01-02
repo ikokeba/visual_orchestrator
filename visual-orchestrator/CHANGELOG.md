@@ -1,5 +1,14 @@
 # 変更履歴
 
+## 2027.01.02-3（オフィス・空調・卓上ロボットの部品と図）
+
+利用者 ka の依頼（「小手先ではなく、全体として整合が取れるよう網羅的・体系的に整理してから」）。新しいスキルは作らず、今ある仕組みを広げた。入口は `references/indoor-robot.md`（新規）。
+- 3D の部品 46 種を部品パック `kit/props3d/packs/` に分けた（場面が使うときだけページに入る）。名前・外形・平面図の記号は台帳 `registry.json`、色の段は `scales.json` の 1 か所。見本の場面 7 つ。
+- `kit/dataplots` に `indoor.py`（10 種）・`robot.py`（9 種）と計算 `calc_indoor.py`・`calc_robot.py`。平面図と分布の地図は、3D と同じ定義から描く。操作版に色の面 `heat`（`mathplot.js`）。
+- `kit/glyphs.js` に空調 6 種・ロボット 2 種。`slides/chart_spec.py` は散布図も編集できるグラフに直す。
+- scene3d：カメラを `at`（ほかの部品の点）で置くとページが止まっていたのを直した。`view.zoom`・`credits_ja`、色の目盛り。
+- 検査（リポジトリ）：`tools/domain_check.py`（公開の検算の値と突き合わせ）・`tools/packs_check.mjs`（全部品の組み立てと外形、3D と Python の順運動学）を CI に足した（合わせて数秒）。
+
 ## 2027.01.02-2（brain-bio の部位の数を 142 にそろえる）
 
 - 説明と索引が 141、本文とライセンスの表が 142 だった。`brain-bio/assets/brain.glb` と `regions.json` を数えると 142 部位（左右の対 141 と、中央に 1 つの視交叉。メッシュは 283 個）。
@@ -285,15 +294,7 @@
 人は anatomy-bio の人体だけを使う（scene3d の person も biobody.js で anatomy-bio の人体を描く。血管は既定で隠し、聞き取りで決める）。取り込んだモデルと具体の小道具は灰色を基本に、大事な物だけ emph で色を付ける。anatomy-bio に --vessels と cams の選択を足した。見本を 3 つ（運転席の DMS を組み込みの座席と SimReady の座席で、人のいない機器の配置）に作り直した。
 
 ## 2026.11.14-3
-- 人を図に置くときは、箱や円柱の人形をやめ、anatomy-bio の人の模型を使う（kit/mannequin。2026.11.14-4 で取り消し、anatomy-bio の人体そのもの（biobody.js）を読む形に改めた）。
-- NVIDIA SimReady の 3D モデルを取り込めるようにした（kit/simready：索引 4,003 件、simready.py search・info・fetch・import・credits、usd2glb.py）。形だけを軽い GLB にし、出典の文をページに自動で出す。許可が CC BY 4.0・Apache-2.0・BSD-3-Clause 以外は自動で取り込まず、公開するページに入れない。3D モデルは zip に入れない。
-- scene3d：asset（取り込んだモデル）、出典の欄、--assets・--anatomy-bio・--local-only。export.mjs は出典の文も書き出す。
+人を図に置くときは、箱や円柱の人形をやめ、anatomy-bio の人の模型を使う（kit/mannequin。2026.11.14-4 で取り消し、anatomy-bio の人体そのもの（biobody.js）を読む形に改めた）。NVIDIA SimReady の 3D モデルを取り込めるようにした（kit/simready：索引 4,003 件、simready.py search・info・fetch・import・credits、usd2glb.py）。形だけを軽い GLB にし、出典の文をページに自動で出す。許可が CC BY 4.0・Apache-2.0・BSD-3-Clause 以外は自動で取り込まず、公開するページに入れない。3D モデルは zip に入れない。scene3d：asset（取り込んだモデル）、出典の欄、--assets・--anatomy-bio・--local-only。export.mjs は出典の文も書き出す。
 
 ## 2026.11.14-2
-- 基本の考え方（JTC で通用する、誇張しない UI/UX を、使う人と見る人の両方に）を visual-orchestrator の冒頭に置いた。
-- motion-visual-handbook：目次を右へ（畳むと細い帯）、文字の下限 10px（小さくなる図は全幅へ）、図の番号を読む順に、スマホ幅でグラフを組み直す、列の多い表は全幅、数式を組み立て時に埋め込む。figkit に凡例・散布図・小さい図の横並び・段のつまみ。verify.js を 3 つの幅・11 項目の検査に。make.mjs（1 コマンド）、--no-register、フィードバックの --prev。型にデータ収集計画（collection）を追加。聞き取りは、図の案の一覧を一度に確かめる形に。
-- kit に props3d（小道具 33 種・カメラ・寸法・3 面図と一覧表）と scene3d（部品を自由に置く 3D の図、小道具の一覧）を追加。配置の数値は頼まれたときだけ出す（measure: none・dims・full）。
-- anatomy-bio：カメラを共通の部品で描く。--measure・--mode layout・--lead・--scene（小道具の追加）。足もとと床まで入る視点。初めから小道具を出す。
-- nn-arch：定義の props（モデルの前後の小道具）、解説ツアー、モデルの形に合わせた図の縦横比。
-- 3D のページ共通：kit/stage（触る的 32px、文字 11px、説明を畳む、印刷）。bio-micro のスマホ幅の文字。
-- release.py（kit を配る・版・zip）と selftest.mjs（見本を全部組み立てて検査）。
+基本の考え方（JTC で通用する、誇張しない UI/UX を、使う人と見る人の両方に）を visual-orchestrator の冒頭に置いた。motion-visual-handbook：目次を右へ（畳むと細い帯）、文字の下限 10px（小さくなる図は全幅へ）、図の番号を読む順に、スマホ幅でグラフを組み直す、列の多い表は全幅、数式を組み立て時に埋め込む。figkit に凡例・散布図・小さい図の横並び・段のつまみ。verify.js を 3 つの幅・11 項目の検査に。make.mjs（1 コマンド）、--no-register、フィードバックの --prev。型にデータ収集計画（collection）を追加。聞き取りは、図の案の一覧を一度に確かめる形に。kit に props3d（小道具 33 種・カメラ・寸法・3 面図と一覧表）と scene3d（部品を自由に置く 3D の図、小道具の一覧）を追加。配置の数値は頼まれたときだけ出す（measure: none・dims・full）。anatomy-bio：カメラを共通の部品で描く。--measure・--mode layout・--lead・--scene（小道具の追加）。足もとと床まで入る視点。初めから小道具を出す。nn-arch：定義の props（モデルの前後の小道具）、解説ツアー、モデルの形に合わせた図の縦横比。3D のページ共通：kit/stage（触る的 32px、文字 11px、説明を畳む、印刷）。bio-micro のスマホ幅の文字。release.py（kit を配る・版・zip）と selftest.mjs（見本を全部組み立てて検査）。
