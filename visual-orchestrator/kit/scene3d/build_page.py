@@ -22,7 +22,7 @@ def with_packs(props):
     """部品パック（kit/props3d/packs/）のうち、定義の kind に要る物だけを props3d.js の後に足す。ロボットの関節の定義は、使う名前の物だけ入れる"""
     need = sorted({PACK_OF[p["kind"]] for p in props if p.get("kind") in PACK_OF})
     if not need: return P3
-    lib = {"scales": {k: v for k, v in json.load(open(os.path.join(PACKS, "scales.json"), encoding="utf-8")).items() if k[0] != "_"}, "robots": {}}
+    lib = {"scales": {k: v for k, v in json.load(open(os.path.join(PACKS, "scales.json"), encoding="utf-8")).items() if k[0] != "_"}, "robots": {}, "optics": {x["kind"]: x["optic"] for x in REG["parts"] if "optic" in x}}
     for p in props:
         if PACK_OF.get(p.get("kind")) != "deskrobot" or p["kind"] not in ("robot_arm", "workspace_shell") or isinstance(p.get("robot"), dict): continue
         n = p.get("robot", "desk_arm"); f = os.path.join(PACKS, "robots", f"{n}.json")
@@ -77,6 +77,12 @@ if a.catalog:
 d = json.load(open(a.defs, encoding="utf-8"))
 if a.quality: d["quality"] = a.quality
 title = a.title or d.get("title_ja") or "配置の図"; d["title_ja"] = title
+if any(str(p.get("kind")).startswith("cam_") for p in d.get("props", [])):   # カメラの部品：aim_at の向きと、写る範囲・物に隠れる所を計算して入れる（平面図と同じ計算）
+    sys.path.insert(0, os.path.join(KIT, "dataplots")); import calc_camera
+    try: d = calc_camera.prepare(d)
+    except (KeyError, ValueError) as e: sys.exit(f"カメラの計算ができない：{e.args[0]}。ページは作っていない。")
+    for p in d["props"]:
+        if p["kind"] == "cam_coverage" and "frac" in p: print("写る範囲（床から {} mm、{}）：写る {:.0f} %・物に隠れる {:.0f} %・画角の外 {:.0f} %（物の中を除く面積に対する割合）".format(p["plane"], "・".join(p.get("cams") or ["全部のカメラ"]), *(100 * p["frac"][k] for k in ("seen", "hidden", "outside"))))
 props = d.get("props", []); assets = {}
 _src = rd(KIT, "props3d", "props3d.js"); _blk = _src[_src.index("const CATALOG = {"):_src.index("/* ---------- 寸法")]
 KNOWN = set(re.findall(r'\["(\w+)", "', _blk)) | {"cable", "tube", "person", "asset", "label", "frustum", "arrow", "camera"} | set(PACK_OF)
@@ -145,4 +151,4 @@ if srcs:   # 取り込んだ 3D モデル（kit/simready で GLB にしたもの
 report()
 out = (rd(H, "page.tpl.html").replace("%%TITLE%%", title).replace("%%FIT%%", rd(KIT, "fit.js") + "\n" + rd(KIT, "stage", "stage.js") + "\n(function(){const s=document.createElement('style');s.textContent=" + json.dumps(rd(KIT, "stage", "stage.css")) + ";document.head.appendChild(s)})();").replace("%%PROPS3D%%", with_packs(props)).replace("%%DEF%%", json.dumps(d, ensure_ascii=False).replace("</", "<\\/")).replace("%%BIO%%", BIO or "const BIOMETA=null;").replace("%%ASSETS%%", json.dumps(assets, ensure_ascii=False)))
 write(out, title)
-print(f"page {len(out) // 1024} KB ・ 部品 {len(d.get('props', []))} 個 ・ カメラ {sum(1 for p in d.get('props', []) if p.get('kind') == 'camera')} 台 → {a.out}/index.html")
+print(f"page {len(out) // 1024} KB ・ 部品 {len(d.get('props', []))} 個 ・ カメラ {sum(1 for p in d.get('props', []) if p.get('kind') == 'camera' or str(p.get('kind')).startswith('cam_') and p['kind'] != 'cam_coverage')} 台 → {a.out}/index.html")

@@ -6,7 +6,7 @@
 
 | スキル | 主な変更 | 中身 |
 |---|---|---|
-| visual-orchestrator | あり（1/2：オフィス・空調・卓上ロボットの部品 46 種と図 19 種〔indoor-robot.md〕。1/1：説明動画の説明書〔explain-video.md〕。12/31：ブラウザの無い環境での検査と PPTX。12/30：デザインシステムから選ぶトーン〔kit/tones〕。12/22：核の図の配置の見本〔kit/figref〕。12/21：編集できるグラフ。12/20：図の作法と拡大図・上書き保存・器具の絵〔kit/bob〕。12/17：入口を 6 つの手順に分割・核の図の雛形〔kit/corefig〕。12/9：リッチな既定の組〔rich-defaults.md〕、操作できるグラフ 4 種と dataplots の操作版、論文投稿用の図〔profile="paper"〕、図を選ぶ・統計の示し方の決まり。12/4：方針 A・B〔論文紹介・実験結果解説〕、説明文を references/ に分割、索引と検査、README。12/3：3D 小道具 42 種・高画質描画・不足部品は確認・図表の決まり・brain-bio の指揮・部品庫〔k7・k8 の入口の絵を追加。今は 39 件〕） | 指揮役。kit（slides・tones・textlint・terms.json など） |
+| visual-orchestrator | あり（1/2：オフィス・教室・空調・カメラの配置・卓上ロボットの部品 72 種と図 24 種〔indoor-robot.md〕。1/1：説明動画の説明書〔explain-video.md〕。12/31：ブラウザの無い環境での検査と PPTX。12/30：デザインシステムから選ぶトーン〔kit/tones〕。12/22：核の図の配置の見本〔kit/figref〕。12/21：編集できるグラフ。12/20：図の作法と拡大図・上書き保存・器具の絵〔kit/bob〕。12/17：入口を 6 つの手順に分割・核の図の雛形〔kit/corefig〕。12/9：リッチな既定の組〔rich-defaults.md〕、操作できるグラフ 4 種と dataplots の操作版、論文投稿用の図〔profile="paper"〕、図を選ぶ・統計の示し方の決まり。12/4：方針 A・B〔論文紹介・実験結果解説〕、説明文を references/ に分割、索引と検査、README。12/3：3D 小道具 42 種・高画質描画・不足部品は確認・図表の決まり・brain-bio の指揮・部品庫〔k7・k8 の入口の絵を追加。今は 39 件〕） | 指揮役。kit（slides・tones・textlint・terms.json など） |
 | slide-patterns | あり（12/21：細部を references/ に分割） | スライドの配置の型（コードは kit/slides） |
 | visual-tones | あり（12/30：デザインシステムの色から作った 7 つを足し、11 種に） | トーン（CSS は kit/tones） |
 | motion-visual-handbook | あり（12/20：上書き保存。12/21：手順の全文を references/workflow.md へ。12/4：SKILL.md を入口と references/ に分割） | 資料と HTML スライド |

@@ -1,6 +1,6 @@
 # 室内・空調・卓上ロボットの見本のデータ
 
-`make_figs.py` が `kit/dataplots/indoor.py`・`robot.py` の図を 1 枚ずつ描く。データは公開の物の一部を切り出し、列を減らして小数の桁をそろえた（値の補正はしていない）。
+`make_figs.py` が `kit/dataplots/` の `indoor.py`・`robot.py`・`camera.py` の図を 1 枚ずつ描く。データは公開の物の一部を切り出し、列を減らして小数の桁をそろえた（値の補正はしていない）。
 
 | ファイル | 中身 | 出どころ・許可 |
 |---|---|---|
@@ -18,4 +18,5 @@ CC BY 4.0 の条文：https://creativecommons.org/licenses/by/4.0/
 - `ur5_position_error.csv` の 1,020 件は、格子の 1,000 点と無作為の 20 点。`error_map` の図は格子の 1,000 点だけを使う。
 - `office_roomD_5min.csv` の CO2 は約 50 ppm 変わるごとに記録される。減衰法の例には使わず、`decay` の図は合成データにしている。
 - `ur5_position_error.csv` は同じ指令の繰り返しを含まない。繰返し精度（RP）は計算できないので、`pose_accuracy` の図は合成データにしている。
-- 図の題か図の右上に、実測・数値流体計算・合成の区別が出る。
+- カメラの図（`cam_*`・`plan_classroom`・`plan_facing`）はデータを使わず、`kit/scene3d/examples/` の架空の部屋と架空の機種の画角から計算する。
+- 図の題か図の右上に、実測・計算（数値流体計算、画角の計算）・合成の区別が出る。

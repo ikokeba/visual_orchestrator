@@ -16,7 +16,7 @@
 | スライドの図 | [../../slide-patterns/SKILL.md](../../slide-patterns/SKILL.md)、[../kit/slides/README.md](../kit/slides/README.md)（絵で語る・図を入れる 3 つの道） |
 | 資料の図 | [../../motion-visual-handbook/references/figures-and-motion.md](../../motion-visual-handbook/references/figures-and-motion.md)、[../../motion-visual-handbook/references/external-skills.md](../../motion-visual-handbook/references/external-skills.md) |
 | 3D の配置 | [../kit/scene3d/README.md](../kit/scene3d/README.md)、[../kit/simready/README.md](../kit/simready/README.md) |
-| オフィス・空調・卓上ロボット（3D・平面図・分布・評価） | [../references/indoor-robot.md](../references/indoor-robot.md) |
+| オフィス・教室・空調・カメラの配置・卓上ロボット（3D・平面図・分布・評価） | [../references/indoor-robot.md](../references/indoor-robot.md) |
 | 表現の技 | [../../visual-tones/SKILL.md](../../visual-tones/SKILL.md) |
 
 ## 3-1. 決まり

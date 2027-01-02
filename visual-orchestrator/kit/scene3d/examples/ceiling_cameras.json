@@ -1,0 +1,22 @@
+{
+ "name": "ceiling-cameras", "title_ja": "天井カメラ 2 台の写る範囲と死角（見本）", "lead_ja": "架空の執務室と、架空の機種の画角で計算した見本です。緑が床から 1.1 m の高さで写る範囲、濃い灰が仕切りや人に隠れる範囲です。", "unit": "mm", "measure": "none", "origin_ja": "原点は部屋の床の中央です。x は右、y は上、z は手前です。", "axes_names": {"x": "右", "y": "上", "z": "手前"}, "quality": "hq", "grid": false, "edges": true, "view": {"az": -24, "el": 46, "zoom": 1.2},
+ "camera_basis": "計算（架空の機種の画角）", "props": [
+  {"id": "room", "kind": "office_room", "size": [8000, 6000], "h": 2700, "wall_h": 1700, "walls": ["back", "left"], "openings": [{"wall": "back", "type": "window", "at": -1800, "w": 2400, "h": 700, "sill": 800}, {"wall": "back", "type": "window", "at": 1600, "w": 2400, "h": 700, "sill": 800}]},
+  {"id": "isl", "kind": "desk_bench", "n": 2, "pos": [-1900, 0, 300], "label_ja": "執務の島"},
+  {"kind": "chair_task", "at": "isl.seat_a1", "rot": [0, 180, 0]}, {"kind": "chair_task", "at": "isl.seat_a2", "rot": [0, 180, 0]},
+  {"id": "cb1", "kind": "chair_task", "at": "isl.seat_b1"}, {"kind": "chair_task", "at": "isl.seat_b2"},
+  {"id": "p1", "kind": "person", "pose": "desk", "at": "cb1.hip"},
+  {"id": "wall", "kind": "partition", "size": [2400, 1600, 60], "pos": [1100, 0, 700], "rot": [0, 90, 0], "label_ja": "仕切り"},
+  {"id": "mt", "kind": "meeting_table", "size": [1600, 720, 900], "pos": [2600, 0, 900]},
+  {"id": "m1", "kind": "chair_meeting", "pos": [2600, 0, 120]}, {"kind": "chair_meeting", "pos": [2600, 0, 1680], "rot": [0, 180, 0]},
+  {"id": "p2", "kind": "person", "pose": "desk", "at": "m1.hip"},
+  {"kind": "cabinet", "pos": [2400, 0, -2700]}, {"kind": "cabinet", "pos": [3300, 0, -2700]},
+  {"id": "fish", "kind": "cam_fisheye", "at": "room.ceiling", "offset": [-1900, 0, 300], "scale": 2, "range": 3200, "label_ja": "全方位カメラ"},
+  {"id": "dome", "kind": "cam_dome", "at": "room.ceiling", "offset": [3700, 0, -2600], "rot": [0, -38, 0], "scale": 2, "fov": {"h": 90, "v": 54}, "tilt": -35, "label_ja": "ドーム形カメラ"},
+  {"id": "cov", "kind": "cam_coverage", "cams": ["fish", "dome"], "plane": 1100, "step": 100}
+ ],
+ "tour": [
+  {"t": "写る範囲", "d": "緑の濃い所は 2 台とも写ります。", "view": "3d"},
+  {"t": "死角", "d": "仕切りの裏と、どちらの画角にも入らない隅を、上から確かめます。", "view": "top"}
+ ]
+}

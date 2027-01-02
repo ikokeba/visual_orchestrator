@@ -9,6 +9,7 @@
 |---|---|
 | どこに何があるか（平面） | fig_plan(scene) |
 | 空間の分布（温度・CO2・照度・風速） | fig_plan(scene, field=…)、縦の断面は fig_section(…) |
+| 席ごとの値（教室・講義室） | fig_seats(rows, cols, values) |
 | 高さ方向の分布 | fig_profile({名前: (高さ, 値の表)}) |
 | 在室・設備・室内の値の移り変わり | fig_stack(t, panels) |
 | 換気回数（CO2 の減衰） | fig_decay(t_h, co2, co2_out) |
@@ -25,9 +26,12 @@ from pathlib import Path
 
 import numpy as np
 
+import calc_camera as cc
 import calc_indoor as ci
+import calc_layout as cl
 from calc_robot import PACKS   # 部品パックの場所（台帳・色の段）。zip で束ねてあれば、ここで開く
 import dataplots as dp
+from calc_layout import resolve_plan
 from dataplots import AUX, BAND, BASE, BASE_LS, EST, FIT, GRID, INK, LW_AUX, LW_DATA, LW_REF, MUTE, fit23, finish, fmt, legend_top, panel_label, ylabel_top
 
 WARM = "#b9431c"
@@ -54,7 +58,7 @@ def _halo(texts):   # 分布の上の等値線の数字。下の色に左右さ�
 
 
 def _cbar(fig, im, ax, label, pad=.02):
-    cb = fig.colorbar(im, ax=ax, fraction=.032, pad=pad, aspect=24); cb.outline.set_visible(False); cb.ax.tick_params(length=3)
+    (x0, x1), (y0, y1) = ax.get_xlim(), ax.get_ylim(); cb = fig.colorbar(im, ax=ax, fraction=.032, pad=pad, aspect=max(24, 30 * abs(y1 - y0) / abs(x1 - x0)) if ax.get_aspect() in (1, "equal") else 24); cb.outline.set_visible(False); cb.ax.tick_params(length=3)
     cb.ax._hbar = True; ylabel_top(cb.ax, label); cb.ax._ytop_text.set_ha("right"); cb.ax._ytop_text.xy = (1, 1); cb.ax._ytop_text.set_x(1); return cb
 
 
@@ -73,56 +77,14 @@ def _range(V, rng, scale):
 
 # ── 平面図 ───────────────────────────────────────────
 
-def _registry():
-    r = json.loads((PACKS / "registry.json").read_text(encoding="utf-8")); return {p["kind"]: p for p in r["base"] + r["parts"]}
-
-
-def _rot(x, z, deg):
-    a = math.radians(deg); return x * math.cos(a) + z * math.sin(a), -x * math.sin(a) + z * math.cos(a)
-
-
-def plan_point(p, name):
-    """部品の中の点（平面の位置 mm）。机の島の席だけは部品ごとに計算する（3D の部品の点と同じ式。packs_check.mjs が突き合わせる）。"""
-    if p["kind"] == "desk_bench" and "_" in name:
-        w, _, d = p.get("size", [1200, 720, 1400]); n = p.get("n", 2); t, s = name.split("_"); i = int(s[1:]) - 1; sg = 1 if s[0] == "a" else -1
-        return -w * n / 2 + w * (i + .5), sg * (d / 2 + 350 if t == "seat" else d / 4)
-    return 0.0, {"hip": -60.0 if p["kind"] == "chair_meeting" else -30.0}.get(name, 0.0)
-
-
-def footprint(p, reg):
-    """外形（幅, 奥行 mm）。size の並びは部品ごとの約束に合わせる。"""
-    k = p["kind"]; s = p.get("size"); d = reg.get(k, {}).get("size", [300, 300, 300]); c = p.get("scale", 1) if isinstance(p.get("scale", 1), (int, float)) else 1
-    if k == "desk_bench": w, _, dd = s or [1200, 720, 1400]; return w * p.get("n", 2), dd
-    if k == "partition" and s: return s[0], s[2] if len(s) > 2 else 60
-    if k == "office_room": s = s or [7200, 5400]; return s[0], s[1]
-    if s and len(s) == 3: return s[0], s[2]
-    return d[0] * (1 if c > 1 else c), d[2] * (1 if c > 1 else c)
-
-
-def resolve_plan(scene):
-    """場面の JSON の部品を、平面の位置（x, z [mm]）・向き [deg]・外形にする。"""
-    reg = _registry(); done = {}; out = []
-    for p in scene["props"]:
-        x, z = (p.get("pos") or [0, 0, 0])[0], (p.get("pos") or [0, 0, 0])[2]; r = (p.get("rot") or [0, 0, 0]); r = r[1] if isinstance(r, list) else r
-        if isinstance(p.get("at"), str):
-            par, _, pt = p["at"].partition("."); q = done.get(par)
-            if q:
-                a, b = plan_point(q["p"], pt) if pt else (0, 0); a, b = _rot(a, b, q["rot"]); x, z = q["x"] + a, q["z"] + b
-        o = p.get("offset") or [0, 0, 0]; x += o[0]; z += o[2]
-        w, d = footprint(p, reg); e = {"p": p, "kind": p["kind"], "x": x, "z": z, "rot": r, "w": w, "d": d, "sym": reg.get(p["kind"], {}).get("plan", "none"), "mount": reg.get(p["kind"], {}).get("mount", "floor")}
-        out.append(e)
-        if p.get("id"): done[p["id"]] = e
-    return out
-
-
 def _poly(ax, e, pts, **kw):
     from matplotlib.patches import Polygon
-    q = [_rot(a, b, e["rot"]) for a, b in pts]; ax.add_patch(Polygon([((e["x"] + a) / 1000, (e["z"] + b) / 1000) for a, b in q], closed=True, **kw))
+    q = [cl.rot(a, b, e["rot"]) for a, b in pts]; ax.add_patch(Polygon([((e["x"] + a) / 1000, (e["z"] + b) / 1000) for a, b in q], closed=True, **kw))
 
 
 def _circ(ax, e, r, dx=0, dz=0, **kw):
     from matplotlib.patches import Circle
-    a, b = _rot(dx, dz, e["rot"]); ax.add_patch(Circle(((e["x"] + a) / 1000, (e["z"] + b) / 1000), r / 1000, **kw))
+    a, b = cl.rot(dx, dz, e["rot"]); ax.add_patch(Circle(((e["x"] + a) / 1000, (e["z"] + b) / 1000), r / 1000, **kw))
 
 
 def _symbol(ax, e, faint):
@@ -141,7 +103,12 @@ def _symbol(ax, e, faint):
     elif s == "person": _poly(ax, e, [(math.cos(t) * 240, math.sin(t) * 140) for t in np.linspace(0, 2 * math.pi, 24, endpoint=False)], fc=INK, ec="white", lw=.8, zorder=6); _circ(ax, e, 95, fc=INK, ec="white", lw=1, zorder=7)
     elif s == "cassette":
         _poly(ax, e, box(), **H); _poly(ax, e, box(w * .5, d * .5), fc="none", ec=AUX, lw=1, zorder=6)
-        for q in range(4): a = [(-w * .55, w * .72), (w * .55, w * .72), (w * .55, w * .84), (-w * .55, w * .84)]; _poly(ax, e, [_rot(*v, 90 * q) for v in a], fc=AUX, ec="none", zorder=6)
+        for q in range(4): a = [(-w * .55, w * .72), (w * .55, w * .72), (w * .55, w * .84), (-w * .55, w * .84)]; _poly(ax, e, [cl.rot(*v, 90 * q) for v in a], fc=AUX, ec="none", zorder=6)
+    elif s == "unit_gray": _poly(ax, e, box(), zorder=5, **F); _poly(ax, e, [(-w, -d), (w, d)], fc="none", ec=BASE, lw=1, zorder=5)
+    elif s == "booth": _poly(ax, e, box(w - 550, d - 50), zorder=2, **F); [_poly(ax, e, box(300, d, k * (w - 300)), zorder=2, **F) for k in (-1, 1)]; [_poly(ax, e, box(60, d, k * (w - 60)), fc=BASE, ec="none", zorder=3) for k in (-1, 1)]
+    elif s == "seats":
+        p = e["p"]; W, _, D = cl.size_of(p); W = W if e["kind"] == "school_rows" else W / p.get("n", 3)
+        for _, _, x, z, _ in cl.rows_of(p): _poly(ax, e, box(W / 2, D / 2, x, z), zorder=2, **F); _poly(ax, e, box(180, 170, x, z - 410), zorder=1, **F); _poly(ax, e, box(180, 30, x, z - 590), fc=BASE, ec="none", zorder=1)
     elif s == "unit": _poly(ax, e, box(), **H); _poly(ax, e, [(-w, -d), (w, d)], fc="none", ec=AUX, lw=1, zorder=6)
     elif s in ("diffuser", "grille"): _poly(ax, e, box(), **H); [_poly(ax, e, q, fc="none", ec=AUX, lw=1, zorder=6) for q in ([(-w, -d), (w, d)], [(-w, d), (w, -d)])[:2 if s == "diffuser" else 1]]
     elif s == "line": _poly(ax, e, box(), fc=AUX, ec="none", zorder=5)
@@ -153,6 +120,35 @@ def _symbol(ax, e, faint):
         for a, b in zip(P, P[1:]):
             dx, dz = b[0] - a[0], b[2] - a[2]; L = math.hypot(dx, dz)
             if L > 1: nx, nz = -dz / L * W, dx / L * W; _poly(ax, {**e, "x": 0, "z": 0, "rot": 0}, [(a[0] + nx, a[2] + nz), (b[0] + nx, b[2] + nz), (b[0] - nx, b[2] - nz), (a[0] - nx, a[2] - nz)], **H)
+
+
+def _camera(ax, c, scene, lim, plane=None):
+    """カメラの記号（向きの三角。魚眼と全周は二重の円）と画角の輪郭。plane [mm] を渡すと床からその高さの面での輪郭（物は見ない）、None なら横の画角の扇（光軸の高さでの左右の端）。"""
+    from matplotlib.patches import Circle, Polygon, Wedge
+    x, _, z = (v / 1000 for v in c["pos"]); a = math.radians(c["pan"]); f = (math.sin(a), math.cos(a)); r = (f[1], -f[0]); S = .035 * (lim[1] - lim[0])
+    if c["proj"] != "rect": ax.add_patch(Circle((x, z), S * .55, fc="white", ec=FIT, lw=1.6, zorder=8)); ax.add_patch(Circle((x, z), S * .25, fc=FIT, ec="none", zorder=8))
+    else: ax.add_patch(Polygon([(x - f[0] * S * .5, z - f[1] * S * .5), (x + f[0] * S * .6 + r[0] * S * .5, z + f[1] * S * .6 + r[1] * S * .5), (x + f[0] * S * .6 - r[0] * S * .5, z + f[1] * S * .6 - r[1] * S * .5)], closed=True, fc=FIT, ec="white", lw=1, zorder=8))
+    L = dict(ec=FIT, lw=1.3, ls=(0, (4, 2)), zorder=6)
+    if plane is not None:
+        X, Z = np.linspace(lim[0], lim[1], 121), np.linspace(lim[2], lim[3], 121); V = np.array([[cc.margin(c, [u * 1000, plane, w * 1000]) for u in X] for w in Z], float)
+        if V.min() < 0 < V.max(): ax.contour(X, Z, V, levels=[0], colors=FIT, linewidths=1.3, linestyles=[(0, (4, 2))], zorder=6)
+    elif c["proj"] != "rect":
+        if c["range"]: ax.add_patch(Circle((x, z), c["range"] / 1000, fc=(*dp._rgb(FIT), .1), **L))
+    elif abs(c["tilt"]) < 60:
+        h = math.degrees(math.atan(math.tan(math.radians(c["fov"][0] / 2)) / math.cos(math.radians(c["tilt"])))); R = (c["range"] or 2.2 * max(lim[1] - lim[0], lim[3] - lim[2]) * 1000) / 1000 * math.cos(math.radians(c["tilt"])); ax.add_patch(Wedge((x, z), R, 90 - c["pan"] - h, 90 - c["pan"] + h, fc=(*dp._rgb(FIT), .1), clip_on=True, **L))
+
+
+COVER = {"one": (FIT, .22), "two": (FIT, .42), "hid": (INK, .42)}
+
+
+def _cover(ax, r):
+    """写る範囲の升を色の面で敷く（calc_camera.cover の戻り値）。"""
+    a = np.zeros((len(r["cells"]), len(r["cells"][0]), 4))
+    for j, row in enumerate(r["cells"]):
+        for i, ch in enumerate(row):
+            k = "hid" if ch == "x" else "one" if ch == "1" else "two" if ch in "23456789" else None
+            if k: a[j, i] = (*dp._rgb(COVER[k][0]), COVER[k][1])
+    x0, z0, nz, nx = r["x0"] / 1000, r["z0"] / 1000, *a.shape[:2]; ax.imshow(a, extent=(x0, x0 + nx * r["sx"] / 1000, z0 + nz * r["sz"] / 1000, z0), interpolation="nearest", aspect="equal", zorder=.6)
 
 
 def _room(ax, e, faint):
@@ -174,33 +170,35 @@ def _room(ax, e, faint):
 
 def _plan_labels(ax, E, lim, pt_m):
     """平面図の名前。機器・人・ほかの名前に重ならない近くの場所を選び、離れたときは細い線でつなぐ。pt_m は 1 m が何ポイントか。"""
-    def half(e): a = math.radians(e["rot"]); w, d = (220, 220) if e["sym"] == "sensor" else (e["w"], e["d"]); c, s = abs(math.cos(a)), abs(math.sin(a)); return (w * c + d * s) / 2000, (w * s + d * c) / 2000
+    def half(e): a = math.radians(e["rot"]); w, d = (220, 220) if e["sym"] == "sensor" else (320, 320) if e["sym"] == "camera" else (e["w"], e["d"]); c, s = abs(math.cos(a)), abs(math.sin(a)); return (w * c + d * s) / 2000, (w * s + d * c) / 2000
     hit = lambda a, b: max(0, min(a[1], b[1]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[2], b[2]))
-    top = {"cassette", "unit", "diffuser", "grille", "line", "sensor", "robot", "person"}; ob = []; put = []
+    top = {"camera", "cassette", "unit", "diffuser", "grille", "line", "sensor", "robot", "person"}; ob = []; put = []
     for e in E:
-        if e["sym"] in ("room", "none", "arrow", "duct"): continue
-        hx, hz = (max(v, .15) for v in half(e)); ob.append(((e["x"] / 1000 - hx, e["x"] / 1000 + hx, e["z"] / 1000 - hz, e["z"] / 1000 + hz), 30 if e["sym"] in top else 6))
+        if e["sym"] in ("room", "none", "arrow", "duct", "seats"): continue
+        hx, hz = (max(v, .15) for v in half(e)); ob.append(((e["x"] / 1000 - hx, e["x"] / 1000 + hx, e["z"] / 1000 - hz, e["z"] / 1000 + hz), 60 if e["sym"] in top else 6))
     L = [e for e in E if e["p"].get("label_ja") and e["sym"] not in ("room", "none", "arrow")]
     for e in sorted(L, key=lambda e: e["sym"] not in top):
         t = e["p"]["label_ja"]; w, h = (sum(.55 if ord(c) < 0x2000 else 1 for c in t) * 9 + 5) / pt_m, 14 / pt_m; x, z = e["x"] / 1000, e["z"] / 1000; hx, hz = half(e); best = None
         for g in (.06, .3, .6, .9, 1.2, 1.6, 2.0):
-            for i, (a, b) in enumerate([(0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, 1), (1, -1), (-1, -1)]):
-                cx, cz = x + a * (hx + g + w / 2), z + b * (hz + g + h / 2); q = (cx - w / 2, cx + w / 2, cz - h / 2, cz + h / 2)
+            for i, (a, b, u) in enumerate([(0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0), (1, 1, 0), (-1, 1, 0), (1, -1, 0), (-1, -1, 0)] + [(0, b, u) for b in (1, -1) for u in (.5, -.5)] * int(hx > w)):
+                cx, cz = x + a * (hx + g + w / 2) + u * hx, z + b * (hz + g + h / 2); q = (cx - w / 2, cx + w / 2, cz - h / 2, cz + h / 2)
                 out = q[0] < lim[0] + .25 or q[1] > lim[1] - .25 or q[2] < lim[2] + .25 or q[3] > lim[3] - .25
                 c = g + .02 * i + 50 * out + sum(k * hit(q, o) / (w * h) for o, k in ob) + sum(60 * hit(q, o) / (w * h) for o in put)
                 if best is None or c < best[0]: best = (c, g, a, b, cx, cz, q)
         _, g, a, b, cx, cz, q = best; put.append(q)
         if g > .1 and e["sym"] in top:
-            r = .11 if e["sym"] == "sensor" else 0; ax.plot([x + a * (r or hx), cx - a * w / 2], [z + b * (r or hz), cz - b * h / 2], color=INK, lw=.9, zorder=8.5, gid="aux")
+            r = .11 if e["sym"] == "sensor" else .15 if e["sym"] == "camera" else 0; ax.plot([x + a * (r or hx), cx - a * w / 2], [z + b * (r or hz), cz - b * h / 2], color=INK, lw=.9, zorder=8.5, gid="aux")
         ax.text(cx, cz, t, ha="center", va="center", fontsize=9, color=INK, zorder=9, bbox=dict(boxstyle="square,pad=.12", fc="white", ec="none", alpha=.92))
 
 
-def fig_plan(scene, *, field=None, labels=True, caption="", no=None, size=None, synthetic=False, contour=None, crop=None):
+def fig_plan(scene, *, field=None, cover=None, cameras=True, labels=True, caption="", no=None, size=None, synthetic=False, contour=None, crop=None):
     """平面図（上から見下ろす。x は右、z は手前＝下）。scene は scene3d の場面の JSON（パスか dict）。3D の絵と同じ定義から描くので、位置がずれない。
     灰＝什器、青＝空調・換気、橙＝センサーとロボット、墨＝人と壁。天井の機器も重ねて描く。
     field={"x": [m…], "z": [m…], "values": [[…]], "label": "気温 [°C]", "scale": "temp"|"conc"|"lux"|"speed", "range": [下, 上], "vectors": [[x, z, u, w]…]（m と m/s）, "vref": 0.2}
-    を渡すと、値の分布を色の面で敷き、什器は輪郭だけにする。contour=[値…] で等値線を足す。crop=[x0, x1, z0, z1]（m）。"""
+    を渡すと、値の分布を色の面で敷き、什器は輪郭だけにする。場面に cam_coverage があるか cover=calc_camera.cover(…) を渡すと、写る範囲と物に隠れる範囲を敷く。緑の三角がカメラ、緑の破線が画角の輪郭（写る範囲を敷く図では同じ高さの面、それ以外は横の画角の扇。どちらも物は見ない）。contour=[値…] で等値線を足す。crop=[x0, x1, z0, z1]（m）。"""
     sc = scene if isinstance(scene, dict) else json.loads(Path(scene).read_text(encoding="utf-8")); E = resolve_plan(sc); plt = dp._plt()
+    cov = next((p for p in sc["props"] if p["kind"] == "cam_coverage"), None); cams = cc.cameras(sc, E) if cameras else {}
+    if cover is None and cov and not field: cover = cc.cover(sc, cov.get("cams"), plane=cov.get("plane", 1100), step=cov.get("step", 100), area=cov.get("area"))
     R = [e for e in E if e["sym"] == "room"]; xs = [e["x"] + s * e["w"] / 2 for e in (R or E) for s in (-1, 1)]; zs = [e["z"] + s * e["d"] / 2 for e in (R or E) for s in (-1, 1)]
     x0, x1, z0, z1 = crop or ((min(xs) - 250) / 1000, (max(xs) + 250) / 1000, (min(zs) - 250) / 1000, (max(zs) + 250) / 1000)
     fig, ax = plt.subplots(figsize=size or (7.2, 7.2 * (z1 - z0) / (x1 - x0) * (.9 if field else 1) + .7)); ax._nogrid = True
@@ -211,14 +209,26 @@ def fig_plan(scene, *, field=None, labels=True, caption="", no=None, size=None, 
         if contour: c = ax.contour(X, Z, V, levels=contour, colors=INK, linewidths=.9, zorder=1); _halo(ax.clabel(c, fmt=lambda v: fmt(v, 1), fontsize=9, colors=INK))
         _vectors(ax, field)
     for e in E: (_room if e["sym"] == "room" else _symbol)(ax, e, bool(field))
-    if labels: _plan_labels(ax, E, (x0, x1, z0, z1), fig.get_size_inches()[0] * 72 * (.78 if field else .88) / (x1 - x0))
+    if cover: _cover(ax, cover)
+    for c in cams.values():
+        if not cover or c["id"] in cover["cams"]: _camera(ax, c, sc, (x0, x1, z0, z1), cover["plane"] if cover else None)
+    eye = {id(e): cc._cam(e, E)["pos"] for e in E if cameras and cc.is_cam(e["p"])}   # カメラの名前は、取り付けの所でなくレンズの所から引く
+    if labels: _plan_labels(ax, [{**e, "x": eye[id(e)][0], "z": eye[id(e)][2]} if id(e) in eye else e for e in E], (x0, x1, z0, z1), fig.get_size_inches()[0] * 72 * (.78 if field else .88) / (x1 - x0))
     ax.set(xlim=(x0, x1), ylim=(z1, z0), aspect="equal", xlabel="x [m]"); ylabel_top(ax, "z [m]")
     from matplotlib.patches import Patch
-    syms = {e["sym"] for e in E}; h = [Patch(fc=(*dp._rgb(AUX), .15), ec=AUX, label="空調・換気")] * bool(syms & {"cassette", "unit", "duct", "diffuser", "grille", "line"}) + [Patch(fc=EST, label="センサー" if "robot" not in syms else "ロボット")] * bool(syms & {"sensor", "robot"}) + [Patch(fc=INK, label="人")] * ("person" in syms)
-    if h and not field: ax.legend(handles=h, loc="lower right", bbox_to_anchor=(1, 1.02), ncol=3, fontsize=9, borderaxespad=0)
+    syms = {e["sym"] for e in E}; h = [Patch(fc=(*dp._rgb(AUX), .15), ec=AUX, label="空調・換気")] * bool(syms & {"cassette", "unit", "duct", "diffuser", "grille", "line"}) + [Patch(fc=EST, label="センサー" if "robot" not in syms else "ロボット")] * bool(syms & {"sensor", "robot"}) + [Patch(fc=INK, label="人")] * ("person" in syms) + [Patch(fc=FIT, label="カメラ（破線は画角）")] * bool(cams)
+    if cover:
+        t = "".join(cover["cells"]); pc = lambda k: f"{fmt(100 * cover['frac'][k], 0)} %"; h = [Patch(fc=FIT, label="カメラ（破線は画角）")] + [Patch(fc=COVER["one"][0], alpha=COVER["one"][1], label=f"写る {pc('seen')}")] + [Patch(fc=COVER["two"][0], alpha=COVER["two"][1], label=f"うち 2 台以上 {pc('multi')}")] * (cover["frac"]["multi"] > 0) + [Patch(fc=INK, alpha=COVER["hid"][1], label=f"物に隠れる {pc('hidden')}")]
+    if h and not field: ax.legend(handles=h, loc="lower right", bbox_to_anchor=(1, 1.02), ncol=2 if len(h) == 4 else 3, fontsize=9, borderaxespad=0)
+    if cams: cam_basis(ax, sc, cover["plane"] if cover else None)
     if field:
         _cbar(fig, im, ax, field["label"]); dp._spec(fig, _heat_spec(caption, "x [m]", "z [m]", X, Z, V, field["label"], rng, sname, aspect="equal", flipY=True))
     return finish(fig, caption, no, synthetic)
+
+
+def cam_basis(ax, sc, plane=None, y=-41):
+    """カメラの図の右下に、値の根拠を書く。場面の JSON に "camera_basis" があればその文（例「計算（仕様書の画角）」）、無ければ実機の写りでないことを書く。"""
+    t = sc.get("camera_basis") or "計算（画角と物の外形。実機の写りではない）"; ax.annotate((f"床から {fmt(plane / 1000, 2)} m の面　" if plane else "") + t, (1, 0), xycoords="axes fraction", xytext=(0, y), textcoords="offset points", ha="right", va="top", fontsize=9, color=MUTE)
 
 
 def _vectors(ax, field):
@@ -241,6 +251,22 @@ def fig_section(u, h, values, *, label, scale="temp", range=None, vectors=None, 
     if lines: ax.annotate("点線：" + "、".join(t for _, t in lines), (1, 0), xycoords="axes fraction", xytext=(0, -24), textcoords="offset points", ha="right", va="top", fontsize=9, color=INK)   # 名前は分布と矢印に重ねず、図の下に置く
     ax.set(xlabel=ulabel); ylabel_top(ax, hlabel); _cbar(fig, im, ax, label)
     dp._spec(fig, _heat_spec(caption, ulabel, hlabel, U, Hh, V, label, rng, scale, aspect="equal"))
+    return finish(fig, caption, no, synthetic)
+
+
+def fig_seats(rows, cols, values, *, label, scale="score", range=None, dec=0, hidden=(), front="黒板", hidden_ja="隠れて写らない", caption="", no=None, size=None, synthetic=False):
+    """席ごとの値（教室・講義室）。上が前、1 列目は前を向いた人の左。values は {(行, 列): 値}。hidden に入れた席は ×（値なし）。1 席 1 つの値だけを塗り、席の間は補間しない。"""
+    from matplotlib.patches import Rectangle
+    plt = dp._plt(); fig, ax = plt.subplots(figsize=size or (.85 * cols + 1.7, .62 * rows + 1.3)); ax._nogrid = True; v = [x for x in values.values() if x is not None]; lo, hi = range or (min(v), max(v)); cm = cmap(scale); M = np.full((rows, cols), np.nan)
+    for (r, c), x in values.items():
+        if x is not None and (r, c) not in hidden: M[r - 1, c - 1] = x
+    im = ax.imshow(M, cmap=cm, vmin=lo, vmax=hi, aspect="auto", extent=(.5, cols + .5, rows + .5, .5), interpolation="nearest")
+    for r in np.arange(1, rows + 1):
+        for c in np.arange(1, cols + 1):
+            x = M[r - 1, c - 1]; ax.add_patch(Rectangle((c - .5, r - .5), 1, 1, fc="none" if np.isfinite(x) else "#f1f2f4", ec="white", lw=4, gid="band")); ax.text(c, r, fmt(x, dec) if np.isfinite(x) else "×" if (r, c) in hidden else "−", ha="center", va="center", fontsize=10, color=_on(cm((x - lo) / ((hi - lo) or 1))[:3]) if np.isfinite(x) else MUTE)
+    ax.set(xticks=np.arange(1, cols + 1), yticks=np.arange(1, rows + 1), xlabel="列（前を向いた人の左から）"); ax.tick_params(length=0); [s.set_visible(False) for s in ax.spines.values()]; ylabel_top(ax, f"行（上が前・{front}の側）"); _cbar(fig, im, ax, label)
+    if hidden: ax.annotate(f"×：{hidden_ja}", (1, 0), xycoords="axes fraction", xytext=(0, -38), textcoords="offset points", ha="right", va="top", fontsize=9, color=MUTE)
+    dp._spec(fig, _heat_spec(caption, "列", "行", np.arange(1, cols + 1), np.arange(1, rows + 1), M, label, (lo, hi), scale, flipY=True))
     return finish(fig, caption, no, synthetic)
 
 

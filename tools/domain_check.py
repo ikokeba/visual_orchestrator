@@ -3,6 +3,7 @@
 - PMV・PPD：ISO 7730 の検算の表の 12 行（pythermalcomfort 1.10.0 の試験に載る値、MIT）。許す差 PMV 0.01（表は 2 桁に丸めた値なので 0.005 を足す）、PPD 1 ポイント
 - 順運動学・可操作度：OpenMANIPULATOR-X の URDF の寸法（Apache-2.0）で、DH 記法の別の計算と閉じた式に一致した値
 - AP・RP、Wilson の信頼区間、減衰法の換気回数、CO2 の収支、湿り空気：手で計算できる値か、逆算で戻る値
+- カメラ：画像での位置は OpenCV 4 の projectPoints・fisheye.projectPoints（等距離射影）の答え、写る範囲・隠れる長さ・画素密度は手で解ける値
 - 台帳（kit/props3d/packs/registry.json）：名前の重なり、書き忘れ、3D の部品の中身との一致、色の表
 """
 import json
@@ -13,7 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]; KIT = ROOT / "visual-orchestrator/kit"; PK = KIT / "props3d/packs"
 sys.path.insert(0, str(KIT / "dataplots"))
+import calc_camera as cc  # noqa: E402
 import calc_indoor as ci  # noqa: E402
+import calc_layout as cl  # noqa: E402
 import calc_robot as cr  # noqa: E402
 
 bad = []; n = 0
@@ -60,6 +63,26 @@ for name in ("desk_arm", "scara4"):
     d = cr.load(name)
     for k, q in d["poses"].items(): ok(f"{name} の姿勢 {k} が可動範囲の中", len(q) == len(d["joints"]) and all(j["limit"][0] <= v <= j["limit"][1] for j, v in zip(d["joints"], q)))
     for k, q in d["poses"].items(): ok(f"{name} の姿勢 {k} の手先が机の面より上", cr.fk(d, q)["pos"][2] >= 0)
+
+def cam(pos, pan, tilt, fov, res, proj="rect", rng=None): return {"id": "c", "pos": pos, "pan": pan, "tilt": tilt, "axes": cc._axes(pan, tilt), "fov": fov, "res": res, "proj": proj, "range": rng}
+
+
+for c, pt, px in [(cam((0, 1200, 0), 0, 0, (70, 43), (1920, 1080)), (200, 1100, 900), (655.328, 692.319)), (cam((-2600, 2500, -4500), 22, -18, (85, 46), (3840, 2160)), (1000, 1150, 1500), (1593.224, 769.938)), (cam((3700, 2640, -2600), -38, -35, (90, 54), (1920, 1080)), (1500, 0, 1500), (815.992, 445.998)),
+                  (cam((0, 2656, 0), 0, -90, (180, 180), (2880, 2880), "fisheye"), (1500, 1100, 700), (761.870, 1123.539)), (cam((-1900, 2656, 300), 0, -90, (180, 180), (2880, 2880), "fisheye"), (-4000, 0, 2500), (1979.893, 874.397))]:
+    for k in range(2): near(f"画像での位置（{c['proj']}、pan {c['pan']}・tilt {c['tilt']}）の{'横縦'[k]} [px]", cc.project(c, pt)[k], px[k], .002)
+near("焦点距離から画角 [deg]", cc.fov_of_lens(36, 18), 90, 1e-9); near("画素密度 [px/m]", cc.density(1920, 90, 2000), 480, 1e-9); near("画素密度から距離 [mm]", cc.depth_for(1920, 90, 480), 2000, 1e-9)
+a, b = cc.near_far(2500, -45, 30, 0); near("写り始め [mm]", a, 2500 * math.tan(math.radians(30)), 1e-6); near("写り終わり [mm]", b, 2500 * math.tan(math.radians(60)), 1e-6); ok("水平線より上まで入るとき", cc.near_far(2500, -10, 46)[1] is None)
+ok("画素密度の段", [cc.level(v) for v in (10, 20, 130, 2000)] == [None, "Overview", "Perceive", "Scrutinize"])
+ROOM = {"id": "r", "kind": "office_room", "size": [8000, 8000], "h": 2700}; DOWN = {"id": "c", "kind": "cam_dome", "pos": [0, 2784, 0], "tilt": -90, "fov": {"h": 90, "v": 60}}   # レンズの高さ 2784 − 58 − 26 = 2700 mm
+E = cl.resolve_plan({"props": [ROOM, DOWN]}); near("真下を向くカメラのレンズの高さ [mm]", cc.cameras({"props": [ROOM, DOWN]})["c"]["pos"][1], 2700, 1e-6)
+r = cc.cover({"props": [ROOM, DOWN]}, plane=700, step=50); near("真下を向くカメラの写る面積 [m²]（4.0 × 2.309）", r["frac"]["seen"] * 64, 4 * 4 * math.tan(math.radians(30)), .25)
+r = cc.cover({"props": [ROOM, {**DOWN, "kind": "cam_fisheye", "pos": [0, 2744, 0], "fov": {"h": 90}}]}, plane=700, step=50); near("魚眼の写る面積 [m²]（半径 2 m の円）", r["frac"]["seen"] * 64, math.pi * 4, .25)
+B = [ROOM, {"id": "c", "kind": "cam_lens", "pos": [0, 2000, -3000], "fov": {"h": 120, "v": 120}}, {"id": "b", "kind": "cabinet", "size": [1000, 1000, 400], "pos": [0, 0, 0]}]   # 高さ 1000 の箱の上の縁をかすめる線は、床で箱の奥の縁から 3200 mm 先に落ちる
+c = cc.cameras({"props": B})["c"]; q = cl.boxes(cl.resolve_plan({"props": B})); ok("箱の影の長さ", cc.hit(c["pos"], (0, 0, 3350), q[0]) and not cc.hit(c["pos"], (0, 0, 3450), q[0]))
+ok("透明な板は隠さない", not cl.boxes(cl.resolve_plan({"props": [{"kind": "partition", "glass": True}]})))
+S = {"props": [{"id": "d", "kind": "desk_sit_stand"}, {"id": "u", "kind": "person", "pose": "desk", "pos": [300, 465, 900], "rot": [0, 180, 0]}, {"id": "m", "kind": "monitor", "at": "d.top"}, {"id": "w", "kind": "cam_webcam", "at": "m.top", "aim_at": "u.eye"}]}
+c = cc.cameras(S)["w"]; t = cc.see(c, cl.at(cl.resolve_plan(S), "u.eye")); near("aim_at の点が光軸に乗る [deg]", t["off"], 0, 1e-4); p = cc.prepare(S)["props"][3]; near("prepare の pan", p["pan"], c["local"][0], .001)
+C = json.loads((KIT / "scene3d/examples/classroom.json").read_text(encoding="utf-8")); s = cc.seats(C); ok("教室の席の数と 1 行 1 列の位置（前の左）", len(s) == 36 and s[0][0] == (1, 1) and s[0][1][0] < 0 and s[0][1][2] < 0)
 
 reg = json.loads((PK / "registry.json").read_text(encoding="utf-8")); kinds = [p["kind"] for p in reg["parts"]]
 ok(f"台帳の名前の重なり：{sorted({k for k in kinds if kinds.count(k) > 1})}", len(kinds) == len(set(kinds)))

@@ -13,6 +13,7 @@ sys.path.insert(0, str(KIT / "dataplots"))
 import numpy as np  # noqa: E402
 
 import calc_robot as cr  # noqa: E402
+import camera as dc  # noqa: E402
 import dataplots as dp  # noqa: E402
 import indoor as di  # noqa: E402
 import robot as dr  # noqa: E402
@@ -62,6 +63,13 @@ def grid(R, u, v, k, us, vs):   # 格子の点ごとに最も近い計算の点�
 
 if want("plan"): save(di.fig_plan(SC / "office_floor.json", caption="架空の執務室の平面と空調・センサーの位置"), "plan")
 if want("plan_meeting"): save(di.fig_plan(SC / "meeting_room.json", caption="架空の会議室の平面と人・空調の位置", size=(6.4, 5)), "plan_meeting")
+if want("plan_classroom"): save(di.fig_plan(SC / "classroom.json", cover=False, caption="架空の教室の平面とカメラの位置", size=(6.4, 7)), "plan_classroom")
+if want("plan_facing"): save(di.fig_plan(SC / "facing_desk.json", caption="架空の対面の机とカメラの画角", size=(6, 4.6)), "plan_facing")
+if want("cam_cover"): save(dc.fig_camera_cover(SC / "ceiling_cameras.json", ["fish", "dome"], plane=1100, caption="天井カメラ 2 台の写る範囲と死角（架空の機種の画角での計算）"), "cam_cover")
+if want("cam_cover_class"): save(dc.fig_camera_cover(SC / "classroom.json", ["front"], plane=1150, caption="教室の前方のカメラの写る範囲と死角（架空の機種の画角での計算）", size=(6.4, 7)), "cam_cover_class")
+if want("cam_density"): save(dc.fig_camera_density(SC / "classroom.json", ["front"], plane=1150, caption="教室の前方のカメラの画素密度の段（架空の機種の画角での計算）", size=(6.4, 6.6)), "cam_density")
+if want("cam_side"): save(dc.fig_camera_side(SC / "classroom.json", "front", caption="教室の前方のカメラの高さ・見下ろし角と写る距離（架空の機種の画角での計算）"), "cam_side")
+if want("cam_seats"): save(dc.fig_camera_seats(SC / "classroom.json", "front", caption="席ごとの顔の幅の画素数（架空の機種の画角での計算）"), "cam_seats")
 if want("plan_field"):
     R = rd("cfd_room_z1.1m.csv"); us, vs = (np.arange(44) + .5) * 8.8 / 44, (np.arange(31) + .5) * 6.1 / 31; T = grid(R, "x_m", "y_m", "temp_c", us, vs); w = []
     for a in np.arange(.5, 8.8, .6):

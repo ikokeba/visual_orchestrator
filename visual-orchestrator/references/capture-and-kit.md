@@ -47,7 +47,7 @@ fc-cache -f
 - 先に要所の時刻だけ撮って1枚に並べ（コンタクトシート）、動きを確かめてから本番を録る。
 - 検証：開始フレームと1周後のフレーム、空の間と開始前のフレームの PSNR が inf であること。
 - `kit/stage/stage.css`・`stage.js`：操作できる 3D・可視化のページに共通の決まり（触る的は 32px 以上、文字は 11px 以上、説明を畳んで図と操作を 1 画面に収める、印刷では操作を隠す）。nn-arch・anatomy-bio・bio-micro・scene3d が読み込む。
-- `kit/props3d/props3d.js`：3D の図に置く部品集（抽象 12 種・具体 26 種・場面 42 種・カメラと視野・寸法・3 面図と一覧表）。オフィス・空調・卓上ロボットの 46 種は、部品パック `kit/props3d/packs/`（台帳 `registry.json`。使う場面のページにだけ入る。[indoor-robot.md](indoor-robot.md)）。nn-arch・anatomy-bio は `scripts/props3d.js` に同じものを持つ（配布のときに配る）。直すのは kit の側。
+- `kit/props3d/props3d.js`：3D の図に置く部品集（抽象 12 種・具体 26 種・場面 42 種・カメラと視野・寸法・3 面図と一覧表）。オフィス・教室・空調・カメラの配置・卓上ロボットの 72 種は、部品パック `kit/props3d/packs/`（台帳 `registry.json`。使う場面のページにだけ入る。[indoor-robot.md](indoor-robot.md)）。nn-arch・anatomy-bio は `scripts/props3d.js` に同じものを持つ（配布のときに配る）。直すのは kit の側。
 - `kit/simready/`：NVIDIA SimReady の 3D モデル（座席・机・モニター・作業台など）を、形だけの軽い GLB にして取り込む。**3D の配置を作るときは、小道具を置く前に必ず `plan` で候補を探し、使えるものは積極的に使う**（人に頼むのは、許可が別・不明のときと通信が届かないときだけ）。許可を確かめ、出典の文をページに出す。3D モデルはスキルの zip に入れず、その都度取り込む（`kit/simready/README.md`）。
 - `kit/scene3d/`：部品を自由に置く 3D の図のページ（R6d）。`build_page.py`・`export.mjs`・小道具の一覧（`--catalog`）・見本（`examples/cabin_dms.json`・`cabin_simready.json`・`bench_no_person.json`）。
 - `kit/illust.mjs`・`kit/illust.md`：挿絵の共通の型（背景なし・名札なし・点つき）。scene3d（人体・機器）・bio-micro（皮膚と光）のページから撮り、nn-arch は `export.mjs … illust`。スライドと資料で、文字の代わりに絵で語るときに使う。

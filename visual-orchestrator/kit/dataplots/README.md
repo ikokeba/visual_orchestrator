@@ -20,15 +20,17 @@
 | 横棒（項目名が長い比較） | `fig_hbar(labels, values, unit=…)`（大きさ順・「その他」は最後・値を棒の右に） | fig |
 | ⑥ 人ごとの分布 | `fig_metric_dist([{values, xlabel, title}], marks=[{label, values}])`（人ごとの MAE・ME のヒストグラムに ⑤ の人を縦線で） | fig |
 
-## オフィス・空調・卓上ロボットの図
+## オフィス・教室・空調・カメラの配置・卓上ロボットの図
 
 同じ色・書体・検査で、題材の図を足してある。選び方と式は [../../references/indoor-robot.md](../../references/indoor-robot.md)、見本は `tools/examples/indoor/make_figs.py`（リポジトリ）。
 
 | ファイル | 図（関数） |
 |---|---|
-| `indoor.py` | 平面図と分布 `fig_plan`、縦の断面 `fig_section`、高さ方向 `fig_profile`、在室と空調の推移 `fig_stack`、換気回数 `fig_decay`、PMV と PPD `fig_pmv`、区分の割合 `fig_categories`、申告と予測 `fig_tsv_pmv`、湿り空気線図 `fig_psychro`、日 × 時刻 `fig_carpet` |
+| `indoor.py` | 平面図と分布 `fig_plan`、縦の断面 `fig_section`、高さ方向 `fig_profile`、在室と空調の推移 `fig_stack`、換気回数 `fig_decay`、PMV と PPD `fig_pmv`、区分の割合 `fig_categories`、申告と予測 `fig_tsv_pmv`、湿り空気線図 `fig_psychro`、日 × 時刻 `fig_carpet`、席ごとの値 `fig_seats` |
+| `camera.py` | 写る範囲と死角 `fig_camera_cover`、画素密度の段 `fig_camera_density`、高さと見下ろし角の断面 `fig_camera_side`、席ごとの顔の画素数 `fig_camera_seats` |
 | `robot.py` | 関節の追従 `fig_joint_tracking`、ステップ応答 `fig_step`、届く範囲と可操作度 `fig_workspace`、正確さと繰返し精度 `fig_pose_accuracy`、作業範囲の誤差 `fig_error_map`、成功率 `fig_success`、音の向き `fig_doa`、対人距離 `fig_proxemics`、応答潜時 `fig_latency` |
 | `calc_indoor.py`・`calc_robot.py` | 計算だけ（標準ライブラリ）。PMV・ドラフト・湿り空気・CO2 の収支・換気回数、順運動学・可操作度・AP と RP・Wilson の信頼区間など |
+| `calc_layout.py`・`calc_camera.py` | 部屋の定義を位置・外形・点に解く計算と、カメラの向き・画角・隠れ・画素密度の計算（標準ライブラリ）。3D のページも同じ計算を使う |
 
 色の面の図（平面図の分布・断面・日 × 時刻・届く範囲）は、操作版が `heat` という形になる。スライドでは `chart` ではなく `embed` で置く。
 

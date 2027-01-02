@@ -1,0 +1,13 @@
+{
+ "name": "facing-desk", "title_ja": "対面の机と、それぞれを写すカメラ（見本）", "lead_ja": "架空の面談の見本です。画角は架空の機種の値です。緑は奥の人、金は手前の人を写すカメラの視野です。", "unit": "mm", "measure": "none", "origin_ja": "原点は机の真下の床です。x は右、y は上、z は手前です。", "axes_names": {"x": "右", "y": "上", "z": "手前"}, "quality": "hq", "floor_shadow": true, "grid": false, "edges": true, "view": {"az": 62, "el": 18, "zoom": 1.2},
+ "camera_basis": "計算（架空の機種の画角）", "props": [
+  {"id": "desk", "kind": "desk_facing", "size": [1400, 720, 800], "pos": [0, 0, 0], "screen": "acrylic"},
+  {"id": "ca", "kind": "chair_meeting", "at": "desk.seat_a", "rot": [0, 180, 0]},
+  {"id": "cb", "kind": "chair_meeting", "at": "desk.seat_b"},
+  {"id": "pa", "kind": "person", "pose": "desk", "at": "ca.hip", "rot": [0, 180, 0]},
+  {"id": "pb", "kind": "person", "pose": "desk", "at": "cb.hip"},
+  {"id": "tab", "kind": "tablet", "at": "desk.top_a", "offset": [480, 0, 20], "rot": [0, 210, 0]},
+  {"id": "k1", "kind": "cam_tripod", "h": 1350, "pos": [-1250, 0, 900], "aim_at": "pb.eye", "fov": {"h": 40, "v": 24}, "range": 2300, "draw_fov": true, "label_ja": "奥の人を写す"},
+  {"id": "k2", "kind": "cam_tripod", "h": 1350, "pos": [-1250, 0, -900], "aim_at": "pa.eye", "fov": {"h": 40, "v": 24}, "range": 2300, "draw_fov": true, "fov_color": "gold", "label_ja": "手前の人を写す"}
+ ]
+}
