@@ -29,7 +29,7 @@
 | [feedback-store](feedback-store/README.md) | 利用者の直しから学んだ「決まり」の保管庫。作る前に必ず読む |
 | [anatomy-bio](anatomy-bio/README.md) | 人体マネキンと血管網で生体センシングを見せる |
 | [bio-micro](bio-micro/README.md) | 組織と光（PPG・SpO2・rPPG） |
-| [brain-bio](brain-bio/README.md) | 141 部位の回せる 3D の脳 |
+| [brain-bio](brain-bio/README.md) | 142 部位の回せる 3D の脳 |
 | [nn-arch](nn-arch/README.md) | AI モデルの構造を層の直方体で描く |
 | [anatomy](anatomy/README.md) | 触れる・動くアイソメトリックの模型の図（他者作・台帳で取る） |
 | [diagram-design](diagram-design/README.md) | 構造図 54 種（他者作・台帳で取る） |
