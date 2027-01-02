@@ -125,4 +125,4 @@
 
 1. 部品：`packs/indoor.js` か `deskrobot.js` に 1 つ足し、`registry.json` に 1 行（名前・外形・取り付け方・記号・語彙）を書く。語彙は Brick Schema 1.5、RealEstateCore、IFC の類の名前から選ぶ。
 2. 図：`indoor.py`・`robot.py` に足す。計算は `calc_*.py` に分け、公開の値か手で解ける値を `tools/domain_check.py` に足す。
-3. 検査（リポジトリのルートで）：`python3 tools/domain_check.py`（計算と台帳）、`node tools/packs_check.mjs`（全部品の組み立てと外形、3D と Python の順運動学）、`python3 tools/examples/indoor/make_figs.py`（見本の図。注意 0 件）。
+3. 検査（リポジトリのルートで）：`python3 tools/domain_check.py`（計算と台帳）、`node tools/packs_check.mjs`（全部品の組み立てと外形、3D と Python の順運動学）、`python3 tools/examples/indoor/make_figs.py`（見本の図。作図の決まりと、字が濃い面・線・ほかの字に重なっていないかを見る。注意 0 件）。

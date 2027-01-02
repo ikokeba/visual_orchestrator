@@ -4,7 +4,7 @@
 
 利用者 ka の依頼（「小手先ではなく、全体として整合が取れるよう網羅的・体系的に整理してから」）。新しいスキルは作らず、今ある仕組みを広げた。入口は `references/indoor-robot.md`（新規）。
 - 3D の部品 46 種を部品パック `kit/props3d/packs/` に分けた（場面が使うときだけページに入る）。名前・外形・平面図の記号は台帳 `registry.json`、色の段は `scales.json` の 1 か所。見本の場面 7 つ。
-- `kit/dataplots` に `indoor.py`（10 種）・`robot.py`（9 種）と計算 `calc_indoor.py`・`calc_robot.py`。平面図と分布の地図は、3D と同じ定義から描く。操作版に色の面 `heat`（`mathplot.js`）。
+- `kit/dataplots` に `indoor.py`（10 種）・`robot.py`（9 種）と計算 `calc_indoor.py`・`calc_robot.py`。平面図と分布の地図は、3D と同じ定義から描く。名前は色の面や機器の記号に重ねず、離れたときは細い線でつなぐ。操作版に色の面 `heat`（`mathplot.js`）。
 - `kit/glyphs.js` に空調 6 種・ロボット 2 種。`slides/chart_spec.py` は散布図も編集できるグラフに直す。
 - scene3d：カメラを `at`（ほかの部品の点）で置くとページが止まっていたのを直した。`view.zoom`・`credits_ja`、色の目盛り。
 - 検査（リポジトリ）：`tools/domain_check.py`（公開の検算の値と突き合わせ）・`tools/packs_check.mjs`（全部品の組み立てと外形、3D と Python の順運動学）を CI に足した（合わせて数秒）。

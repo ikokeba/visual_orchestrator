@@ -23,8 +23,26 @@ rd = lambda f: list(csv.DictReader(open(HERE / f, encoding="utf-8"))); col = lam
 _check = dp.check
 
 
+def ground(fig):
+    """字の下地を調べる。字だけを透明にして描き、字の枠の中で、字の色とのコントラスト比が 3 未満の画素が 2 割を超えたら知らせる（濃い面・線・記号に重なった字）。字どうしの重なりも知らせる。"""
+    from matplotlib.colors import to_rgb
+    from matplotlib.text import Text
+    T = [(t, t.get_color(), t.get_window_extent()) for t in fig.findobj(Text) if t.get_visible() and t.get_text().strip()]; off = {id(l) for a in fig.axes for x in (a.xaxis, a.yaxis) for k in x.get_major_ticks() + x.get_minor_ticks() if not min(x.get_view_interval()) - 1e-9 <= k.get_loc() <= max(x.get_view_interval()) + 1e-9 for l in (k.label1, k.label2)}   # 範囲の外の目盛りの字は描かれない
+    T = [x for x in T if id(x[0]) not in off]; T = [x for x in T if x[2].width > 1]; out = []
+    for t, c, b in T: t.set_color((0, 0, 0, 0))
+    fig.canvas.draw(); im = np.asarray(fig.canvas.buffer_rgba())[::-1, :, :3] / 255
+    lum = lambda a: np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4) @ [.2126, .7152, .0722]
+    for t, c, b in T:
+        t.set_color(c); g = im[max(0, int(b.y0)):int(b.y1) + 1, max(0, int(b.x0)):int(b.x1) + 1].reshape(-1, 3)
+        if len(g): a, k = lum(g), float(lum(np.array(to_rgb(c)))); r = (np.maximum(a, k) + .05) / (np.minimum(a, k) + .05); out += [f"字「{t.get_text()[:12]}」の下地の {100 * np.mean(r < 3):.0f} % が読みにくい"] if np.mean(r < 3) > .2 else []
+    for i, (t, _, a) in enumerate(T):
+        for u, _, b in T[:i]:
+            if min(a.x1, b.x1) - max(a.x0, b.x0) > 2 and min(a.y1, b.y1) - max(a.y0, b.y0) > .35 * min(a.height, b.height): out.append(f"字「{t.get_text()[:12]}」と「{u.get_text()[:12]}」が重なっている")
+    return out
+
+
 def check(fig, name=""):
-    w = _check(fig, name); warn.extend(f"{name}：{x}" for x in w); return w
+    w = _check(fig, name) + ground(fig); warn.extend(f"{name}：{x}" for x in w); return w
 
 
 dp.check = check
@@ -94,4 +112,5 @@ if want("proxemics"):
 if want("latency"): rng = np.random.default_rng(7); save(dr.fig_latency({"端末で処理": rng.lognormal(6.25, .25, 40), "通信を使う": rng.lognormal(7.0, .35, 40), "通信と先読み": rng.lognormal(6.55, .3, 40)}, main="通信と先読み", caption="処理の方法ごとの応答潜時", synthetic=True), "latency")
 
 (OUT / "facts.json").write_text(json.dumps(facts, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+print("\n".join(warn) or "", end="\n" if warn else "")
 print(f"図 {len(facts)} 枚、注意 {len(warn)} 件 → {OUT}"); sys.exit(bool(warn))

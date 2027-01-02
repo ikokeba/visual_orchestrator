@@ -59,7 +59,7 @@ def fig_workspace(d, *, steps=28, cell=14, caption="", no=None, size=(6.2, 4.4),
     for a, b, w in zip(i, j, P[:, 2]): G[b, a] = w if np.isnan(G[b, a]) else max(G[b, a], w)
     wm = float(np.nanmax(G)); G /= wm; R = (np.arange(G.shape[1]) + .5) * cell; Z = (np.arange(G.shape[0]) + j0 + .5) * cell
     im = ax.imshow(G, origin="lower", extent=(0, G.shape[1] * cell, j0 * cell, (j0 + G.shape[0]) * cell), cmap=cmap("score"), vmin=0, vmax=1, aspect="equal", interpolation="nearest")
-    ax.axhline(0, color=INK, lw=1.2); ax.text(G.shape[1] * cell, 0, "机の面 ", ha="right", va="top", fontsize=9, color=INK)
+    W = G.shape[1] * cell; ax.axhline(0, color=INK, lw=1.2); ax.set_xlim(0, W * 1.28); ax.annotate("机の面", (W * 1.27, 0), xytext=(0, -4), textcoords="offset points", ha="right", va="top", fontsize=9, color=INK)   # 名前は色の面の外（右の余白）に置く
     if pose is not None:
         f = cr.fk(d, pose); x0, y0 = d["joints"][0]["xyz"][:2]; q = [(0, 0)] + [(math.hypot(T[0][3] - x0, T[1][3] - y0), T[2][3]) for T in f["joints"]] + [(math.hypot(f["pos"][0] - x0, f["pos"][1] - y0), f["pos"][2])]; X, Y = zip(*q)
         ax.add_collection(LineCollection([np.c_[X, Y]], colors=INK, linewidths=3, zorder=5)); ax.plot(X[1:-1], Y[1:-1], "o", color=INK, ms=7, mfc="white", mec=INK, mew=1.6, ls="None", zorder=6); ax.plot(X[-1:], Y[-1:], "o", color=EST, ms=8, mfc=EST, mec="white", ls="None", zorder=6)

@@ -43,6 +43,16 @@ def cmap(name="temp"):
     c = LinearSegmentedColormap.from_list(f"vo_{name}", scale_stops(name)); c.set_bad((1, 1, 1, 0)); return c
 
 
+def _on(c):   # 色の面に載せる字の色。白と墨のうち、明るさの比（WCAG のコントラスト比）が大きい方
+    from matplotlib.colors import to_rgb
+    L = lambda c: sum(k * (v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4) for k, v in zip((.2126, .7152, .0722), to_rgb(c))); a = L(c); return "white" if 1.05 / (a + .05) >= (a + .05) / (L(INK) + .05) else INK
+
+
+def _halo(texts):   # 分布の上の等値線の数字。下の色に左右されないよう白で縁取る
+    from matplotlib.patheffects import withStroke
+    for t in texts: t.set_path_effects([withStroke(linewidth=2.6, foreground="white")])
+
+
 def _cbar(fig, im, ax, label, pad=.02):
     cb = fig.colorbar(im, ax=ax, fraction=.032, pad=pad, aspect=24); cb.outline.set_visible(False); cb.ax.tick_params(length=3)
     cb.ax._hbar = True; ylabel_top(cb.ax, label); cb.ax._ytop_text.set_ha("right"); cb.ax._ytop_text.xy = (1, 1); cb.ax._ytop_text.set_x(1); return cb
@@ -162,6 +172,29 @@ def _room(ax, e, faint):
             x = c1
 
 
+def _plan_labels(ax, E, lim, pt_m):
+    """平面図の名前。機器・人・ほかの名前に重ならない近くの場所を選び、離れたときは細い線でつなぐ。pt_m は 1 m が何ポイントか。"""
+    def half(e): a = math.radians(e["rot"]); w, d = (220, 220) if e["sym"] == "sensor" else (e["w"], e["d"]); c, s = abs(math.cos(a)), abs(math.sin(a)); return (w * c + d * s) / 2000, (w * s + d * c) / 2000
+    hit = lambda a, b: max(0, min(a[1], b[1]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[2], b[2]))
+    top = {"cassette", "unit", "diffuser", "grille", "line", "sensor", "robot", "person"}; ob = []; put = []
+    for e in E:
+        if e["sym"] in ("room", "none", "arrow", "duct"): continue
+        hx, hz = (max(v, .15) for v in half(e)); ob.append(((e["x"] / 1000 - hx, e["x"] / 1000 + hx, e["z"] / 1000 - hz, e["z"] / 1000 + hz), 30 if e["sym"] in top else 6))
+    L = [e for e in E if e["p"].get("label_ja") and e["sym"] not in ("room", "none", "arrow")]
+    for e in sorted(L, key=lambda e: e["sym"] not in top):
+        t = e["p"]["label_ja"]; w, h = (sum(.55 if ord(c) < 0x2000 else 1 for c in t) * 9 + 5) / pt_m, 14 / pt_m; x, z = e["x"] / 1000, e["z"] / 1000; hx, hz = half(e); best = None
+        for g in (.06, .3, .6, .9, 1.2, 1.6, 2.0):
+            for i, (a, b) in enumerate([(0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, 1), (1, -1), (-1, -1)]):
+                cx, cz = x + a * (hx + g + w / 2), z + b * (hz + g + h / 2); q = (cx - w / 2, cx + w / 2, cz - h / 2, cz + h / 2)
+                out = q[0] < lim[0] + .25 or q[1] > lim[1] - .25 or q[2] < lim[2] + .25 or q[3] > lim[3] - .25
+                c = g + .02 * i + 50 * out + sum(k * hit(q, o) / (w * h) for o, k in ob) + sum(60 * hit(q, o) / (w * h) for o in put)
+                if best is None or c < best[0]: best = (c, g, a, b, cx, cz, q)
+        _, g, a, b, cx, cz, q = best; put.append(q)
+        if g > .1 and e["sym"] in top:
+            r = .11 if e["sym"] == "sensor" else 0; ax.plot([x + a * (r or hx), cx - a * w / 2], [z + b * (r or hz), cz - b * h / 2], color=INK, lw=.9, zorder=8.5, gid="aux")
+        ax.text(cx, cz, t, ha="center", va="center", fontsize=9, color=INK, zorder=9, bbox=dict(boxstyle="square,pad=.12", fc="white", ec="none", alpha=.92))
+
+
 def fig_plan(scene, *, field=None, labels=True, caption="", no=None, size=None, synthetic=False, contour=None, crop=None):
     """平面図（上から見下ろす。x は右、z は手前＝下）。scene は scene3d の場面の JSON（パスか dict）。3D の絵と同じ定義から描くので、位置がずれない。
     灰＝什器、青＝空調・換気、橙＝センサーとロボット、墨＝人と壁。天井の機器も重ねて描く。
@@ -175,14 +208,10 @@ def fig_plan(scene, *, field=None, labels=True, caption="", no=None, size=None, 
         V = np.asarray(field["values"], float); X, Z = np.asarray(field["x"], float), np.asarray(field["z"], float); sname = field.get("scale", "temp"); rng = _range(V, field.get("range"), sname)
         hx, hz = (X[1] - X[0]) / 2, (Z[1] - Z[0]) / 2
         im = ax.imshow(V, extent=(X[0] - hx, X[-1] + hx, Z[-1] + hz, Z[0] - hz), cmap=cmap(sname), vmin=rng[0], vmax=rng[1], aspect="equal", interpolation="bilinear", zorder=.5)
-        if contour: c = ax.contour(X, Z, V, levels=contour, colors=INK, linewidths=.9, zorder=1); ax.clabel(c, fmt=lambda v: fmt(v, 1), fontsize=9, colors=INK)
+        if contour: c = ax.contour(X, Z, V, levels=contour, colors=INK, linewidths=.9, zorder=1); _halo(ax.clabel(c, fmt=lambda v: fmt(v, 1), fontsize=9, colors=INK))
         _vectors(ax, field)
     for e in E: (_room if e["sym"] == "room" else _symbol)(ax, e, bool(field))
-    if labels:
-        for e in E:
-            t = e["p"].get("label_ja")
-            if t and e["sym"] not in ("room", "none", "arrow"):
-                a = math.radians(e["rot"]); hz = abs(e["w"] / 2 * math.sin(a)) + abs(e["d"] / 2 * math.cos(a)); ax.annotate(t, ((e["x"]) / 1000, (e["z"] + (hz if e["sym"] != "sensor" else 110)) / 1000), xytext=(0, -4), textcoords="offset points", ha="center", va="top", fontsize=9, color=INK, zorder=9, bbox=dict(boxstyle="square,pad=.15", fc="white", ec="none", alpha=.85))
+    if labels: _plan_labels(ax, E, (x0, x1, z0, z1), fig.get_size_inches()[0] * 72 * (.78 if field else .88) / (x1 - x0))
     ax.set(xlim=(x0, x1), ylim=(z1, z0), aspect="equal", xlabel="x [m]"); ylabel_top(ax, "z [m]")
     from matplotlib.patches import Patch
     syms = {e["sym"] for e in E}; h = [Patch(fc=(*dp._rgb(AUX), .15), ec=AUX, label="空調・換気")] * bool(syms & {"cassette", "unit", "duct", "diffuser", "grille", "line"}) + [Patch(fc=EST, label="センサー" if "robot" not in syms else "ロボット")] * bool(syms & {"sensor", "robot"}) + [Patch(fc=INK, label="人")] * ("person" in syms)
@@ -206,9 +235,10 @@ def fig_section(u, h, values, *, label, scale="temp", range=None, vectors=None, 
     plt = dp._plt(); fig, ax = plt.subplots(figsize=size); ax._nogrid = True; V = np.array([[np.nan if a is None else a for a in r] for r in values], float); U, Hh = np.asarray(u, float), np.asarray(h, float); rng = _range(V, range, scale)
     hu, hh = (U[1] - U[0]) / 2, (Hh[1] - Hh[0]) / 2
     im = ax.imshow(V, extent=(U[0] - hu, U[-1] + hu, Hh[0] - hh, Hh[-1] + hh), origin="lower", cmap=cmap(scale), vmin=rng[0], vmax=rng[1], aspect="equal", interpolation="bilinear")
-    if contour: c = ax.contour(U, Hh, V, levels=contour, colors=INK, linewidths=.9); ax.clabel(c, fmt=lambda v: fmt(v, 1), fontsize=9, colors=INK)
+    if contour: c = ax.contour(U, Hh, V, levels=contour, colors=INK, linewidths=.9); _halo(ax.clabel(c, fmt=lambda v: fmt(v, 1), fontsize=9, colors=INK))
     _vectors(ax, {"vectors": vectors, "vref": vref, "vlen": vlen})
-    for y, t in lines: ax.axhline(y, color=MUTE, ls=BASE_LS, lw=LW_REF); ax.text(U[0] - hu, y, " " + t, fontsize=9, color=INK, va="bottom", bbox=dict(boxstyle="square,pad=.1", fc="white", ec="none", alpha=.75))
+    for y, t in lines: ax.axhline(y, color=INK, ls=BASE_LS, lw=LW_REF)
+    if lines: ax.annotate("点線：" + "、".join(t for _, t in lines), (1, 0), xycoords="axes fraction", xytext=(0, -24), textcoords="offset points", ha="right", va="top", fontsize=9, color=INK)   # 名前は分布と矢印に重ねず、図の下に置く
     ax.set(xlabel=ulabel); ylabel_top(ax, hlabel); _cbar(fig, im, ax, label)
     dp._spec(fig, _heat_spec(caption, ulabel, hlabel, U, Hh, V, label, rng, scale, aspect="equal"))
     return finish(fig, caption, no, synthetic)
@@ -272,7 +302,7 @@ def fig_decay(t_h, co2, co2_out, *, caption="", no=None, size=(7.2, 3.0), synthe
     """トレーサガス減衰法。A：濃度と当てはめ、B：対数の濃度差と直線（傾きの符号を変えた値＝換気回数）。戻り値は (fig, 推定の辞書)。"""
     plt = dp._plt(); r = ci.decay_ach(t_h, co2, co2_out); t = np.asarray(t_h, float); c = np.asarray(co2, float); fig, (a, b) = plt.subplots(1, 2, figsize=size); tt = np.linspace(t[0], t[-1], 120); f = co2_out + (r["c0"] - co2_out) * np.exp(-r["ach"] * tt); ok = c > co2_out
     a.plot(t, c, "o", color=INK, ms=4, mfc="white", mec=INK, mew=1.2, ls="None", label="測定値"); a.plot(tt, f, color=FIT, lw=LW_DATA, label="当てはめ"); a.axhline(co2_out, color=BASE, ls=BASE_LS, lw=LW_REF)
-    a.set(xlabel="人が出てからの時間 [h]", ylim=(co2_out * .85, None)); a.set_ylim(co2_out - (c.max() - co2_out) * .25, c.max() + (c.max() - co2_out) * .25); ylabel_top(a, "CO2 濃度 [ppm]"); panel_label(a, "A"); legend_top(a); a.text(t[0], co2_out, "外気の濃度", ha="left", va="top", fontsize=9, color=MUTE)
+    a.set(xlabel="人が出てからの時間 [h]", ylim=(co2_out * .85, None)); a.set_ylim(co2_out - (c.max() - co2_out) * .25, c.max() + (c.max() - co2_out) * .25); ylabel_top(a, "CO2 濃度 [ppm]"); panel_label(a, "A"); legend_top(a); a.annotate("外気の濃度", (t[0], co2_out), xytext=(0, -4), textcoords="offset points", ha="left", va="top", fontsize=9, color=MUTE)
     y = np.log(c[ok] - co2_out); g = np.log(f - co2_out); b.plot(t[ok], y, "o", color=INK, ms=4, mfc="white", mec=INK, mew=1.2, ls="None"); b.plot(tt, g, color=FIT, lw=LW_DATA); fit23(b, np.r_[y, g])
     b.set(xlabel="人が出てからの時間 [h]"); ylabel_top(b, "ln(室内 − 外気) [−]"); panel_label(b, "B")
     dp._stat(b, f"換気回数 {fmt(r['ach'], 2)} h⁻¹\n95 % 信頼区間 {fmt(r['lo'], 2)}〜{fmt(r['hi'], 2)}\nR² {r['r2']:.3f}・n = {r['n']}")
@@ -290,7 +320,7 @@ def fig_pmv(points, *, caption="", no=None, size=(7.2, 3.4), synthetic=False, xl
         m = p["pmv"] if "pmv" in p else ci.pmv_ppd(p["ta"], p["tr"], p["v"], p["rh"], p["met"], p["clo"])[0]; q = ci.ppd_of(m); res.append({"name": p["name"], "pmv": m, "ppd": q, "category": ci.category_of(m)})
     y1 = max([40] + [r["ppd"] * 1.35 for r in res]); k = np.array([ci.ppd_of(v) <= y1 * .84 for v in x]); ax.plot(x[k], [ci.ppd_of(v) for v in x[k]], color=INK, lw=LW_DATA); x = x[k]
     for i, r in enumerate(res):   # 点に番号を振り、名前と値は図の右に並べる（重なりを避ける）
-        ax.plot([r["pmv"]], [r["ppd"]], "o", color=EST, ms=8, mfc=EST, mec="white", mew=1.4, zorder=5); ax.annotate(str(i + 1), (r["pmv"], r["ppd"]), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=10, fontweight="bold", color=INK, zorder=6)
+        ax.plot([r["pmv"]], [r["ppd"]], "o", color=EST, ms=8, mfc=EST, mec="white", mew=1.4, zorder=5); ax.annotate(str(i + 1), (r["pmv"], r["ppd"]), xytext=(0 if r["ppd"] < 15 else math.copysign(10, -r["pmv"]), 9 if r["ppd"] < 15 else 2), textcoords="offset points", ha="center", fontsize=10, fontweight="bold", color=INK, zorder=6)
         ax.text(1.03, .97 - .17 * i, f"{i + 1}  {r['name']}\n     PMV {fmt(r['pmv'], 2, True)}・PPD {fmt(r['ppd'], 0)} %・区分 {r['category']}".replace("区分 外", "区分の外"), transform=ax.transAxes, va="top", fontsize=9, color=INK, linespacing=1.35)
     for k, xx in (("A", 0), ("B", .35), ("C", .6)): ax.text(xx, .985, k, transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=10, color=INK)
     ax.set(xlabel="予測平均温冷感申告 PMV [−]（−3 寒い〜+3 暑い）", xlim=xlim, ylim=(0, y1)); ylabel_top(ax, "予測不満足者率 PPD [%]")
@@ -305,7 +335,7 @@ def fig_categories(rows, *, caption="", no=None, xlabel="時間の割合 [%]（�
         v = np.asarray(rows[n], float); v = 100 * v / v.sum(); x = 0
         for k, a in enumerate(v):
             ax.barh(y, a, left=x, height=.58, color=col[k], ec="white", lw=1.5, label=lab[k] if y == 0 else None)
-            if a >= 7: ax.text(x + a / 2, y, fmt(a, 0), ha="center", va="center", fontsize=9, color="white" if k < 2 else INK)
+            if a >= 7: ax.text(x + a / 2, y, fmt(a, 0), ha="center", va="center", fontsize=9, color=_on(col[k]))
             x += a
     ax.set_yticks(range(len(N)), N); ax.set(xlim=(0, 100), xlabel=xlabel); ax.tick_params(axis="y", length=0); ax.spines["left"].set_visible(False)
     ax.legend(loc="lower right", bbox_to_anchor=(1, 1.02), ncol=4, fontsize=9, borderaxespad=0, handlelength=1.2)
